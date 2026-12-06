@@ -1,20 +1,27 @@
-"""Seed synthetic demo users: one per role (SPEC §1).
+"""Seed synthetic demo data.
 
-Run:  make seed     (inside the api container: python /scripts/seed_demo.py)
+Run:  make seed   (Docker)   or   .\\scripts\\local.ps1 seed   (local mode)
 
-All accounts are synthetic. The password comes from SEED_DEMO_PASSWORD (.env).
-Safe to run many times: existing users are left as they are.
-Gold schemes and synthetic documents are added to this script in later phases.
+  * one demo user per role (SPEC §1),
+  * the 8 SYNTHETIC demo schemes, published,
+  * the gold scheme skeletons, as `needs_review` (they contain TODO_VERIFY_FROM_GR,
+    so they cannot be published until a person fills them in from the GR).
+
+All data is synthetic. The password comes from SEED_DEMO_PASSWORD (.env).
+Safe to run many times: existing users and schemes are left as they are.
 """
 
 import os
 import sys
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core.db import get_sessionmaker
 from app.core.security import hash_password
-from app.models import Role, User
+from app.models import Role, Scheme, User
+from app.schemes.catalog import GOLD_DIR, SYNTHETIC_DIR, load_scheme_files
+from app.schemes.versioning import create_version, publish
 
 DEMO_USERS = [
     ("student@demo.test", "Priya Sunil Patil (demo)", Role.STUDENT, "mr"),
@@ -25,32 +32,55 @@ DEMO_USERS = [
 ]
 
 
+def seed_users(session: Session, password: str) -> int:
+    created = 0
+    for email, name, role, lang in DEMO_USERS:
+        if session.scalar(select(User).where(User.email == email)):
+            continue
+        session.add(
+            User(
+                email=email,
+                full_name=name,
+                password_hash=hash_password(password),
+                role=role,
+                preferred_language=lang,
+            )
+        )
+        created += 1
+    session.flush()
+    return created
+
+
+def seed_schemes(session: Session) -> tuple[int, int]:
+    published = drafts = 0
+    for dsl in load_scheme_files(SYNTHETIC_DIR):
+        if session.scalar(select(Scheme).where(Scheme.scheme_id == dsl.scheme_id)):
+            continue
+        row = create_version(session, dsl, status="approved", notes="seed: synthetic demo")
+        publish(session, row, reviewer_id=None, reviewer_name="seed (synthetic demo data)")
+        published += 1
+    for dsl in load_scheme_files(GOLD_DIR):
+        if session.scalar(select(Scheme).where(Scheme.scheme_id == dsl.scheme_id)):
+            continue
+        create_version(session, dsl, status="needs_review", notes="seed: gold skeleton")
+        drafts += 1
+    return published, drafts
+
+
 def main() -> int:
     password = os.environ.get("SEED_DEMO_PASSWORD")
     if not password:
         print("SEED_DEMO_PASSWORD is not set (copy .env.example to .env)", file=sys.stderr)
         return 1
     session = get_sessionmaker()()
-    created = 0
     try:
-        for email, name, role, lang in DEMO_USERS:
-            if session.scalar(select(User).where(User.email == email)):
-                continue
-            session.add(
-                User(
-                    email=email,
-                    full_name=name,
-                    password_hash=hash_password(password),
-                    role=role,
-                    preferred_language=lang,
-                )
-            )
-            created += 1
+        users = seed_users(session, password)
+        published, drafts = seed_schemes(session)
         session.commit()
     finally:
         session.close()
-    existing = len(DEMO_USERS) - created
-    print(f"Seed done: {created} demo user(s) created, {existing} already existed.")
+    print(f"Users created: {users}. Synthetic schemes published: {published}. ")
+    print(f"Gold skeletons added for review: {drafts}.")
     for email, _, role, _ in DEMO_USERS:
         print(f"  {role.value:<16} {email}")
     return 0

@@ -50,3 +50,38 @@ Demo logins (synthetic, after seeding): `student@demo.test`, `institute@demo.tes
 **Known gaps**
 - Marathi/Hindi strings were written by Claude and need review by a native speaker.
 - Real LLM providers are not wired (mock only).
+
+---
+
+## Phase 1: Rule DSL, engine, decision trace
+
+**Built**
+- `app/rules/dsl.py`: Pydantic DSL (condition / all / any / not; operators
+  `== != < <= > >= in not_in between exists`), strict (`extra="forbid"`).
+- `app/rules/field_registry.yaml` + `registry.py`: 18 allowed profile fields with
+  type, unit, range, enum values and source document types.
+- `app/rules/engine.py`: three-valued logic (pass/fail/unknown) → `ELIGIBLE`,
+  `ELIGIBLE_BUT_DOCUMENT_ISSUES`, `NOT_ELIGIBLE`, `CANNOT_DECIDE`; document checks
+  (missing, financial year, expiry, future issue date, blocking issues); trace JSON
+  per node with expected/found, value source (document + field id + trust) and GR
+  source (doc, page, quote). `age` derived from `date_of_birth`.
+- `app/rules/boundary.py`: limit−1/limit/limit+1 probes with independently computed
+  expectations. `app/rules/todo_check.py`: lists every `TODO_VERIFY_FROM_GR`.
+- Versioned storage (`schemes`, `scheme_versions`, migration `0002`), publish guard
+  (refuses TODOs), archive-on-publish, rollback as a new version.
+- API: `GET /api/schemes`, `GET /api/schemes/{id}`, `POST /api/eligibility/preview`,
+  `GET /api/admin/todo-verify`.
+- Data: 8 **synthetic** schemes + synthetic GR texts (`scripts/generate_synthetic_schemes.py`);
+  2 **gold** skeletons (all official values `TODO_VERIFY_FROM_GR`, see
+  `backend/data/gold_schemes/README.md`). `backend/eval/profiles.jsonl` (100 profiles)
+  with expected results from a hand-written oracle (`scripts/generate_profiles.py`).
+- `scripts/evaluate.py` framework + first evaluation (`engine`).
+
+**Test results (verified 2026-12-06, local mode)**: backend 145 passed; ruff + mypy clean.
+Engine vs oracle: 800/800 correct (100.0%), 0 false ELIGIBLE. Boundary tests: all
+probes of all 8 synthetic schemes pass.
+
+**AC**: 100% on hand-written engine tests ✔. Trace links to the rule source ✔
+(`test_trace_links_rule_source_and_value_source`).
+
+**Known gaps**: gold schemes cannot be used until you fill them from real GRs.

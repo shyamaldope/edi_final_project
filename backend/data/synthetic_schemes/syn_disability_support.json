@@ -1,0 +1,84 @@
+{
+  "scheme_id": "syn_disability_support",
+  "version": 1,
+  "status": "draft",
+  "synthetic": true,
+  "name": {
+    "en": "Demo Scholarship for Students with Disabilities (SYNTHETIC)",
+    "mr": "दिव्यांग विद्यार्थ्यांसाठी शिष्यवृत्ती (डेमो, कृत्रिम)",
+    "hi": "दिव्यांग छात्रों के लिए छात्रवृत्ति (डेमो, कृत्रिम)"
+  },
+  "department": "Demo Department (SYNTHETIC)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Yearly scholarship and reader allowance."
+    },
+    "amount": 12000,
+    "amount_verified": true
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "r1",
+        "field": "disability_percentage",
+        "op": ">=",
+        "value": 40,
+        "source": {
+          "doc_id": "gr_syn_disability_support",
+          "page": 2,
+          "quote": "The student must have a disability of at least 40 percent."
+        }
+      },
+      {
+        "id": "r2",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "ssc",
+          "hsc",
+          "diploma",
+          "ug",
+          "pg",
+          "phd"
+        ],
+        "source": {
+          "doc_id": "gr_syn_disability_support",
+          "page": 2,
+          "quote": "The student must be enrolled in a recognised course."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "disability_certificate",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null
+    }
+  ],
+  "unmapped_conditions": [],
+  "sources": [
+    {
+      "doc_id": "gr_syn_disability_support",
+      "title": "Synthetic GR for syn_disability_support"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "official_link": null
+}

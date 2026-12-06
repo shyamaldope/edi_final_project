@@ -1,0 +1,27 @@
+{
+  "doc_id": "gr_syn_hostel_allowance",
+  "scheme_id": "syn_hostel_allowance",
+  "title": "GOVERNMENT RESOLUTION (SYNTHETIC DEMO): Demo Hostel Allowance (SYNTHETIC)",
+  "pages": [
+    [
+      "SYNTHETIC DOCUMENT FOR TESTING. NOT AN OFFICIAL GOVERNMENT RESOLUTION.",
+      "Subject: Demo Hostel Allowance (SYNTHETIC).",
+      "Preamble: This resolution sets out the eligibility conditions for the scheme.",
+      "Monthly hostel allowance paid yearly.",
+      "The benefit is Rs. 10,000 per year."
+    ],
+    [
+      "Eligibility conditions:",
+      "The student must be staying in a hostel.",
+      "The annual family income must not exceed Rs. 6,00,000.",
+      "Students of the SC, ST or VJNT categories are eligible.",
+      "Female students of any category are also eligible."
+    ],
+    [
+      "Documents required:",
+      "A copy of the hostel certificate must be uploaded.",
+      "A copy of the income certificate must be uploaded.",
+      "This resolution takes effect immediately."
+    ]
+  ]
+}

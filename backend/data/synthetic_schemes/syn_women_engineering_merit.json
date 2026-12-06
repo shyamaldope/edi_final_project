@@ -1,0 +1,127 @@
+{
+  "scheme_id": "syn_women_engineering_merit",
+  "version": 1,
+  "status": "draft",
+  "synthetic": true,
+  "name": {
+    "en": "Demo Merit Scholarship for Women in Engineering (SYNTHETIC)",
+    "mr": "अभियांत्रिकी विद्यार्थिनींसाठी गुणवत्ता शिष्यवृत्ती (डेमो, कृत्रिम)",
+    "hi": "इंजीनियरिंग छात्राओं के लिए मेरिट छात्रवृत्ति (डेमो, कृत्रिम)"
+  },
+  "department": "Demo Department (SYNTHETIC)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Fixed yearly scholarship."
+    },
+    "amount": 25000,
+    "amount_verified": true
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "r1",
+        "field": "gender",
+        "op": "==",
+        "value": "female",
+        "source": {
+          "doc_id": "gr_syn_women_engineering_merit",
+          "page": 2,
+          "quote": "The applicant must be a female student."
+        }
+      },
+      {
+        "id": "r2",
+        "field": "course_stream",
+        "op": "==",
+        "value": "engineering",
+        "source": {
+          "doc_id": "gr_syn_women_engineering_merit",
+          "page": 2,
+          "quote": "The applicant must be enrolled in an engineering course."
+        }
+      },
+      {
+        "id": "r3",
+        "field": "previous_marks_percentage",
+        "op": ">=",
+        "value": 60,
+        "source": {
+          "doc_id": "gr_syn_women_engineering_merit",
+          "page": 2,
+          "quote": "The applicant must have scored at least 60 percent marks in the previous examination."
+        }
+      },
+      {
+        "id": "r4",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "gr_syn_women_engineering_merit",
+          "page": 2,
+          "quote": "The annual family income must not exceed Rs. 8,00,000."
+        }
+      },
+      {
+        "id": "r5",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "gr_syn_women_engineering_merit",
+          "page": 2,
+          "quote": "The applicant must be domiciled in Maharashtra."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": {
+        "financial_year": "current_or_previous"
+      }
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null
+    }
+  ],
+  "unmapped_conditions": [],
+  "sources": [
+    {
+      "doc_id": "gr_syn_women_engineering_merit",
+      "title": "Synthetic GR for syn_women_engineering_merit"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "official_link": null
+}

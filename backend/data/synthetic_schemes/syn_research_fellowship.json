@@ -1,0 +1,93 @@
+{
+  "scheme_id": "syn_research_fellowship",
+  "version": 1,
+  "status": "draft",
+  "synthetic": true,
+  "name": {
+    "en": "Demo Research Fellowship (SYNTHETIC)",
+    "mr": "संशोधन अधिछात्रवृत्ती (डेमो, कृत्रिम)",
+    "hi": "शोध अध्येतावृत्ति (डेमो, कृत्रिम)"
+  },
+  "department": "Demo Department (SYNTHETIC)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Monthly fellowship for doctoral research."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "r1",
+        "field": "course_level",
+        "op": "==",
+        "value": "phd",
+        "source": {
+          "doc_id": "gr_syn_research_fellowship",
+          "page": 2,
+          "quote": "The applicant must be registered for a Ph.D."
+        }
+      },
+      {
+        "id": "r2",
+        "field": "age",
+        "op": "<=",
+        "value": 35,
+        "source": {
+          "doc_id": "gr_syn_research_fellowship",
+          "page": 2,
+          "quote": "The applicant must not be older than 35 years."
+        }
+      },
+      {
+        "id": "r3",
+        "field": "previous_marks_percentage",
+        "op": ">=",
+        "value": 55,
+        "source": {
+          "doc_id": "gr_syn_research_fellowship",
+          "page": 2,
+          "quote": "The applicant must have at least 55 percent marks at the postgraduate level."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null
+    }
+  ],
+  "unmapped_conditions": [],
+  "sources": [
+    {
+      "doc_id": "gr_syn_research_fellowship",
+      "title": "Synthetic GR for syn_research_fellowship"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "official_link": null
+}

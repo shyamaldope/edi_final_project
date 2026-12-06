@@ -1,0 +1,114 @@
+{
+  "scheme_id": "syn_ews_fee_support",
+  "version": 1,
+  "status": "draft",
+  "synthetic": true,
+  "name": {
+    "en": "Demo Fee Support for EWS and Open Category Students (SYNTHETIC)",
+    "mr": "आर्थिकदृष्ट्या दुर्बल व खुल्या प्रवर्गातील विद्यार्थ्यांसाठी शुल्क सहाय्य (डेमो, कृत्रिम)",
+    "hi": "ईडब्ल्यूएस और सामान्य वर्ग के छात्रों के लिए शुल्क सहायता (डेमो, कृत्रिम)"
+  },
+  "department": "Demo Department (SYNTHETIC)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Half of the tuition fee is reimbursed."
+    },
+    "amount": 20000,
+    "amount_verified": true
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "r1",
+        "field": "category",
+        "op": "in",
+        "value": [
+          "EWS",
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "gr_syn_ews_fee_support",
+          "page": 2,
+          "quote": "The student must belong to the EWS, SEBC or open category."
+        }
+      },
+      {
+        "id": "r2",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "gr_syn_ews_fee_support",
+          "page": 2,
+          "quote": "The annual family income must not exceed Rs. 8,00,000."
+        }
+      },
+      {
+        "id": "r3",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "gr_syn_ews_fee_support",
+          "page": 2,
+          "quote": "Admission must be through the centralised admission process."
+        }
+      },
+      {
+        "id": "r4",
+        "field": "institution_type",
+        "op": "in",
+        "value": [
+          "government",
+          "aided",
+          "unaided"
+        ],
+        "source": {
+          "doc_id": "gr_syn_ews_fee_support",
+          "page": 2,
+          "quote": "The institution must be a government, aided or unaided institution."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": {
+        "financial_year": "current_or_previous"
+      }
+    },
+    {
+      "type": "admission_letter",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null
+    }
+  ],
+  "unmapped_conditions": [],
+  "sources": [
+    {
+      "doc_id": "gr_syn_ews_fee_support",
+      "title": "Synthetic GR for syn_ews_fee_support"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "official_link": null
+}

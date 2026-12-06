@@ -46,6 +46,7 @@ dev = [
     "ruff==0.8.3",
     "mypy==1.13.0",
     "types-redis==4.6.0.20241004",
+    "types-PyYAML>=6.0",
 ]
 
 [build-system]
@@ -90,3 +91,4 @@ follow_imports = "skip"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+filterwarnings = ["ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning"]

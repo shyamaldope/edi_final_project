@@ -1,0 +1,27 @@
+{
+  "doc_id": "gr_syn_first_year_merit",
+  "scheme_id": "syn_first_year_merit",
+  "title": "GOVERNMENT RESOLUTION (SYNTHETIC DEMO): Demo First-Year Merit Award (SYNTHETIC)",
+  "pages": [
+    [
+      "SYNTHETIC DOCUMENT FOR TESTING. NOT AN OFFICIAL GOVERNMENT RESOLUTION.",
+      "Subject: Demo First-Year Merit Award (SYNTHETIC).",
+      "Preamble: This resolution sets out the eligibility conditions for the scheme.",
+      "One-time merit award.",
+      "The benefit is Rs. 5,000 per year."
+    ],
+    [
+      "Eligibility conditions:",
+      "The award is only for students in the first year.",
+      "The student must have scored between 75 and 100 percent marks.",
+      "Students admitted through the management quota are not eligible.",
+      "The student must not be receiving any other scholarship."
+    ],
+    [
+      "Documents required:",
+      "A copy of the marksheet must be uploaded.",
+      "A copy of the admission letter must be uploaded.",
+      "This resolution takes effect immediately."
+    ]
+  ]
+}

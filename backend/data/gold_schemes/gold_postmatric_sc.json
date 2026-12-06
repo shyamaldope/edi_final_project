@@ -1,0 +1,56 @@
+{
+  "scheme_id": "gold_postmatric_sc",
+  "version": 1,
+  "status": "needs_review",
+  "synthetic": false,
+  "name": {
+    "en": "Government of India Post-Matric Scholarship for SC Students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "TODO_VERIFY_FROM_GR",
+  "state": "MH",
+  "beneficiary_type": ["student"],
+  "benefit": {
+    "description": {"en": "TODO_VERIFY_FROM_GR"},
+    "amount": "TODO_VERIFY_FROM_GR",
+    "amount_verified": false
+  },
+  "application_window": {"start": "TODO_VERIFY_FROM_GR", "end": "TODO_VERIFY_FROM_GR"},
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "r1",
+        "field": "category",
+        "op": "in",
+        "value": ["SC"],
+        "source": {"doc_id": "TODO_VERIFY_FROM_GR", "page": null, "quote": "TODO_VERIFY_FROM_GR"}
+      },
+      {
+        "id": "r2",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": "TODO_VERIFY_FROM_GR",
+        "source": {"doc_id": "TODO_VERIFY_FROM_GR", "page": null, "quote": "TODO_VERIFY_FROM_GR"}
+      },
+      {
+        "id": "r3",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "TODO_VERIFY_FROM_GR",
+        "source": {"doc_id": "TODO_VERIFY_FROM_GR", "page": null, "quote": "TODO_VERIFY_FROM_GR"}
+      }
+    ]
+  },
+  "required_documents": [
+    {"type": "caste_certificate", "mandatory": true, "validity": null, "note": "TODO_VERIFY_FROM_GR"},
+    {"type": "income_certificate", "mandatory": true, "validity": null, "note": "TODO_VERIFY_FROM_GR"}
+  ],
+  "unmapped_conditions": [],
+  "sources": [{"doc_id": "TODO_VERIFY_FROM_GR", "url": "TODO_VERIFY_FROM_GR", "title": "TODO_VERIFY_FROM_GR"}],
+  "extraction": {"method": "manual"},
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "TODO_VERIFY_FROM_GR"
+}

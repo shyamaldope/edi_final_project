@@ -1,0 +1,104 @@
+{
+  "scheme_id": "syn_first_year_merit",
+  "version": 1,
+  "status": "draft",
+  "synthetic": true,
+  "name": {
+    "en": "Demo First-Year Merit Award (SYNTHETIC)",
+    "mr": "प्रथम वर्ष गुणवत्ता पुरस्कार (डेमो, कृत्रिम)",
+    "hi": "प्रथम वर्ष मेरिट पुरस्कार (डेमो, कृत्रिम)"
+  },
+  "department": "Demo Department (SYNTHETIC)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "One-time merit award."
+    },
+    "amount": 5000,
+    "amount_verified": true
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "r1",
+        "field": "course_year",
+        "op": "==",
+        "value": 1,
+        "source": {
+          "doc_id": "gr_syn_first_year_merit",
+          "page": 2,
+          "quote": "The award is only for students in the first year."
+        }
+      },
+      {
+        "id": "r2",
+        "field": "previous_marks_percentage",
+        "op": "between",
+        "value": [
+          75,
+          100
+        ],
+        "source": {
+          "doc_id": "gr_syn_first_year_merit",
+          "page": 2,
+          "quote": "The student must have scored between 75 and 100 percent marks."
+        }
+      },
+      {
+        "id": "g_not",
+        "not": {
+          "id": "r3",
+          "field": "admission_type",
+          "op": "==",
+          "value": "management",
+          "source": {
+            "doc_id": "gr_syn_first_year_merit",
+            "page": 2,
+            "quote": "Students admitted through the management quota are not eligible."
+          }
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "admission_letter",
+      "mandatory": true,
+      "validity": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "The student must not be receiving any other scholarship.",
+      "reason": "no matching profile field",
+      "source": {
+        "doc_id": "gr_syn_first_year_merit",
+        "page": 2,
+        "quote": "The student must not be receiving any other scholarship."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "gr_syn_first_year_merit",
+      "title": "Synthetic GR for syn_first_year_merit"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "official_link": null
+}

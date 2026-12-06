@@ -1,0 +1,110 @@
+{
+  "scheme_id": "syn_hostel_allowance",
+  "version": 1,
+  "status": "draft",
+  "synthetic": true,
+  "name": {
+    "en": "Demo Hostel Allowance (SYNTHETIC)",
+    "mr": "वसतिगृह भत्ता (डेमो, कृत्रिम)",
+    "hi": "छात्रावास भत्ता (डेमो, कृत्रिम)"
+  },
+  "department": "Demo Department (SYNTHETIC)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Monthly hostel allowance paid yearly."
+    },
+    "amount": 10000,
+    "amount_verified": true
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "r1",
+        "field": "is_hosteller",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "gr_syn_hostel_allowance",
+          "page": 2,
+          "quote": "The student must be staying in a hostel."
+        }
+      },
+      {
+        "id": "r2",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 600000,
+        "source": {
+          "doc_id": "gr_syn_hostel_allowance",
+          "page": 2,
+          "quote": "The annual family income must not exceed Rs. 6,00,000."
+        }
+      },
+      {
+        "id": "g_any",
+        "any": [
+          {
+            "id": "r3",
+            "field": "category",
+            "op": "in",
+            "value": [
+              "SC",
+              "ST",
+              "VJNT"
+            ],
+            "source": {
+              "doc_id": "gr_syn_hostel_allowance",
+              "page": 2,
+              "quote": "Students of the SC, ST or VJNT categories are eligible."
+            }
+          },
+          {
+            "id": "r4",
+            "field": "gender",
+            "op": "==",
+            "value": "female",
+            "source": {
+              "doc_id": "gr_syn_hostel_allowance",
+              "page": 2,
+              "quote": "Female students of any category are also eligible."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "hostel_certificate",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": {
+        "financial_year": "current_or_previous"
+      }
+    }
+  ],
+  "unmapped_conditions": [],
+  "sources": [
+    {
+      "doc_id": "gr_syn_hostel_allowance",
+      "title": "Synthetic GR for syn_hostel_allowance"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "official_link": null
+}

@@ -1,0 +1,25 @@
+{
+  "doc_id": "gr_syn_disability_support",
+  "scheme_id": "syn_disability_support",
+  "title": "GOVERNMENT RESOLUTION (SYNTHETIC DEMO): Demo Scholarship for Students with Disabilities (SYNTHETIC)",
+  "pages": [
+    [
+      "SYNTHETIC DOCUMENT FOR TESTING. NOT AN OFFICIAL GOVERNMENT RESOLUTION.",
+      "Subject: Demo Scholarship for Students with Disabilities (SYNTHETIC).",
+      "Preamble: This resolution sets out the eligibility conditions for the scheme.",
+      "Yearly scholarship and reader allowance.",
+      "The benefit is Rs. 12,000 per year."
+    ],
+    [
+      "Eligibility conditions:",
+      "The student must have a disability of at least 40 percent.",
+      "The student must be enrolled in a recognised course."
+    ],
+    [
+      "Documents required:",
+      "A copy of the disability certificate must be uploaded.",
+      "A copy of the aadhaar must be uploaded.",
+      "This resolution takes effect immediately."
+    ]
+  ]
+}

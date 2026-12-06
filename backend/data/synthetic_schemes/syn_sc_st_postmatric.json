@@ -1,0 +1,125 @@
+{
+  "scheme_id": "syn_sc_st_postmatric",
+  "version": 1,
+  "status": "draft",
+  "synthetic": true,
+  "name": {
+    "en": "Demo Post-Matric Support for SC/ST Students (SYNTHETIC)",
+    "mr": "अनुसूचित जाती/जमाती विद्यार्थ्यांसाठी मॅट्रिकोत्तर सहाय्य (डेमो, कृत्रिम)",
+    "hi": "अनुसूचित जाति/जनजाति छात्रों के लिए मैट्रिकोत्तर सहायता (डेमो, कृत्रिम)"
+  },
+  "department": "Demo Department (SYNTHETIC)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition fees and a maintenance allowance."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "r1",
+        "field": "category",
+        "op": "in",
+        "value": [
+          "SC",
+          "ST"
+        ],
+        "source": {
+          "doc_id": "gr_syn_sc_st_postmatric",
+          "page": 2,
+          "quote": "The scheme is open to students belonging to the Scheduled Castes or Scheduled Tribes."
+        }
+      },
+      {
+        "id": "r2",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "gr_syn_sc_st_postmatric",
+          "page": 2,
+          "quote": "The annual income of the parents or guardians must not exceed Rs. 2,50,000."
+        }
+      },
+      {
+        "id": "r3",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "hsc",
+          "diploma",
+          "ug",
+          "pg",
+          "phd"
+        ],
+        "source": {
+          "doc_id": "gr_syn_sc_st_postmatric",
+          "page": 2,
+          "quote": "The student must be studying in a post-matriculation course."
+        }
+      },
+      {
+        "id": "r4",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "gr_syn_sc_st_postmatric",
+          "page": 2,
+          "quote": "The student must be domiciled in Maharashtra."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": {
+        "financial_year": "current_or_previous"
+      }
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null
+    }
+  ],
+  "unmapped_conditions": [],
+  "sources": [
+    {
+      "doc_id": "gr_syn_sc_st_postmatric",
+      "title": "Synthetic GR for syn_sc_st_postmatric"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "official_link": null
+}

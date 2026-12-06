@@ -1,0 +1,94 @@
+# Field registry (SPEC §4): the ONLY profile fields a scheme rule may use.
+#
+# type:        integer | number | boolean | enum | string | date
+# unit:        for numbers (INR, percent, years)
+# min/max:     sanity range, used by validation layer 3
+# values:      allowed values for enums
+# provided_by: document types that can supply this field (trust comes from the source)
+# derived_from: computed from another field (e.g. age from date_of_birth)
+#
+# The enum values below are generic profile vocabularies, not official scheme values.
+version: 1
+fields:
+  category:
+    type: enum
+    values: [SC, ST, OBC, VJNT, SBC, SEBC, EWS, OPEN]
+    provided_by: [caste_certificate]
+    description: Social category as printed on the caste certificate
+  annual_family_income:
+    type: integer
+    unit: INR
+    min: 0
+    max: 100000000
+    provided_by: [income_certificate]
+    description: Annual family income from all sources
+  gender:
+    type: enum
+    values: [female, male, transgender]
+    provided_by: [aadhaar, school_leaving_certificate]
+  date_of_birth:
+    type: date
+    provided_by: [aadhaar, school_leaving_certificate, birth_certificate]
+  age:
+    type: integer
+    unit: years
+    min: 0
+    max: 100
+    derived_from: date_of_birth
+    description: Age in completed years on the evaluation date
+  domicile_state:
+    type: enum
+    values: [MH, OTHER]
+    provided_by: [domicile_certificate]
+    description: MH if the domicile certificate is issued by Maharashtra
+  district:
+    type: string
+    provided_by: [domicile_certificate, aadhaar, income_certificate]
+  course_level:
+    type: enum
+    values: [ssc, hsc, diploma, ug, pg, phd]
+    provided_by: [admission_letter, bonafide_certificate]
+  course_stream:
+    type: enum
+    values: [engineering, medical, pharmacy, arts, commerce, science, law, other]
+    provided_by: [admission_letter, bonafide_certificate]
+  course_year:
+    type: integer
+    unit: years
+    min: 1
+    max: 6
+    provided_by: [admission_letter, bonafide_certificate]
+  institution_type:
+    type: enum
+    values: [government, aided, unaided, private]
+    provided_by: [bonafide_certificate]
+  admission_type:
+    type: enum
+    values: [cap, institute_level, management]
+    provided_by: [admission_letter]
+    description: cap = centralised admission process
+  previous_marks_percentage:
+    type: number
+    unit: percent
+    min: 0
+    max: 100
+    provided_by: [marksheet]
+  disability_percentage:
+    type: number
+    unit: percent
+    min: 0
+    max: 100
+    provided_by: [disability_certificate]
+  has_caste_validity:
+    type: boolean
+    provided_by: [caste_validity_certificate]
+    description: True when a caste validity certificate was provided and parsed
+  is_hosteller:
+    type: boolean
+    provided_by: [hostel_certificate]
+  gap_years:
+    type: integer
+    unit: years
+    min: 0
+    max: 20
+    provided_by: [gap_certificate]

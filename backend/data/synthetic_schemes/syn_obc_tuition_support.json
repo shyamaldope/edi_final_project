@@ -1,0 +1,119 @@
+{
+  "scheme_id": "syn_obc_tuition_support",
+  "version": 1,
+  "status": "draft",
+  "synthetic": true,
+  "name": {
+    "en": "Demo Tuition Fee Support for OBC/VJNT/SBC Students (SYNTHETIC)",
+    "mr": "इतर मागास/विजाभज/विमाप्र विद्यार्थ्यांसाठी शिक्षण शुल्क सहाय्य (डेमो, कृत्रिम)",
+    "hi": "ओबीसी/वीजेएनटी/एसबीसी छात्रों के लिए शिक्षण शुल्क सहायता (डेमो, कृत्रिम)"
+  },
+  "department": "Demo Department (SYNTHETIC)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Reimbursement of tuition fees."
+    },
+    "amount": 15000,
+    "amount_verified": true
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "r1",
+        "field": "category",
+        "op": "in",
+        "value": [
+          "OBC",
+          "VJNT",
+          "SBC"
+        ],
+        "source": {
+          "doc_id": "gr_syn_obc_tuition_support",
+          "page": 2,
+          "quote": "The student must belong to the OBC, VJNT or SBC category."
+        }
+      },
+      {
+        "id": "r2",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "gr_syn_obc_tuition_support",
+          "page": 2,
+          "quote": "The annual family income must be Rs. 8,00,000 or less."
+        }
+      },
+      {
+        "id": "r3",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "gr_syn_obc_tuition_support",
+          "page": 2,
+          "quote": "Admission must have been taken through the centralised admission process."
+        }
+      },
+      {
+        "id": "r4",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "diploma",
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "gr_syn_obc_tuition_support",
+          "page": 2,
+          "quote": "The student must be enrolled in a diploma, undergraduate or postgraduate course."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": true,
+      "validity": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": {
+        "financial_year": "current_or_previous"
+      }
+    },
+    {
+      "type": "admission_letter",
+      "mandatory": true,
+      "validity": null
+    }
+  ],
+  "unmapped_conditions": [],
+  "sources": [
+    {
+      "doc_id": "gr_syn_obc_tuition_support",
+      "title": "Synthetic GR for syn_obc_tuition_support"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "official_link": null
+}
