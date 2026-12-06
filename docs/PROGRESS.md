@@ -425,3 +425,110 @@ limit question (GR passages), the GR page dialog with highlighted quote.
 - Answers list every scheme when the question names none (long but complete).
 - No chat history across requests (each question stands alone, by design for privacy).
 - Voice mode (F12, P2) not built.
+
+## Phase 8: Institutions, notifications, DigiLocker (mock), automation jobs
+
+**Built**
+- Data (migration `0008`): `institutions`, `institution_members`, `institution_invites`,
+  `readiness_snapshots`, `notifications` (sent log, unique de-duplication key),
+  `notification_prefs`, `operator_sessions` (`app/models/institution.py`).
+- **Readiness snapshot** (`app/institutions/readiness.py`): one row per student with
+  ready / issues / not started, number of eligible schemes and the blocking document
+  problems (`code:document`). Written every time the student opens results, and by
+  "Re-check all". The dashboard reads snapshots, so it never runs the rule engine for
+  200 students on page load.
+- **College dashboard** (F14, `app/institutions/dashboard.py`, `app/api/institute.py`,
+  page `/institute`): counts, most common problems, filters (course / year / category /
+  status), student table, CSV export, invite links from a CSV, bulk reminder email,
+  re-check all, grouped analytics.
+  - Privacy: a student is shown only with the `share_institute` consent; otherwise the row
+    says **"Not shared"** with no status or problems. Only the readiness summary is shared,
+    never documents. Joining via an invite link does not share anything by itself.
+  - Analytics (F17): groups under 10 students are merged into "Other (small groups)" and
+    their problem count is hidden. Admin page `/admin` shows the same platform-wide,
+    plus scheme-version and ingestion-job counts.
+- **Notifications** (F16, `app/notifications/`): `Notifier` interface with `ConsoleNotifier`
+  (dev/demo, logs recipient + subject only) and `SmtpNotifier` (`NOTIFIER=smtp`). Email
+  text in en/mr/hi (student's language) with the disclaimer, Aadhaar masked. Opt-in per
+  kind (`reminders`, `deadlines`, `scheme_updates`, `institute`) on top of the
+  notifications consent; "email me my report" on request. Every send is logged and
+  de-duplicated (institute reminder once a day per student, FY reminder once per year...).
+  Daily job `run_student_jobs`: old/expired certificate reminders, deadline reminders
+  (14 days ahead, only for verified window dates), scheme updates published in the last 7 days.
+- **Operator mode** (F14, `app/operator/service.py`, `app/api/operator.py`, page `/operator`):
+  the operator reads a consent text to the citizen and ticks a box; a temporary account is
+  created for the session (60 min, `OPERATOR_SESSION_MINUTES`); upload, results, printable
+  checklist PDF; **"End session" deletes the files, the account and all its rows**. Expired
+  sessions are purged by a job. Other operators cannot open a session (404).
+- **DigiLocker** (F18, `app/digilocker/`):
+  - `mock_server.py`: a MOCK DigiLocker mounted at `/api/mock-digilocker` when
+    `DIGILOCKER_MODE=mock`, with the Requester API steps (authorize + consent page,
+    token with PKCE S256, issued files list, document XML), two synthetic personas,
+    labelled MOCK on every page and XML.
+  - `client.py`: one OAuth 2.0 + PKCE client for both mock and real; real mode is
+    **disabled unless partner credentials are configured** (`DIGILOCKER_BASE_URL`,
+    `DIGILOCKER_CLIENT_ID`, `DIGILOCKER_CLIENT_SECRET`).
+  - `importer.py`: parses issued XML (no OCR), refuses DOCTYPE/ENTITY (XXE), keeps only
+    the fields our registry expects, `trust=high`, `method=digilocker`.
+  - API: `/api/digilocker/status|start|callback`; `state` is encrypted with the storage key
+    and expires after 10 minutes; the authorization code works once.
+  - **Production needs DigiLocker partner onboarding via API Setu** (registered entity,
+    server in India). This project only demonstrates the flow on a mock that follows the
+    published layout; the endpoint paths must be checked against the current official spec.
+- **GR change detection** (F15, `app/ingestion/change_detect.py`): re-fetches every GR that
+  was added from a URL (allow-listed hosts, robots.txt respected), compares the SHA-256;
+  a changed file creates a new source + ingestion job, and the review task shows the diff
+  of old vs new rules. `POST /api/admin/sources/check-changes`.
+- **Jobs** (`app/jobs/tasks.py` + Celery beat schedule): daily notifications, purge expired
+  operator sessions, check GR changes. In local mode `POST /api/admin/jobs/run` (button on
+  `/admin`) runs them now.
+- Student UI: "Import from DigiLocker" card (mock note, import result), email preferences
+  card, `/join/:token` invite page. All new text in en/mr/hi.
+- Seed: `make seed` / `local.ps1 seed` now also creates "Demo College of Engineering
+  (SYNTHETIC)" with 200 synthetic students (`student001..200@demo-college.test`), each with
+  real document + field rows (no files) and a random but fixed mix of problems.
+- Fix: `scripts/local.ps1` failed on Windows PowerShell 5.1 when a tool (alembic) wrote
+  INFO lines to stderr; now only the exit code decides.
+
+**How to demo**
+1. `.\scripts\local.ps1 seed`, then `api` and `web`.
+2. `institute@demo.test`: dashboard with 201 students (35 ready / 132 issues / 19 not
+   started / 15 not shared), top problem "Old financial year – Income certificate" (27%),
+   filter SC + "Has issues", "Email students with issues" (console log shows the sends).
+3. `student@demo.test`: "Import from DigiLocker" → MOCK consent page → Allow → 4
+   certificates imported with trust high; Change consent → Reminders → email choices →
+   "Email me my report".
+4. `operator@demo.test`: tick consent → Start session → add a photo → results + to-do list
+   → Print checklist → End session (account deleted).
+5. `admin@demo.test`: platform problems by document, "Run daily jobs now".
+
+**Test results (verified 2026-12-06)**: backend **319 passed** (16 new in
+`tests/test_institutions.py`), ruff + mypy clean; frontend **46 passed** (5 new in
+`src/test/institute.test.tsx`), tsc + eslint clean.
+Checked in the browser against the real API (local mode): DigiLocker mock flow end to end
+(4 documents, high trust), email preferences + report email, dashboard (201 students,
+loaded in 20 ms; SC + issues filter 24 rows in 8 ms), bulk reminder (85 sent, 47 skipped:
+no consent / not opted in), CSV endpoint refuses requests without a token, operator session
+in Marathi (upload → OCR → results → to-do list → end; database checked: account and
+documents gone), admin page. Bugs found and fixed during the check: dashboard blanked
+while a filter loaded; DigiLocker documents said "image deleted after 24 hours"; operator
+to-do list showed `{document}` placeholders; email hint named the wrong consent.
+
+**Acceptance criteria**
+- Dashboard with 200 synthetic students < 2 s: ✔ (test `test_dashboard_200_students_under_2_seconds`;
+  ~10 ms in the API, 20 ms in the browser).
+- Change diff shown: ✔ (test `test_changed_gr_is_detected_and_diffed`: 6,00,000 → 7,00,000
+  appears as a changed `annual_family_income` rule in the review task diff, which the
+  Phase 3 review page displays). Not clicked through in the browser, because the local
+  seed has no GR added from a URL.
+
+**Known gaps**
+- SMTP sending is implemented but not tested against a real mail server; the optional
+  Gmail API notifier (F16) is not built. SMS/WhatsApp (P2) not built.
+- Real DigiLocker mode is untested (needs partner credentials); mock only.
+- The mock DigiLocker keeps codes/tokens in memory (one process).
+- CSV invite links are shown on screen for the admin to send; the app does not email them.
+- Deadline reminders only fire for schemes whose application window dates are verified
+  (none of the synthetic schemes have them, so the daily job sends none in the demo).
+- The institute "issues" status counts only real blockers (wrong FY, expired, missing caste
+  validity, name mismatch, missing documents for an otherwise eligible scheme).

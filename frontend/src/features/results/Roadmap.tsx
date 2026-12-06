@@ -11,14 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 
 import { type RoadmapItem, useMarkStep } from "./api";
+import { fill } from "./roadmapText";
 
 const NOT_VERIFIED = "TODO_VERIFY_FROM_GR";
 
-function fill(text: string, item: RoadmapItem, t: ReturnType<typeof useTranslation>["t"]): string {
-  return text
-    .replaceAll("{document}", item.document_type ? t(`docTypes.${item.document_type}`) : "")
-    .replaceAll("{field}", item.field ? t(`fields.${item.field}`, item.field) : "");
-}
 
 function Step({ item, number }: { item: RoadmapItem; number: number }) {
   const { t, i18n } = useTranslation();

@@ -15,6 +15,8 @@ import { ConsentCard } from "@/features/documents/ConsentCard";
 import { ConsistencyPanel } from "@/features/documents/ConsistencyPanel";
 import { DocumentCard } from "@/features/documents/DocumentCard";
 import { UploadCard } from "@/features/documents/UploadCard";
+import { DigiLockerCard } from "@/features/notifications/DigiLockerCard";
+import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 
 export function StudentDocumentsPage() {
   const { t } = useTranslation();
@@ -61,6 +63,7 @@ export function StudentDocumentsPage() {
       </Card>
 
       <UploadCard />
+      <DigiLockerCard />
 
       {documents.isLoading && <p aria-busy="true">{t("common.loading")}</p>}
       <FormError error={documents.error} />
@@ -74,6 +77,8 @@ export function StudentDocumentsPage() {
       ))}
 
       {docs.length > 0 && <ConsistencyPanel />}
+
+      <NotificationsCard />
 
       <Card className="space-y-2">
         <h2 className="text-lg font-semibold">{t("documents.privacyTitle")}</h2>

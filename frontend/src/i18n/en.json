@@ -199,6 +199,7 @@
     "invalidValue": "This value could not be understood. Please check the format.",
     "noFields": "No values could be read. Check the document type, or retake the photo.",
     "imageDeleted": "The image was deleted after 24 hours (privacy). The values read from it are kept.",
+    "fromDigilocker": "Issued digitally (DigiLocker): there is no photo, the values come straight from the certificate.",
     "imageAlt": "Your uploaded document",
     "errors": {
       "consent_required": "Please give consent first.",
@@ -499,5 +500,139 @@
       "no_answer": "No answer could be built.",
       "other": "Safety check applied."
     }
+  },
+  "digilocker": {
+    "title": "Import from DigiLocker",
+    "intro": "Get income, caste, caste validity and domicile certificates issued digitally. They are trusted more than photos.",
+    "mockNote": "This project uses a MOCK DigiLocker with synthetic documents. It is not the real DigiLocker.",
+    "button": "Import from DigiLocker",
+    "imported": "Imported {{count}} documents from DigiLocker",
+    "denied": "You did not allow access. Nothing was imported.",
+    "error": "The import did not work. Please try again."
+  },
+  "notifications": {
+    "title": "Email updates",
+    "needConsent": "To get emails, first allow \"Reminders\" in your consent settings.",
+    "kinds": {
+      "report": "My report",
+      "reminders": "Reminders about old or expired documents",
+      "deadlines": "Application deadlines",
+      "scheme_updates": "Changes to schemes",
+      "institute": "Messages from my college"
+    },
+    "save": "Save email choices",
+    "saved": "Saved.",
+    "emailReport": "Email me my report",
+    "result": {
+      "sent": "Report sent to your email.",
+      "failed": "The email could not be sent.",
+      "no_consent": "Allow notifications first.",
+      "not_opted_in": "Choose this email type first.",
+      "duplicate": "Already sent."
+    },
+    "history": "Emails sent ({{count}})"
+  },
+  "institute": {
+    "title": "College readiness dashboard",
+    "summary": "{{total}} students · loaded in {{ms}} ms",
+    "countsLabel": "Students by readiness",
+    "status": {
+      "ready": "Ready",
+      "issues": "Has issues",
+      "not_started": "Not started",
+      "not_shared": "Not shared"
+    },
+    "privacyNote": "\"Not shared\" students did not allow sharing with the college. Their details stay hidden.",
+    "topIssues": "Most common problems",
+    "noIssues": "No problems found.",
+    "studentsPercent": "{{count}} students ({{percent}}%)",
+    "students": "Students",
+    "filters": {
+      "course_stream": "Course",
+      "course_year": "Year",
+      "category": "Category",
+      "status": "Status",
+      "all": "All"
+    },
+    "exportCsv": "Download CSV",
+    "refresh": "Re-check all",
+    "refreshed": "Re-checked {{count}} students.",
+    "remind": "Email students with issues",
+    "remindConfirm": "Send a reminder email to students with issues who opted in?",
+    "reminded": "Sent {{sent}}, skipped {{skipped}} (no consent or already sent today).",
+    "cols": {
+      "name": "Name",
+      "course": "Course",
+      "category": "Category",
+      "status": "Status",
+      "eligible": "Eligible schemes",
+      "issues": "Problems",
+      "students": "Students"
+    },
+    "year": "Year {{year}}",
+    "showMore": "Show more ({{shown}} of {{total}})",
+    "analytics": "Problems by group",
+    "minGroup": "Groups smaller than {{n}} students are combined so nobody can be identified.",
+    "by_district": "By district",
+    "by_category": "By category",
+    "group": "Group",
+    "withIssue": "With a problem",
+    "smallGroups": "Other (small groups)",
+    "hidden": "hidden",
+    "invitesTitle": "Invite students",
+    "invitesHelp": "Upload a CSV with columns: email, course_stream, course_year, category, district. Each student gets a personal link.",
+    "invitesFile": "Student list (CSV)",
+    "invitesDone": "{{count}} invite links created. Send each link to its student.",
+    "issues": {
+      "wrong_financial_year": "Old financial year",
+      "expired": "Expired",
+      "caste_validity_missing": "Caste validity missing",
+      "name_mismatch": "Name does not match",
+      "missing_document": "Missing",
+      "missing_value": "Value not read",
+      "invalid_value": "Invalid value",
+      "dob_mismatch": "Date of birth does not match"
+    }
+  },
+  "operator": {
+    "title": "Operator mode",
+    "intro": "Check a walk-in citizen's documents. Everything is deleted when you end the session.",
+    "readAloud": "Read this to the citizen:",
+    "consentText": "We will read your documents only to pre-check scheme eligibility. Nothing is kept after this visit. This is not a final decision; the government office decides.",
+    "consentBox": "The citizen heard this and agreed.",
+    "start": "Start session",
+    "sessionTitle": "Session {{id}}",
+    "expires": "Ends automatically at {{time}}",
+    "upload": "Add a document (photo or PDF)",
+    "results": "Pre-check results",
+    "todo": "What to fix",
+    "checklist": "Print checklist (PDF)",
+    "endHelp": "End the session when the citizen leaves. Their documents and data will be deleted.",
+    "end": "End session and delete data",
+    "endConfirm": "End the session and delete all of this citizen's data?"
+  },
+  "join": {
+    "title": "Join your college",
+    "invalid": "This invite link is not valid or was already used.",
+    "joined": "You joined {{name}}.",
+    "sharing": "Your college can see your readiness summary.",
+    "notSharing": "Your college cannot see anything yet. To share your readiness summary, allow \"Share readiness with my college\" in your consent settings.",
+    "toDocuments": "Go to my documents"
+  },
+  "admin": {
+    "title": "Platform overview",
+    "schemes": "Scheme versions",
+    "ingestion_jobs": "GR ingestion jobs",
+    "issuesTitle": "Common problems across {{count}} students",
+    "maintenance": "Maintenance",
+    "checkChanges": "Check GR sources for changes",
+    "runJobs": "Run daily jobs now",
+    "noUrlSources": "No GRs were added from a URL, so there is nothing to check.",
+    "change": {
+      "unchanged": "unchanged",
+      "changed": "changed – new review task created",
+      "error": "could not fetch"
+    },
+    "jobsDone": "Daily jobs done: {{emails}} emails, {{purged}} operator sessions ended."
   }
 }

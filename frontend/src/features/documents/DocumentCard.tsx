@@ -59,6 +59,7 @@ function DocumentImage({
     };
   }, [doc.id, doc.image_available]);
 
+  if (doc.source === "digilocker") return <p className="text-muted-foreground">{t("documents.fromDigilocker")}</p>;
   if (!doc.image_available) return <p className="text-muted-foreground">{t("documents.imageDeleted")}</p>;
   if (failed) return <p role="alert">{t("errors.generic")}</p>;
   if (!url) return <p aria-busy="true">{t("common.loading")}</p>;

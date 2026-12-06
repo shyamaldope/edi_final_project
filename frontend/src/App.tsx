@@ -6,7 +6,10 @@ import { Layout } from "@/components/Layout";
 import { useSession } from "@/features/auth/hooks";
 import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { type Area, homePath } from "@/features/auth/roles";
-import { HomePage } from "@/pages/HomePage";
+import { AdminPage } from "@/pages/AdminPage";
+import { InstitutePage } from "@/pages/InstitutePage";
+import { JoinPage } from "@/pages/JoinPage";
+import { OperatorPage } from "@/pages/OperatorPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RegisterPage } from "@/pages/RegisterPage";
@@ -50,8 +53,12 @@ export function App() {
                   <ReviewQueuePage />
                 ) : area === "student" ? (
                   <StudentDocumentsPage />
+                ) : area === "institute" ? (
+                  <InstitutePage />
+                ) : area === "operator" ? (
+                  <OperatorPage />
                 ) : (
-                  <HomePage area={area} />
+                  <AdminPage />
                 )}
               </ProtectedRoute>
             }
@@ -70,6 +77,14 @@ export function App() {
           element={
             <ProtectedRoute roles={AREA_ROLES.student}>
               <StudentAssistantPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="join/:token"
+          element={
+            <ProtectedRoute roles={AREA_ROLES.student}>
+              <JoinPage />
             </ProtectedRoute>
           }
         />
