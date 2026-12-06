@@ -219,7 +219,15 @@ def inject(
         }
     elif error == "dob_mismatch":
         day, month, year = dob.split("/")
-        new = f"{day}/{month}/{int(year) + 1}" if k % 2 else f"{month}/{day}/{year}"
+        # A different but VALID date: another year, or day and month swapped (a
+        # common clerical error). The swap is only valid when the day is <= 12;
+        # otherwise the day is off by one.
+        if k % 2:
+            new = f"{day}/{month}/{int(year) + 1}"
+        elif int(day) <= 12:
+            new = f"{month}/{day}/{year}"
+        else:
+            new = f"{int(day) - 1:02d}/{month}/{year}"
         if new == dob:
             new = f"{day}/{month}/{int(year) - 1}"
         remake(

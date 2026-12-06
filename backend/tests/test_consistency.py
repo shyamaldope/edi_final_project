@@ -163,13 +163,14 @@ def _key_file(tmp_path: Path, key: rsa.RSAPrivateKey, name: str = "pub.pem") -> 
 
 
 def _qr_image(text: str) -> np.ndarray:
-    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=4)
+    """A clean QR on a white page. Whole pixels per module (box_size), so the
+    detector always sees an even grid whatever the payload size."""
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=4, box_size=6)
     qr.add_data(text)
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
-    img = img.resize((400, 400), Image.Resampling.NEAREST)
-    page = Image.new("RGB", (700, 700), (255, 255, 255))
-    page.paste(img, (150, 150))
+    page = Image.new("RGB", (img.width + 200, img.height + 200), (255, 255, 255))
+    page.paste(img, (100, 100))
     return cv2.cvtColor(np.array(page), cv2.COLOR_RGB2BGR)
 
 

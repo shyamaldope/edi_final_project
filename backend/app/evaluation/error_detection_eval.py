@@ -70,9 +70,11 @@ class OcrCache:
     def __init__(self) -> None:
         self.data: dict[str, Any] = json.loads(CACHE.read_text("utf-8")) if CACHE.exists() else {}
         self.changed = False
+        self.used: set[str] = set()
 
     def page(self, raw: bytes, image: Any) -> OcrPage:
         key = hashlib.sha256(raw).hexdigest()
+        self.used.add(key)
         if key not in self.data:
             cleaned, _ = preprocess(image)
             self.data[key] = ocr_image(cleaned).model_dump()
@@ -80,7 +82,10 @@ class OcrCache:
         return OcrPage.model_validate(self.data[key])
 
     def save(self) -> None:
-        if self.changed:
+        stale = set(self.data) - self.used  # images that were regenerated
+        for key in stale:
+            del self.data[key]
+        if self.changed or stale:
             CACHE.write_text(json.dumps(self.data, sort_keys=True), "utf-8")
 
 
