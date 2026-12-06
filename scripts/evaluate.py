@@ -23,6 +23,7 @@ from app.evaluation import EvalResult  # noqa: E402
 # name -> module in app.evaluation. Each phase adds its own.
 EVALUATIONS: dict[str, str] = {
     "engine": "app.evaluation.engine_eval",
+    "extraction": "app.evaluation.extraction_eval",
 }
 
 DOC = ROOT / "docs" / "EVALUATION.md"

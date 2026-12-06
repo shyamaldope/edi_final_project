@@ -5,6 +5,7 @@ Use this when Docker Desktop is not available. Docker (`make up`) stays the main
   .\scripts\local.ps1 setup     # create backend\.venv, install Python + npm packages
   .\scripts\local.ps1 migrate   # create/upgrade the SQLite database (backend\data\local.db)
   .\scripts\local.ps1 seed      # demo users + synthetic schemes + demo data
+  .\scripts\local.ps1 ingest    # ingest the synthetic GR PDFs -> needs_review drafts
   .\scripts\local.ps1 api       # FastAPI on http://localhost:8000  (keep running)
   .\scripts\local.ps1 web       # Vite on http://localhost:5173    (second terminal)
   .\scripts\local.ps1 test      # all backend + frontend tests
@@ -45,6 +46,12 @@ switch ($Command) {
         Push-Location $Backend
         Invoke-Checked { & $Py -m alembic upgrade head }
         Invoke-Checked { & $Py (Join-Path $Root "scripts\seed_demo.py") }
+        Pop-Location
+    }
+    "ingest" {
+        Push-Location $Backend
+        Invoke-Checked { & $Py -m alembic upgrade head }
+        Invoke-Checked { & $Py (Join-Path $Root "scripts\ingest_grs.py") --synthetic-demo }
         Pop-Location
     }
     "api" { Push-Location $Backend; & $Py -m uvicorn app.main:app --port 8000 --reload; Pop-Location }

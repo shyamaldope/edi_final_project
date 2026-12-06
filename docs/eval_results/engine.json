@@ -1,0 +1,13 @@
+{
+  "pairs": 800,
+  "accuracy": 1.0,
+  "false_positives": 0,
+  "confusion": {
+    "ELIGIBLE->ELIGIBLE": 133,
+    "NOT_ELIGIBLE->NOT_ELIGIBLE": 549,
+    "CANNOT_DECIDE->CANNOT_DECIDE": 86,
+    "ELIGIBLE_BUT_DOCUMENT_ISSUES->ELIGIBLE_BUT_DOCUMENT_ISSUES": 32
+  },
+  "mismatches": [],
+  "seconds": 0.43
+}

@@ -8,3 +8,14 @@ def test_engine_matches_oracle_on_profiles_jsonl() -> None:
     assert result.data["pairs"] == 800
     assert result.data["accuracy"] == 1.0, result.data["mismatches"][:5]
     assert result.data["false_positives"] == 0
+
+
+def test_extraction_pipeline_quality_on_synthetic_grs() -> None:
+    from app.evaluation import extraction_eval
+
+    result = extraction_eval.run()
+    digital = result.data["variants"]["digital"]
+    assert digital["grs"] == 8
+    assert digital["f1"] >= 0.9
+    assert digital["hallucinated_quotes"] == 0
+    assert digital["doc_f1"] == 1.0

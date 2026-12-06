@@ -1,0 +1,585 @@
+{
+  "extractor": "pattern baseline (`heuristic_responder`, mock mode; not an LLM)",
+  "variants": {
+    "digital": {
+      "grs": 8,
+      "tp": 27,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.9310344827586207,
+      "f1": 0.9642857142857143,
+      "doc_precision": 1.0,
+      "doc_recall": 1.0,
+      "doc_f1": 1.0,
+      "benefit_accuracy": 1.0,
+      "grounded_rate": 1.0,
+      "hallucinated_quotes": 0,
+      "unmapped_found": 1,
+      "unmapped_total": 1
+    },
+    "scanned (OCR)": {
+      "grs": 2,
+      "tp": 6,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "f1": 0.923076923076923,
+      "doc_precision": 1.0,
+      "doc_recall": 1.0,
+      "doc_f1": 1.0,
+      "benefit_accuracy": 1.0,
+      "grounded_rate": 1.0,
+      "hallucinated_quotes": 0,
+      "unmapped_found": 1,
+      "unmapped_total": 1
+    }
+  },
+  "per_field": {
+    "course_level": [
+      2,
+      0,
+      2
+    ],
+    "disability_percentage": [
+      1,
+      0,
+      0
+    ],
+    "category": [
+      4,
+      0,
+      0
+    ],
+    "admission_type": [
+      3,
+      0,
+      0
+    ],
+    "annual_family_income": [
+      5,
+      0,
+      0
+    ],
+    "institution_type": [
+      1,
+      0,
+      0
+    ],
+    "course_year": [
+      1,
+      0,
+      0
+    ],
+    "previous_marks_percentage": [
+      3,
+      0,
+      0
+    ],
+    "is_hosteller": [
+      1,
+      0,
+      0
+    ],
+    "gender": [
+      2,
+      0,
+      0
+    ],
+    "age": [
+      1,
+      0,
+      0
+    ],
+    "domicile_state": [
+      2,
+      0,
+      0
+    ],
+    "course_stream": [
+      1,
+      0,
+      0
+    ]
+  },
+  "items": [
+    {
+      "scheme_id": "syn_disability_support",
+      "pdf": "gr_syn_disability_support.pdf",
+      "method": "text_layer",
+      "rules": [
+        1,
+        0,
+        1
+      ],
+      "per_field": {
+        "course_level": [
+          0,
+          0,
+          1
+        ],
+        "disability_percentage": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        2,
+        0,
+        0
+      ],
+      "unmapped": [
+        0,
+        0
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        1,
+        1
+      ],
+      "missed": [
+        "('course_level', 'in', frozenset({'phd', 'diploma', 'hsc', 'ssc', 'pg', 'ug'}), False)"
+      ],
+      "extra": [],
+      "variant": "digital"
+    },
+    {
+      "scheme_id": "syn_ews_fee_support",
+      "pdf": "gr_syn_ews_fee_support.pdf",
+      "method": "text_layer",
+      "rules": [
+        4,
+        0,
+        0
+      ],
+      "per_field": {
+        "category": [
+          1,
+          0,
+          0
+        ],
+        "admission_type": [
+          1,
+          0,
+          0
+        ],
+        "annual_family_income": [
+          1,
+          0,
+          0
+        ],
+        "institution_type": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        3,
+        0,
+        0
+      ],
+      "unmapped": [
+        0,
+        0
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        4,
+        4
+      ],
+      "missed": [],
+      "extra": [],
+      "variant": "digital"
+    },
+    {
+      "scheme_id": "syn_first_year_merit",
+      "pdf": "gr_syn_first_year_merit.pdf",
+      "method": "text_layer",
+      "rules": [
+        3,
+        0,
+        0
+      ],
+      "per_field": {
+        "course_year": [
+          1,
+          0,
+          0
+        ],
+        "previous_marks_percentage": [
+          1,
+          0,
+          0
+        ],
+        "admission_type": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        2,
+        0,
+        0
+      ],
+      "unmapped": [
+        1,
+        1
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        3,
+        3
+      ],
+      "missed": [],
+      "extra": [],
+      "variant": "digital"
+    },
+    {
+      "scheme_id": "syn_first_year_merit",
+      "pdf": "gr_syn_first_year_merit_scanned.pdf",
+      "method": "ocr",
+      "rules": [
+        2,
+        0,
+        1
+      ],
+      "per_field": {
+        "course_year": [
+          1,
+          0,
+          0
+        ],
+        "previous_marks_percentage": [
+          0,
+          0,
+          1
+        ],
+        "admission_type": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        2,
+        0,
+        0
+      ],
+      "unmapped": [
+        1,
+        1
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        2,
+        2
+      ],
+      "missed": [
+        "('previous_marks_percentage', 'between', (75.0, 100.0), False)"
+      ],
+      "extra": [],
+      "variant": "scanned (OCR)"
+    },
+    {
+      "scheme_id": "syn_hostel_allowance",
+      "pdf": "gr_syn_hostel_allowance.pdf",
+      "method": "text_layer",
+      "rules": [
+        4,
+        0,
+        0
+      ],
+      "per_field": {
+        "category": [
+          1,
+          0,
+          0
+        ],
+        "is_hosteller": [
+          1,
+          0,
+          0
+        ],
+        "gender": [
+          1,
+          0,
+          0
+        ],
+        "annual_family_income": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        2,
+        0,
+        0
+      ],
+      "unmapped": [
+        0,
+        0
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        4,
+        4
+      ],
+      "missed": [],
+      "extra": [],
+      "variant": "digital"
+    },
+    {
+      "scheme_id": "syn_hostel_allowance",
+      "pdf": "gr_syn_hostel_allowance_scanned.pdf",
+      "method": "ocr",
+      "rules": [
+        4,
+        0,
+        0
+      ],
+      "per_field": {
+        "category": [
+          1,
+          0,
+          0
+        ],
+        "is_hosteller": [
+          1,
+          0,
+          0
+        ],
+        "gender": [
+          1,
+          0,
+          0
+        ],
+        "annual_family_income": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        2,
+        0,
+        0
+      ],
+      "unmapped": [
+        0,
+        0
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        4,
+        4
+      ],
+      "missed": [],
+      "extra": [],
+      "variant": "scanned (OCR)"
+    },
+    {
+      "scheme_id": "syn_obc_tuition_support",
+      "pdf": "gr_syn_obc_tuition_support.pdf",
+      "method": "text_layer",
+      "rules": [
+        4,
+        0,
+        0
+      ],
+      "per_field": {
+        "category": [
+          1,
+          0,
+          0
+        ],
+        "course_level": [
+          1,
+          0,
+          0
+        ],
+        "admission_type": [
+          1,
+          0,
+          0
+        ],
+        "annual_family_income": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        4,
+        0,
+        0
+      ],
+      "unmapped": [
+        0,
+        0
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        4,
+        4
+      ],
+      "missed": [],
+      "extra": [],
+      "variant": "digital"
+    },
+    {
+      "scheme_id": "syn_research_fellowship",
+      "pdf": "gr_syn_research_fellowship.pdf",
+      "method": "text_layer",
+      "rules": [
+        3,
+        0,
+        0
+      ],
+      "per_field": {
+        "previous_marks_percentage": [
+          1,
+          0,
+          0
+        ],
+        "course_level": [
+          1,
+          0,
+          0
+        ],
+        "age": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        3,
+        0,
+        0
+      ],
+      "unmapped": [
+        0,
+        0
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        3,
+        3
+      ],
+      "missed": [],
+      "extra": [],
+      "variant": "digital"
+    },
+    {
+      "scheme_id": "syn_sc_st_postmatric",
+      "pdf": "gr_syn_sc_st_postmatric.pdf",
+      "method": "text_layer",
+      "rules": [
+        3,
+        0,
+        1
+      ],
+      "per_field": {
+        "domicile_state": [
+          1,
+          0,
+          0
+        ],
+        "category": [
+          1,
+          0,
+          0
+        ],
+        "course_level": [
+          0,
+          0,
+          1
+        ],
+        "annual_family_income": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        5,
+        0,
+        0
+      ],
+      "unmapped": [
+        0,
+        0
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        3,
+        3
+      ],
+      "missed": [
+        "('course_level', 'in', frozenset({'phd', 'diploma', 'hsc', 'pg', 'ug'}), False)"
+      ],
+      "extra": [],
+      "variant": "digital"
+    },
+    {
+      "scheme_id": "syn_women_engineering_merit",
+      "pdf": "gr_syn_women_engineering_merit.pdf",
+      "method": "text_layer",
+      "rules": [
+        5,
+        0,
+        0
+      ],
+      "per_field": {
+        "course_stream": [
+          1,
+          0,
+          0
+        ],
+        "annual_family_income": [
+          1,
+          0,
+          0
+        ],
+        "gender": [
+          1,
+          0,
+          0
+        ],
+        "domicile_state": [
+          1,
+          0,
+          0
+        ],
+        "previous_marks_percentage": [
+          1,
+          0,
+          0
+        ]
+      },
+      "documents": [
+        5,
+        0,
+        0
+      ],
+      "unmapped": [
+        0,
+        0
+      ],
+      "benefit_correct": true,
+      "quotes_grounded": [
+        5,
+        5
+      ],
+      "missed": [],
+      "extra": [],
+      "variant": "digital"
+    }
+  ],
+  "seconds": 30.33
+}

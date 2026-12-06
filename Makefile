@@ -7,7 +7,7 @@ API = $(COMPOSE) run --rm api
 API_NODEPS = $(COMPOSE) run --rm --no-deps api
 WEB_NODEPS = $(COMPOSE) run --rm --no-deps web
 
-.PHONY: up down logs test test-backend test-frontend lint seed eval demo
+.PHONY: up down logs test test-backend test-frontend lint seed eval demo ingest
 
 ## Start all services and wait until every healthcheck passes.
 up:
@@ -39,6 +39,9 @@ lint:
 ## Load synthetic demo data (Phase 0: one demo user per role).
 seed:
 	$(API) sh -c "alembic upgrade head && PYTHONPATH=/app python /scripts/seed_demo.py"
+
+ingest:
+	$(API) sh -c "alembic upgrade head && PYTHONPATH=/app python /scripts/ingest_grs.py --synthetic-demo"
 
 eval:
 	$(API_NODEPS) python /scripts/evaluate.py --all

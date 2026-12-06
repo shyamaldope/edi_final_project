@@ -37,17 +37,28 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     login_rate_limit: str = "10/minute"
 
-    # AI: "mock" is the only provider wired in Phase 0, so everything runs offline.
+    # AI: "mock" (default, offline) or "claude" (needs the [claude] extra + credentials).
     llm_provider: str = "mock"
     llm_model: str = "mock-1"
     llm_max_retries: int = 2
     embedding_provider: str = "mock"
     embedding_dim: int = 1024
 
+    # GR ingestion (SPEC F15). URL fetch is refused unless the host is listed here
+    # (comma-separated). MahaDBT / myScheme / DigiLocker are always refused (rule 8).
+    ingest_allowed_hosts: str = ""
+    ingest_max_mb: int = 20
+    # OCR for scanned PDF pages: "auto" (RapidOCR if installed), "rapidocr", "none".
+    ocr_engine: str = "auto"
+
     # Email
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     mail_from: str = "no-reply@edi.local"
+
+    @property
+    def ingest_allowed_host_list(self) -> list[str]:
+        return [h.strip().lower() for h in self.ingest_allowed_hosts.split(",") if h.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:

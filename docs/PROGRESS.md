@@ -85,3 +85,60 @@ probes of all 8 synthetic schemes pass.
 (`test_trace_links_rule_source_and_value_source`).
 
 **Known gaps**: gold schemes cannot be used until you fill them from real GRs.
+
+---
+
+## Phase 2: Scheme ingestion core
+
+**Built**
+- Connectors (`app/ingestion/connectors.py`): manual upload, URL fetch, bulk CSV.
+  URL fetch is off unless the host is in `INGEST_ALLOWED_HOSTS`; MahaDBT, myScheme
+  and DigiLocker hosts are **always** refused (rule 8); robots.txt respected; http(s)
+  only; size limit; PDF or UTF-8 text only. CSV rows with local paths work only from
+  the CLI, inside the given import folder (path traversal refused).
+- Parsing (`parsing.py`): PyMuPDF text layer; pages without text are rendered and
+  OCR'd with RapidOCR (offline, `[ml]` extra). Chunking (`chunking.py`) by section
+  heading with `{page, section, lang}`; sentence splitter keeps "Rs. 2,50,000" whole.
+- Embeddings: mock embedder per chunk, stored as JSON (pgvector column comes in Phase 7).
+- Extraction (`extraction.py` + prompt `llm/prompts/rule_extract.v1.md`): structured
+  JSON (flat list of conditions with `negated` and `any_group`, unmapped conditions,
+  documents, benefit), every condition with page + exact quote, through `LLMClient`
+  (Aadhaar masking, `<document_data>` wrapping, validation + retries, `llm_calls` log).
+  `assemble_dsl()` builds a **`needs_review`** draft; the benefit amount is always
+  `amount_verified: false`. Nothing is published by ingestion.
+- Pipeline (`pipeline.py`) + Celery task `jobs.ingest_gr`; extraction cached by file
+  hash + prompt version + model (same file again = no new LLM call).
+- Tables `sources`, `source_chunks`, `ingestion_jobs` (migration `0003`).
+- API (reviewer / super_admin): `POST /api/ingest/upload`, `/url`, `/csv`,
+  `GET /api/ingest/jobs`, `/jobs/{id}`, `/sources/{id}`. Audit rows for start/refusal.
+- Optional real provider `ClaudeProvider` (`LLM_PROVIDER=claude`, `pip install -e ".[claude]"`,
+  model `claude-opus-5-5`, structured outputs, server-side refusal fallback enabled).
+  Tested only with a fake client; **never called against the real API** here.
+- Data: `scripts/generate_synthetic_gr_pdfs.py` → 8 digital synthetic GR PDFs + 2
+  scanned (image-only, rotated, noisy) variants in `backend/data/synthetic_grs/pdf/`.
+- CLI: `scripts/ingest_grs.py --synthetic-demo | --csv … --import-dir …`
+  (`.\scripts\local.ps1 ingest`, `make ingest`).
+- Evaluation `extraction` (`app/evaluation/extraction_eval.py`).
+
+**Test results (verified 2026-12-06, local mode)**: backend 174 passed (30 new);
+frontend 19 passed; ruff + format + mypy clean.
+
+**Extraction eval** (`python scripts/evaluate.py --all`): digital PDFs P 100% / R 93.1% /
+F1 96.4%, documents F1 100%, benefit 100%, quotes grounded 100%; scanned (OCR) F1 92.3%.
+**Read this honestly:** in mock mode the "model" is `heuristic_responder`, a keyword/regex
+extractor written alongside the synthetic GR templates, so these numbers show the
+pipeline works end to end; they are a pattern baseline, not LLM quality. Misses are
+real: "post-matriculation course" / "recognised course" (domain knowledge) and one OCR
+line where spaces were lost.
+
+**AC "Gold GRs ingest into a draft DSL with quotes"**: ✔ for the synthetic GRs
+(test `test_upload_runs_pipeline_and_creates_review_draft`, CLI run of all 8).
+**Not done for the real gold GRs**: there are no real GR PDFs in the repo (we must not
+invent or scrape them). Drop the real PDFs in via upload/CLI once you have them.
+
+**Known gaps**
+- Marathi scanned GRs: RapidOCR reads Latin script only. Tesseract `mar` is not wired.
+- The any-group structure is built but the eval scores rules, not tree shape.
+- Gemini / Ollama providers not implemented (mock + Claude only).
+- No ingestion UI yet: it comes with the reviewer UI in Phase 3.
+- Change detection / diff (F15) is planned for Phase 3/8.
