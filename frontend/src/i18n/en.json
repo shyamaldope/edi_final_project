@@ -1,0 +1,69 @@
+{
+  "app": {
+    "name": "Scheme Document Pre-Check",
+    "skipToContent": "Skip to main content"
+  },
+  "disclaimer": "Pre-check only. Final verification by the government authority.",
+  "language": {
+    "label": "Language"
+  },
+  "common": {
+    "loading": "Loading…"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "logout": "Log out",
+    "login": {
+      "title": "Log in",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "noAccount": "New student? Create an account"
+    },
+    "register": {
+      "title": "Create a student account",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account? Log in",
+      "passwordHint": "At least 8 characters",
+      "success": "Account created. Please log in."
+    }
+  },
+  "errors": {
+    "invalid_credentials": "Email or password is wrong.",
+    "email_taken": "An account with this email already exists.",
+    "rate_limited": "Too many attempts. Please wait a minute and try again.",
+    "validation": "Please check the details you entered.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "roles": {
+    "student": "Student",
+    "institute_admin": "College scholarship cell",
+    "operator": "CSC operator",
+    "reviewer": "Scheme reviewer",
+    "super_admin": "Administrator"
+  },
+  "home": {
+    "welcome": "Welcome, {{name}}",
+    "signedInAs": "Your role: {{role}}",
+    "comingSoon": "Your tools will appear here as the project is built.",
+    "area": {
+      "student": "Check your documents before you apply for scholarships.",
+      "institute": "See which students' documents are ready.",
+      "operator": "Run a quick check for a citizen at your centre.",
+      "reviewer": "Review scheme rules taken from government resolutions (GRs).",
+      "admin": "Manage users, sources and settings."
+    }
+  },
+  "status": {
+    "ok": "OK",
+    "warn": "Check",
+    "fail": "Problem",
+    "legendTitle": "What the colours mean"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Go to home"
+  }
+}

@@ -1,0 +1,44 @@
+/**
+ * Auth hooks built on TanStack Query.
+ * The current user is cached under the ["session"] key; null means "logged out".
+ */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import * as api from "@/api/client";
+
+export const SESSION_KEY = ["session"] as const;
+
+/** On first load, try to restore the session from the refresh cookie. */
+export function useSession() {
+  return useQuery({
+    queryKey: SESSION_KEY,
+    queryFn: api.refreshSession,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+export function useLogin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ email, password }: { email: string; password: string }) =>
+      api.login(email, password),
+    onSuccess: (user) => queryClient.setQueryData(SESSION_KEY, user),
+  });
+}
+
+export function useRegister() {
+  return useMutation({ mutationFn: api.register });
+}
+
+export function useLogout() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.logout,
+    onSettled: () => {
+      api.setAccessToken(null);
+      queryClient.setQueryData(SESSION_KEY, null);
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== SESSION_KEY[0] });
+    },
+  });
+}

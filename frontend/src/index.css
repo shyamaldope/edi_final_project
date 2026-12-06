@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens (HSL values). Status colours are chosen for WCAG AA contrast
+ * (>= 4.5:1) as text on white and on their soft background.
+ *   ok   = green-700  #15803d
+ *   warn = amber-800  #92400e
+ *   fail = red-700    #b91c1c
+ */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 19% 35%;
+    --border: 214 32% 85%;
+    --primary: 221 83% 40%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 221 83% 40%;
+
+    --ok: 142 72% 29%;
+    --ok-soft: 138 76% 96%;
+    --warn: 23 83% 31%;
+    --warn-soft: 48 100% 94%;
+    --fail: 0 74% 42%;
+    --fail-soft: 0 86% 97%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 1.0625rem; /* slightly larger base text for readability */
+    line-height: 1.6;
+  }
+
+  /* Clear keyboard focus everywhere (WCAG 2.4.7). */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2;
+  }
+}
