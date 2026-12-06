@@ -24,7 +24,13 @@ test("student goes from documents to a downloaded readiness report", async ({ pa
   await page.getByLabel("Full name").fill("Priya Sunil Patil");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
+  // Wait for the account to exist before leaving the page (navigating away
+  // earlier would abort the register request).
+  const registered = page.waitForResponse(
+    (r) => r.url().includes("/api/auth/register") && r.request().method() === "POST",
+  );
   await page.getByRole("button", { name: "Create account" }).click();
+  expect((await registered).ok()).toBeTruthy();
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
