@@ -72,6 +72,21 @@ class Settings(BaseSettings):
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     mail_from: str = "no-reply@edi.local"
+    # console (default: log + in-memory outbox, no network) | smtp
+    notifier: str = "console"
+
+    # Institutions / CSC operator mode (SPEC F14)
+    operator_session_minutes: int = 60  # walk-in data is deleted after this at the latest
+    frontend_url: str = "http://localhost:5173"  # where browser redirects land
+
+    # DigiLocker (SPEC F18): "mock" = the local MOCK server in this app (synthetic
+    # documents), "real" = partner credentials from API Setu (never set in this repo),
+    # "off". Real mode needs the base URL and credentials below.
+    digilocker_mode: str = "mock"
+    digilocker_base_url: str = ""  # empty in mock mode = this API's /api/mock-digilocker
+    digilocker_client_id: str = ""
+    digilocker_client_secret: str = ""
+    api_internal_url: str = "http://localhost:8000"  # how the API reaches itself (mock)
 
     @property
     def ingest_allowed_host_list(self) -> list[str]:

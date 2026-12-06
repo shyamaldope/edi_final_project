@@ -28,7 +28,11 @@ if (-not $env:SEED_DEMO_PASSWORD) {
 $env:PYTHONPATH = $Backend
 
 function Invoke-Checked([scriptblock]$Block) {
-    & $Block
+    # Tools like alembic log to stderr; Windows PowerShell 5.1 would treat that as an
+    # error under "Stop". So only the exit code decides success here.
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try { & $Block 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $previous }
     if ($LASTEXITCODE -ne 0) { throw "Command failed with exit code $LASTEXITCODE" }
 }
 

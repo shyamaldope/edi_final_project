@@ -35,6 +35,12 @@ celery_app.conf.update(
     beat_schedule={
         # SPEC §9: original uploads are deleted after DOC_RAW_TTL_HOURS.
         "purge-document-files": {"task": "jobs.purge_documents", "schedule": 3600.0},
+        # SPEC F14: walk-in citizen data is deleted when the operator session expires.
+        "purge-operator-sessions": {"task": "jobs.purge_operator_sessions", "schedule": 600.0},
+        # SPEC F16: reminders, deadlines, scheme updates (de-duplicated, opt-in only).
+        "daily-notifications": {"task": "jobs.daily_notifications", "schedule": 86400.0},
+        # SPEC F15: GR change detection.
+        "check-gr-changes": {"task": "jobs.check_gr_changes", "schedule": 86400.0},
     },
 )
 

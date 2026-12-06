@@ -213,7 +213,20 @@ async def upload_document(
         raise HTTPException(http.HTTP_403_FORBIDDEN, {"code": "consent_required"})
     if source not in ("upload", "camera"):
         raise HTTPException(http.HTTP_422_UNPROCESSABLE_ENTITY, {"code": "bad_source"})
-    data = await file.read()
+    doc = store_upload(db, user.id, await file.read(), file.filename, source)
+    record(
+        db, "document.upload", actor_user_id=user.id, target=f"document:{doc.id}", request=request
+    )
+    db.commit()
+    process_document_task.delay(doc.id)  # local mode: runs now, in this process
+    db.refresh(doc)
+    return document_out(doc)
+
+
+def store_upload(
+    db: Session, user_id: int, data: bytes, filename: str | None, source: str
+) -> Document:
+    """Check type/size/quality and store the encrypted file (also used by operator mode)."""
     try:
         mime, quality = check_upload(data)
     except DocumentError as exc:
@@ -224,22 +237,9 @@ async def upload_document(
             http.HTTP_422_UNPROCESSABLE_ENTITY,
             {"code": "quality_failed", "quality": quality.to_json()},
         )
-    doc = create_document(
-        db,
-        user_id=user.id,
-        data=data,
-        mime=mime,
-        filename=file.filename,
-        source=source,
-        quality=quality,
+    return create_document(
+        db, user_id=user_id, data=data, mime=mime, filename=filename, source=source, quality=quality
     )
-    record(
-        db, "document.upload", actor_user_id=user.id, target=f"document:{doc.id}", request=request
-    )
-    db.commit()
-    process_document_task.delay(doc.id)  # local mode: runs now, in this process
-    db.refresh(doc)
-    return document_out(doc)
 
 
 @router.get("/documents", response_model=list[DocumentOut])

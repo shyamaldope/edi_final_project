@@ -5,7 +5,10 @@ Run:  make seed   (Docker)   or   .\\scripts\\local.ps1 seed   (local mode)
   * one demo user per role (SPEC §1),
   * the 8 SYNTHETIC demo schemes, published,
   * the gold scheme skeletons, as `needs_review` (they contain TODO_VERIFY_FROM_GR,
-    so they cannot be published until a person fills them in from the GR).
+    so they cannot be published until a person fills them in from the GR),
+  * a synthetic college with 200 synthetic students (documents as extracted values,
+    consents, readiness snapshots) for the institute dashboard; the demo student
+    and the institute admin are members.
 
 All data is synthetic. The password comes from SEED_DEMO_PASSWORD (.env).
 Safe to run many times: existing users and schemes are left as they are.
@@ -19,7 +22,8 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_sessionmaker
 from app.core.security import hash_password
-from app.models import Role, Scheme, User
+from app.institutions.seed import seed_college
+from app.models import InstitutionMember, Role, Scheme, User
 from app.schemes.catalog import GOLD_DIR, SYNTHETIC_DIR, load_scheme_files
 from app.schemes.versioning import create_version, publish
 
@@ -77,10 +81,25 @@ def main() -> int:
         users = seed_users(session, password)
         published, drafts = seed_schemes(session)
         session.commit()
+        # Phase 8: synthetic college with 200 students (documents + readiness snapshots)
+        college = seed_college(session, hash_password(password), n=200)
+        priya = session.scalar(select(User).where(User.email == "student@demo.test"))
+        joined = session.scalar(
+            select(InstitutionMember).where(
+                InstitutionMember.institution_id == college.id,
+                InstitutionMember.user_id == (priya.id if priya else -1),
+            )
+        )
+        if priya is not None and joined is None:
+            session.add(InstitutionMember(institution_id=college.id, user_id=priya.id,
+                                          member_role="student", course_stream="engineering",
+                                          course_year=2, category="OBC", district="Pune"))  # fmt: skip
+        session.commit()
     finally:
         session.close()
     print(f"Users created: {users}. Synthetic schemes published: {published}. ")
     print(f"Gold skeletons added for review: {drafts}.")
+    print("Demo college: 200 synthetic students (student001..200@demo-college.test).")
     for email, _, role, _ in DEMO_USERS:
         print(f"  {role.value:<16} {email}")
     return 0

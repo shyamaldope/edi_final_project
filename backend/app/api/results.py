@@ -12,6 +12,7 @@ from app.consistency.service import user_report
 from app.core.audit import record
 from app.core.db import get_db
 from app.core.deps import require_roles
+from app.institutions.readiness import has_documents, save_snapshot, summarize
 from app.models import ProfileAnswer, RoadmapStep, Role, User
 from app.results.pack import build_pack
 from app.results.report import build_report
@@ -28,8 +29,12 @@ student = require_roles(Role.STUDENT)
 def get_results(
     as_of: date | None = None, user: User = Depends(student), db: Session = Depends(get_db)
 ) -> StudentResults:
-    """Every published scheme checked by the rule engine, with the fix-it roadmap."""
-    return student_results(db, user.id, as_of)
+    """Every published scheme checked by the rule engine, with the fix-it roadmap.
+    Also stores the readiness snapshot an institute may see (if the student shares)."""
+    res = student_results(db, user.id, as_of)
+    save_snapshot(db, user.id, summarize(res.results, res.roadmap, has_documents(db, user.id)))
+    db.commit()
+    return res
 
 
 @router.post("/results/what-if", response_model=WhatIfResult)

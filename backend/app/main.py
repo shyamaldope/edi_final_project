@@ -7,12 +7,17 @@ from slowapi.errors import RateLimitExceeded
 
 from app.api import (
     admin,
+    admin_jobs,
     areas,
     assistant,
     auth,
+    digilocker,
     documents,
     health,
     ingest,
+    institute,
+    notifications,
+    operator,
     results,
     review,
     schemes,
@@ -20,6 +25,7 @@ from app.api import (
 from app.core.config import get_settings
 from app.core.pii import install_logging
 from app.core.rate_limit import limiter
+from app.digilocker import mock_server
 
 
 def create_app() -> FastAPI:
@@ -51,6 +57,13 @@ def create_app() -> FastAPI:
     app.include_router(documents.router)
     app.include_router(results.router)
     app.include_router(assistant.router)
+    app.include_router(institute.router)
+    app.include_router(notifications.router)
+    app.include_router(operator.router)
+    app.include_router(digilocker.router)
+    app.include_router(admin_jobs.router)
+    if settings.digilocker_mode == "mock":
+        app.include_router(mock_server.router)  # MOCK DigiLocker, synthetic data only
     return app
 
 
