@@ -11,6 +11,9 @@ Use this when Docker Desktop is not available. Docker (`make up`) stays the main
   .\scripts\local.ps1 test      # all backend + frontend tests
   .\scripts\local.ps1 lint      # ruff + mypy + eslint + tsc
   .\scripts\local.ps1 eval      # python scripts\evaluate.py --all
+  .\scripts\local.ps1 jobs      # run the daily jobs once (emails, purge, GR change check)
+  .\scripts\local.ps1 reset     # DELETE the local database + stored files, then migrate
+  .\scripts\local.ps1 demo      # reset + seed + ingest: a clean viva demo (stop "api" first)
 #>
 param([Parameter(Mandatory = $true)][string]$Command)
 
@@ -71,6 +74,22 @@ switch ($Command) {
         Invoke-Checked { & $Py -m mypy app }
         Pop-Location
         Push-Location $Frontend; Invoke-Checked { npm run lint }; Invoke-Checked { npm run typecheck }; Pop-Location
+    }
+    "jobs" { Push-Location $Backend; Invoke-Checked { & $Py (Join-Path $Root "scripts\run_jobs.py") }; Pop-Location }
+    { $_ -in "reset", "demo" } {
+        # Local demo data only: backend\data\local.db and the encrypted uploads in backend\data\storage.
+        $Db = Join-Path $Backend "data\local.db"
+        $Storage = Join-Path $Backend "data\storage"
+        if (Test-Path $Db) { Remove-Item $Db -Force }
+        if (Test-Path $Storage) { Get-ChildItem $Storage -Recurse -File | Remove-Item -Force }
+        Push-Location $Backend
+        Invoke-Checked { & $Py -m alembic upgrade head }
+        if ($Command -eq "demo") {
+            Invoke-Checked { & $Py (Join-Path $Root "scripts\seed_demo.py") }
+            Invoke-Checked { & $Py (Join-Path $Root "scripts\ingest_grs.py") --synthetic-demo }
+            Write-Output "Demo data ready. Start '.\scripts\local.ps1 api' and '.\scripts\local.ps1 web', then open http://localhost:5173 (script: docs\DEMO_SCRIPT.md)."
+        }
+        Pop-Location
     }
     "eval" { Push-Location $Backend; Invoke-Checked { & $Py (Join-Path $Root "scripts\evaluate.py") --all }; Pop-Location }
     default { throw "Unknown command '$Command'. See the comment at the top of scripts\local.ps1." }

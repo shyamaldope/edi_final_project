@@ -47,5 +47,5 @@ eval:
 	$(API_NODEPS) python /scripts/evaluate.py --all
 
 ## Everything needed for the viva demo.
-demo: up seed
+demo: up seed ingest
 	@echo "Demo ready at http://localhost:5173 (demo logins are listed in docs/PROGRESS.md)"
