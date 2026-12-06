@@ -12,7 +12,8 @@
     "yes": "Yes",
     "no": "No",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "auth": {
     "email": "Email",
@@ -240,7 +241,10 @@
     "course_year": "Year of course",
     "admission_type": "Admission type",
     "disability_percentage": "Disability percentage",
-    "is_hosteller": "Lives in a hostel"
+    "is_hosteller": "Lives in a hostel",
+    "age": "Age",
+    "has_caste_validity": "Caste validity certificate",
+    "gap_years": "Gap years"
   },
   "values": {
     "gender": {
@@ -333,5 +337,121 @@
       "image_quality": "The photo of your {{document}} is not very clear. A better photo gives better results.",
       "missing_document": "Your {{missing}} is missing."
     }
+  },
+  "studentNav": {
+    "label": "Student steps",
+    "documents": "1. Documents",
+    "results": "2. Results",
+    "assistant": "3. Ask the assistant"
+  },
+  "results": {
+    "title": "Your results",
+    "summary": "{{ready}} ready, {{issues}} need document fixes, {{unknown}} need more information (out of {{total}} schemes).",
+    "benefitTotal": "Verified benefit you may get: {{amount}} per year",
+    "benefitMissing": "Plus {{count}} scheme(s) whose amount is not available in our data.",
+    "downloadReport": "Download report (PDF)",
+    "downloadPack": "Download upload pack (ZIP)",
+    "schemes": "Schemes",
+    "noSchemes": "No schemes are published yet.",
+    "synthetic": "Demo scheme (synthetic data)",
+    "benefit": "Benefit: {{amount}} per year (verified)",
+    "amountNotAvailable": "Amount not available",
+    "missing": "Missing information: {{fields}}",
+    "checkManually": "Check manually (not handled by the automatic check):",
+    "why": "Why?",
+    "hideWhy": "Hide details",
+    "officialLink": "Official scheme page",
+    "rules": "Rules",
+    "documents": "Documents",
+    "status": {
+      "ELIGIBLE": "Eligible",
+      "ELIGIBLE_BUT_DOCUMENT_ISSUES": "Eligible, fix documents",
+      "NOT_ELIGIBLE": "Not eligible",
+      "CANNOT_DECIDE": "Information missing"
+    },
+    "docStatus": {
+      "ok": "OK",
+      "warning": "Check",
+      "invalid": "Problem",
+      "missing": "Missing",
+      "not_provided": "Optional, not given"
+    },
+    "issueShort": {
+      "wrong_financial_year": "wrong financial year",
+      "expired": "expired",
+      "name_mismatch": "name differs",
+      "date_of_birth_mismatch": "date of birth differs",
+      "image_quality": "unclear photo",
+      "field_not_read": "value not read"
+    }
+  },
+  "trace": {
+    "found": "Your value",
+    "fromDocument": "from your {{document}}",
+    "openGr": "Open the GR at page {{page}}",
+    "grPage": "Government Resolution {{doc}}, page {{page}}",
+    "grNotAvailable": "The GR file is not available here. The quote above is from it.",
+    "results": {
+      "pass": "Met",
+      "fail": "Not met",
+      "unknown": "Not known"
+    },
+    "groups": {
+      "all": "All of these",
+      "any": "At least one of these",
+      "not": "None of these"
+    },
+    "reasons": {
+      "missing_value": "not known yet",
+      "unverified_rule_value": "rule value not verified yet",
+      "bad_value": "not a valid value"
+    },
+    "methods": {
+      "typed": "typed by you",
+      "derived": "calculated",
+      "simulated": "simulated"
+    },
+    "ops": {
+      "==": "must be",
+      "!=": "must not be",
+      "in": "must be one of",
+      "not_in": "must not be one of",
+      "<": "must be below",
+      "<=": "must be at most",
+      ">": "must be above",
+      ">=": "must be at least",
+      "between": "must be between",
+      "exists": "must be given"
+    }
+  },
+  "roadmap": {
+    "title": "Fix-it roadmap",
+    "intro": "Do these steps in this order: the first ones unlock the most schemes.",
+    "nothing": "Nothing to fix",
+    "unlocks": "Fixing this unlocks {{count}} scheme(s)",
+    "officeNotVerified": "Which office and how long: confirm with your college (not verified by us).",
+    "markDone": "I have done this",
+    "markNotDone": "Not done yet",
+    "doneWaiting": "Done, waiting for the new document",
+    "uploadNew": "Upload the new document"
+  },
+  "questions": {
+    "title": "A few questions",
+    "intro": "Some schemes need this information and none of your documents shows it.",
+    "lowTrust": "Typed answers have low trust: you will need a document to prove them when you apply.",
+    "notAnswered": "Not answered",
+    "save": "Save answers"
+  },
+  "whatIf": {
+    "title": "What if…?",
+    "label": "Simulation, not your current status",
+    "income": "If my income certificate showed {{amount}}",
+    "validity": "If I get the caste validity certificate",
+    "nextYear": "If I move to the next year of my course",
+    "marks": "If my percentage were",
+    "noChange": "No scheme changes.",
+    "unlocked": "unlocked",
+    "locked": "locked",
+    "time": "Checked in {{ms}} ms"
   }
 }

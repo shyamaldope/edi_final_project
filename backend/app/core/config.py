@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     # image is kept (the extracted, masked fields stay until the user deletes them).
     doc_max_mb: int = 5
     doc_raw_ttl_hours: int = 24  # SPEC §9 default
+    # Upload pack limits (F13). Check the portal's current limits before real use.
+    pack_max_kb: int = 500
+    pack_max_side: int = 1600
     # Aadhaar Secure QR (SPEC F5): public key/certificate that signs the QR. The
     # default is OUR TEST key (synthetic demo only); real cards need UIDAI's
     # certificate here. Production refuses a TEST key.

@@ -251,3 +251,115 @@ clear message, a good one passes": ✔ (API test + eval). "Works on a mobile bro
 - PDFs skip the image quality gate (OCR confidence is shown instead).
 - No real-document evaluation (`docs_real_optional/` is empty by design).
 - The UI was checked in a desktop browser only.
+
+---
+
+## Phase 5: Review highlights, consistency checker, Secure QR
+
+**Built**
+- Name matcher (`app/consistency/names.py`): titles removed, Devanagari → Latin
+  (indic-transliteration + Marathi rules: schwa deletion, ज्ञ = "dny"), phonetic keys,
+  initials, word order, a left-out middle name, word-by-word alignment.
+  Verdict **match / minor (warn) / major (fail)**, with a character diff for the UI.
+- Consistency checker (`app/consistency/checker.py`, deterministic): name, father's
+  name, caste, DOB, gender, category, district across documents; validity (income
+  certificate financial year = current or previous, expiry, issue date in the future,
+  caste validity missing for reserved categories); unread values; image-quality
+  warnings; missing documents. **Trust levels**: DigiLocker / QR-verified (high) >
+  PDF text / OCR (medium) > typed (low); the most trusted value is the reference and
+  feeds the profile for the rule engine. `GET /api/consistency`.
+- Aadhaar Secure QR (`secure_qr.py`): decode (OpenCV), gzip payload, RSA-SHA256
+  signature check, compare name/DOB/gender with the printed values. Only the result is
+  stored (`documents.qr`), never the decoded data. A verified match raises the value's
+  trust to high. The layout is "as we understand UIDAI's spec": **TO VERIFY** against
+  the official document. Tested only with QR codes signed by **our own TEST key**
+  (`backend/data/test_keys/`); production refuses a TEST key path.
+- UI: "Do your documents agree?" panel (worst first) with a **side-by-side view**: both
+  document images with the value's box highlighted and the differing characters
+  marked; QR status line on the Aadhaar card; en/mr/hi.
+- Data: `scripts/generate_name_pairs.py` → `eval/name_pairs.csv` (160 pairs, 14 kinds);
+  `scripts/generate_error_injection.py` → `eval/error_injection/` (62 sets: 8 clean + 6
+  for each of 9 error types, 103 images, Aadhaar images carry a signed test QR).
+- Evaluations `name_matching` and `error_detection` (OCR results cached by image hash).
+
+**Test results (verified 2026-12-06)**: backend 266 passed (22 new in
+`test_consistency.py` incl. QR verify / tampered QR / API); frontend 33 passed.
+Lint clean.
+
+**Error detection eval** (real offline OCR, 433 document images): injected errors
+detected **54/54 (100%)**, on the right document 54/54, false alarms on clean sets
+**0/8**, precision / recall / F1 = 1.000. A first run found 51/54: the generator wrote 3
+dates of birth month-first (an invalid date, so it was reported as "not read"); the
+generator was fixed to always inject a valid, different date.
+**Name matching eval**: our matcher F1 **1.000** vs 0.369 for lower-case + word order and
+0.827-0.849 for one fuzzy threshold. **Caveat:** rules and thresholds were tuned on this
+same synthetic set; one wrongly labelled pair (Chavan / Chauhan) was removed.
+
+**AC "Detection rate per error type reported"**: ✔ (`docs/EVALUATION.md`).
+"A planted name mismatch is shown visually on both documents": ✔ (side-by-side view,
+frontend test + checked in the browser). "The sample QR verifies, a tampered one
+fails": ✔ with our TEST key; **not tested with a real UIDAI sample/certificate**.
+
+**Legal note (SPEC F5):** reading the Aadhaar QR offline is meant for offline
+verification by the holder's consent. Before demoing on real cards, check the Aadhaar
+Act 2016, the Aadhaar (Authentication and Offline Verification) Regulations and
+UIDAI's offline-verification rules with the project guide. This project uses
+synthetic cards and our own test key only, stores no decoded data and shows only the
+last 4 digits.
+
+**Known gaps**: the QR layout is not verified against UIDAI's document; transliteration
+of rare conjuncts may still fail; the matcher has no held-out real-name test set.
+
+---
+
+## Phase 6: Results, fix-it roadmap, what-if, report, upload pack
+
+**Built**
+- `GET /api/results`: profile (consistency checker + derived `has_caste_validity` +
+  typed answers that never override a document value) → **rule engine** on every
+  published scheme → status, decision trace, document checks, missing values,
+  "check manually" conditions, benefit (verified amounts only), roadmap, questions.
+- Decision trace UI (`features/results/TraceTree.tsx`): expandable tree; each rule shows
+  expected vs found, **which document the value came from** (link → the document with
+  that value's box highlighted) and the **GR quote + page** (button → the GR page with
+  the quote highlighted, `GET /api/sources/{doc_id}/pages/{n}`, only for GRs cited by a
+  published scheme).
+- Fix-it roadmap (`app/results/roadmap.py` + curated `backend/data/fix_guides.yaml`,
+  en/mr/hi): one step per blocking problem (missing / invalid document, wrong FY,
+  expired, mismatches, unread values, missing values). **Ordered by impact**: each fix
+  is simulated with the rule engine and steps are sorted by schemes unlocked, then
+  verified money, then schemes affected. Office names and processing times are
+  `TODO_VERIFY_FROM_GR` and shown as "confirm with your college" (not invented).
+  "I have done this" is stored (`roadmap_steps`); results are recomputed on every
+  request, so a re-upload re-checks automatically.
+- Typed answers for missing values (`PUT /api/profile/answers`, registry-validated,
+  low trust).
+- What-if (`POST /api/results/what-if`): values / extra documents / fixed issues on a
+  **simulated** copy of the profile, same engine, nothing saved; labelled "Simulation,
+  not your current status". Measured < 1 ms in the browser; a test checks < 300 ms for
+  100 schemes.
+- Benefit summary: total of verified amounts only; other schemes listed as "amount
+  not available".
+- PDF report (`app/results/report.py`, PyMuPDF Story, Noto Devanagari fallback): summary,
+  per-scheme status with failed rules + GR quotes + pages, document problems, roadmap,
+  disclaimer at top/bottom and in **every page footer**.
+- Upload pack (`GET /api/results/upload-pack.zip`): each document resized/compressed to
+  `PACK_MAX_SIDE` / `PACK_MAX_KB` (config; check the portal's current limits), renamed
+  `01_income_certificate.jpg`…, plus README with official links (when known) and the
+  disclaimer.
+- Student tabs: Documents → Results → Assistant. Migration `0007`.
+
+**Test results (verified 2026-12-06)**: backend `test_results.py` 11 passed; frontend 38
+passed (5 new); **Playwright E2E** (`frontend/e2e/student-flow.spec.ts`, real API + real
+OCR, installed Edge): register → consent → upload 3 synthetic documents → boxes →
+confirm → consistency panel → results → trace → GR page → roadmap → typed answer →
+what-if → PDF report: **1 passed** (≈ 15 s). Also checked by hand in the browser.
+
+**AC "The full student flow works end to end (Playwright test)"**: ✔ (`npm run e2e`).
+
+**Known gaps**
+- Roadmap impact counts single fixes; when a scheme needs several documents, no single
+  step "unlocks" it, so ordering falls back to "schemes affected".
+- Fix guides are generic; the LLM rephrasing step is not used (text is shown as curated).
+- The PDF report is in English with scheme names in the chosen language.
+- The upload pack sends page 1 of PDFs as an image.

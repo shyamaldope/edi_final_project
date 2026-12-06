@@ -1,15 +1,18 @@
 """Scheme catalog and eligibility preview endpoints."""
 
 from datetime import date
+from pathlib import Path
+from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import pymupdf
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.deps import get_current_user, require_roles
-from app.models import Role, Scheme, User
+from app.models import Role, Scheme, Source, User
 from app.rules.dsl import Benefit, LocalizedText, SchemeDSL
 from app.rules.engine import SchemeResult, evaluate_all
 from app.rules.profile import DocumentState, Profile
@@ -99,3 +102,54 @@ def todo_verify(
                 )
             )
     return reports
+
+
+# ------------------------------------------------------------------ GR source pages
+
+
+def _cited_quotes(dsl: SchemeDSL, doc_id: str, page: int) -> list[str]:
+    """Quotes of a published scheme that cite this GR page (rules + documents)."""
+    found: list[str] = []
+
+    def walk(node: Any) -> None:
+        source = getattr(node, "source", None)
+        if source is not None and source.doc_id == doc_id and source.page == page:
+            found.append(source.quote)
+        for attr in ("all", "any"):
+            for child in getattr(node, attr, None) or []:
+                walk(child)
+        if getattr(node, "not_", None) is not None:
+            walk(node.not_)
+
+    walk(dsl.criteria)
+    for item in dsl.unmapped_conditions:
+        if item.source and item.source.doc_id == doc_id and item.source.page == page:
+            found.append(item.source.quote)
+    return found
+
+
+@router.get("/sources/{doc_id}/pages/{page}")
+def source_page(
+    doc_id: str, page: int, _: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> Response:
+    """PNG of a GR page cited by a PUBLISHED scheme, with the cited quotes
+    highlighted (SPEC F6: every rule links to its GR quote and page). Drafts and
+    uncited GRs are not shown to users."""
+    schemes = [s for s in published_schemes(db) if any(x.doc_id == doc_id for x in s.sources)]
+    if not schemes:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "source_not_found")
+    source = db.scalars(
+        select(Source).where(Source.doc_id == doc_id).order_by(Source.id.desc())
+    ).first()
+    if source is None or source.mime != "application/pdf":
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "source_not_ingested")
+    quotes = [q for s in schemes for q in _cited_quotes(s, doc_id, page)]
+    with pymupdf.open(Path(source.storage_path)) as pdf:  # type: ignore[no-untyped-call]
+        if not 1 <= page <= pdf.page_count:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "page_not_found")
+        pdf_page = pdf[page - 1]
+        for quote in quotes:
+            for rect in pdf_page.search_for(quote[:120]):
+                pdf_page.add_highlight_annot(rect)
+        png = pdf_page.get_pixmap(dpi=110).tobytes("png")
+    return Response(content=png, media_type="image/png", headers={"Cache-Control": "no-store"})

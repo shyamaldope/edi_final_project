@@ -4,8 +4,10 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 
 import { FormError } from "@/components/FormError";
+import { StudentNav } from "@/components/StudentNav";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { useConsents, useDeleteAllDocuments, useDocuments } from "@/features/documents/api";
@@ -21,6 +23,9 @@ export function StudentDocumentsPage() {
   const documents = useDocuments(checkGranted);
   const deleteAll = useDeleteAllDocuments();
   const [editingConsent, setEditingConsent] = useState(false);
+  const [params] = useSearchParams();
+  const focusDoc = Number(params.get("doc") ?? NaN);
+  const focusField = params.get("field") ? Number(params.get("field")) : undefined;
 
   if (consents.isLoading) return <p aria-busy="true">{t("common.loading")}</p>;
   if (consents.error || !consents.data) return <FormError error={consents.error} />;
@@ -34,6 +39,7 @@ export function StudentDocumentsPage() {
 
   return (
     <div className="space-y-6">
+      <StudentNav />
       <Card>
         <CardTitle>{t("documents.title")}</CardTitle>
         <p className="text-muted-foreground">{t("documents.intro")}</p>
@@ -64,7 +70,7 @@ export function StudentDocumentsPage() {
         </Card>
       )}
       {docs.map((doc) => (
-        <DocumentCard key={doc.id} doc={doc} />
+        <DocumentCard key={doc.id} doc={doc} focusFieldId={doc.id === focusDoc ? focusField : undefined} />
       ))}
 
       {docs.length > 0 && <ConsistencyPanel />}

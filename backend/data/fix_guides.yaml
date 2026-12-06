@@ -1,0 +1,217 @@
+# Fix-it guides (SPEC F7). Curated text: the roadmap only SELECTS and ORDERS these;
+# no fix advice is generated. {document} is replaced with the document's name.
+#
+# Office names and processing times are official facts we have not verified, so
+# they are TODO_VERIFY_FROM_GR and the UI says "confirm with your college / the
+# issuing office". Fill them in from official sources before real use.
+version: 1
+guides:
+  missing_document:
+    office: TODO_VERIFY_FROM_GR
+    typical_time: TODO_VERIFY_FROM_GR
+    en:
+      title: "Get your {document}"
+      why: "The scheme asks for this document. Without it the application will be rejected."
+      steps:
+        - "Apply for the {document} at the office that issues it, or through the state's online certificate service."
+        - "Carry your Aadhaar card and the supporting documents the office asks for."
+        - "When you receive it, upload it here. We will check it again automatically."
+    mr:
+      title: "तुमचे {document} मिळवा"
+      why: "योजनेसाठी हे कागदपत्र आवश्यक आहे. ते नसल्यास अर्ज नाकारला जाईल."
+      steps:
+        - "{document} देणाऱ्या कार्यालयात किंवा राज्याच्या ऑनलाइन प्रमाणपत्र सेवेद्वारे अर्ज करा."
+        - "आधार कार्ड आणि कार्यालय मागेल ती सहाय्यक कागदपत्रे सोबत ठेवा."
+        - "मिळाल्यावर ते येथे अपलोड करा. आम्ही ते आपोआप पुन्हा तपासू."
+    hi:
+      title: "अपना {document} प्राप्त करें"
+      why: "योजना के लिए यह दस्तावेज़ ज़रूरी है। इसके बिना आवेदन अस्वीकार हो जाएगा।"
+      steps:
+        - "{document} जारी करने वाले कार्यालय में या राज्य की ऑनलाइन प्रमाणपत्र सेवा से आवेदन करें।"
+        - "आधार कार्ड और कार्यालय द्वारा माँगे गए सहायक दस्तावेज़ साथ रखें।"
+        - "मिलने पर इसे यहाँ अपलोड करें। हम इसे अपने आप फिर से जाँचेंगे।"
+
+  wrong_financial_year:
+    office: TODO_VERIFY_FROM_GR
+    typical_time: TODO_VERIFY_FROM_GR
+    en:
+      title: "Get a new {document} for the current financial year"
+      why: "Schemes accept income certificates only for the current or previous financial year."
+      steps:
+        - "Apply for a fresh {document} at the issuing office or the state's online certificate service."
+        - "Carry your old certificate, your parents' income proof and your Aadhaar card."
+        - "Upload the new certificate here; the check runs again automatically."
+    mr:
+      title: "चालू आर्थिक वर्षाचे नवीन {document} मिळवा"
+      why: "योजना फक्त चालू किंवा मागील आर्थिक वर्षाचे उत्पन्न प्रमाणपत्र स्वीकारतात."
+      steps:
+        - "देणाऱ्या कार्यालयात किंवा राज्याच्या ऑनलाइन प्रमाणपत्र सेवेद्वारे नवीन {document} साठी अर्ज करा."
+        - "जुने प्रमाणपत्र, पालकांचा उत्पन्नाचा पुरावा आणि आधार कार्ड सोबत ठेवा."
+        - "नवीन प्रमाणपत्र येथे अपलोड करा; तपासणी आपोआप पुन्हा होईल."
+    hi:
+      title: "चालू वित्तीय वर्ष का नया {document} प्राप्त करें"
+      why: "योजनाएँ केवल चालू या पिछले वित्तीय वर्ष का आय प्रमाणपत्र स्वीकार करती हैं।"
+      steps:
+        - "जारी करने वाले कार्यालय या राज्य की ऑनलाइन प्रमाणपत्र सेवा से नए {document} के लिए आवेदन करें।"
+        - "पुराना प्रमाणपत्र, माता-पिता की आय का प्रमाण और आधार कार्ड साथ रखें।"
+        - "नया प्रमाणपत्र यहाँ अपलोड करें; जाँच अपने आप फिर से होगी।"
+
+  expired:
+    office: TODO_VERIFY_FROM_GR
+    typical_time: TODO_VERIFY_FROM_GR
+    en:
+      title: "Renew your {document}"
+      why: "An expired certificate is not accepted."
+      steps:
+        - "Apply for renewal at the office that issued the {document} (its name is printed on the certificate)."
+        - "Carry the expired certificate and your Aadhaar card."
+        - "Upload the renewed certificate here."
+    mr:
+      title: "तुमचे {document} नूतनीकरण करा"
+      why: "मुदत संपलेले प्रमाणपत्र स्वीकारले जात नाही."
+      steps:
+        - "{document} देणाऱ्या कार्यालयात (नाव प्रमाणपत्रावर छापलेले आहे) नूतनीकरणासाठी अर्ज करा."
+        - "मुदत संपलेले प्रमाणपत्र आणि आधार कार्ड सोबत ठेवा."
+        - "नूतनीकरण केलेले प्रमाणपत्र येथे अपलोड करा."
+    hi:
+      title: "अपना {document} नवीनीकृत कराएँ"
+      why: "समाप्त हो चुका प्रमाणपत्र स्वीकार नहीं होता।"
+      steps:
+        - "{document} जारी करने वाले कार्यालय (नाम प्रमाणपत्र पर छपा है) में नवीनीकरण के लिए आवेदन करें।"
+        - "समाप्त प्रमाणपत्र और आधार कार्ड साथ रखें।"
+        - "नवीनीकृत प्रमाणपत्र यहाँ अपलोड करें।"
+
+  name_mismatch:
+    office: TODO_VERIFY_FROM_GR
+    typical_time: TODO_VERIFY_FROM_GR
+    en:
+      title: "Make the name on your {document} match your other documents"
+      why: "Offices reject applications when the name differs between documents."
+      steps:
+        - "Check which spelling is correct (usually the one on your Aadhaar card or school leaving certificate)."
+        - "For a small difference, ask your college whether an affidavit is accepted. Otherwise ask the office that issued the {document} to correct it."
+        - "Upload the corrected document here."
+    mr:
+      title: "{document} वरील नाव इतर कागदपत्रांशी जुळवा"
+      why: "कागदपत्रांमध्ये नाव वेगळे असल्यास कार्यालये अर्ज नाकारतात."
+      steps:
+        - "कोणते स्पेलिंग बरोबर आहे ते तपासा (सहसा आधार कार्ड किंवा शाळा सोडल्याच्या दाखल्यावरील)."
+        - "छोटा फरक असल्यास प्रतिज्ञापत्र चालते का ते महाविद्यालयाला विचारा. नाहीतर {document} देणाऱ्या कार्यालयाकडून दुरुस्ती करून घ्या."
+        - "दुरुस्त केलेले कागदपत्र येथे अपलोड करा."
+    hi:
+      title: "{document} पर नाम को अन्य दस्तावेज़ों से मिलाएँ"
+      why: "दस्तावेज़ों में नाम अलग होने पर कार्यालय आवेदन अस्वीकार कर देते हैं।"
+      steps:
+        - "कौन-सी वर्तनी सही है, जाँचें (आमतौर पर आधार कार्ड या स्कूल छोड़ने के प्रमाणपत्र वाली)।"
+        - "छोटे अंतर के लिए कॉलेज से पूछें कि शपथपत्र चलेगा या नहीं। अन्यथा {document} जारी करने वाले कार्यालय से सुधार कराएँ।"
+        - "सुधरा हुआ दस्तावेज़ यहाँ अपलोड करें।"
+
+  date_of_birth_mismatch:
+    office: TODO_VERIFY_FROM_GR
+    typical_time: TODO_VERIFY_FROM_GR
+    en:
+      title: "Correct the date of birth on your {document}"
+      why: "The date of birth must be the same on all documents."
+      steps:
+        - "First check that we read the date correctly; if not, correct it on the document card."
+        - "If the document really has a wrong date, ask the office that issued it for a correction."
+        - "Upload the corrected document here."
+    mr:
+      title: "{document} वरील जन्मतारीख दुरुस्त करा"
+      why: "सर्व कागदपत्रांवर जन्मतारीख सारखीच असली पाहिजे."
+      steps:
+        - "आधी आम्ही तारीख बरोबर वाचली का ते तपासा; नसल्यास कागदपत्राच्या कार्डवर दुरुस्त करा."
+        - "कागदपत्रावरच तारीख चुकीची असल्यास देणाऱ्या कार्यालयाकडून दुरुस्ती करून घ्या."
+        - "दुरुस्त केलेले कागदपत्र येथे अपलोड करा."
+    hi:
+      title: "{document} पर जन्मतिथि ठीक कराएँ"
+      why: "सभी दस्तावेज़ों पर जन्मतिथि एक जैसी होनी चाहिए।"
+      steps:
+        - "पहले जाँचें कि हमने तारीख सही पढ़ी है; नहीं तो दस्तावेज़ कार्ड पर ठीक करें।"
+        - "अगर दस्तावेज़ पर ही तारीख गलत है, तो जारी करने वाले कार्यालय से सुधार कराएँ।"
+        - "सुधरा हुआ दस्तावेज़ यहाँ अपलोड करें।"
+
+  other_mismatch:
+    office: TODO_VERIFY_FROM_GR
+    typical_time: TODO_VERIFY_FROM_GR
+    en:
+      title: "Check the {field} on your {document}"
+      why: "Values that differ between documents are questioned during verification."
+      steps:
+        - "Check that we read the value correctly; if not, correct it on the document card."
+        - "If the document itself is wrong, ask the office that issued it for a correction."
+    mr:
+      title: "{document} वरील {field} तपासा"
+      why: "कागदपत्रांमध्ये वेगळी माहिती असल्यास पडताळणीत प्रश्न विचारले जातात."
+      steps:
+        - "आम्ही माहिती बरोबर वाचली का ते तपासा; नसल्यास कागदपत्राच्या कार्डवर दुरुस्त करा."
+        - "कागदपत्रच चुकीचे असल्यास देणाऱ्या कार्यालयाकडून दुरुस्ती करून घ्या."
+    hi:
+      title: "{document} पर {field} जाँचें"
+      why: "दस्तावेज़ों में अलग जानकारी होने पर सत्यापन में सवाल उठते हैं।"
+      steps:
+        - "जाँचें कि हमने जानकारी सही पढ़ी है; नहीं तो दस्तावेज़ कार्ड पर ठीक करें।"
+        - "अगर दस्तावेज़ ही गलत है, तो जारी करने वाले कार्यालय से सुधार कराएँ।"
+
+  caste_validity_missing:
+    office: TODO_VERIFY_FROM_GR
+    typical_time: TODO_VERIFY_FROM_GR
+    en:
+      title: "Apply for your caste validity certificate"
+      why: "Many schemes for reserved categories ask for it, and it can take time, so apply early."
+      steps:
+        - "Ask your college which caste scrutiny committee handles your district."
+        - "Carry your caste certificate and the supporting documents the committee asks for."
+        - "Upload the validity certificate here when you receive it."
+    mr:
+      title: "जात वैधता प्रमाणपत्रासाठी अर्ज करा"
+      why: "राखीव प्रवर्गांसाठीच्या अनेक योजनांमध्ये ते लागते आणि त्याला वेळ लागू शकतो, म्हणून लवकर अर्ज करा."
+      steps:
+        - "तुमच्या जिल्ह्यासाठी कोणती जात पडताळणी समिती आहे ते महाविद्यालयाला विचारा."
+        - "जात प्रमाणपत्र आणि समिती मागेल ती सहाय्यक कागदपत्रे सोबत ठेवा."
+        - "वैधता प्रमाणपत्र मिळाल्यावर येथे अपलोड करा."
+    hi:
+      title: "जाति वैधता प्रमाणपत्र के लिए आवेदन करें"
+      why: "आरक्षित वर्गों की कई योजनाओं में यह माँगा जाता है और इसमें समय लग सकता है, इसलिए जल्दी आवेदन करें।"
+      steps:
+        - "अपने कॉलेज से पूछें कि आपके ज़िले के लिए कौन-सी जाति जाँच समिति है।"
+        - "जाति प्रमाणपत्र और समिति द्वारा माँगे गए सहायक दस्तावेज़ साथ रखें।"
+        - "वैधता प्रमाणपत्र मिलने पर यहाँ अपलोड करें।"
+
+  unreadable:
+    office: null
+    typical_time: null
+    en:
+      title: "Fix what we could not read on your {document}"
+      why: "We can only check values we can read."
+      steps:
+        - "Type the missing value on the document card, or upload a clearer photo (flat, good light, no glare)."
+    mr:
+      title: "{document} वरील न वाचलेली माहिती दुरुस्त करा"
+      why: "आम्ही फक्त वाचता येणारी माहिती तपासू शकतो."
+      steps:
+        - "कागदपत्राच्या कार्डवर माहिती टाइप करा, किंवा अधिक स्पष्ट फोटो अपलोड करा (सपाट, चांगला प्रकाश, चमक नसलेला)."
+    hi:
+      title: "{document} पर जो पढ़ा नहीं जा सका, उसे ठीक करें"
+      why: "हम केवल पढ़ी जा सकने वाली जानकारी जाँच सकते हैं।"
+      steps:
+        - "दस्तावेज़ कार्ड पर जानकारी टाइप करें, या साफ़ फ़ोटो अपलोड करें (सीधा, अच्छी रोशनी, बिना चमक)।"
+
+  missing_value:
+    office: null
+    typical_time: null
+    en:
+      title: "Tell us your {field}"
+      why: "Some schemes need this and none of your documents shows it."
+      steps:
+        - "Upload a document that shows it, or answer the question below (typed answers have low trust and must be proved later)."
+    mr:
+      title: "तुमचे {field} सांगा"
+      why: "काही योजनांसाठी हे लागते आणि तुमच्या कोणत्याही कागदपत्रावर ते नाही."
+      steps:
+        - "ते दाखवणारे कागदपत्र अपलोड करा, किंवा खालील प्रश्नाचे उत्तर द्या (टाइप केलेल्या उत्तरांचा विश्वास कमी असतो; नंतर पुरावा द्यावा लागतो)."
+    hi:
+      title: "अपना {field} बताएँ"
+      why: "कुछ योजनाओं को इसकी ज़रूरत है और आपके किसी दस्तावेज़ में यह नहीं है।"
+      steps:
+        - "इसे दिखाने वाला दस्तावेज़ अपलोड करें, या नीचे के सवाल का जवाब दें (टाइप किए गए जवाबों पर कम भरोसा होता है; बाद में प्रमाण देना होगा)।"

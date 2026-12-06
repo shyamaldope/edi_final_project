@@ -1,0 +1,138 @@
+"""Student results API (SPEC F6-F9, F13). Students only: results are personal."""
+
+from datetime import date
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.consistency.service import user_report
+from app.core.audit import record
+from app.core.db import get_db
+from app.core.deps import require_roles
+from app.models import ProfileAnswer, RoadmapStep, Role, User
+from app.results.pack import build_pack
+from app.results.report import build_report
+from app.results.service import StudentResults, answers_of, complete_profile, student_results
+from app.results.whatif import WhatIfError, WhatIfRequest, WhatIfResult, what_if
+from app.rules.registry import load_registry
+from app.schemes.versioning import published_schemes
+
+router = APIRouter(prefix="/api", tags=["results"])
+student = require_roles(Role.STUDENT)
+
+
+@router.get("/results", response_model=StudentResults)
+def get_results(
+    as_of: date | None = None, user: User = Depends(student), db: Session = Depends(get_db)
+) -> StudentResults:
+    """Every published scheme checked by the rule engine, with the fix-it roadmap."""
+    return student_results(db, user.id, as_of)
+
+
+@router.post("/results/what-if", response_model=WhatIfResult)
+def run_what_if(
+    body: WhatIfRequest,
+    as_of: date | None = None,
+    user: User = Depends(student),
+    db: Session = Depends(get_db),
+) -> WhatIfResult:
+    """Simulation only: nothing is saved (SPEC F8)."""
+    today = as_of or date.today()
+    profile = complete_profile(user_report(db, user.id, today), answers_of(db, user.id))
+    try:
+        return what_if(published_schemes(db), profile, body, today)
+    except WhatIfError as exc:
+        raise HTTPException(422, {"code": str(exc)}) from exc
+
+
+@router.get("/results/report.pdf")
+def report_pdf(
+    request: Request,
+    lang: str = "en",
+    as_of: date | None = None,
+    user: User = Depends(student),
+    db: Session = Depends(get_db),
+) -> Response:
+    results = student_results(db, user.id, as_of)
+    pdf = build_report(results, user.full_name, lang if lang in ("en", "mr", "hi") else "en")
+    record(db, "report.download", actor_user_id=user.id, request=request)
+    db.commit()
+    return Response(
+        pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'attachment; filename="readiness-report.pdf"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get("/results/upload-pack.zip")
+def upload_pack(
+    request: Request, user: User = Depends(student), db: Session = Depends(get_db)
+) -> Response:
+    data = build_pack(db, user.id, student_results(db, user.id))
+    record(db, "upload_pack.download", actor_user_id=user.id, request=request)
+    db.commit()
+    return Response(
+        data,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": 'attachment; filename="upload-pack.zip"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+# ------------------------------------------------------------------ typed answers
+
+
+@router.put("/profile/answers", response_model=dict[str, Any])
+def put_answers(
+    body: dict[str, Any], user: User = Depends(student), db: Session = Depends(get_db)
+) -> dict[str, Any]:
+    """Values the student types for fields no document provides (LOW trust).
+    null removes an answer. Only registry fields, checked against the registry."""
+    registry = load_registry()
+    for name, value in body.items():
+        spec = registry.get(name)
+        if spec is None or spec.derived_from:
+            raise HTTPException(422, {"code": "unknown_field", "field": name})
+        if value is not None and not spec.accepts(value):
+            raise HTTPException(422, {"code": "bad_value", "field": name})
+    for name, value in body.items():
+        db.execute(
+            delete(ProfileAnswer).where(
+                ProfileAnswer.user_id == user.id, ProfileAnswer.field == name
+            )
+        )
+        if value is not None:
+            db.add(ProfileAnswer(user_id=user.id, field=name, value=value))
+    db.commit()
+    return answers_of(db, user.id)
+
+
+# ------------------------------------------------------------------ roadmap progress
+
+
+class StepUpdate(BaseModel):
+    key: str
+    done: bool
+
+
+@router.post("/roadmap/steps", response_model=list[str])
+def mark_step(
+    body: StepUpdate, user: User = Depends(student), db: Session = Depends(get_db)
+) -> list[str]:
+    """Mark a fix-it step done (or not). Results are recomputed on every request,
+    so after the new document is uploaded the step disappears by itself."""
+    db.execute(
+        delete(RoadmapStep).where(RoadmapStep.user_id == user.id, RoadmapStep.key == body.key)
+    )
+    if body.done:
+        db.add(RoadmapStep(user_id=user.id, key=body.key[:120]))
+    db.commit()
+    return list(db.scalars(select(RoadmapStep.key).where(RoadmapStep.user_id == user.id)).all())

@@ -5,7 +5,7 @@
  * values are right. Boxes are stored as page fractions, so they fit any size.
  */
 import { Pencil, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { apiBlobUrl } from "@/api/client";
@@ -185,16 +185,21 @@ function FieldRow({
   );
 }
 
-export function DocumentCard({ doc }: { doc: StudentDocument }) {
+/** focusFieldId: open with this value highlighted (link from the decision trace). */
+export function DocumentCard({ doc, focusFieldId }: { doc: StudentDocument; focusFieldId?: number }) {
   const { t } = useTranslation();
   const action = useDocumentAction();
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(focusFieldId ?? null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (focusFieldId !== undefined) cardRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [focusFieldId]);
   const status = documentStatus(doc);
   const title = doc.doc_type ? t(`docTypes.${doc.doc_type}`) : t("documents.unknownType");
   const qualityWarnings = doc.quality?.issues.filter((i) => i.severity === "warn") ?? [];
 
   return (
-    <Card className="space-y-4" data-testid={`document-${doc.id}`}>
+    <Card ref={cardRef} className="space-y-4" data-testid={`document-${doc.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-lg font-semibold">{title}</h3>

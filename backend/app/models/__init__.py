@@ -10,6 +10,7 @@ from app.models.ingestion import IngestionJob, Source, SourceChunk
 from app.models.llm_call import LlmCall
 from app.models.review import ReviewTask
 from app.models.scheme import Scheme, SchemeVersion
+from app.models.student import ProfileAnswer, RoadmapStep
 from app.models.user import RefreshToken, Role, User
 
 __all__ = [
@@ -21,8 +22,10 @@ __all__ = [
     "ExtractedField",
     "IngestionJob",
     "LlmCall",
+    "ProfileAnswer",
     "RefreshToken",
     "ReviewTask",
+    "RoadmapStep",
     "Role",
     "Scheme",
     "SchemeVersion",
