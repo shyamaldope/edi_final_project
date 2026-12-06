@@ -91,9 +91,17 @@ def main() -> int:
             )
         )
         if priya is not None and joined is None:
-            session.add(InstitutionMember(institution_id=college.id, user_id=priya.id,
-                                          member_role="student", course_stream="engineering",
-                                          course_year=2, category="OBC", district="Pune"))  # fmt: skip
+            session.add(
+                InstitutionMember(
+                    institution_id=college.id,
+                    user_id=priya.id,
+                    member_role="student",
+                    course_stream="engineering",
+                    course_year=2,
+                    category="OBC",
+                    district="Pune",
+                )
+            )
         session.commit()
     finally:
         session.close()
