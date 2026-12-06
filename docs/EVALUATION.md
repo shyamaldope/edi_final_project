@@ -133,7 +133,7 @@ Layer 5 compares with a second extraction by the offline pattern extractor; with
 
 ### Document extraction (synthetic set, real offline OCR)
 
-Synthetic documents read: **44** (+2 that must be rejected). Field accuracy (exact, after normalisation): **98.1% (206/210)**. Mean CER on names/district/caste: **0.002**. Classification: **100.0% (44/44)**. Fields with a box on the image: **100.0% (210/210)**. Mean time per document (preprocess + OCR + extract, CPU): **3.6 s**.
+Synthetic documents read: **44** (+2 that must be rejected). Field accuracy (exact, after normalisation): **98.1% (206/210)**. Mean CER on names/district/caste: **0.002**. Classification: **100.0% (44/44)**. Fields with a box on the image: **100.0% (210/210)**. Mean time per document (preprocess + OCR + extract, CPU): **3.7 s**.
 
 Quality gate: bad photos rejected 2/2; good photos wrongly rejected 0/44; 11 accepted with a warning.
 
@@ -228,7 +228,7 @@ A single threshold cannot separate "Ramesh/Mahesh Sachin Bhosale" (brothers) fro
 
 ### Error detection (injected errors, real offline OCR)
 
-Sets: **62** (8 clean, 54 with one injected error), 433 document images, real offline OCR. Injected errors detected: **100.0% (54/54)**. Clean sets with a false alarm: **0/8**. Precision **1.000**, recall **1.000**, F1 **1.000** (micro, on issue codes). Run time 72 s (OCR from cache).
+Sets: **62** (8 clean, 54 with one injected error), 433 document images, real offline OCR. Injected errors detected: **100.0% (54/54)**. Clean sets with a false alarm: **0/8**. Precision **1.000**, recall **1.000**, F1 **1.000** (micro, on issue codes). Run time 61 s (OCR from cache).
 
 | Injected error | Detected | Detected on the right document |
 |---|---|---|
@@ -278,14 +278,14 @@ The mock planner was written alongside these questions, so tool accuracy here sh
 
 | Operation | Schemes | Runs | Mean (ms) | p95 (ms) | Max (ms) |
 |---|---|---|---|---|---|
-| Eligibility check (all schemes, one student) | 8 | 100 | 3.41 | 5.16 | 30.03 |
-| What-if (before + after) | 8 | 100 | 6.22 | 8.56 | 10.43 |
-| Eligibility check, scale test | 1000 | 20 | 152.31 | 284.23 | 299.1 |
-| What-if, scale test | 1000 | 20 | 199.81 | 241.07 | 283.27 |
+| Eligibility check (all schemes, one student) | 8 | 100 | 0.74 | 1.0 | 1.53 |
+| What-if (before + after) | 8 | 100 | 1.84 | 2.6 | 3.38 |
+| Eligibility check, scale test | 1000 | 20 | 110.26 | 154.63 | 171.24 |
+| What-if, scale test | 1000 | 20 | 188.72 | 230.3 | 267.48 |
 
-Loading + validating 1000 generated scheme DSLs: 273.2 ms. Adding schemes needed **no code change** (only data).
+Loading + validating 1000 generated scheme DSLs: 120.1 ms. Adding schemes needed **no code change** (only data).
 
-Document reading (quality check + offline OCR + classification + extraction): **3.7 s per document** on average (from the document-extraction run).
+Document reading (quality check + offline OCR + classification + extraction): **3.6 s per document** on average (from the document-extraction run).
 
 College dashboard with 200 synthetic students: under 2 s (test `test_dashboard_200_students_under_2_seconds`; about 10 ms in the API).
 
