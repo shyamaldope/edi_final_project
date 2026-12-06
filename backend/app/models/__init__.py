@@ -1,0 +1,11 @@
+"""Database models. Phase 0 only adds the tables auth, audit and LLM logging need.
+
+Other tables from SPEC §11 are added in the phase that first uses them.
+"""
+
+from app.models.audit import AuditLog
+from app.models.base import Base
+from app.models.llm_call import LlmCall
+from app.models.user import RefreshToken, Role, User
+
+__all__ = ["AuditLog", "Base", "LlmCall", "RefreshToken", "Role", "User"]

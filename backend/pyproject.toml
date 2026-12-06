@@ -1,0 +1,92 @@
+[project]
+name = "edi-backend"
+version = "0.1.0"
+description = "Document-verified eligibility assistant for government schemes (backend)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.32.1",
+    "pydantic==2.10.3",
+    "pydantic-settings==2.6.1",
+    "email-validator==2.2.0",
+    "sqlalchemy==2.0.36",
+    "alembic==1.14.0",
+    "psycopg[binary]==3.2.3",
+    "pgvector==0.3.6",
+    "redis==5.2.1",
+    "celery==5.4.0",
+    "argon2-cffi==23.1.0",
+    "pyjwt==2.10.1",
+    "slowapi==0.1.9",
+    "python-multipart>=0.0.18",
+    "pyyaml>=6.0",
+    # Documents and images
+    "pymupdf>=1.25",
+    "pillow>=10.4",
+    "numpy>=1.26",
+    "opencv-python-headless>=4.10",
+    "qrcode[pil]>=7.4",
+    "cryptography>=43",
+    "fpdf2>=2.8",
+    # Text matching
+    "rapidfuzz>=3.10",
+    "indic-transliteration>=2.3",
+]
+
+[project.optional-dependencies]
+# Offline OCR engine (RapidOCR = PaddleOCR models in ONNX, no network needed).
+# Optional so CI and mock-mode tests stay light; OCR tests skip without it.
+ml = [
+    "rapidocr-onnxruntime>=1.2",
+]
+dev = [
+    "pytest==8.3.4",
+    "pytest-cov==6.0.0",
+    "httpx==0.28.1",
+    "ruff==0.8.3",
+    "mypy==1.13.0",
+    "types-redis==4.6.0.20241004",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+# ---------- ruff: lint + format ----------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/F: pyflakes+pycodestyle, I: import order, B: bugbear, UP: modern syntax, S: bandit security
+select = ["E", "F", "I", "B", "UP", "S", "N", "SIM"]
+ignore = ["B008"]  # FastAPI uses Depends() in default arguments by design
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]  # asserts and test passwords are fine in tests
+"alembic/**" = ["N999"]
+
+# ---------- mypy ----------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["alembic/"]
+
+[[tool.mypy.overrides]]
+module = ["slowapi.*", "celery.*", "pgvector.*"]
+ignore_missing_imports = true
+
+# `deprecated` (pulled in by slowapi -> limits) contains 3.12-only syntax that mypy
+# cannot parse when checking for 3.11. We don't use it directly, so skip it.
+[[tool.mypy.overrides]]
+module = ["deprecated.*"]
+follow_imports = "skip"
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
