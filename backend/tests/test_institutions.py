@@ -492,3 +492,32 @@ def test_changed_gr_is_detected_and_diffed(
     # the API endpoint runs the same check
     api = client.post("/api/admin/sources/check-changes", headers=headers)
     assert api.status_code == 200
+
+
+# ------------------------------------------------------------------ data rights (SPEC §9)
+
+
+def test_export_and_delete_my_data(client: TestClient, db: Session, fake_ocr: None) -> None:  # noqa: F811
+    seed_schemes(db)
+    headers = _student(client, db)
+    _upload(client, headers, image_bytes())
+    client.get("/api/results", headers=headers)  # writes a readiness snapshot
+    data = client.get("/api/me/export", headers=headers).json()
+    assert data["user"]["email"] == "student@example.test"
+    assert data["documents"] and data["extracted_fields"] and data["consents"]
+    assert data["readiness_snapshots"]
+    text = json.dumps(data)
+    assert (
+        "password_hash" not in text and "storage_path" not in text and "refresh_tokens" not in data
+    )
+    user = db.scalar(select(User).where(User.email == "student@example.test"))
+    assert user is not None
+    uid = user.id
+    stored = db.scalars(select(Document.storage_path).where(Document.user_id == uid)).all()
+    assert client.delete("/api/me", headers=headers).status_code == 204
+    db.expunge_all()
+    assert db.get(User, uid) is None
+    assert db.scalar(select(Document).where(Document.user_id == uid)) is None
+    assert db.get(ReadinessSnapshot, uid) is None
+    assert all(path is None or not Path(path).exists() for path in stored)
+    assert client.get("/api/auth/me", headers=headers).status_code == 401

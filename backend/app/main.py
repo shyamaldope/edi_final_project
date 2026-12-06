@@ -1,6 +1,8 @@
 """FastAPI application factory. Run with: uvicorn app.main:app"""
 
-from fastapi import FastAPI
+from typing import Any
+
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -18,6 +20,7 @@ from app.api import (
     institute,
     notifications,
     operator,
+    privacy,
     results,
     review,
     schemes,
@@ -47,6 +50,16 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next: Any) -> Response:
+        """Basic hardening headers on every response (docs/SECURITY.md)."""
+        response: Response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")  # no MIME guessing
+        response.headers.setdefault("X-Frame-Options", "DENY")  # no clickjacking via iframes
+        # never send our URLs (they can hold an OAuth code) to other sites
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        return response
+
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(admin.router)
@@ -62,6 +75,7 @@ def create_app() -> FastAPI:
     app.include_router(operator.router)
     app.include_router(digilocker.router)
     app.include_router(admin_jobs.router)
+    app.include_router(privacy.router)
     if settings.digilocker_mode == "mock":
         app.include_router(mock_server.router)  # MOCK DigiLocker, synthetic data only
     return app

@@ -42,3 +42,16 @@ export function useLogout() {
     },
   });
 }
+
+/** "Delete my account" (SPEC §9): the API deletes everything, then we act as logged out. */
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.apiFetch<undefined>("/api/me", { method: "DELETE" }),
+    onSuccess: () => {
+      api.setAccessToken(null);
+      queryClient.setQueryData(SESSION_KEY, null);
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== SESSION_KEY[0] });
+    },
+  });
+}

@@ -211,7 +211,10 @@
       "image_expired": "The image was already deleted.",
       "not_ready": "The document is not ready yet.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "exportData": "Download my data",
+    "deleteAccount": "Delete my account",
+    "deleteAccountConfirm": "Delete your account and ALL your data (documents, results, consents)? This cannot be undone."
   },
   "quality": {
     "too_blurry": "Too blurry. Hold the phone steady and tap to focus.",

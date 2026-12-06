@@ -10,6 +10,7 @@ import { FormError } from "@/components/FormError";
 import { StudentNav } from "@/components/StudentNav";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { useDeleteAccount } from "@/features/auth/hooks";
 import { useConsents, useDeleteAllDocuments, useDocuments } from "@/features/documents/api";
 import { ConsentCard } from "@/features/documents/ConsentCard";
 import { ConsistencyPanel } from "@/features/documents/ConsistencyPanel";
@@ -17,6 +18,7 @@ import { DocumentCard } from "@/features/documents/DocumentCard";
 import { UploadCard } from "@/features/documents/UploadCard";
 import { DigiLockerCard } from "@/features/notifications/DigiLockerCard";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
+import { download } from "@/features/results/api";
 
 export function StudentDocumentsPage() {
   const { t } = useTranslation();
@@ -24,6 +26,7 @@ export function StudentDocumentsPage() {
   const checkGranted = consents.data?.some((c) => c.purpose === "check" && c.granted) ?? false;
   const documents = useDocuments(checkGranted);
   const deleteAll = useDeleteAllDocuments();
+  const deleteAccount = useDeleteAccount();
   const [editingConsent, setEditingConsent] = useState(false);
   const [params] = useSearchParams();
   const focusDoc = Number(params.get("doc") ?? NaN);
@@ -96,7 +99,20 @@ export function StudentDocumentsPage() {
           >
             {t("documents.deleteAll")}
           </Button>
+          <Button variant="outline" onClick={() => void download("/api/me/export", "my_data.json")}>
+            {t("documents.exportData")}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={deleteAccount.isPending}
+            onClick={() => {
+              if (window.confirm(t("documents.deleteAccountConfirm"))) deleteAccount.mutate();
+            }}
+          >
+            {t("documents.deleteAccount")}
+          </Button>
         </div>
+        <FormError error={deleteAccount.error} />
       </Card>
     </div>
   );
