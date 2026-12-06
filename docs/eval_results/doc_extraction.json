@@ -53,7 +53,7 @@
     "good_total": 44
   },
   "accepted_with_warning": 11,
-  "mean_seconds_per_doc": 3.72066796591389,
+  "mean_seconds_per_doc": 3.6029956704587676,
   "errors": [
     {
       "doc": "d007_income_certificate",
@@ -80,5 +80,5 @@
       "got": "Pooja Anil Joshj"
     }
   ],
-  "seconds": 166.86
+  "seconds": 161.68
 }

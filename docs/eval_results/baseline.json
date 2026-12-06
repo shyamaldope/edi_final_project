@@ -1,0 +1,23 @@
+{
+  "provider": "mock",
+  "top_k": 5,
+  "pairs": 800,
+  "accuracy": 0.95625,
+  "accuracy_lenient": 0.995,
+  "false_eligible": 31,
+  "document_issues_missed": 31,
+  "document_issue_cases": 32,
+  "engine_accuracy": 1.0,
+  "engine_false_positives": 0,
+  "confusion": {
+    "ELIGIBLE->ELIGIBLE": 131,
+    "NOT_ELIGIBLE->NOT_ELIGIBLE": 549,
+    "CANNOT_DECIDE->CANNOT_DECIDE": 85,
+    "ELIGIBLE_BUT_DOCUMENT_ISSUES->ELIGIBLE": 31,
+    "ELIGIBLE->CANNOT_DECIDE": 1,
+    "ELIGIBLE->NOT_ELIGIBLE": 1,
+    "CANNOT_DECIDE->NOT_ELIGIBLE": 1,
+    "ELIGIBLE_BUT_DOCUMENT_ISSUES->NOT_ELIGIBLE": 1
+  },
+  "seconds": 1.32
+}

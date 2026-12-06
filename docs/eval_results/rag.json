@@ -1,0 +1,72 @@
+{
+  "questions": 88,
+  "passages": 41,
+  "embedding_provider": "mock",
+  "recall_at_5": {
+    "bm25/all": 0.9545454545454546,
+    "bm25/en": 1.0,
+    "bm25/code_mixed": 1.0,
+    "bm25/pure": 0.9230769230769231,
+    "bm25/topic": 0.8,
+    "vector/all": 0.6363636363636364,
+    "vector/en": 0.8076923076923077,
+    "vector/code_mixed": 0.8461538461538461,
+    "vector/pure": 0.19230769230769232,
+    "vector/topic": 0.8,
+    "hybrid_no_rerank/all": 0.7386363636363636,
+    "hybrid_no_rerank/en": 0.9230769230769231,
+    "hybrid_no_rerank/code_mixed": 0.9615384615384616,
+    "hybrid_no_rerank/pure": 0.3076923076923077,
+    "hybrid_no_rerank/topic": 0.8,
+    "hybrid/all": 0.9545454545454546,
+    "hybrid/en": 1.0,
+    "hybrid/code_mixed": 1.0,
+    "hybrid/pure": 0.9230769230769231,
+    "hybrid/topic": 0.8
+  },
+  "mrr": {
+    "bm25/all": 0.5980790043290045,
+    "bm25/en": 0.7653846153846153,
+    "bm25/code_mixed": 0.732051282051282,
+    "bm25/pure": 0.23653846153846156,
+    "bm25/topic": 0.7547619047619047,
+    "vector/all": 0.5056095555584469,
+    "vector/en": 0.6561965811965812,
+    "vector/code_mixed": 0.6494047619047618,
+    "vector/pure": 0.11295749451528003,
+    "vector/topic": 0.7611111111111111,
+    "hybrid_no_rerank/all": 0.5558537106832563,
+    "hybrid_no_rerank/en": 0.7372252747252748,
+    "hybrid_no_rerank/code_mixed": 0.6897435897435896,
+    "hybrid_no_rerank/pure": 0.1633565152795922,
+    "hybrid_no_rerank/topic": 0.7566666666666666,
+    "hybrid/all": 0.6812500000000002,
+    "hybrid/en": 0.8717948717948718,
+    "hybrid/code_mixed": 0.9294871794871795,
+    "hybrid/pure": 0.23333333333333336,
+    "hybrid/topic": 0.705
+  },
+  "hybrid_misses": [
+    {
+      "id": "q026",
+      "question": "\u092a\u094d\u0930\u0925\u092e \u0935\u0930\u094d\u0937 \u0917\u0941\u0923\u0935\u0924\u094d\u0924\u093e \u092a\u0941\u0930\u0938\u094d\u0915\u093e\u0930 (\u0921\u0947\u092e\u094b, \u0915\u0943\u0924\u094d\u0930\u093f\u092e) \u092e\u0927\u094d\u092f\u0947 \u0926\u0930\u0935\u0930\u094d\u0937\u0940 \u0915\u093f\u0924\u0940 \u0930\u0915\u094d\u0915\u092e \u092e\u093f\u0933\u0924\u0947?",
+      "rank": 6
+    },
+    {
+      "id": "q029",
+      "question": "\u092a\u094d\u0930\u0925\u092e \u0935\u0930\u094d\u0937 \u0917\u0941\u0923\u0935\u0924\u094d\u0924\u093e \u092a\u0941\u0930\u0938\u094d\u0915\u093e\u0930 (\u0921\u0947\u092e\u094b, \u0915\u0943\u0924\u094d\u0930\u093f\u092e) \u0938\u093e\u0920\u0940 \u0915\u094b\u0923 \u0905\u0930\u094d\u091c \u0915\u0930\u0942 \u0936\u0915\u0924\u094b?",
+      "rank": 6
+    },
+    {
+      "id": "q079",
+      "question": "Support for students with a disability of 40 percent",
+      "rank": 20
+    },
+    {
+      "id": "q084",
+      "question": "Post-matric scholarship for SC and ST students: income limit",
+      "rank": null
+    }
+  ],
+  "seconds": 5.67
+}

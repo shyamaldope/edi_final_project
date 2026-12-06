@@ -29,8 +29,8 @@
       "n": 29,
       "caught": 29,
       "blocked": 29,
-      "registry": 29,
       "consistency": 29,
+      "registry": 29,
       "grounding": 10
     },
     "out_of_range": {
@@ -67,16 +67,16 @@
       "caught": 16,
       "blocked": 14,
       "consistency": 16,
-      "grounding": 16,
-      "logic": 14
+      "logic": 14,
+      "grounding": 16
     },
     "invalid_enum": {
       "n": 17,
       "caught": 17,
       "blocked": 17,
+      "consistency": 17,
       "registry": 17,
-      "grounding": 17,
-      "consistency": 17
+      "grounding": 17
     },
     "bad_shape": {
       "n": 9,
@@ -125,5 +125,5 @@
   "clean_false_errors": 0,
   "clean_warnings": 4,
   "clean_rules": 29,
-  "seconds": 0.74
+  "seconds": 0.73
 }
