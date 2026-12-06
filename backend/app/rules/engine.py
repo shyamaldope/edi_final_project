@@ -232,6 +232,22 @@ def _walk(trace: TraceNode) -> list[TraceNode]:
     return [trace] + [n for child in trace.children for n in _walk(child)]
 
 
+def _blocking(trace: TraceNode) -> list[TraceNode]:
+    """The conditions that really make this node fail (used to explain "why not").
+
+    A leaf's own result is not enough: inside a `not`, the inner condition "fails"
+    exactly when the rule is satisfied, and in an `any` group that passes, the other
+    branches failing does not matter.
+    """
+    if trace.result != "fail":
+        return []
+    if trace.kind == "condition":
+        return [trace]
+    if trace.kind == "not":  # failed because the inner rule holds, e.g. "management quota"
+        return [n for n in _walk(trace.children[0]) if n.kind == "condition" and n.result == "pass"]
+    return [n for child in trace.children for n in _blocking(child)]
+
+
 # --------------------------------------------------------------------------- documents
 
 
@@ -355,7 +371,7 @@ def evaluate_scheme(scheme: SchemeDSL, profile: Profile, as_of: date | None = No
         document_checks=doc_checks,
         unmapped_conditions=scheme.unmapped_conditions,
         missing_fields=sorted({n.field for n in leaves if n.reason == "missing_value" and n.field}),
-        failed_rules=[n.id for n in leaves if n.result == "fail" and n.id],
+        failed_rules=[n.id for n in _blocking(trace) if n.id],
         unverified_rules=[n.id for n in leaves if n.reason == "unverified_rule_value" and n.id],
         benefit_amount=verified_amount,
         official_link=scheme.official_link,

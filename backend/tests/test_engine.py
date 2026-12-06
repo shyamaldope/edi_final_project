@@ -315,3 +315,24 @@ def test_engine_is_deterministic() -> None:
         Profile.from_plain(GOOD_VALUES, [doc("income_certificate", "2025-26")]),
     )
     assert evaluate_scheme(s, p, AS_OF) == evaluate_scheme(s, p, AS_OF)
+
+
+def test_failed_rules_lists_only_conditions_that_block() -> None:
+    """A satisfied `not` rule and a failed branch of a passing `any` are not reasons."""
+    s = scheme(
+        {
+            "id": "root",
+            "all": [
+                {"id": "g", "any": [c("c_cat", "category", "in", ["SC", "ST"]),
+                                    c("c_fem", "gender", "==", "female")]},
+                {"id": "n", "not": c("c_mgmt", "admission_type", "==", "management")},
+            ],
+        }
+    )  # fmt: skip
+    as_of = date(2026, 12, 6)
+    ok = Profile.from_plain({"category": "OBC", "gender": "female", "admission_type": "cap"}, [])
+    assert evaluate_scheme(s, ok, as_of).failed_rules == []
+    bad = Profile.from_plain(
+        {"category": "OBC", "gender": "male", "admission_type": "management"}, []
+    )
+    assert evaluate_scheme(s, bad, as_of).failed_rules == ["c_cat", "c_fem", "c_mgmt"]

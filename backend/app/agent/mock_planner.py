@@ -182,6 +182,30 @@ ISSUES: dict[str, dict[Lang, str]] = {
     "expired": {"en": "expired", "mr": "मुदत संपली", "hi": "समाप्त"},
     "name_mismatch": {"en": "name differs", "mr": "नाव जुळत नाही", "hi": "नाम मेल नहीं खाता"},
     "unreadable": {"en": "unreadable", "mr": "वाचता येत नाही", "hi": "पढ़ा नहीं जा सकता"},
+    "image_quality": {"en": "unclear photo", "mr": "फोटो अस्पष्ट", "hi": "फ़ोटो अस्पष्ट"},
+    "caste_validity_missing": {
+        "en": "caste validity missing",
+        "mr": "जात वैधता नाही",
+        "hi": "जाति वैधता नहीं है",
+    },
+    "district_mismatch": {
+        "en": "district differs",
+        "mr": "जिल्हा जुळत नाही",
+        "hi": "ज़िला मेल नहीं खाता",
+    },
+    "field_not_read": {"en": "value not read", "mr": "मूल्य वाचले नाही", "hi": "मान पढ़ा नहीं गया"},
+    "financial_year_unknown": {
+        "en": "financial year not found",
+        "mr": "आर्थिक वर्ष सापडले नाही",
+        "hi": "वित्तीय वर्ष नहीं मिला",
+    },
+    "future_issue_date": {
+        "en": "issue date in the future",
+        "mr": "जारी दिनांक भविष्यातील",
+        "hi": "जारी तिथि भविष्य की",
+    },
+    "unknown_type": {"en": "unknown document", "mr": "ओळख न झालेले कागदपत्र", "hi": "अज्ञात दस्तावेज़"},
+    "missing_document": {"en": "missing", "mr": "नाही", "hi": "नहीं है"},
 }
 RESULT_LABEL: dict[str, dict[Lang, str]] = {
     "pass": {"en": "met", "mr": "पूर्ण", "hi": "पूरी"},
