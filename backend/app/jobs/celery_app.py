@@ -31,7 +31,11 @@ celery_app.conf.update(
     timezone="Asia/Kolkata",
     task_always_eager=_local_mode,
     task_eager_propagates=True,
-    beat_schedule={},  # filled by app.jobs.schedule (Phase 8)
+    include=["app.jobs.tasks"],
+    beat_schedule={
+        # SPEC §9: original uploads are deleted after DOC_RAW_TTL_HOURS.
+        "purge-document-files": {"task": "jobs.purge_documents", "schedule": 3600.0},
+    },
 )
 
 

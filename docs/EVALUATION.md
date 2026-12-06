@@ -77,4 +77,57 @@ Per layer (caught alone) and ablation (catch rate with the layer removed):
 | boundary | 0 | 0.0% | 100.0% | 0.0% |
 
 Layer 5 compares with a second extraction by the offline pattern extractor; with a real LLM it would be a second LLM run.
+
+### Document extraction (synthetic set, real offline OCR)
+
+Synthetic documents read: **44** (+2 that must be rejected). Field accuracy (exact, after normalisation): **98.1% (206/210)**. Mean CER on names/district/caste: **0.002**. Classification: **100.0% (44/44)**. Fields with a box on the image: **100.0% (210/210)**. Mean time per document (preprocess + OCR + extract, CPU): **3.7 s**.
+
+Quality gate: bad photos rejected 2/2; good photos wrongly rejected 0/44; 11 accepted with a warning.
+
+| Image condition | Field accuracy | Classification |
+|---|---|---|
+| blurred | 100.0% (29/29) | 100.0% (7/7) |
+| clean | 100.0% (36/36) | 100.0% (8/8) |
+| dark | 100.0% (35/35) | 100.0% (7/7) |
+| glare | 100.0% (36/36) | 100.0% (7/7) |
+| noisy | 100.0% (34/34) | 100.0% (7/7) |
+| rotated | 90.0% (36/40) | 100.0% (8/8) |
+
+| Document type | Field accuracy |
+|---|---|
+| aadhaar | 100.0% (32/32) |
+| admission_letter | 100.0% (6/6) |
+| bonafide_certificate | 97.9% (47/48) |
+| caste_certificate | 97.9% (47/48) |
+| disability_certificate | 100.0% (4/4) |
+| domicile_certificate | 100.0% (5/5) |
+| hostel_certificate | 100.0% (3/3) |
+| income_certificate | 97.9% (47/48) |
+| marksheet | 93.8% (15/16) |
+
+| Field | Accuracy |
+|---|---|
+| aadhaar_last4 | 100.0% (8/8) |
+| admission_type | 100.0% (1/1) |
+| annual_family_income | 100.0% (8/8) |
+| caste | 100.0% (8/8) |
+| category | 100.0% (8/8) |
+| course_level | 100.0% (9/9) |
+| course_stream | 100.0% (9/9) |
+| course_year | 100.0% (9/9) |
+| date_of_birth | 100.0% (9/9) |
+| disability_percentage | 100.0% (1/1) |
+| district | 100.0% (17/17) |
+| domicile_state | 100.0% (1/1) |
+| expiry_date | 100.0% (1/1) |
+| father_name | 93.8% (15/16) |
+| financial_year | 100.0% (8/8) |
+| gender | 100.0% (8/8) |
+| institution_type | 100.0% (8/8) |
+| is_hosteller | 100.0% (1/1) |
+| issue_date | 96.4% (27/28) |
+| name | 95.5% (42/44) |
+| previous_marks_percentage | 100.0% (8/8) |
+
+Mock mode: the LLM path is the regex finder behind the LLM interface, so OCR+LLM equals OCR+regex here. Errors are OCR misreads (e.g. `Kamble` -> `Kambile`, `/` read as `1` in a date, which is then left empty rather than guessed). RapidOCR reads Latin script only, so the Marathi title lines are not used.
 <!-- AUTO:END -->

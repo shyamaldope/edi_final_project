@@ -1,6 +1,7 @@
 """Health endpoint and configuration safety checks."""
 
 import pytest
+from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 from app.core.config import DEV_JWT_SECRET, Settings, get_settings
@@ -33,6 +34,9 @@ def test_health_reports_unreachable_redis(
         get_settings.cache_clear()
 
 
+OTHER_KEY = Fernet.generate_key().decode()
+
+
 def test_production_refuses_dev_secret() -> None:
     with pytest.raises(ValueError, match="JWT_SECRET"):
         Settings(app_env="production", jwt_secret=DEV_JWT_SECRET, cookie_secure=True)
@@ -40,7 +44,16 @@ def test_production_refuses_dev_secret() -> None:
 
 def test_production_requires_secure_cookie() -> None:
     with pytest.raises(ValueError, match="COOKIE_SECURE"):
-        Settings(app_env="production", jwt_secret="x" * 40, cookie_secure=False)
+        Settings(
+            app_env="production", jwt_secret="x" * 40, storage_key=OTHER_KEY, cookie_secure=False
+        )
+
+
+def test_production_refuses_dev_storage_key() -> None:
+    """Uploaded documents must not be encrypted with the key published in the repo."""
+    with pytest.raises(ValueError, match="STORAGE_KEY"):
+        Settings(app_env="production", jwt_secret="x" * 40, cookie_secure=True)
+    Settings(app_env="production", jwt_secret="x" * 40, storage_key=OTHER_KEY, cookie_secure=True)
 
 
 def test_celery_ping_task_runs_locally() -> None:

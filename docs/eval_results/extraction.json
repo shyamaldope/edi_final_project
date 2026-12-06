@@ -52,6 +52,11 @@
       0,
       0
     ],
+    "institution_type": [
+      1,
+      0,
+      0
+    ],
     "admission_type": [
       3,
       0,
@@ -62,8 +67,8 @@
       0,
       0
     ],
-    "institution_type": [
-      1,
+    "previous_marks_percentage": [
+      3,
       0,
       0
     ],
@@ -72,18 +77,13 @@
       0,
       0
     ],
-    "previous_marks_percentage": [
-      3,
+    "is_hosteller": [
+      1,
       0,
       0
     ],
     "gender": [
       2,
-      0,
-      0
-    ],
-    "is_hosteller": [
-      1,
       0,
       0
     ],
@@ -140,7 +140,7 @@
         1
       ],
       "missed": [
-        "('course_level', 'in', frozenset({'ug', 'diploma', 'hsc', 'pg', 'phd', 'ssc'}), False)"
+        "('course_level', 'in', frozenset({'ssc', 'pg', 'ug', 'hsc', 'phd', 'diploma'}), False)"
       ],
       "extra": [],
       "variant": "digital"
@@ -160,17 +160,17 @@
           0,
           0
         ],
+        "institution_type": [
+          1,
+          0,
+          0
+        ],
         "admission_type": [
           1,
           0,
           0
         ],
         "category": [
-          1,
-          0,
-          0
-        ],
-        "institution_type": [
           1,
           0,
           0
@@ -204,7 +204,7 @@
         0
       ],
       "per_field": {
-        "course_year": [
+        "admission_type": [
           1,
           0,
           0
@@ -214,7 +214,7 @@
           0,
           0
         ],
-        "admission_type": [
+        "course_year": [
           1,
           0,
           0
@@ -248,7 +248,7 @@
         1
       ],
       "per_field": {
-        "course_year": [
+        "admission_type": [
           1,
           0,
           0
@@ -258,7 +258,7 @@
           0,
           1
         ],
-        "admission_type": [
+        "course_year": [
           1,
           0,
           0
@@ -294,6 +294,11 @@
         0
       ],
       "per_field": {
+        "is_hosteller": [
+          1,
+          0,
+          0
+        ],
         "annual_family_income": [
           1,
           0,
@@ -305,11 +310,6 @@
           0
         ],
         "category": [
-          1,
-          0,
-          0
-        ],
-        "is_hosteller": [
           1,
           0,
           0
@@ -343,6 +343,11 @@
         0
       ],
       "per_field": {
+        "is_hosteller": [
+          1,
+          0,
+          0
+        ],
         "annual_family_income": [
           1,
           0,
@@ -354,11 +359,6 @@
           0
         ],
         "category": [
-          1,
-          0,
-          0
-        ],
-        "is_hosteller": [
           1,
           0,
           0
@@ -392,12 +392,12 @@
         0
       ],
       "per_field": {
-        "course_level": [
+        "annual_family_income": [
           1,
           0,
           0
         ],
-        "annual_family_income": [
+        "course_level": [
           1,
           0,
           0
@@ -446,12 +446,12 @@
           0,
           0
         ],
-        "previous_marks_percentage": [
+        "age": [
           1,
           0,
           0
         ],
-        "age": [
+        "previous_marks_percentage": [
           1,
           0,
           0
@@ -485,15 +485,15 @@
         1
       ],
       "per_field": {
-        "course_level": [
-          0,
-          0,
-          1
-        ],
         "annual_family_income": [
           1,
           0,
           0
+        ],
+        "course_level": [
+          0,
+          0,
+          1
         ],
         "domicile_state": [
           1,
@@ -521,7 +521,7 @@
         3
       ],
       "missed": [
-        "('course_level', 'in', frozenset({'ug', 'diploma', 'hsc', 'pg', 'phd'}), False)"
+        "('course_level', 'in', frozenset({'pg', 'ug', 'hsc', 'phd', 'diploma'}), False)"
       ],
       "extra": [],
       "variant": "digital"
@@ -536,12 +536,7 @@
         0
       ],
       "per_field": {
-        "domicile_state": [
-          1,
-          0,
-          0
-        ],
-        "previous_marks_percentage": [
+        "gender": [
           1,
           0,
           0
@@ -551,12 +546,17 @@
           0,
           0
         ],
-        "course_stream": [
+        "previous_marks_percentage": [
           1,
           0,
           0
         ],
-        "gender": [
+        "domicile_state": [
+          1,
+          0,
+          0
+        ],
+        "course_stream": [
           1,
           0,
           0
@@ -581,5 +581,5 @@
       "variant": "digital"
     }
   ],
-  "seconds": 29.05
+  "seconds": 31.0
 }

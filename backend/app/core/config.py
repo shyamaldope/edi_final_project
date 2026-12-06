@@ -11,6 +11,10 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The dev secret shipped in .env.example. Production must override it.
+# Fernet key for encrypting uploaded documents at rest. Dev/test only; production must
+# set its own (generate with: python -c "from cryptography.fernet import Fernet;
+# print(Fernet.generate_key().decode())").
+DEV_STORAGE_KEY = "ZGV2LW9ubHktc3RvcmFnZS1rZXktY2hhbmdlLW1lISE="
 DEV_JWT_SECRET = "dev-only-change-me-0123456789abcdef"  # noqa: S105 (known dev value)
 
 
@@ -28,6 +32,12 @@ class Settings(BaseSettings):
     redis_url: str = ""
     # Where uploaded files and generated reports are kept (encrypted at rest, TTL).
     storage_dir: str = "./data/storage"
+    storage_key: str = DEV_STORAGE_KEY
+
+    # Citizen documents (SPEC F1, §9): size limit and how long the encrypted original
+    # image is kept (the extracted, masked fields stay until the user deletes them).
+    doc_max_mb: int = 5
+    doc_raw_ttl_hours: int = 24  # SPEC §9 default
 
     # Auth
     jwt_secret: str = DEV_JWT_SECRET
@@ -68,6 +78,8 @@ class Settings(BaseSettings):
     def _refuse_dev_secret_in_production(self) -> "Settings":
         if self.app_env == "production" and self.jwt_secret == DEV_JWT_SECRET:
             raise ValueError("JWT_SECRET must be changed for production")
+        if self.app_env == "production" and self.storage_key == DEV_STORAGE_KEY:
+            raise ValueError("STORAGE_KEY must be changed for production")
         if self.app_env == "production" and not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true in production")
         return self

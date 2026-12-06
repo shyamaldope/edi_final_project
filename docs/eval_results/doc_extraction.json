@@ -1,0 +1,84 @@
+{
+  "documents": 44,
+  "field_accuracy": 0.9809523809523809,
+  "mean_cer_text_fields": 0.0019491129785247432,
+  "classification_accuracy": 1.0,
+  "box_coverage": 1.0,
+  "by_condition": {
+    "clean": 1.0,
+    "rotated": 0.9,
+    "noisy": 1.0,
+    "blurred": 1.0,
+    "dark": 1.0,
+    "glare": 1.0
+  },
+  "by_type": {
+    "aadhaar": 1.0,
+    "income_certificate": 0.9791666666666666,
+    "caste_certificate": 0.9791666666666666,
+    "marksheet": 0.9375,
+    "bonafide_certificate": 0.9791666666666666,
+    "disability_certificate": 1.0,
+    "hostel_certificate": 1.0,
+    "domicile_certificate": 1.0,
+    "admission_letter": 1.0
+  },
+  "per_field": {
+    "name": 0.9545454545454546,
+    "date_of_birth": 1.0,
+    "gender": 1.0,
+    "aadhaar_last4": 1.0,
+    "father_name": 0.9375,
+    "district": 1.0,
+    "annual_family_income": 1.0,
+    "financial_year": 1.0,
+    "issue_date": 0.9642857142857143,
+    "caste": 1.0,
+    "category": 1.0,
+    "previous_marks_percentage": 1.0,
+    "institution_type": 1.0,
+    "course_level": 1.0,
+    "course_stream": 1.0,
+    "course_year": 1.0,
+    "disability_percentage": 1.0,
+    "expiry_date": 1.0,
+    "is_hosteller": 1.0,
+    "domicile_state": 1.0,
+    "admission_type": 1.0
+  },
+  "quality_gate": {
+    "bad_rejected": 2,
+    "bad_total": 2,
+    "good_rejected": 0,
+    "good_total": 44
+  },
+  "accepted_with_warning": 11,
+  "mean_seconds_per_doc": 3.72066796591389,
+  "errors": [
+    {
+      "doc": "d007_income_certificate",
+      "field": "father_name",
+      "truth": "Dnyaneshwar Kamble",
+      "got": "Dnyaneshwar Kambile"
+    },
+    {
+      "doc": "d013_caste_certificate",
+      "field": "issue_date",
+      "truth": "2026-07-09",
+      "got": null
+    },
+    {
+      "doc": "d031_marksheet",
+      "field": "name",
+      "truth": "Sachin Baburao Pardhi",
+      "got": "Sachin Baburao Pardni"
+    },
+    {
+      "doc": "d037_bonafide_certificate",
+      "field": "name",
+      "truth": "Pooja Anil Joshi",
+      "got": "Pooja Anil Joshj"
+    }
+  ],
+  "seconds": 166.86
+}

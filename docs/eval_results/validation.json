@@ -7,16 +7,16 @@
       "n": 10,
       "caught": 10,
       "blocked": 10,
-      "sanity": 5,
       "consistency": 10,
+      "sanity": 5,
       "grounding": 10
     },
     "value_off_by_one": {
       "n": 10,
       "caught": 10,
       "blocked": 10,
-      "grounding": 10,
-      "consistency": 10
+      "consistency": 10,
+      "grounding": 10
     },
     "op_flip": {
       "n": 28,
@@ -37,8 +37,8 @@
       "n": 10,
       "caught": 10,
       "blocked": 10,
-      "sanity": 10,
       "consistency": 10,
+      "sanity": 10,
       "grounding": 10
     },
     "fabricated_quote": {
@@ -66,16 +66,16 @@
       "n": 16,
       "caught": 16,
       "blocked": 14,
-      "grounding": 16,
       "consistency": 16,
+      "grounding": 16,
       "logic": 14
     },
     "invalid_enum": {
       "n": 17,
       "caught": 17,
       "blocked": 17,
-      "grounding": 17,
       "registry": 17,
+      "grounding": 17,
       "consistency": 17
     },
     "bad_shape": {
@@ -88,15 +88,15 @@
       "n": 11,
       "caught": 11,
       "blocked": 0,
-      "grounding": 11,
-      "consistency": 11
+      "consistency": 11,
+      "grounding": 11
     },
     "between_reversed": {
       "n": 1,
       "caught": 1,
       "blocked": 1,
-      "sanity": 1,
-      "consistency": 1
+      "consistency": 1,
+      "sanity": 1
     },
     "dropped_negation": {
       "n": 1,
@@ -106,8 +106,8 @@
     }
   },
   "per_layer": {
-    "sanity": 16,
     "consistency": 168,
+    "sanity": 16,
     "grounding": 117,
     "registry": 46,
     "logic": 42,
@@ -125,5 +125,5 @@
   "clean_false_errors": 0,
   "clean_warnings": 4,
   "clean_rules": 29,
-  "seconds": 0.73
+  "seconds": 0.74
 }

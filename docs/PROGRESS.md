@@ -186,3 +186,68 @@ GR produces a diff ✔ (`test_changed_gr_produces_diff_and_rollback_works`).
 **Known gaps**: no PDF highlight on scanned (image-only) pages (no text layer to search);
 the review UI was tested with a fake API, not in a real browser yet; Marathi/Hindi
 strings still need a native speaker's review.
+
+---
+
+## Phase 4: Citizen capture, OCR, extraction
+
+**Built**
+- Consent per purpose (`consents` table; check / store_vault / share_institute /
+  notifications, DPDP). Uploading needs the "check" consent; withdrawing keeps history.
+- Upload (`POST /api/documents`, student only): ≤ 5 MB, file type by **magic bytes**
+  (JPG/PNG/PDF), image **quality gate** (`app/documents/quality.py`: Laplacian blur,
+  darkness, glare relative to the paper, resolution). A failing photo gets a 422 with
+  the reasons ("Too blurry, hold steady") and **nothing is stored**.
+- Storage (`storage.py`): Fernet-encrypted at rest; the original is replaced by the
+  cleaned image and **deleted after `DOC_RAW_TTL_HOURS` (24 h)** by `purge_expired`
+  (Celery beat, hourly). The production config refuses the dev `STORAGE_KEY`.
+- Background job `jobs.process_document`: crop to document, deskew, denoise
+  (`preprocess.py`) → OCR with a **box per line** as page fractions (`ocr.py`;
+  RapidOCR offline, PDF text layer for digital PDFs) → Aadhaar masked before storing →
+  classify by keywords en/mr (`classify.py`, LLM fallback) → field extraction
+  (`extract.py`) → normalisation (`normalize.py`: "Rs. 2,40,000/-" → 240000,
+  dd/mm/yyyy → ISO, "Scheduled Caste (SC)" → SC, course → level + stream, …).
+- Extraction: the LLM (prompt `llm/prompts/doc_extract.v1.md`) only returns the **row
+  number and the text copied from that row**; the box comes from that row, and a value
+  not found in its row is **dropped** (no invented values). The regex label finder is
+  the baseline and, in mock mode, plays the LLM behind the same interface.
+- API: list / get / page image (decrypted, `no-store`) / change type (re-extract from
+  stored OCR) / edit field (typed value normalised, OCR value kept as `original_value`,
+  `user_edited`) / confirm / delete one / delete all. Other users get 404; institutes
+  403. Audit rows for consent, upload, delete.
+- Frontend (student area): consent screen, upload + **camera capture**
+  (`capture="environment"`), browser blur/darkness pre-check (warn + "send anyway"),
+  readiness meter, document image with **coloured boxes** (green / amber < 80% / red not
+  read), click box ↔ field, edit, confirm, delete, change type. en/mr/hi.
+- Data: `scripts/generate_synthetic_docs.py` → `backend/eval/docs_synthetic/` (46
+  images: 8 invented people, 9 certificate types, conditions clean / rotated / noisy /
+  blurred / dark / glare, Marathi title lines, 2 must-reject images) + `labels.jsonl`.
+- Evaluation `doc_extraction` (`app/evaluation/doc_extraction_eval.py`).
+
+**Test results (verified 2026-12-06, local mode)**: backend 243 passed (45 new);
+frontend 30 passed (6 new); ruff + format + mypy + eslint + tsc clean; `vite build` OK.
+Also checked by hand in the browser against the real API + OCR: consent → upload of a
+synthetic income certificate → six fields read correctly with boxes on the right rows →
+confirm → readiness "1 of 1". A blurry image was refused with `too_blurry`.
+
+**Doc extraction eval** (real offline OCR, 44 readable images): field accuracy **98.1%**
+(206/210), CER on names 0.002, classification **100%**, every field has a box, quality
+gate rejected 2/2 bad photos and 0/44 good ones, about 4-5 s per document on CPU (3.7 s and 5.4 s in two runs).
+**Read this honestly:** the label patterns and the synthetic templates were written
+together, so this shows the pipeline works, not real-world accuracy. Remaining errors
+are OCR misreads (`Kamble` → `Kambile`; "/" read as "1" in a date, which is then left
+empty, not guessed). In mock mode OCR+LLM = OCR+regex.
+
+**AC "Field accuracy reported on the synthetic set"**: ✔ (`docs/EVALUATION.md`).
+"Every field links to its box": ✔ 100% box coverage. "A blurry image is rejected with a
+clear message, a good one passes": ✔ (API test + eval). "Works on a mobile browser":
+**not verified on a real phone**; camera capture uses the standard `capture` attribute.
+
+**Known gaps**
+- OCR is Latin-script only (RapidOCR): Marathi/Hindi certificate text is not read yet
+  (Tesseract `mar+hin` not wired). Marathi keywords only help on PDF text layers.
+- No live camera preview with auto-capture (SPEC F1 P1): the phone's camera app is used,
+  then the image is checked.
+- PDFs skip the image quality gate (OCR confidence is shown instead).
+- No real-document evaluation (`docs_real_optional/` is empty by design).
+- The UI was checked in a desktop browser only.

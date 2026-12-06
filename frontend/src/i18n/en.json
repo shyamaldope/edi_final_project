@@ -8,7 +8,11 @@
     "label": "Language"
   },
   "common": {
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "yes": "Yes",
+    "no": "No",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "auth": {
     "email": "Email",
@@ -136,5 +140,157 @@
     "decideAll": "Choose approve or reject for every rule first.",
     "readyToPublish": "Approved. Publishing makes this version visible to students.",
     "publish": "Publish"
+  },
+  "consent": {
+    "title": "Your consent",
+    "intro": "We only use your documents for the purposes you allow. You can change this at any time.",
+    "required": "needed to continue",
+    "purposes": {
+      "check": {
+        "title": "Check my documents",
+        "body": "Read my uploaded documents and check them for scholarship schemes."
+      },
+      "store_vault": {
+        "title": "Keep my checked values",
+        "body": "Keep the values read from my documents so I do not have to upload them again."
+      },
+      "share_institute": {
+        "title": "Share readiness with my college",
+        "body": "My college sees only whether my documents are ready, never the documents."
+      },
+      "notifications": {
+        "title": "Reminders",
+        "body": "Send me reminders about deadlines and documents that expire."
+      }
+    },
+    "retention": "Original images are stored encrypted and deleted automatically after 24 hours. Aadhaar numbers are always masked (last 4 digits only).",
+    "save": "Save my choices",
+    "change": "Change my consent"
+  },
+  "documents": {
+    "title": "Your documents",
+    "intro": "Add your certificates. We read them and show you what we found, so you can fix problems before you apply.",
+    "readiness": "{{ready}} of {{total}} documents checked and confirmed",
+    "add": "Add a document",
+    "addHelp": "Photo or scan of the full page, flat, in good light. JPG, PNG or PDF, up to 5 MB.",
+    "chooseFile": "Choose a file",
+    "takePhoto": "Take a photo",
+    "reading": "Reading your document…",
+    "sendAnyway": "Send anyway",
+    "retake": "Retake",
+    "empty": "No documents yet. Start with your Aadhaar card or income certificate.",
+    "unknownType": "Unknown document type",
+    "typeLabel": "Document type (change it if it is wrong)",
+    "failed": "Could not read",
+    "confirmed": "Confirmed",
+    "needsCheck": "Please check",
+    "confirm": "All values are correct",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this document and everything read from it?",
+    "deleteAll": "Delete all my documents",
+    "deleteAllConfirm": "Delete ALL your documents and everything read from them? This cannot be undone.",
+    "privacyTitle": "Your data",
+    "notRead": "Not read, please type it",
+    "youTyped": "Typed by you",
+    "confidence": "{{value}}% sure",
+    "printed": "Printed: {{text}}",
+    "edit": "Edit {{field}}",
+    "invalidValue": "This value could not be understood. Please check the format.",
+    "noFields": "No values could be read. Check the document type, or retake the photo.",
+    "imageDeleted": "The image was deleted after 24 hours (privacy). The values read from it are kept.",
+    "imageAlt": "Your uploaded document",
+    "errors": {
+      "consent_required": "Please give consent first.",
+      "unsupported_type": "This file type is not supported. Use JPG, PNG or PDF.",
+      "too_large": "The file is larger than 5 MB.",
+      "unreadable": "This image could not be opened.",
+      "quality_failed": "This photo cannot be read well enough:",
+      "processing_failed": "Something went wrong while reading this document. Please try again.",
+      "image_expired": "The image was already deleted.",
+      "not_ready": "The document is not ready yet.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "quality": {
+    "too_blurry": "Too blurry. Hold the phone steady and tap to focus.",
+    "slightly_blurry": "A little blurry. Check that the values below are right.",
+    "too_dark": "Too dark. Move to better light.",
+    "dark": "A little dark. Check that the values below are right.",
+    "glare": "There is a bright reflection. Tilt the paper or switch off the flash.",
+    "low_resolution": "The image is too small. Take the photo closer, filling the screen."
+  },
+  "fields": {
+    "name": "Name",
+    "father_name": "Father's name",
+    "date_of_birth": "Date of birth",
+    "gender": "Gender",
+    "aadhaar_last4": "Aadhaar (masked)",
+    "district": "District",
+    "annual_family_income": "Annual family income",
+    "financial_year": "Financial year",
+    "issue_date": "Date of issue",
+    "expiry_date": "Valid until",
+    "caste": "Caste",
+    "category": "Category",
+    "domicile_state": "Domicile",
+    "previous_marks_percentage": "Percentage",
+    "institution_type": "Institution type",
+    "course_level": "Course level",
+    "course_stream": "Course stream",
+    "course_year": "Year of course",
+    "admission_type": "Admission type",
+    "disability_percentage": "Disability percentage",
+    "is_hosteller": "Lives in a hostel"
+  },
+  "values": {
+    "gender": {
+      "female": "Female",
+      "male": "Male",
+      "transgender": "Transgender"
+    },
+    "course_level": {
+      "ssc": "SSC (10th)",
+      "hsc": "HSC (12th)",
+      "diploma": "Diploma",
+      "ug": "Undergraduate",
+      "pg": "Postgraduate",
+      "phd": "PhD"
+    },
+    "course_stream": {
+      "engineering": "Engineering",
+      "medical": "Medical",
+      "pharmacy": "Pharmacy",
+      "arts": "Arts",
+      "commerce": "Commerce",
+      "science": "Science",
+      "law": "Law",
+      "other": "Other"
+    },
+    "institution_type": {
+      "government": "Government",
+      "aided": "Aided",
+      "unaided": "Unaided",
+      "private": "Private"
+    },
+    "admission_type": {
+      "cap": "CAP (centralised)",
+      "institute_level": "Institute level",
+      "management": "Management quota"
+    }
+  },
+  "docTypes": {
+    "aadhaar": "Aadhaar card",
+    "income_certificate": "Income certificate",
+    "caste_certificate": "Caste certificate",
+    "caste_validity_certificate": "Caste validity certificate",
+    "domicile_certificate": "Domicile certificate",
+    "marksheet": "Marksheet",
+    "bonafide_certificate": "Bonafide certificate",
+    "admission_letter": "Admission letter",
+    "disability_certificate": "Disability certificate",
+    "hostel_certificate": "Hostel certificate",
+    "gap_certificate": "Gap certificate",
+    "school_leaving_certificate": "School leaving certificate",
+    "birth_certificate": "Birth certificate"
   }
 }

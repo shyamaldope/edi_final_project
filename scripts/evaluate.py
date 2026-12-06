@@ -25,6 +25,7 @@ EVALUATIONS: dict[str, str] = {
     "engine": "app.evaluation.engine_eval",
     "extraction": "app.evaluation.extraction_eval",
     "validation": "app.evaluation.validation_eval",
+    "doc_extraction": "app.evaluation.doc_extraction_eval",
 }
 
 DOC = ROOT / "docs" / "EVALUATION.md"

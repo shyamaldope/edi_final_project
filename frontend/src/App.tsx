@@ -12,6 +12,7 @@ import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { ReviewQueuePage } from "@/pages/ReviewQueuePage";
 import { ReviewTaskPage } from "@/pages/ReviewTaskPage";
+import { StudentDocumentsPage } from "@/pages/StudentDocumentsPage";
 
 /** Which roles may open each area. Must match backend/app/api/areas.py. */
 const AREA_ROLES: Record<Area, Role[]> = {
@@ -43,7 +44,13 @@ export function App() {
             path={area}
             element={
               <ProtectedRoute roles={AREA_ROLES[area]}>
-                {area === "reviewer" ? <ReviewQueuePage /> : <HomePage area={area} />}
+                {area === "reviewer" ? (
+                  <ReviewQueuePage />
+                ) : area === "student" ? (
+                  <StudentDocumentsPage />
+                ) : (
+                  <HomePage area={area} />
+                )}
               </ProtectedRoute>
             }
           />
