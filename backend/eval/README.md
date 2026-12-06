@@ -12,3 +12,8 @@ Each line of `profiles.jsonl`:
 33 profiles are boundary cases (limit−1 / limit / limit+1 for every numeric rule, and
 the age-35 birthday edge); 67 are random, with some fields left missing and some
 documents with the wrong financial year, an expiry date, or a blocking issue.
+| `corrupted_rules.jsonl` | 204 schemes, one planted mistake each (14 types) | bad rule id + mistake type | `scripts/generate_corrupted_rules.py` |
+
+The synthetic GR PDFs used by the extraction evaluation live in
+`backend/data/synthetic_grs/pdf/` (`scripts/generate_synthetic_gr_pdfs.py`); their ground
+truth is the matching file in `backend/data/synthetic_schemes/`.

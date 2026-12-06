@@ -65,5 +65,76 @@
   "notFound": {
     "title": "Page not found",
     "back": "Go to home"
+  },
+  "ingest": {
+    "title": "Add a government resolution (GR)",
+    "file": "GR file (PDF or text)",
+    "schemeId": "Scheme ID (optional, e.g. syn_hostel_allowance)",
+    "schemeTitle": "Scheme name (optional)",
+    "synthetic": "This is a synthetic test GR",
+    "submit": "Upload and extract rules",
+    "uploading": "Reading the GR…",
+    "done": "{{doc}}: rules extracted. The draft is in the review queue.",
+    "failed": "{{doc}}: extraction failed. Open the job details or try another file."
+  },
+  "review": {
+    "queueTitle": "Scheme rule review",
+    "tasks": "Review queue",
+    "empty": "Nothing to review yet.",
+    "versionLine": "{{id}} · version {{version}} · confidence {{confidence}}%",
+    "changed": "changed since the live version",
+    "syntheticTag": "SYNTHETIC",
+    "flagCounts": "{{errors}} errors, {{warnings}} warnings",
+    "status": {
+      "open": "Waiting for review",
+      "approved": "Approved, not published",
+      "published": "Published",
+      "rejected": "Rejected"
+    },
+    "back": "Back to the review queue",
+    "noPdf": "No PDF preview for this source (plain text or scanned page).",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {{page}} of {{total}}",
+    "pageAlt": "GR page {{page}} with the quoted sentences highlighted",
+    "page": "page {{page}}",
+    "notPrefix": "NOT",
+    "anyGroup": "one of these is enough",
+    "confidence": "Confidence {{value}}%",
+    "severity": {
+      "error": "Error",
+      "warn": "Check"
+    },
+    "layer": {
+      "schema": "Format",
+      "registry": "Field list",
+      "sanity": "Sane range",
+      "grounding": "GR quote",
+      "consistency": "Second extraction",
+      "logic": "Logic",
+      "boundary": "Boundary test"
+    },
+    "decisionFor": "Decision for rule {{rule}}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "editValue": "Value",
+    "diffTitle": "What changed compared with the live version",
+    "diffChanged": "{{field}}: {{old}} → {{new}}",
+    "diffAdded": "New rule: {{rule}}",
+    "diffRemoved": "Removed rule: {{rule}}",
+    "diffNone": "No rule changes.",
+    "sourceTitle": "Source GR",
+    "rulesTitle": "Extracted rules",
+    "unmappedTitle": "Conditions to check manually (no matching field)",
+    "documentsTitle": "Required documents",
+    "benefitAmount": "Benefit amount per year (Rs.)",
+    "benefitHint": "Leave empty if the GR does not state an amount.",
+    "benefitVerified": "I checked this amount in the GR",
+    "comment": "Comment (optional)",
+    "saveDecisions": "Save decisions",
+    "rejectTask": "Reject the whole draft",
+    "decideAll": "Choose approve or reject for every rule first.",
+    "readyToPublish": "Approved. Publishing makes this version visible to students.",
+    "publish": "Publish"
   }
 }

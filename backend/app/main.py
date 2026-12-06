@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api import admin, areas, auth, health, ingest, schemes
+from app.api import admin, areas, auth, health, ingest, review, schemes
 from app.core.config import get_settings
 from app.core.pii import install_logging
 from app.core.rate_limit import limiter
@@ -36,6 +36,7 @@ def create_app() -> FastAPI:
     app.include_router(areas.router)
     app.include_router(schemes.router)
     app.include_router(ingest.router)
+    app.include_router(review.router)
     return app
 
 

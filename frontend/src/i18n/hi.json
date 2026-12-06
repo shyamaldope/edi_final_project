@@ -65,5 +65,76 @@
   "notFound": {
     "title": "पेज नहीं मिला",
     "back": "होम पर जाएँ"
+  },
+  "ingest": {
+    "title": "सरकारी संकल्प (GR) जोड़ें",
+    "file": "GR फ़ाइल (PDF या टेक्स्ट)",
+    "schemeId": "योजना ID (वैकल्पिक, जैसे syn_hostel_allowance)",
+    "schemeTitle": "योजना का नाम (वैकल्पिक)",
+    "synthetic": "यह परीक्षण के लिए बनाया गया (कृत्रिम) GR है",
+    "submit": "अपलोड करें और नियम निकालें",
+    "uploading": "GR पढ़ा जा रहा है…",
+    "done": "{{doc}}: नियम निकाले गए. मसौदा समीक्षा कतार में है.",
+    "failed": "{{doc}}: नियम नहीं निकल सके. कोई दूसरी फ़ाइल आज़माएँ."
+  },
+  "review": {
+    "queueTitle": "योजना नियम समीक्षा",
+    "tasks": "समीक्षा कतार",
+    "empty": "अभी समीक्षा के लिए कुछ नहीं है.",
+    "versionLine": "{{id}} · संस्करण {{version}} · भरोसा {{confidence}}%",
+    "changed": "मौजूदा संस्करण से बदला हुआ",
+    "syntheticTag": "कृत्रिम",
+    "flagCounts": "{{errors}} त्रुटियाँ, {{warnings}} चेतावनियाँ",
+    "status": {
+      "open": "समीक्षा की प्रतीक्षा",
+      "approved": "स्वीकृत, प्रकाशित नहीं",
+      "published": "प्रकाशित",
+      "rejected": "अस्वीकृत"
+    },
+    "back": "समीक्षा कतार पर वापस",
+    "noPdf": "इस स्रोत का PDF पूर्वावलोकन नहीं है (टेक्स्ट या स्कैन किया पेज).",
+    "prevPage": "पिछला पेज",
+    "nextPage": "अगला पेज",
+    "pageOf": "पेज {{page}} / {{total}}",
+    "pageAlt": "GR पेज {{page}}, उद्धृत वाक्य हाइलाइट किए गए",
+    "page": "पेज {{page}}",
+    "notPrefix": "नहीं",
+    "anyGroup": "इनमें से एक काफ़ी है",
+    "confidence": "भरोसा {{value}}%",
+    "severity": {
+      "error": "त्रुटि",
+      "warn": "जाँचें"
+    },
+    "layer": {
+      "schema": "प्रारूप",
+      "registry": "फ़ील्ड सूची",
+      "sanity": "उचित सीमा",
+      "grounding": "GR उद्धरण",
+      "consistency": "दूसरा निष्कर्षण",
+      "logic": "तर्क",
+      "boundary": "सीमा परीक्षण"
+    },
+    "decisionFor": "नियम {{rule}} के लिए निर्णय",
+    "approve": "स्वीकार",
+    "reject": "अस्वीकार",
+    "editValue": "मान",
+    "diffTitle": "मौजूदा संस्करण की तुलना में क्या बदला",
+    "diffChanged": "{{field}}: {{old}} → {{new}}",
+    "diffAdded": "नया नियम: {{rule}}",
+    "diffRemoved": "हटाया गया नियम: {{rule}}",
+    "diffNone": "नियमों में कोई बदलाव नहीं.",
+    "sourceTitle": "मूल GR",
+    "rulesTitle": "निकाले गए नियम",
+    "unmappedTitle": "हाथ से जाँचने वाली शर्तें (कोई मेल खाता फ़ील्ड नहीं)",
+    "documentsTitle": "ज़रूरी दस्तावेज़",
+    "benefitAmount": "सालाना लाभ राशि (रु.)",
+    "benefitHint": "अगर GR में राशि नहीं है तो खाली छोड़ें.",
+    "benefitVerified": "मैंने यह राशि GR में जाँच ली है",
+    "comment": "टिप्पणी (वैकल्पिक)",
+    "saveDecisions": "निर्णय सहेजें",
+    "rejectTask": "पूरा मसौदा अस्वीकार करें",
+    "decideAll": "पहले हर नियम के लिए स्वीकार या अस्वीकार चुनें.",
+    "readyToPublish": "स्वीकृत. प्रकाशित करने पर यह संस्करण छात्रों को दिखेगा.",
+    "publish": "प्रकाशित करें"
   }
 }

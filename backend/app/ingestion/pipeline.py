@@ -7,7 +7,6 @@ It never publishes. The draft waits for validation + human review (Phase 3).
 import logging
 import re
 from pathlib import Path
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -27,7 +26,9 @@ from app.llm.client import LLMClient, db_call_logger
 from app.llm.embeddings import cosine, get_embedder
 from app.models import IngestionJob, Source, SourceChunk
 from app.models.base import utcnow
+from app.review.service import open_task
 from app.schemes.versioning import create_version
+from app.validation.keys import rule_key
 
 logger = logging.getLogger(__name__)
 
@@ -119,7 +120,7 @@ def select_chunks(chunks: list[Chunk], embeddings: list[list[float]]) -> list[Ch
     return [chunks[i] for i in sorted(keep)]
 
 
-def _cached_extraction(db: Session, source: Source, model: str) -> dict[str, Any] | None:
+def _cached_extraction(db: Session, source: Source, model: str) -> IngestionJob | None:
     """Same file + same prompt version + same model already extracted -> reuse."""
     row = db.scalar(
         select(IngestionJob)
@@ -133,7 +134,7 @@ def _cached_extraction(db: Session, source: Source, model: str) -> dict[str, Any
         )
         .order_by(IngestionJob.id.desc())
     )
-    return row.extraction if row else None
+    return row
 
 
 def run_ingestion(db: Session, job_id: int, client: LLMClient | None = None) -> IngestionJob:
@@ -170,13 +171,18 @@ def run_ingestion(db: Session, job_id: int, client: LLMClient | None = None) -> 
         model = client.provider.model
         job.model, job.prompt_version = model, PROMPT_VERSION
         cached = _cached_extraction(db, source, model)
-        if cached is not None:
-            extraction = RuleExtraction.model_validate(cached)
+        if cached is not None and cached.extraction is not None:
+            extraction = RuleExtraction.model_validate(cached.extraction)
+            second = RuleExtraction.model_validate(cached.extraction_second or cached.extraction)
             job.from_cache = True
         else:
             hint = source.title or source.scheme_id or source.doc_id
-            extraction = extract_rules(select_chunks(chunks, embeddings), hint, client)
+            selected = select_chunks(chunks, embeddings)
+            extraction = extract_rules(selected, hint, client)
+            # Second, independent run for validation layer 5 (self-consistency).
+            second = extract_rules(selected, hint, client)
         job.extraction = extraction.model_dump(mode="json")
+        job.extraction_second = second.model_dump(mode="json")
 
         job.step = "draft"
         scheme_id = source.scheme_id or slug(source.doc_id)
@@ -197,6 +203,15 @@ def run_ingestion(db: Session, job_id: int, client: LLMClient | None = None) -> 
             notes=f"Extracted from {source.doc_id} by ingestion job {job.id}",
         )  # fmt: skip
         job.scheme_version_id = version.id
+
+        job.step = "validate"
+        open_task(
+            db,
+            version,
+            source_id=source.id,
+            source_text="\n".join(p.text for p in pages),
+            second=[rule_key(c.field, c.op, c.value, c.negated) for c in second.conditions],
+        )
         job.status, job.step = "done", None
     except Exception as exc:  # noqa: BLE001 (any failure is recorded on the job)
         logger.exception("Ingestion job %s failed", job_id)

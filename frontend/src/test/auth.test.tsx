@@ -38,6 +38,7 @@ function fakeApi(input: RequestInfo | URL, init?: RequestInit): Promise<Response
         : jsonResponse(401, { detail: "invalid_credentials" }),
     );
   }
+  if (url === "/api/review/tasks") return Promise.resolve(jsonResponse(200, []));
   if (url === "/api/reviewer/home")
     return Promise.resolve(jsonResponse(200, { area: "reviewer", role: "reviewer", full_name: reviewer.full_name }));
   return Promise.resolve(jsonResponse(404, {}));
@@ -81,8 +82,9 @@ describe("role routing", () => {
     await userEvent.type(screen.getByLabelText("Password"), "right-password");
     await userEvent.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(await screen.findByRole("heading", { name: "Welcome, Demo Reviewer" })).toBeInTheDocument();
-    expect(screen.getByText("Your role: Scheme reviewer")).toBeInTheDocument();
+    // A reviewer's area is the scheme review queue.
+    expect(await screen.findByRole("heading", { name: "Scheme rule review" })).toBeInTheDocument();
+    expect(await screen.findByText("Nothing to review yet.")).toBeInTheDocument();
     // The disclaimer is on every page.
     expect(screen.getByRole("note")).toHaveTextContent("Pre-check only.");
   });

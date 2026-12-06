@@ -42,4 +42,39 @@ Per field (digital PDFs):
 | institution_type | 1 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | is_hosteller | 1 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | previous_marks_percentage | 3 | 0 | 0 | 100.0% | 100.0% | 100.0% |
+
+### Validation layers vs planted rule mistakes
+
+Planted mistakes: **204** (one per scheme). Caught by at least one layer: **100.0%**. Blocked from publishing (error): **77.0%**. Clean schemes: 0 false errors and 4 warnings on 29 correct rules.
+
+| Mistake type | N | Caught | Blocked | Flagged by (count) |
+|---|---|---|---|---|
+| bad_shape | 9 | 100.0% | 100.0% | schema 9 |
+| between_reversed | 1 | 100.0% | 100.0% | sanity 1, consistency 1 |
+| contradiction | 16 | 100.0% | 87.5% | grounding 16, consistency 16, logic 14 |
+| dropped_negation | 1 | 100.0% | 0.0% | consistency 1 |
+| duplicate | 29 | 100.0% | 96.6% | grounding 2, consistency 29, logic 28 |
+| fabricated_quote | 29 | 100.0% | 100.0% | grounding 29, consistency 2 |
+| invalid_enum | 17 | 100.0% | 100.0% | registry 17, grounding 17, consistency 17 |
+| op_flip | 28 | 100.0% | 0.0% | grounding 2, consistency 28 |
+| other_enum_value | 11 | 100.0% | 0.0% | grounding 11, consistency 11 |
+| out_of_range | 10 | 100.0% | 100.0% | sanity 10, grounding 10, consistency 10 |
+| unknown_field | 29 | 100.0% | 100.0% | registry 29, grounding 10, consistency 29 |
+| value_off_by_one | 10 | 100.0% | 100.0% | grounding 10, consistency 10 |
+| value_x10 | 10 | 100.0% | 100.0% | sanity 5, grounding 10, consistency 10 |
+| wrong_field | 4 | 100.0% | 0.0% | consistency 4 |
+
+Per layer (caught alone) and ablation (catch rate with the layer removed):
+
+| Layer | Catches | Share | Catch rate without it | Unique value |
+|---|---|---|---|---|
+| schema | 9 | 4.4% | 95.6% | 4.4% |
+| registry | 46 | 22.5% | 100.0% | 0.0% |
+| sanity | 16 | 7.8% | 100.0% | 0.0% |
+| grounding | 117 | 57.4% | 86.8% | 13.2% |
+| consistency | 168 | 82.4% | 84.3% | 15.7% |
+| logic | 42 | 20.6% | 100.0% | 0.0% |
+| boundary | 0 | 0.0% | 100.0% | 0.0% |
+
+Layer 5 compares with a second extraction by the offline pattern extractor; with a real LLM it would be a second LLM run.
 <!-- AUTO:END -->

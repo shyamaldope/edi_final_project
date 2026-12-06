@@ -24,6 +24,7 @@ from app.evaluation import EvalResult  # noqa: E402
 EVALUATIONS: dict[str, str] = {
     "engine": "app.evaluation.engine_eval",
     "extraction": "app.evaluation.extraction_eval",
+    "validation": "app.evaluation.validation_eval",
 }
 
 DOC = ROOT / "docs" / "EVALUATION.md"

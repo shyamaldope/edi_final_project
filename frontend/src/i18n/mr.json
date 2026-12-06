@@ -65,5 +65,76 @@
   "notFound": {
     "title": "पान सापडले नाही",
     "back": "मुख्य पानावर जा"
+  },
+  "ingest": {
+    "title": "शासन निर्णय (GR) जोडा",
+    "file": "GR फाइल (PDF किंवा मजकूर)",
+    "schemeId": "योजना ID (ऐच्छिक, उदा. syn_hostel_allowance)",
+    "schemeTitle": "योजनेचे नाव (ऐच्छिक)",
+    "synthetic": "हा चाचणीसाठी बनवलेला (कृत्रिम) GR आहे",
+    "submit": "अपलोड करा आणि नियम काढा",
+    "uploading": "GR वाचत आहे…",
+    "done": "{{doc}}: नियम काढले. मसुदा पुनरावलोकन रांगेत आहे.",
+    "failed": "{{doc}}: नियम काढता आले नाहीत. दुसरी फाइल वापरून पहा."
+  },
+  "review": {
+    "queueTitle": "योजना नियम पुनरावलोकन",
+    "tasks": "पुनरावलोकन रांग",
+    "empty": "पुनरावलोकनासाठी अजून काही नाही.",
+    "versionLine": "{{id}} · आवृत्ती {{version}} · विश्वास {{confidence}}%",
+    "changed": "सध्याच्या आवृत्तीपासून बदल",
+    "syntheticTag": "कृत्रिम",
+    "flagCounts": "{{errors}} त्रुटी, {{warnings}} सूचना",
+    "status": {
+      "open": "पुनरावलोकनाची वाट",
+      "approved": "मंजूर, प्रकाशित नाही",
+      "published": "प्रकाशित",
+      "rejected": "नाकारले"
+    },
+    "back": "पुनरावलोकन रांगेकडे परत",
+    "noPdf": "या स्रोताचे PDF पूर्वावलोकन नाही (मजकूर किंवा स्कॅन केलेले पान).",
+    "prevPage": "मागील पान",
+    "nextPage": "पुढील पान",
+    "pageOf": "पान {{page}} / {{total}}",
+    "pageAlt": "GR पान {{page}}, उद्धृत वाक्ये ठळक केलेली",
+    "page": "पान {{page}}",
+    "notPrefix": "नाही",
+    "anyGroup": "यापैकी एक पुरेसे",
+    "confidence": "विश्वास {{value}}%",
+    "severity": {
+      "error": "त्रुटी",
+      "warn": "तपासा"
+    },
+    "layer": {
+      "schema": "स्वरूप",
+      "registry": "फील्ड यादी",
+      "sanity": "योग्य मर्यादा",
+      "grounding": "GR उद्धरण",
+      "consistency": "दुसरे निष्कर्षण",
+      "logic": "तर्क",
+      "boundary": "मर्यादा चाचणी"
+    },
+    "decisionFor": "नियम {{rule}} साठी निर्णय",
+    "approve": "मंजूर",
+    "reject": "नाकारा",
+    "editValue": "मूल्य",
+    "diffTitle": "सध्याच्या आवृत्तीच्या तुलनेत काय बदलले",
+    "diffChanged": "{{field}}: {{old}} → {{new}}",
+    "diffAdded": "नवीन नियम: {{rule}}",
+    "diffRemoved": "काढलेला नियम: {{rule}}",
+    "diffNone": "नियमांमध्ये बदल नाही.",
+    "sourceTitle": "मूळ GR",
+    "rulesTitle": "काढलेले नियम",
+    "unmappedTitle": "हाताने तपासायच्या अटी (जुळणारे फील्ड नाही)",
+    "documentsTitle": "आवश्यक कागदपत्रे",
+    "benefitAmount": "वार्षिक लाभ रक्कम (रु.)",
+    "benefitHint": "GR मध्ये रक्कम नसेल तर रिकामे ठेवा.",
+    "benefitVerified": "मी ही रक्कम GR मध्ये तपासली आहे",
+    "comment": "टिप्पणी (ऐच्छिक)",
+    "saveDecisions": "निर्णय जतन करा",
+    "rejectTask": "संपूर्ण मसुदा नाकारा",
+    "decideAll": "आधी प्रत्येक नियमासाठी मंजूर किंवा नाकारा निवडा.",
+    "readyToPublish": "मंजूर. प्रकाशित केल्यावर ही आवृत्ती विद्यार्थ्यांना दिसेल.",
+    "publish": "प्रकाशित करा"
   }
 }

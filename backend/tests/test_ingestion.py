@@ -204,8 +204,15 @@ def _chunks_from_text(text: str) -> list[Any]:
 
 def test_extraction_builds_needs_review_draft_with_quotes() -> None:
     extraction = extract_rules(_chunks_from_text(GR_TEXT), "Demo")
-    dsl = assemble_dsl(extraction, scheme_id="syn_demo", name="Demo", doc_id="gr_demo",
-                       source_meta={"doc_id": "gr_demo"}, synthetic=True, model="m")  # fmt: skip
+    dsl = assemble_dsl(
+        extraction,
+        scheme_id="syn_demo",
+        name="Demo",
+        doc_id="gr_demo",
+        source_meta={"doc_id": "gr_demo"},
+        synthetic=True,
+        model="m",
+    )
     assert dsl.status == "needs_review"
     assert dsl.benefit.amount == 7500 and dsl.benefit.amount_verified is False
     top = dsl.criteria.all  # type: ignore[union-attr]
@@ -238,8 +245,9 @@ def test_prompt_injection_in_gr_is_wrapped_and_ignored(db: Session) -> None:
 
 def test_aadhaar_in_gr_masked_before_model() -> None:
     provider = MockProvider(responder=heuristic_responder)
-    extract_rules(_chunks_from_text(GR_TEXT + "Contact 1234 5678 9012.\n"), "D",
-                  LLMClient(provider=provider))  # fmt: skip
+    extract_rules(
+        _chunks_from_text(GR_TEXT + "Contact 1234 5678 9012.\n"), "D", LLMClient(provider=provider)
+    )
     assert "1234 5678" not in provider.calls[0][1] and "XXXX XXXX 9012" in provider.calls[0][1]
 
 
@@ -256,8 +264,11 @@ def test_invalid_model_output_rejected_then_retried() -> None:
 
 
 def test_strict_schema_strips_unsupported_keywords() -> None:
-    schema = {"type": "object", "properties": {"n": {"type": "integer", "minimum": 0,
-              "default": 1}}, "$defs": {"X": {"type": "object", "properties": {}}}}  # fmt: skip
+    schema = {
+        "type": "object",
+        "properties": {"n": {"type": "integer", "minimum": 0, "default": 1}},
+        "$defs": {"X": {"type": "object", "properties": {}}},
+    }
     out = strict_schema(schema)
     assert out["additionalProperties"] is False
     assert out["properties"]["n"] == {"type": "integer"}
@@ -311,8 +322,13 @@ def _upload(client: TestClient, token: str, path: Path = HOSTEL_PDF, **form: Any
 def test_upload_runs_pipeline_and_creates_review_draft(client: TestClient, db: Session) -> None:
     make_user(db, Role.REVIEWER)
     token = login(client, "reviewer@example.test")
-    response = _upload(client, token, scheme_id="syn_hostel_allowance", title="Hostel (SYNTHETIC)",
-                       synthetic="true")  # fmt: skip
+    response = _upload(
+        client,
+        token,
+        scheme_id="syn_hostel_allowance",
+        title="Hostel (SYNTHETIC)",
+        synthetic="true",
+    )
     assert response.status_code == 201, response.text
     job = response.json()
     assert job["status"] == "done", job["error"]
@@ -329,13 +345,14 @@ def test_upload_runs_pipeline_and_creates_review_draft(client: TestClient, db: S
     assert source.json()["page_count"] == 3 and chunks
     assert any(c["section"] == "Eligibility conditions" and c["page"] == 2 for c in chunks)
 
-    call = db.scalar(select(LlmCall))
-    assert call is not None and call.prompt_name == "rule_extract" and call.success
+    calls = list(db.scalars(select(LlmCall)))
+    assert len(calls) == 2  # extraction + independent second run (validation layer 5)
+    assert all(c.prompt_name == "rule_extract" and c.success for c in calls)
     assert db.scalar(select(AuditLog).where(AuditLog.action == "ingest.start")) is not None
 
     again = _upload(client, token, scheme_id="syn_hostel_allowance").json()  # same file
     assert again["status"] == "done" and again["from_cache"] is True
-    assert len(list(db.scalars(select(LlmCall)))) == 1  # no second LLM call
+    assert len(list(db.scalars(select(LlmCall)))) == 2  # cached: no new LLM calls
 
 
 def test_ingestion_requires_reviewer_or_admin(client: TestClient, db: Session) -> None:
@@ -350,8 +367,11 @@ def test_url_ingest_of_blocked_portal_refused_and_audited(
 ) -> None:
     make_user(db, Role.SUPER_ADMIN)
     token = login(client, "super_admin@example.test")
-    response = client.post("/api/ingest/url", headers=auth_header(token),
-                           json={"url": "https://mahadbt.maharashtra.gov.in/x.pdf"})  # fmt: skip
+    response = client.post(
+        "/api/ingest/url",
+        headers=auth_header(token),
+        json={"url": "https://mahadbt.maharashtra.gov.in/x.pdf"},
+    )
     assert response.status_code == 422
     assert db.scalar(select(AuditLog).where(AuditLog.action == "ingest.refused")) is not None
     assert db.scalar(select(Source)) is None

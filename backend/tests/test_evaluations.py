@@ -19,3 +19,12 @@ def test_extraction_pipeline_quality_on_synthetic_grs() -> None:
     assert digital["f1"] >= 0.9
     assert digital["hallucinated_quotes"] == 0
     assert digital["doc_f1"] == 1.0
+
+
+def test_validation_catches_planted_mistakes() -> None:
+    from app.evaluation import validation_eval
+
+    result = validation_eval.run()
+    assert result.data["n"] >= 100
+    assert result.data["caught_rate"] >= 0.95
+    assert result.data["clean_false_errors"] == 0

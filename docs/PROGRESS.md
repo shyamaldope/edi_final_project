@@ -142,3 +142,47 @@ invent or scrape them). Drop the real PDFs in via upload/CLI once you have them.
 - Gemini / Ollama providers not implemented (mock + Claude only).
 - No ingestion UI yet: it comes with the reviewer UI in Phase 3.
 - Change detection / diff (F15) is planned for Phase 3/8.
+
+---
+
+## Phase 3: Validation, review UI, versioning
+
+**Built**
+- `app/validation/layers.py`: the 7 layers of SPEC §5 (schema, registry, sanity,
+  grounding, consistency, logic, boundary). Each returns flags (`error` blocks publishing,
+  `warn` asks a person to look). Numbers that are not written in their GR quote are errors;
+  category/course words phrased differently are warnings. Confidence per rule and scheme.
+- Ingestion now runs a **second, independent extraction** (layer 5) and opens a
+  **review task** per draft with flags, confidence and a **diff** against the live
+  version (`app/review/diff.py`). Table `review_tasks`, column `ingestion_jobs.extraction_second`
+  (migration `0004`).
+- Review workflow (`app/review/service.py`, `app/api/review.py`): approve / edit /
+  reject per rule (all rules must be decided; edits are re-validated, so a number edited
+  away from its quote is refused), reject a whole draft, publish (TODO guard + validation),
+  version list, rollback (as a new version). Audit rows: `review.approve`, `review.reject`,
+  `scheme.publish`, `scheme.rollback`.
+- GR page images with the quoted sentences highlighted (`GET /api/review/tasks/{id}/pages/{n}`).
+- Frontend: reviewer area = upload form + review queue; task page with GR page on the
+  left, rules + flags + confidence on the right, approve/edit/reject, benefit check,
+  publish. All text in en/mr/hi.
+- Dataset `backend/eval/corrupted_rules.jsonl` (204 planted mistakes, 14 types) and the
+  `validation` evaluation (catch rate per type and per layer, ablation, false alarms).
+
+**Test results (verified 2026-12-06, local mode)**: backend 198 passed; frontend 24
+passed; ruff + format + mypy + eslint + tsc clean; `vite build` OK.
+
+**Validation eval**: 204 planted mistakes, **100% caught**, **77.0% blocked** (error);
+0 false errors and 4 warnings on 29 correct rules. Not blocked (warning only): flipped
+operators, a valid-but-wrong enum value, a swapped field, a dropped "not"; these are
+caught only by the second extraction (warning), so the reviewer must look at them.
+Honest caveats: layer 5's second extraction is the same offline pattern extractor, so
+its agreement is optimistic; the boundary layer caught 0 (it guards the engine, and the
+planted mistakes are self-consistent rules).
+
+**AC**: corrupted-rules catch rate reported ✔. A reviewer can approve and publish ✔
+(`test_approve_then_publish_makes_scheme_visible`, UI test `review.test.tsx`). A changed
+GR produces a diff ✔ (`test_changed_gr_produces_diff_and_rollback_works`).
+
+**Known gaps**: no PDF highlight on scanned (image-only) pages (no text layer to search);
+the review UI was tested with a fake API, not in a real browser yet; Marathi/Hindi
+strings still need a native speaker's review.

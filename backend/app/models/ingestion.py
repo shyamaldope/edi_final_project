@@ -72,6 +72,8 @@ class IngestionJob(TimestampMixin, Base):
     prompt_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     model: Mapped[str | None] = mapped_column(String(100), nullable=True)
     extraction: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    # Second, independent extraction for validation layer 5 (self-consistency).
+    extraction_second: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     from_cache: Mapped[bool] = mapped_column(Boolean, default=False)
     scheme_version_id: Mapped[int | None] = mapped_column(
         ForeignKey("scheme_versions.id", ondelete="SET NULL"), nullable=True

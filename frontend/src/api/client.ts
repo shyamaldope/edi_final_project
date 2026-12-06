@@ -36,6 +36,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     public code: ErrorCode,
+    /** The server's "detail" (e.g. validation flags on a 422). Not shown raw to users. */
+    public detail?: unknown,
   ) {
     super(code);
   }
@@ -56,7 +58,8 @@ function toErrorCode(status: number, detail: unknown): ErrorCode {
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body) headers.set("Content-Type", "application/json");
+  // JSON bodies are strings; FormData (file uploads) sets its own multipart header.
+  if (typeof init.body === "string") headers.set("Content-Type", "application/json");
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
 
   const response = await fetch(path, { ...init, headers, credentials: "same-origin" });
@@ -66,10 +69,20 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, retry = 
   }
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as { detail?: unknown };
-    throw new ApiError(response.status, toErrorCode(response.status, body.detail));
+    throw new ApiError(response.status, toErrorCode(response.status, body.detail), body.detail);
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
+}
+
+/** GET a binary file (e.g. a page image) with the same auth, as an object URL. */
+export async function apiBlobUrl(path: string, retry = true): Promise<string> {
+  const headers = new Headers();
+  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+  const response = await fetch(path, { headers, credentials: "same-origin" });
+  if (response.status === 401 && retry && (await refreshSession())) return apiBlobUrl(path, false);
+  if (!response.ok) throw new ApiError(response.status, "generic");
+  return URL.createObjectURL(await response.blob());
 }
 
 /** Swap the refresh cookie for a new access token. Returns the user, or null if logged out. */
