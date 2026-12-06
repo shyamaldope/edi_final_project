@@ -1,0 +1,161 @@
+name_a,name_b,label,kind
+AMIT ANIL DESHMUKH,Amit Anil Deshmukh,same,case
+Deshmukh Amit Anil,Amit Anil Deshmukh,same,word_order
+A. A. Deshmukh,Amit Anil Deshmukh,same,initials
+Amit A. Deshmukh,Amit Anil Deshmukh,same,middle_initial
+अमित अनिल देशमुख,Amit Anil Deshmukh,same,devanagari
+Kum. Amit Anil Deshmukh,Amit Anil Deshmukh,same,title
+Amit Anil Deshrnukh,Amit Anil Deshmukh,same,ocr_typo
+Amit Deshmukh,Amit Anil Deshmukh,same,missing_middle
+Amit Anil Deshmuk,Amit Anil Deshmukh,same,spelling
+Sagar Komal Wagh,Amit Anil Deshmukh,different,different_person
+Nitin Anil Deshmukh,Amit Anil Deshmukh,different,sibling
+Amit Anil Gaikwad,Amit Anil Deshmukh,different,other_surname
+Amol Anil Deshmukh,Amit Anil Deshmukh,different,lookalike
+नितीन अनिल देशमुख,Amit Anil Deshmukh,different,devanagari_different
+PRIYA AMIT DESHMUKH,Priya Amit Deshmukh,same,case
+Deshmukh Priya Amit,Priya Amit Deshmukh,same,word_order
+P. A. Deshmukh,Priya Amit Deshmukh,same,initials
+Priya A. Deshmukh,Priya Amit Deshmukh,same,middle_initial
+प्रिया अमित देशमुख,Priya Amit Deshmukh,same,devanagari
+Kum. Priya Amit Deshmukh,Priya Amit Deshmukh,same,title
+Priya Amit Dcshmukh,Priya Amit Deshmukh,same,ocr_typo
+Priya Deshmukh,Priya Amit Deshmukh,same,missing_middle
+Priya Amit Deshmuk,Priya Amit Deshmukh,same,spelling
+Mahesh Priya Wagh,Priya Amit Deshmukh,different,different_person
+Ramesh Amit Deshmukh,Priya Amit Deshmukh,different,sibling
+Priya Amit Gaikwad,Priya Amit Deshmukh,different,other_surname
+Pratiksha Amol Deshmukh,Priya Amit Deshmukh,different,lookalike
+रमेश अमित देशमुख,Priya Amit Deshmukh,different,devanagari_different
+RAMESH GANESH KULKARNI,Ramesh Ganesh Kulkarni,same,case
+Kulkarni Ramesh Ganesh,Ramesh Ganesh Kulkarni,same,word_order
+R. G. Kulkarni,Ramesh Ganesh Kulkarni,same,initials
+Ramesh G. Kulkarni,Ramesh Ganesh Kulkarni,same,middle_initial
+रमेश गणेश कुलकर्णी,Ramesh Ganesh Kulkarni,same,devanagari
+Kum. Ramesh Ganesh Kulkarni,Ramesh Ganesh Kulkarni,same,title
+Ramesh Gancsh Kulkarni,Ramesh Ganesh Kulkarni,same,ocr_typo
+Ramesh Kulkarni,Ramesh Ganesh Kulkarni,same,missing_middle
+Nitin Sneha More,Ramesh Ganesh Kulkarni,different,different_person
+Sneha Ganesh Kulkarni,Ramesh Ganesh Kulkarni,different,sibling
+Ramesh Ganesh Jadhav,Ramesh Ganesh Kulkarni,different,other_surname
+स्नेहा गणेश कुलकर्णी,Ramesh Ganesh Kulkarni,different,devanagari_different
+KOMAL SUNITA SHINDE,Komal Sunita Shinde,same,case
+Shinde Komal Sunita,Komal Sunita Shinde,same,word_order
+K. S. Shinde,Komal Sunita Shinde,same,initials
+Komal S. Shinde,Komal Sunita Shinde,same,middle_initial
+कोमल सुनीता शिंदे,Komal Sunita Shinde,same,devanagari
+Kum. Komal Sunita Shinde,Komal Sunita Shinde,same,title
+Komol Sunita Shinde,Komal Sunita Shinde,same,ocr_typo
+Komal Shinde,Komal Sunita Shinde,same,missing_middle
+Komal Suneeta Shinde,Komal Sunita Shinde,same,spelling
+Sagar Sunita Patil,Komal Sunita Shinde,different,different_person
+Ramesh Sunita Shinde,Komal Sunita Shinde,different,sibling
+Komal Sunita Pardhi,Komal Sunita Shinde,different,other_surname
+Kajal Sunita Shirke,Komal Sunita Shinde,different,lookalike
+रमेश सुनीता शिंदे,Komal Sunita Shinde,different,devanagari_different
+MAHESH SWATI PAWAR,Mahesh Swati Pawar,same,case
+Pawar Mahesh Swati,Mahesh Swati Pawar,same,word_order
+M. S. Pawar,Mahesh Swati Pawar,same,initials
+Mahesh S. Pawar,Mahesh Swati Pawar,same,middle_initial
+महेश स्वाती पवार,Mahesh Swati Pawar,same,devanagari
+Kum. Mahesh Swati Pawar,Mahesh Swati Pawar,same,title
+Mahesh Swati Pawor,Mahesh Swati Pawar,same,ocr_typo
+Mahesh Pawar,Mahesh Swati Pawar,same,missing_middle
+Mahesh Swati Powar,Mahesh Swati Pawar,same,spelling
+Amit Mahesh Wagh,Mahesh Swati Pawar,different,different_person
+Ramesh Swati Pawar,Mahesh Swati Pawar,different,sibling
+Mahesh Swati Wagh,Mahesh Swati Pawar,different,other_surname
+Manish Swati Pawar,Mahesh Swati Pawar,different,lookalike
+रमेश स्वाती पवार,Mahesh Swati Pawar,different,devanagari_different
+NITIN GANESH BHOSALE,Nitin Ganesh Bhosale,same,case
+Bhosale Nitin Ganesh,Nitin Ganesh Bhosale,same,word_order
+N. G. Bhosale,Nitin Ganesh Bhosale,same,initials
+Nitin G. Bhosale,Nitin Ganesh Bhosale,same,middle_initial
+नितीन गणेश भोसले,Nitin Ganesh Bhosale,same,devanagari
+Kum. Nitin Ganesh Bhosale,Nitin Ganesh Bhosale,same,title
+Nitin Ganesh Bbosale,Nitin Ganesh Bhosale,same,ocr_typo
+Nitin Bhosale,Nitin Ganesh Bhosale,same,missing_middle
+Niteen Ganesh Bhosle,Nitin Ganesh Bhosale,same,spelling
+Nitin Komal Patil,Nitin Ganesh Bhosale,different,different_person
+Imran Ganesh Bhosale,Nitin Ganesh Bhosale,different,sibling
+Nitin Ganesh Chavan,Nitin Ganesh Bhosale,different,other_surname
+इम्रान गणेश भोसले,Nitin Ganesh Bhosale,different,devanagari_different
+KAVITA RAHUL DESHMUKH,Kavita Rahul Deshmukh,same,case
+Deshmukh Kavita Rahul,Kavita Rahul Deshmukh,same,word_order
+K. R. Deshmukh,Kavita Rahul Deshmukh,same,initials
+Kavita R. Deshmukh,Kavita Rahul Deshmukh,same,middle_initial
+कविता राहुल देशमुख,Kavita Rahul Deshmukh,same,devanagari
+Kum. Kavita Rahul Deshmukh,Kavita Rahul Deshmukh,same,title
+Kavlta Rahul Deshmukh,Kavita Rahul Deshmukh,same,ocr_typo
+Kavita Deshmukh,Kavita Rahul Deshmukh,same,missing_middle
+Kavita Rahul Deshmuk,Kavita Rahul Deshmukh,same,spelling
+Rohini Kavita Wagh,Kavita Rahul Deshmukh,different,different_person
+Sunita Rahul Deshmukh,Kavita Rahul Deshmukh,different,sibling
+Kavita Rahul Salunkhe,Kavita Rahul Deshmukh,different,other_surname
+सुनीता राहुल देशमुख,Kavita Rahul Deshmukh,different,devanagari_different
+AMIT ROHINI WAGH,Amit Rohini Wagh,same,case
+Wagh Amit Rohini,Amit Rohini Wagh,same,word_order
+A. R. Wagh,Amit Rohini Wagh,same,initials
+Amit R. Wagh,Amit Rohini Wagh,same,middle_initial
+अमित रोहिणी वाघ,Amit Rohini Wagh,same,devanagari
+Kum. Amit Rohini Wagh,Amit Rohini Wagh,same,title
+Amit Rohinl Wagh,Amit Rohini Wagh,same,ocr_typo
+Amit Wagh,Amit Rohini Wagh,same,missing_middle
+Ganesh Sagar Chavan,Amit Rohini Wagh,different,different_person
+Vijay Rohini Wagh,Amit Rohini Wagh,different,sibling
+Amit Rohini Jadhav,Amit Rohini Wagh,different,other_surname
+Amol Rohini Wagh,Amit Rohini Wagh,different,lookalike
+विजय रोहिणी वाघ,Amit Rohini Wagh,different,devanagari_different
+NITIN ROHINI CHAVAN,Nitin Rohini Chavan,same,case
+Chavan Nitin Rohini,Nitin Rohini Chavan,same,word_order
+N. R. Chavan,Nitin Rohini Chavan,same,initials
+Nitin R. Chavan,Nitin Rohini Chavan,same,middle_initial
+नितीन रोहिणी चव्हाण,Nitin Rohini Chavan,same,devanagari
+Kum. Nitin Rohini Chavan,Nitin Rohini Chavan,same,title
+Nitin Rohini Chovan,Nitin Rohini Chavan,same,ocr_typo
+Nitin Chavan,Nitin Rohini Chavan,same,missing_middle
+Niteen Rohini Chavan,Nitin Rohini Chavan,same,spelling
+Sunita Ganesh Patil,Nitin Rohini Chavan,different,different_person
+Rahul Rohini Chavan,Nitin Rohini Chavan,different,sibling
+Nitin Rohini Pawar,Nitin Rohini Chavan,different,other_surname
+राहुल रोहिणी चव्हाण,Nitin Rohini Chavan,different,devanagari_different
+ASHWINI MAHESH WAGH,Ashwini Mahesh Wagh,same,case
+Wagh Ashwini Mahesh,Ashwini Mahesh Wagh,same,word_order
+A. M. Wagh,Ashwini Mahesh Wagh,same,initials
+Ashwini M. Wagh,Ashwini Mahesh Wagh,same,middle_initial
+अश्विनी महेश वाघ,Ashwini Mahesh Wagh,same,devanagari
+Kum. Ashwini Mahesh Wagh,Ashwini Mahesh Wagh,same,title
+Ashwini Mahcsh Wagh,Ashwini Mahesh Wagh,same,ocr_typo
+Ashwini Wagh,Ashwini Mahesh Wagh,same,missing_middle
+Aswini Mahesh Wagh,Ashwini Mahesh Wagh,same,spelling
+Ganesh Nitin Salunkhe,Ashwini Mahesh Wagh,different,different_person
+Komal Mahesh Wagh,Ashwini Mahesh Wagh,different,sibling
+Ashwini Mahesh Chavan,Ashwini Mahesh Wagh,different,other_surname
+कोमल महेश वाघ,Ashwini Mahesh Wagh,different,devanagari_different
+ROHINI SWATI KAMBLE,Rohini Swati Kamble,same,case
+Kamble Rohini Swati,Rohini Swati Kamble,same,word_order
+R. S. Kamble,Rohini Swati Kamble,same,initials
+Rohini S. Kamble,Rohini Swati Kamble,same,middle_initial
+रोहिणी स्वाती कांबळे,Rohini Swati Kamble,same,devanagari
+Kum. Rohini Swati Kamble,Rohini Swati Kamble,same,title
+Rohini Swati Kamblc,Rohini Swati Kamble,same,ocr_typo
+Rohini Kamble,Rohini Swati Kamble,same,missing_middle
+Rohini Swati Kambale,Rohini Swati Kamble,same,spelling
+Mahesh Amit Salunkhe,Rohini Swati Kamble,different,different_person
+Sagar Swati Kamble,Rohini Swati Kamble,different,sibling
+Rohini Swati Pardhi,Rohini Swati Kamble,different,other_surname
+सागर स्वाती कांबळे,Rohini Swati Kamble,different,devanagari_different
+MAHESH SACHIN BHOSALE,Mahesh Sachin Bhosale,same,case
+Bhosale Mahesh Sachin,Mahesh Sachin Bhosale,same,word_order
+M. S. Bhosale,Mahesh Sachin Bhosale,same,initials
+Mahesh S. Bhosale,Mahesh Sachin Bhosale,same,middle_initial
+महेश सचिन भोसले,Mahesh Sachin Bhosale,same,devanagari
+Kum. Mahesh Sachin Bhosale,Mahesh Sachin Bhosale,same,title
+Mahesh Sachln Bhosale,Mahesh Sachin Bhosale,same,ocr_typo
+Mahesh Bhosale,Mahesh Sachin Bhosale,same,missing_middle
+Mahesh Sachin Bhosle,Mahesh Sachin Bhosale,same,spelling
+Sneha Sunita Wagh,Mahesh Sachin Bhosale,different,different_person
+Ramesh Sachin Bhosale,Mahesh Sachin Bhosale,different,sibling
+Mahesh Sachin Kamble,Mahesh Sachin Bhosale,different,other_surname
+Manish Sachin Bhosale,Mahesh Sachin Bhosale,different,lookalike
+रमेश सचिन भोसले,Mahesh Sachin Bhosale,different,devanagari_different

@@ -83,7 +83,7 @@ plugins = ["pydantic.mypy"]
 exclude = ["alembic/"]
 
 [[tool.mypy.overrides]]
-module = ["anthropic.*", "rapidocr_onnxruntime.*", "slowapi.*", "celery.*", "pgvector.*"]
+module = ["anthropic.*", "indic_transliteration.*", "rapidocr_onnxruntime.*", "slowapi.*", "celery.*", "pgvector.*"]
 ignore_missing_imports = true
 
 # `deprecated` (pulled in by slowapi -> limits) contains 3.12-only syntax that mypy

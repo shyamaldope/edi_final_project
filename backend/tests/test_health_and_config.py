@@ -53,7 +53,21 @@ def test_production_refuses_dev_storage_key() -> None:
     """Uploaded documents must not be encrypted with the key published in the repo."""
     with pytest.raises(ValueError, match="STORAGE_KEY"):
         Settings(app_env="production", jwt_secret="x" * 40, cookie_secure=True)
-    Settings(app_env="production", jwt_secret="x" * 40, storage_key=OTHER_KEY, cookie_secure=True)
+    Settings(
+        app_env="production",
+        jwt_secret="x" * 40,
+        storage_key=OTHER_KEY,
+        cookie_secure=True,
+        secure_qr_cert_path="/run/secrets/uidai_secure_qr.cer",
+    )
+
+
+def test_production_refuses_test_qr_key() -> None:
+    """Our TEST QR key must never be trusted in production (SPEC F5)."""
+    with pytest.raises(ValueError, match="SECURE_QR_CERT_PATH"):
+        Settings(
+            app_env="production", jwt_secret="x" * 40, storage_key=OTHER_KEY, cookie_secure=True
+        )
 
 
 def test_celery_ping_task_runs_locally() -> None:

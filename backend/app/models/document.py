@@ -56,6 +56,9 @@ class Document(TimestampMixin, Base):
     preprocess_steps: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     ocr: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, nullable=True)  # OcrPage dumps
     extract_method: Mapped[str | None] = mapped_column(String(20), nullable=True)  # regex|llm
+    # Aadhaar Secure QR result only (found/verified/which fields match), never the
+    # decoded data (SPEC F5).
+    qr: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
 

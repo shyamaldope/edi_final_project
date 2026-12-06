@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # image is kept (the extracted, masked fields stay until the user deletes them).
     doc_max_mb: int = 5
     doc_raw_ttl_hours: int = 24  # SPEC §9 default
+    # Aadhaar Secure QR (SPEC F5): public key/certificate that signs the QR. The
+    # default is OUR TEST key (synthetic demo only); real cards need UIDAI's
+    # certificate here. Production refuses a TEST key.
+    secure_qr_cert_path: str = "./data/test_keys/secure_qr_TEST_public.pem"
 
     # Auth
     jwt_secret: str = DEV_JWT_SECRET
@@ -82,6 +86,8 @@ class Settings(BaseSettings):
             raise ValueError("STORAGE_KEY must be changed for production")
         if self.app_env == "production" and not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true in production")
+        if self.app_env == "production" and "TEST" in self.secure_qr_cert_path:
+            raise ValueError("SECURE_QR_CERT_PATH must point to UIDAI's certificate in production")
         return self
 
 

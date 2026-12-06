@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { useConsents, useDeleteAllDocuments, useDocuments } from "@/features/documents/api";
 import { ConsentCard } from "@/features/documents/ConsentCard";
+import { ConsistencyPanel } from "@/features/documents/ConsistencyPanel";
 import { DocumentCard } from "@/features/documents/DocumentCard";
 import { UploadCard } from "@/features/documents/UploadCard";
 
@@ -65,6 +66,8 @@ export function StudentDocumentsPage() {
       {docs.map((doc) => (
         <DocumentCard key={doc.id} doc={doc} />
       ))}
+
+      {docs.length > 0 && <ConsistencyPanel />}
 
       <Card className="space-y-2">
         <h2 className="text-lg font-semibold">{t("documents.privacyTitle")}</h2>

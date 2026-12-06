@@ -11,9 +11,11 @@ import hashlib
 import logging
 from datetime import datetime, timedelta
 
+import numpy as np
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.consistency.secure_qr import check_qr
 from app.core.config import get_settings
 from app.documents import storage
 from app.documents.extract import ExtractionResult, default_client, extract_document
@@ -125,6 +127,7 @@ def process_document(db: Session, doc_id: int, client: LLMClient | None = None) 
             raise DocumentError("image_expired")
         data = storage.load_decrypted(doc.storage_path)
         pages: list[OcrPage]
+        image = None
         if doc.mime == "application/pdf":
             pages = ocr_pdf(data)
             doc.preprocess_steps = []
@@ -145,6 +148,7 @@ def process_document(db: Session, doc_id: int, client: LLMClient | None = None) 
             doc_type=doc.doc_type if doc.type_method == "user" else None,
         )
         _replace_fields(doc, result)
+        doc.qr = qr_result(doc, image)
         doc.status, doc.error = "ready", None
     except Exception as exc:  # noqa: BLE001 (any failure is shown on the document)
         logger.exception("Document %s failed", doc_id)
@@ -152,6 +156,19 @@ def process_document(db: Session, doc_id: int, client: LLMClient | None = None) 
         doc.error = exc.code if isinstance(exc, DocumentError) else "processing_failed"
     db.commit()
     return doc
+
+
+def qr_result(doc: Document, image: np.ndarray | None) -> dict[str, object] | None:
+    """Aadhaar only: decode + verify the Secure QR and compare it with the printed
+    values. Only the result is kept (SPEC F5). A QR problem never fails the upload."""
+    if doc.doc_type != "aadhaar" or image is None:
+        return None
+    printed = {f.name: f.value for f in doc.fields}
+    try:
+        return check_qr(image, printed, get_settings().secure_qr_cert_path).to_json()
+    except Exception:  # noqa: BLE001 (an unreadable QR is just "not verified")
+        logger.exception("Secure QR check failed for document %s", doc.id)
+        return {"found": True, "verified": False, "error": "qr_check_failed"}
 
 
 def change_type(db: Session, doc: Document, doc_type: str, client: LLMClient | None = None) -> None:
@@ -164,6 +181,7 @@ def change_type(db: Session, doc: Document, doc_type: str, client: LLMClient | N
         pages, client or default_client(db_call_logger(db)), doc_type=doc_type
     )
     _replace_fields(doc, result)
+    doc.qr = None  # the QR is checked on upload only (the image may be gone by now)
 
 
 def page_image(doc: Document, page: int) -> tuple[bytes, str]:

@@ -80,6 +80,53 @@ export interface StudentDocument {
   raw_expires_at: string | null;
   pages: { page: number; width: number; height: number }[];
   fields: ExtractedField[];
+  /** Aadhaar only: result of the Secure QR check (never the decoded data). */
+  qr: QrResult | null;
+}
+
+export interface QrResult {
+  found: boolean;
+  verified: boolean;
+  error: string | null;
+  matches: Record<string, boolean> | null;
+  aadhaar_last4: string | null;
+}
+
+// ------------------------------------------------------------ consistency (F4)
+
+/** One document field involved in an issue (for the side-by-side view). */
+export interface IssueRef {
+  document_id: number;
+  doc_type: string | null;
+  field: string | null;
+  field_id: number | null;
+  value: unknown;
+  page: number;
+  bbox: [number, number, number, number] | null;
+  trust: "high" | "medium" | "low" | null;
+}
+
+export type DiffSegment = ["equal" | "changed", string];
+
+export interface ConsistencyIssue {
+  code: string;
+  severity: "warn" | "fail";
+  field: string | null;
+  reference: IssueRef | null;
+  documents: IssueRef[];
+  detail: {
+    diff_reference?: DiffSegment[];
+    diff_document?: DiffSegment[];
+    doc_type?: string;
+    found?: string;
+    allowed?: string[];
+    [key: string]: unknown;
+  };
+}
+
+export interface ConsistencyReport {
+  issues: ConsistencyIssue[];
+  profile: { values: Record<string, { value: unknown }> };
 }
 
 /** Below this confidence a value is shown amber: "please check". */
@@ -174,6 +221,15 @@ export function useDocumentAction() {
       }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: DOCS_KEY }),
+  });
+}
+
+/** Lives under the documents key, so every document change refreshes it too. */
+export function useConsistency(enabled = true) {
+  return useQuery({
+    queryKey: [...DOCS_KEY, "consistency"],
+    queryFn: () => apiFetch<ConsistencyReport>("/api/consistency"),
+    enabled,
   });
 }
 

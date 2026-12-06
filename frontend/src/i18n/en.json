@@ -292,5 +292,46 @@
     "gap_certificate": "Gap certificate",
     "school_leaving_certificate": "School leaving certificate",
     "birth_certificate": "Birth certificate"
+  },
+  "consistency": {
+    "title": "Do your documents agree?",
+    "intro": "We compare the values on all your documents. Offices reject applications when names or dates differ, so fix these before you apply.",
+    "allGood": "No differences found between your documents",
+    "compare": "Compare",
+    "hide": "Hide",
+    "reference": "Most reliable document",
+    "thisDocument": "Document with the difference",
+    "affidavitHint": "A small difference in spelling or initials is often accepted with an affidavit or a correction at the issuing office. Ask your college.",
+    "severity": {
+      "fail": "Problem",
+      "warn": "Please check"
+    },
+    "trust": {
+      "high": "High trust (DigiLocker or verified QR)",
+      "medium": "Medium trust (read from the document)",
+      "low": "Low trust (typed by you)"
+    },
+    "qr": {
+      "verified": "Secure QR verified (Aadhaar ending {{last4}}). The printed values were compared with the QR.",
+      "notVerified": "The QR code could not be verified. Values are read from the printed text only.",
+      "notFound": "No readable QR code found on this card."
+    },
+    "codes": {
+      "name_mismatch": "The name on your {{document}} is different from your {{reference}}.",
+      "father_name_mismatch": "Your father's name on your {{document}} is different from your {{reference}}.",
+      "caste_mismatch": "The caste on your {{document}} is different from your {{reference}}.",
+      "date_of_birth_mismatch": "The date of birth on your {{document}} is different from your {{reference}}.",
+      "gender_mismatch": "The gender on your {{document}} is different from your {{reference}}.",
+      "category_mismatch": "The category on your {{document}} is different from your {{reference}}.",
+      "district_mismatch": "The district on your {{document}} is different from your {{reference}}. This is fine if you moved; otherwise check it.",
+      "wrong_financial_year": "Your {{document}} is for {{found}}. A certificate for {{allowed}} is needed.",
+      "expired": "Your {{document}} has expired. Get it renewed.",
+      "future_issue_date": "The issue date on your {{document}} is in the future. Check the date that was read.",
+      "caste_validity_missing": "You have a caste certificate but no caste validity certificate. Many schemes ask for it.",
+      "unknown_type": "We could not tell what kind of document this is. Choose the type.",
+      "field_not_read": "We could not read the {{field}} on your {{document}}. Type it in.",
+      "image_quality": "The photo of your {{document}} is not very clear. A better photo gives better results.",
+      "missing_document": "Your {{missing}} is missing."
+    }
   }
 }

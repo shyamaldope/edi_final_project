@@ -26,6 +26,8 @@ EVALUATIONS: dict[str, str] = {
     "extraction": "app.evaluation.extraction_eval",
     "validation": "app.evaluation.validation_eval",
     "doc_extraction": "app.evaluation.doc_extraction_eval",
+    "name_matching": "app.evaluation.name_matching_eval",
+    "error_detection": "app.evaluation.error_detection_eval",
 }
 
 DOC = ROOT / "docs" / "EVALUATION.md"

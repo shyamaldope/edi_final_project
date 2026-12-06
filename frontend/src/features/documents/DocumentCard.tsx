@@ -216,6 +216,14 @@ export function DocumentCard({ doc }: { doc: StudentDocument }) {
         <p role="alert">{t(`documents.errors.${doc.error ?? "processing_failed"}`, t("errors.generic"))}</p>
       )}
 
+      {doc.qr && (
+        <p className="text-sm" data-testid="qr-status">
+          {doc.qr.verified
+            ? t("consistency.qr.verified", { last4: doc.qr.aadhaar_last4 ?? "" })
+            : t(`consistency.qr.${doc.qr.found ? "notVerified" : "notFound"}`)}
+        </p>
+      )}
+
       {qualityWarnings.map((i) => (
         <p key={i.code} className="rounded-md bg-warn-soft p-2 text-warn">
           {t(`quality.${i.code}`)}

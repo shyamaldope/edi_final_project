@@ -7,7 +7,7 @@
   existence of a document id is not revealed). Institutes never see raw documents.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
@@ -16,6 +16,8 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.consistency.checker import ConsistencyReport
+from app.consistency.service import user_report
 from app.core.audit import record
 from app.core.db import get_db
 from app.core.deps import get_current_user, require_roles
@@ -151,6 +153,7 @@ class DocumentOut(BaseModel):
     quality: dict[str, Any] | None
     preprocess_steps: list[str] | None
     extract_method: str | None
+    qr: dict[str, Any] | None
     confirmed: bool
     error: str | None
     image_available: bool
@@ -176,6 +179,7 @@ def document_out(doc: Document) -> DocumentOut:
         quality=doc.quality,
         preprocess_steps=doc.preprocess_steps,
         extract_method=doc.extract_method,
+        qr=doc.qr,
         confirmed=doc.confirmed,
         error=doc.error,
         image_available=doc.storage_path is not None,
@@ -363,3 +367,15 @@ def remove_all_documents(
     )
     db.commit()
     return Response(status_code=http.HTTP_204_NO_CONTENT)
+
+
+# ------------------------------------------------------------------ consistency
+
+
+@router.get("/consistency", response_model=ConsistencyReport)
+def consistency(
+    as_of: date | None = None, user: User = Depends(student), db: Session = Depends(get_db)
+) -> ConsistencyReport:
+    """Cross-document check (SPEC F4): mismatches, validity problems and the verified
+    profile (one value per field, from the most trusted document)."""
+    return user_report(db, user.id, as_of)

@@ -52,6 +52,7 @@ const doc: StudentDocument = {
     field({ id: 2, name: "annual_family_income", value: 240000, raw_text: "Rs.2,40,000/-", confidence: 0.7 }),
     field({ id: 3, name: "issue_date", value: null, raw_text: "09/0712026", confidence: 0.3 }),
   ],
+  qr: null,
 };
 
 function json(status: number, body: unknown): Response {
@@ -83,6 +84,7 @@ beforeEach(() => {
         );
       }
       if (url === "/api/consents") return Promise.resolve(json(200, { ...(body as object), text_version: "v1", updated_at: null }));
+      if (url === "/api/consistency") return Promise.resolve(json(200, { issues: [], profile: { values: {} } }));
       if (url === "/api/documents" && method === "GET") return Promise.resolve(json(200, [doc]));
       if (url === "/api/documents" && method === "POST") return Promise.resolve(uploadResponse ?? json(201, doc));
       if (url === "/api/documents/5/pages/1") return Promise.resolve(new Response(new Blob(["png"]), { status: 200 }));

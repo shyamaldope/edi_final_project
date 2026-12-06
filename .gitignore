@@ -4,6 +4,8 @@
 !.env.example
 *.pem
 *.key
+# Public half of our own TEST key for synthetic Secure QR codes (no private key is kept).
+!backend/data/test_keys/secure_qr_TEST_public.pem
 
 # --- Real documents: never commit (SPEC §9, CLAUDE.md rule 5) ---
 backend/eval/docs_real_optional/
