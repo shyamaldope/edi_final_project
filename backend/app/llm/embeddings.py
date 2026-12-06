@@ -16,7 +16,10 @@ from typing import Protocol
 
 from app.core.config import Settings
 
-_WORD_RE = re.compile(r"\w+", re.UNICODE)  # \w covers Devanagari letters too
+# Python's \w misses Devanagari vowel signs and virama (e.g. the "ि" in "विद्या"),
+# which would split Marathi/Hindi words into pieces; so the Devanagari block is
+# added explicitly (without the danda punctuation U+0964/U+0965).
+_WORD_RE = re.compile(r"[\w\u0900-\u0963\u0966-\u097F]+", re.UNICODE)
 
 
 class Embedder(Protocol):

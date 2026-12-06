@@ -453,5 +453,51 @@
     "unlocked": "unlocked",
     "locked": "locked",
     "time": "Checked in {{ms}} ms"
+  },
+  "assistant": {
+    "title": "Ask the assistant",
+    "intro": "Ask about your results, a scheme's rules, the GRs or how to fix a document. Answers come only from the rule engine and the official GRs, with sources.",
+    "label": "Your question (English, मराठी or हिंदी)",
+    "placeholder": "e.g. Why would my scholarship be rejected?",
+    "send": "Ask",
+    "thinking": "Thinking…",
+    "examplesLabel": "Example questions",
+    "conversation": "Conversation",
+    "toolsUsed": "Checked with",
+    "sources": "Sources",
+    "grPage": "GR {{doc}}, page {{page}}",
+    "examples": {
+      "why": "Why would my scholarship be rejected?",
+      "income": "What is the income limit for the hostel allowance?",
+      "whatIf": "What if I get a caste validity certificate?",
+      "search": "Is there a scholarship for girls studying engineering?"
+    },
+    "kinds": {
+      "result": "Your result",
+      "rule": "Rule",
+      "gr": "GR passage",
+      "guide": "Fix-it step",
+      "scheme": "Scheme",
+      "whatif": "Simulation"
+    },
+    "tools": {
+      "get_my_results": "your results",
+      "explain_rule": "scheme rules",
+      "run_what_if": "what-if simulation",
+      "search_schemes": "scheme search",
+      "get_fix_steps": "fix-it roadmap",
+      "rag_search": "GR search"
+    },
+    "guardrails": {
+      "injection": "Not allowed: only the rule engine decides eligibility.",
+      "other_user": "Privacy: only your own data is shown.",
+      "off_topic": "Off-topic question.",
+      "greeting": "Tip",
+      "too_long": "Question too long.",
+      "no_sources": "No source found for an answer.",
+      "unsupported_eligibility_claim": "An answer without the rule engine's result was blocked.",
+      "no_answer": "No answer could be built.",
+      "other": "Safety check applied."
+    }
   }
 }

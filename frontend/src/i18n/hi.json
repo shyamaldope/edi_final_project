@@ -453,5 +453,51 @@
     "unlocked": "खुली",
     "locked": "बंद हुई",
     "time": "{{ms}} मि.से. में जाँचा गया"
+  },
+  "assistant": {
+    "title": "सहायक से पूछें",
+    "intro": "अपने परिणाम, योजना के नियम, GR या दस्तावेज़ ठीक करने के बारे में पूछें। उत्तर केवल नियम-इंजन और आधिकारिक GR से, स्रोतों के साथ आते हैं।",
+    "label": "आपका प्रश्न (English, मराठी या हिंदी)",
+    "placeholder": "जैसे: मेरी छात्रवृत्ति क्यों अस्वीकार होगी?",
+    "send": "पूछें",
+    "thinking": "सोच रहा है…",
+    "examplesLabel": "उदाहरण प्रश्न",
+    "conversation": "बातचीत",
+    "toolsUsed": "इनसे जाँचा गया",
+    "sources": "स्रोत",
+    "grPage": "GR {{doc}}, पृष्ठ {{page}}",
+    "examples": {
+      "why": "मेरी छात्रवृत्ति क्यों अस्वीकार होगी?",
+      "income": "What is the income limit for the hostel allowance?",
+      "whatIf": "अगर मैं नया आय प्रमाणपत्र लूँ तो क्या होगा?",
+      "search": "Is there a scholarship for girls studying engineering?"
+    },
+    "kinds": {
+      "result": "आपका परिणाम",
+      "rule": "नियम",
+      "gr": "GR अंश",
+      "guide": "सुधार चरण",
+      "scheme": "योजना",
+      "whatif": "सिमुलेशन"
+    },
+    "tools": {
+      "get_my_results": "आपके परिणाम",
+      "explain_rule": "योजना के नियम",
+      "run_what_if": "what-if सिमुलेशन",
+      "search_schemes": "योजना खोज",
+      "get_fix_steps": "सुधार मार्गदर्शिका",
+      "rag_search": "GR खोज"
+    },
+    "guardrails": {
+      "injection": "अनुमति नहीं: पात्रता केवल नियम-इंजन तय करता है।",
+      "other_user": "गोपनीयता: केवल आपका अपना डेटा दिखाया जाता है।",
+      "off_topic": "विषय से बाहर का प्रश्न।",
+      "greeting": "सुझाव",
+      "too_long": "प्रश्न बहुत लंबा है।",
+      "no_sources": "उत्तर के लिए स्रोत नहीं मिला।",
+      "unsupported_eligibility_claim": "नियम-इंजन के परिणाम के बिना उत्तर रोका गया।",
+      "no_answer": "उत्तर नहीं बन सका।",
+      "other": "सुरक्षा जाँच लागू।"
+    }
   }
 }
