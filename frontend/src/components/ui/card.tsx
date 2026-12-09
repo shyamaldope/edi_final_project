@@ -6,12 +6,22 @@ import { cn } from "@/lib/utils";
 export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm", className)}
+    className={cn("rounded-xl border border-border bg-card p-6 text-card-foreground shadow-[0_1px_2px_rgba(16,24,40,0.05)]", className)}
     {...props}
   />
 ));
 Card.displayName = "Card";
 
-export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h1 className={cn("mb-4 text-2xl font-semibold", className)} {...props} />;
+/**
+ * A card heading. It is an <h2> because the page title (PageHeader) is the one <h1>.
+ * Pass `pageTitle` when the card *is* the page (login, register, not found...), so
+ * that page still has exactly one <h1> for screen readers.
+ */
+export function CardTitle({
+  className,
+  pageTitle = false,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement> & { pageTitle?: boolean }) {
+  const Heading = pageTitle ? "h1" : "h2";
+  return <Heading className={cn("mb-4 text-xl font-semibold", className)} {...props} />;
 }

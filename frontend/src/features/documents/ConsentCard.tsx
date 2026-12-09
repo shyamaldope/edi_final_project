@@ -1,6 +1,7 @@
 /**
  * Consent per purpose (SPEC §9, DPDP Act 2023). "check" is needed to upload;
- * the others are optional and can be changed at any time.
+ * the others are optional and can be changed at any time. "ai_cloud" (reading documents
+ * with Google Gemini) is only offered when the server has Gemini set up.
  */
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -10,13 +11,21 @@ import { FormError } from "@/components/FormError";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-import { CONSENT_PURPOSES, type Consent, type ConsentPurpose, useSetConsents } from "./api";
+import { CONSENT_PURPOSES, type Consent, type ConsentPurpose, useDocAi, useSetConsents } from "./api";
 
 export function ConsentCard({ consents, onDone }: { consents: Consent[]; onDone?: () => void }) {
   const { t } = useTranslation();
   const save = useSetConsents();
+  const docAi = useDocAi();
+  const shown = CONSENT_PURPOSES.filter((p) => p !== "ai_cloud" || docAi.data?.available);
   const [choices, setChoices] = useState<Record<ConsentPurpose, boolean>>(() => {
-    const initial = { check: false, store_vault: false, share_institute: false, notifications: false };
+    const initial = {
+      check: false,
+      store_vault: false,
+      share_institute: false,
+      notifications: false,
+      ai_cloud: false,
+    };
     for (const c of consents) initial[c.purpose] = c.granted;
     return initial;
   });
@@ -32,10 +41,11 @@ export function ConsentCard({ consents, onDone }: { consents: Consent[]; onDone?
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate(choices, { onSuccess: () => onDone?.() });
+          const offered = Object.fromEntries(shown.map((p) => [p, choices[p]]));
+          save.mutate(offered, { onSuccess: () => onDone?.() });
         }}
       >
-        {CONSENT_PURPOSES.map((purpose) => (
+        {shown.map((purpose) => (
           <label key={purpose} className="flex items-start gap-3 rounded-md border border-border p-3">
             <input
               type="checkbox"

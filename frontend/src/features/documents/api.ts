@@ -7,7 +7,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/api/client";
 import type { Status } from "@/components/StatusBadge";
 
-export const CONSENT_PURPOSES = ["check", "store_vault", "share_institute", "notifications"] as const;
+export const CONSENT_PURPOSES = [
+  "check",
+  "store_vault",
+  "share_institute",
+  "notifications",
+  "ai_cloud",
+] as const;
 export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
 
 export interface Consent {
@@ -31,6 +37,21 @@ export const DOC_TYPES = [
   "gap_certificate",
   "school_leaving_certificate",
   "birth_certificate",
+  // supporting documents asked for by real schemes (presence only)
+  "cap_allotment_letter",
+  "family_declaration",
+  "attendance_certificate",
+  "fee_receipt",
+  "ration_card",
+  "father_death_certificate",
+  "guardian_certificate",
+  "affidavit",
+  "pan_card",
+  "non_creamy_layer_certificate",
+  "ews_certificate",
+  "ex_serviceman_certificate",
+  "freedom_fighter_certificate",
+  "vidyaniketan_entitlement_card",
 ] as const;
 
 export interface QualityIssue {
@@ -61,6 +82,8 @@ export interface ExtractedField {
 
 export interface StudentDocument {
   id: number;
+  /** An older upload with exactly the same file, if any. */
+  duplicate_of?: number | null;
   status: "processing" | "ready" | "failed";
   doc_type: string | null;
   type_confidence: number;
@@ -82,6 +105,32 @@ export interface StudentDocument {
   fields: ExtractedField[];
   /** Aadhaar only: result of the Secure QR check (never the decoded data). */
   qr: QrResult | null;
+  /** Which reader ran (local OCR or Gemini), and why it fell back to local, if it did. */
+  extract_info: ExtractInfo | null;
+  /** Values this document type should give that were not read (the student can type them). */
+  missing_fields: string[];
+}
+
+export interface ExtractInfo {
+  reader: "local" | "gemini";
+  vision?: boolean;
+  /** quota | timeout | auth | server | network | bad_request | blocked | invalid_output | no_fields */
+  fallback?: string | null;
+  language?: string;
+  readable?: boolean;
+  /** Gemini is set up on the server but the student did not allow it. */
+  ai_skipped?: string;
+}
+
+/** Read by the AI from the page image only (no OCR text to point at): check carefully. */
+export function isImageOnly(field: ExtractedField): boolean {
+  return field.method.endsWith("_image") && !field.user_edited;
+}
+
+export interface DocAiStatus {
+  available: boolean;
+  vision: boolean;
+  consented: boolean;
 }
 
 export interface QrResult {
@@ -158,8 +207,10 @@ export function useConsents() {
 export function useSetConsents() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (choices: Record<ConsentPurpose, boolean>) => {
+    /** Saves the purposes given (in CONSENT_PURPOSES order); others are left unchanged. */
+    mutationFn: async (choices: Partial<Record<ConsentPurpose, boolean>>) => {
       for (const purpose of CONSENT_PURPOSES) {
+        if (choices[purpose] === undefined) continue;
         await apiFetch<Consent>("/api/consents", {
           method: "POST",
           body: JSON.stringify({ purpose, granted: choices[purpose] }),
@@ -198,7 +249,9 @@ export function useDocumentAction() {
     mutationFn: (
       action:
         | { kind: "edit"; docId: number; fieldId: number; value: string }
+        | { kind: "add"; docId: number; name: string; value: string }
         | { kind: "type"; docId: number; docType: string }
+        | { kind: "reread"; docId: number }
         | { kind: "confirm"; docId: number }
         | { kind: "delete"; docId: number },
     ) => {
@@ -209,19 +262,35 @@ export function useDocumentAction() {
             method: "PATCH",
             body: JSON.stringify({ value: action.value }),
           });
+        case "add":
+          return apiFetch<StudentDocument>(`${base}/fields`, {
+            method: "POST",
+            body: JSON.stringify({ name: action.name, value: action.value }),
+          });
         case "type":
           return apiFetch<StudentDocument>(base, {
             method: "PATCH",
             body: JSON.stringify({ doc_type: action.docType }),
           });
+        case "reread":
+          return apiFetch<StudentDocument>(`${base}/reread`, { method: "POST" });
         case "confirm":
           return apiFetch<StudentDocument>(`${base}/confirm`, { method: "POST" });
         case "delete":
           return apiFetch<undefined>(base, { method: "DELETE" });
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: DOCS_KEY }),
+    onSuccess: async () => {
+      // Confirmed values feed the eligibility check: results are recomputed on the server.
+      await queryClient.invalidateQueries({ queryKey: DOCS_KEY });
+      await queryClient.invalidateQueries({ queryKey: ["results"] });
+    },
   });
+}
+
+/** Can documents be read by Gemini (server set up + this student's "ai_cloud" consent)? */
+export function useDocAi() {
+  return useQuery({ queryKey: ["consents", "doc-ai"], queryFn: () => apiFetch<DocAiStatus>("/api/doc-ai") });
 }
 
 /** Lives under the documents key, so every document change refreshes it too. */

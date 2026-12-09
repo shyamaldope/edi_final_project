@@ -13,6 +13,15 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 
+// This app has no service worker. Remove any left over from another project
+// that ran on the same localhost port (it would serve that project's pages).
+// See public/dev-sw.js for the full story.
+if ("serviceWorker" in navigator) {
+  void navigator.serviceWorker
+    .getRegistrations()
+    .then((registrations) => Promise.all(registrations.map((r) => r.unregister())));
+}
+
 const root = document.getElementById("root");
 if (!root) throw new Error("#root element missing in index.html");
 

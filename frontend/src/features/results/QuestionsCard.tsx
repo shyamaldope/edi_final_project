@@ -44,7 +44,7 @@ export function QuestionsCard({ questions, answers }: { questions: Question[]; a
             const q = byField[field] ?? { field, type: "string", values: null, unit: null };
             body[field] = toValue(q, draft[field] ?? "");
           }
-          save.mutate(body);
+          save.mutate({ answers: body });
         }}
       >
         {fields.map((field) => {

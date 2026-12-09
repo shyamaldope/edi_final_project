@@ -42,10 +42,12 @@ beforeEach(() => {
       const url = input.toString();
       const method = init?.method ?? "GET";
       calls.push({ url, method, body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined });
+      if (url === "/api/institute/institutions")
+        return json([{ id: 1, name: "Demo College", code: "DEMO", district: null, synthetic: true }]);
       if (url.startsWith("/api/institute/dashboard")) return json(board);
-      if (url === "/api/institute/analytics")
+      if (url === "/api/institute/analytics?institution_id=1")
         return json({ min_group: 10, students: 3, by_document: [], by_district: [{ group: "other (small groups)", students: 3, with_issue: null }], by_category: [] });
-      if (url === "/api/institute/reminders") return json({ sent: 1, skipped: 0 });
+      if (url === "/api/institute/reminders?institution_id=1") return json({ sent: 1, skipped: 0 });
       if (url === "/api/operator/sessions") return json({ id: 7, expires_at: "2026-12-06T12:00:00Z" }, 201);
       if (url === "/api/operator/sessions/7/documents") return json([]);
       if (url === "/api/operator/sessions/7" && method === "DELETE") return Promise.resolve(new Response(null, { status: 204 }));
@@ -67,7 +69,7 @@ describe("institute dashboard", () => {
     expect(await screen.findByText("Other (small groups)")).toBeInTheDocument();
     expect(screen.getByText("hidden")).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("Status"), "ready");
-    await waitFor(() => expect(calls.some((c) => c.url === "/api/institute/dashboard?status=ready")).toBe(true));
+    await waitFor(() => expect(calls.some((c) => c.url === "/api/institute/dashboard?status=ready&institution_id=1")).toBe(true));
   });
 
   it("sends the bulk reminder after confirmation", async () => {
@@ -75,7 +77,7 @@ describe("institute dashboard", () => {
     renderWithProviders(<InstitutePage />);
     await userEvent.click(await screen.findByRole("button", { name: "Email students with issues" }));
     expect(await screen.findByText(/Sent 1, skipped 0/)).toBeInTheDocument();
-    expect(calls.find((c) => c.url === "/api/institute/reminders")?.body).toEqual({ status: "issues" });
+    expect(calls.find((c) => c.url === "/api/institute/reminders?institution_id=1")?.body).toEqual({ status: "issues" });
   });
 });
 

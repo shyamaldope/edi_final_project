@@ -88,7 +88,7 @@ describe("review queue", () => {
     expect(link).toHaveAttribute("href", "/reviewer/tasks/7");
     expect(screen.getByText(/confidence 75%/)).toBeInTheDocument();
     expect(screen.getByText("1 errors, 0 warnings")).toBeInTheDocument();
-    expect(screen.getByText("Waiting for review")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for review", { selector: "span" })).toBeInTheDocument();
   });
 });
 

@@ -2,7 +2,10 @@
  * The full student flow, end to end, on synthetic documents:
  * register -> log in -> consent -> upload 3 documents (real offline OCR) ->
  * fields with boxes -> confirm -> consistency check -> results with decision trace
- * -> GR page -> roadmap -> typed answer -> what-if -> PDF report download.
+ * with the official-source quote -> roadmap -> typed answer -> what-if -> PDF report
+ * -> guided profile -> application workspace (approval blocked until ready, no fake
+ * submission). Schemes are the REAL verified Maharashtra schemes (synthetic ones are
+ * hidden from students).
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,25 +65,24 @@ test("student goes from documents to a downloaded readiness report", async ({ pa
   await expect(page.getByText("Do your documents agree?")).toBeVisible();
 
   // Results.
-  await page.getByRole("link", { name: "2. Results" }).click();
-  await expect(page.getByTestId("summary")).toContainText("out of 8 schemes");
+  await page.getByRole("link", { name: "3. Results" }).click();
+  await expect(page.getByTestId("summary")).toContainText(/out of \d+ schemes/);
   await expect(page.getByText("Pre-check only. Final verification by the government authority.").first()).toBeVisible();
 
-  // Decision trace: the income rule shows the value from the income certificate and the GR quote.
-  const ews = page.getByTestId("scheme-syn_ews_fee_support");
-  await ews.getByRole("button", { name: "Why?" }).click();
-  const incomeRule = ews.locator('[data-testid^="rule-"]', { hasText: "Annual family income" });
+  // Decision trace: the income rule shows the value from the income certificate and
+  // the exact sentence from the official scheme page.
+  const dhe = page.getByTestId("scheme-mh_dhe_shahu_fee_ebc");
+  await dhe.getByRole("button", { name: "Why?" }).click();
+  const incomeRule = dhe.locator('[data-testid^="rule-"]', { hasText: "Annual family income" });
   await expect(incomeRule).toContainText("₹2,40,000");
   await expect(incomeRule.getByRole("link", { name: "from your Income certificate" })).toBeVisible();
-  await incomeRule.getByRole("button", { name: /Open the GR at page/ }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Close" }).click();
+  await expect(incomeRule).toContainText("Family annual income limit is upto Rs. 8.00 lakh.");
 
   // Roadmap + a typed answer; results recompute.
   await expect(page.getByRole("list", { name: "Fix-it roadmap" })).toBeVisible();
-  await page.getByLabel("Admission type").selectOption("cap");
+  await page.getByLabel("Domicile").selectOption("MH");
   await page.getByRole("button", { name: "Save answers" }).click();
-  await expect(page.getByLabel("Admission type")).toHaveValue("cap");
+  await expect(page.getByLabel("Domicile")).toHaveValue("MH");
 
   // What-if: clearly labelled simulation, answered by the rule engine.
   await page.getByLabel(/If my income certificate showed/).check();
@@ -97,4 +99,17 @@ test("student goes from documents to a downloaded readiness report", async ({ pa
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toBe("application/pdf");
   expect((await response.body()).subarray(0, 4).toString()).toBe("%PDF");
+
+  // Guided profile: progress, document values locked, typed values labelled.
+  await page.getByRole("link", { name: "My profile" }).click();
+  await expect(page.getByText(/answered/).first()).toBeVisible();
+  await page.getByRole("button", { name: /Family and income/ }).click();
+  await expect(page.getByText("From your Income certificate").first()).toBeVisible();
+
+  // Application workspace: details with their sources; approval blocked until ready;
+  // the hand-off button is disabled before approval; no reference number is invented.
+  await page.goto("/student/apply/mh_dhe_shahu_fee_ebc");
+  await expect(page.getByText("You cannot approve yet:")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Open the official portal/ })).toBeDisabled();
+  await expect(page.getByText("Not reported yet")).toBeVisible();
 });

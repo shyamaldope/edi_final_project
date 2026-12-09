@@ -23,17 +23,22 @@ export function JoinPage() {
 
   return (
     <Card className="space-y-3">
-      <CardTitle>{t("join.title")}</CardTitle>
+      <CardTitle pageTitle>{t("join.title")}</CardTitle>
       {join.isPending && <p aria-busy="true">{t("common.loading")}</p>}
       {join.error && <FormError error={join.error} />}
       {join.isError && <p>{t("join.invalid")}</p>}
       {join.data && (
         <div role="status" className="space-y-2">
-          <p className="font-medium">{t("join.joined", { name: join.data.name })}</p>
+          <p className="font-medium">
+            {t("join.joined", { name: join.data.name })}
+          </p>
           <p>{join.data.sharing ? t("join.sharing") : t("join.notSharing")}</p>
         </div>
       )}
-      <Link to="/student" className="inline-flex min-h-11 items-center font-medium underline">
+      <Link
+        to="/student"
+        className="inline-flex min-h-11 items-center font-medium underline"
+      >
         {t("join.toDocuments")}
       </Link>
     </Card>

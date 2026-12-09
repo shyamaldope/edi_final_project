@@ -11,16 +11,23 @@
  */
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    /* Calm off-white page, white panels, deep "government navy" primary and a
+       saffron accent used sparingly (brand stripe, highlights). */
+    --background: 216 33% 97%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
+    --muted: 214 32% 94%;
     --muted-foreground: 215 19% 35%;
-    --border: 214 32% 85%;
-    --primary: 221 83% 40%;
+    --border: 214 28% 86%;
+    --primary: 224 71% 33%;
     --primary-foreground: 0 0% 100%;
-    --ring: 221 83% 40%;
+    --primary-soft: 222 70% 95%;
+    --accent: 28 92% 48%;
+    --accent-soft: 33 100% 94%;
+    --sidebar: 224 64% 17%;
+    --sidebar-foreground: 220 40% 92%;
+    --ring: 224 71% 40%;
 
     --ok: 142 72% 29%;
     --ok-soft: 138 76% 96%;
@@ -39,5 +46,29 @@
   /* Clear keyboard focus everywhere (WCAG 2.4.7). */
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2;
+  }
+
+  h1, h2, h3 {
+    @apply tracking-tight;
+  }
+}
+
+@layer components {
+  /* Small uppercase label above a value or a section. */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-wider text-muted-foreground;
+  }
+  /* Data tables: zebra rows, sticky header, comfortable padding. */
+  .data-table {
+    @apply w-full border-collapse text-sm;
+  }
+  .data-table th {
+    @apply sticky top-0 border-b border-border bg-muted px-3 py-2 text-left font-semibold;
+  }
+  .data-table td {
+    @apply border-b border-border px-3 py-2 align-top;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-primary-soft;
   }
 }

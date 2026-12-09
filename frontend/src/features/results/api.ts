@@ -43,6 +43,15 @@ export interface DocumentCheck {
   status: "ok" | "warning" | "invalid" | "missing" | "not_provided";
   document_id: string | null;
   issues: { code: string; severity: "warn" | "fail"; field: string | null }[];
+  /** The scheme's own wording for this document (official source, not ours). */
+  note?: string | null;
+  financial_year?: string | null;
+}
+
+export interface GuidelineLink {
+  doc_id: string;
+  title?: string | null;
+  url?: string | null;
 }
 
 export interface SchemeResult {
@@ -59,6 +68,11 @@ export interface SchemeResult {
   unverified_rules: string[];
   benefit_amount: number | null;
   official_link: string | null;
+  department?: string | null;
+  portal?: string | null;
+  application_window?: { start?: string | null; end?: string | null };
+  guideline_urls?: GuidelineLink[];
+  official_link_is_general?: boolean;
 }
 
 export interface GuideText {
@@ -98,6 +112,10 @@ export interface StudentResults {
   consistency: ConsistencyReport;
   answers: Record<string, unknown>;
   questions: Question[];
+  /** Schemes whose official page is for other education levels (catalogue data). */
+  other_level?: string[];
+  /** Schemes set aside from questions and the checklist (not an eligibility decision). */
+  not_relevant?: string[];
   disclaimer: string;
 }
 
@@ -131,9 +149,20 @@ export function useWhatIf() {
 export function useSaveAnswers() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (answers: Record<string, unknown>) =>
-      apiFetch<Record<string, unknown>>("/api/profile/answers", { method: "PUT", body: JSON.stringify(answers) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: RESULTS_KEY }),
+    // `section`: the profile-form section being saved; the server then also checks that
+    // its conditionally required questions are answered.
+    mutationFn: ({ answers, section }: { answers: Record<string, unknown>; section?: string }) =>
+      apiFetch<Record<string, unknown>>(
+        `/api/profile/answers${section ? `?section=${encodeURIComponent(section)}` : ""}`,
+        { method: "PUT", body: JSON.stringify(answers) },
+      ),
+    onSuccess: () => {
+      // Saved answers are reused everywhere: the voice/text intake and the profile form
+      // must not ask them again (["profile-form"] = PROFILE_FORM_KEY in applications/api).
+      void queryClient.invalidateQueries({ queryKey: ["intake"] });
+      void queryClient.invalidateQueries({ queryKey: ["profile-form"] });
+      return queryClient.invalidateQueries({ queryKey: RESULTS_KEY });
+    },
   });
 }
 
@@ -172,3 +201,17 @@ export const STATUS_BADGE: Record<EligibilityStatus, Status> = {
   NOT_ELIGIBLE: "fail",
 };
 
+export type ResultBucket = "eligible_auto" | "eligible_manual" | "need_info" | "not_eligible";
+
+export function resultBucket(r: SchemeResult): ResultBucket {
+  if (r.status === "NOT_ELIGIBLE") return "not_eligible";
+  if (r.status === "CANNOT_DECIDE") return "need_info";
+  if (
+    r.status === "ELIGIBLE" &&
+    r.unmapped_conditions.length === 0 &&
+    r.unverified_rules.length === 0
+  ) {
+    return "eligible_auto";
+  }
+  return "eligible_manual";
+}

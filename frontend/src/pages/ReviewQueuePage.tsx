@@ -4,12 +4,15 @@
  */
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AlertOctagon, CheckCircle2, Inbox } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { FormError } from "@/components/FormError";
 import { StatusBadge, type Status } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/PageHeader";
+import { StatCard } from "@/components/StatCard";
+import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { type TaskSummary, useTasks, useUploadGr } from "@/features/review/api";
 
@@ -79,22 +82,93 @@ function UploadForm() {
 export function ReviewQueuePage() {
   const { t } = useTranslation();
   const { data: tasks, isLoading, error } = useTasks();
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const q = query.trim().toLowerCase();
+  const shown = (tasks ?? []).filter(
+    (task) =>
+      (statusFilter === "all" || task.status === statusFilter) &&
+      (!q ||
+        task.scheme_name.toLowerCase().includes(q) ||
+        task.scheme_id.includes(q)),
+  );
 
   return (
     <div className="space-y-6">
-      <CardTitle>{t("review.queueTitle")}</CardTitle>
+      <PageHeader
+        eyebrow={t("roles.reviewer")}
+        title={t("review.queueTitle")}
+        description={t("review.queueIntro")}
+      />
+      {tasks && (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <StatCard
+            icon={Inbox}
+            label={t("review.stats.open")}
+            value={tasks.filter((x) => x.status === "open").length}
+            tone="warn"
+          />
+          <StatCard
+            icon={AlertOctagon}
+            label={t("review.stats.withErrors")}
+            value={
+              tasks.filter((x) => x.status === "open" && x.errors > 0).length
+            }
+            tone="fail"
+          />
+          <StatCard
+            icon={CheckCircle2}
+            label={t("review.stats.published")}
+            value={tasks.filter((x) => x.status === "published").length}
+            tone="ok"
+          />
+        </div>
+      )}
       <UploadForm />
       <Card>
-        <h2 className="mb-4 text-xl font-semibold">{t("review.tasks")}</h2>
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <h2 className="mr-auto text-xl font-semibold">{t("review.tasks")}</h2>
+          <Input
+            aria-label={t("review.search")}
+            placeholder={t("review.search")}
+            className="max-w-xs"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select
+            aria-label={t("review.statusFilter")}
+            className="min-h-11 rounded-md border border-border bg-background px-2"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="all">{t("review.allStatuses")}</option>
+            {(["open", "approved", "published", "rejected"] as const).map(
+              (st) => (
+                <option key={st} value={st}>
+                  {t(`review.status.${st}`)}
+                </option>
+              ),
+            )}
+          </select>
+        </div>
         {isLoading && <p aria-busy="true">{t("common.loading")}</p>}
         <FormError error={error} />
         {tasks && tasks.length === 0 && <p>{t("review.empty")}</p>}
+        {tasks && tasks.length > 0 && shown.length === 0 && (
+          <p className="text-muted-foreground">{t("review.noMatch")}</p>
+        )}
         {tasks && tasks.length > 0 && (
           <ul className="divide-y divide-border">
-            {tasks.map((task) => (
-              <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            {shown.map((task) => (
+              <li
+                key={task.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3"
+              >
                 <div>
-                  <Link to={`/reviewer/tasks/${task.id}`} className="font-medium underline">
+                  <Link
+                    to={`/reviewer/tasks/${task.id}`}
+                    className="font-medium underline"
+                  >
                     {task.scheme_name}
                   </Link>
                   <p className="text-sm text-muted-foreground">
@@ -108,9 +182,15 @@ export function ReviewQueuePage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <StatusBadge status={taskStatus(task)} label={t(`review.status.${task.status}`)} />
+                  <StatusBadge
+                    status={taskStatus(task)}
+                    label={t(`review.status.${task.status}`)}
+                  />
                   <span className="text-sm">
-                    {t("review.flagCounts", { errors: task.errors, warnings: task.warnings })}
+                    {t("review.flagCounts", {
+                      errors: task.errors,
+                      warnings: task.warnings,
+                    })}
                   </span>
                 </div>
               </li>

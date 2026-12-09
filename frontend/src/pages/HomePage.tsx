@@ -30,7 +30,9 @@ export function HomePage({ area }: { area: Area }) {
   return (
     <div className="space-y-6">
       <Card>
-        <CardTitle>{t("home.welcome", { name: data.full_name })}</CardTitle>
+        <CardTitle pageTitle>
+          {t("home.welcome", { name: data.full_name })}
+        </CardTitle>
         <p className="text-muted-foreground">
           {t("home.signedInAs", { role: t(`roles.${data.role}`) })}
         </p>

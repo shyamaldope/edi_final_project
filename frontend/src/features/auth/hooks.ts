@@ -28,7 +28,40 @@ export function useLogin() {
 }
 
 export function useRegister() {
-  return useMutation({ mutationFn: api.register });
+  return useMutation({
+    mutationFn: (body: {
+      email: string;
+      password: string;
+      full_name: string;
+      preferred_language: string;
+      account_type?: "student" | "citizen";
+    }) =>
+      api.apiFetch<api.User>("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+  });
+}
+
+export function useRegisterInstitute() {
+  return useMutation({
+    mutationFn: (body: {
+      email: string;
+      password: string;
+      full_name: string;
+      preferred_language: string;
+      institute_name: string;
+      institute_code: string;
+      district: string;
+      address: string;
+      contact_phone: string;
+      registration_number?: string | null;
+    }) =>
+      api.apiFetch<{ user: api.User; institution_id: number; institution_status: string }>(
+        "/api/auth/register-institute",
+        { method: "POST", body: JSON.stringify(body) },
+      ),
+  });
 }
 
 export function useLogout() {

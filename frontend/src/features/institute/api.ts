@@ -84,45 +84,91 @@ export function issueLabel(issue: string, t: TFunction): string {
   return `${what} – ${t(`docTypes.${doc}`, doc)}`;
 }
 
-export function useDashboard(filters: Filters) {
+export interface InstitutionOption {
+  id: number;
+  name: string;
+  code: string;
+  district: string | null;
+  synthetic: boolean;
+}
+
+/** Institutions the user may open (all for a super admin, their own for a college admin). */
+export interface InstituteStatus {
+  status: "pending" | "approved" | "rejected" | "unlinked";
+  institution_name: string | null;
+  review_note: string | null;
+  registration_number: string | null;
+}
+
+export function useInstituteStatus() {
   return useQuery({
-    queryKey: ["institute", "dashboard", filters],
-    queryFn: () => apiFetch<InstituteDashboard>(`/api/institute/dashboard${filterQuery(filters)}`),
+    queryKey: ["institute", "status"],
+    queryFn: () => apiFetch<InstituteStatus>("/api/institute/status"),
+  });
+}
+
+export function useInstitutions() {
+  return useQuery({
+    queryKey: ["institute", "institutions"],
+    queryFn: () => apiFetch<InstitutionOption[]>("/api/institute/institutions"),
+  });
+}
+
+/** Adds ?institution_id= (the API needs it from a super admin; a college admin's own
+ * institution is always used for them, whatever is sent). */
+export function withInstitution(path: string, institutionId: number | null): string {
+  if (institutionId === null) return path;
+  return `${path}${path.includes("?") ? "&" : "?"}institution_id=${institutionId}`;
+}
+
+export function useDashboard(filters: Filters, institutionId: number | null, enabled = true) {
+  return useQuery({
+    queryKey: ["institute", "dashboard", institutionId, filters],
+    queryFn: () =>
+      apiFetch<InstituteDashboard>(withInstitution(`/api/institute/dashboard${filterQuery(filters)}`, institutionId)),
     placeholderData: keepPreviousData, // keep the table on screen while a new filter loads
+    enabled,
   });
 }
 
-export function useAnalytics() {
+export function useAnalytics(institutionId: number | null, enabled = true) {
   return useQuery({
-    queryKey: ["institute", "analytics"],
-    queryFn: () => apiFetch<Analytics>("/api/institute/analytics"),
+    queryKey: ["institute", "analytics", institutionId],
+    queryFn: () => apiFetch<Analytics>(withInstitution("/api/institute/analytics", institutionId)),
+    enabled,
   });
 }
 
-export function useReminders() {
+export function useReminders(institutionId: number | null) {
   return useMutation({
     mutationFn: (status: ReadinessStatus) =>
-      apiFetch<{ sent: number; skipped: number }>("/api/institute/reminders", {
+      apiFetch<{ sent: number; skipped: number }>(withInstitution("/api/institute/reminders", institutionId), {
         method: "POST",
         body: JSON.stringify({ status }),
       }),
   });
 }
 
-export function useRefresh() {
+export function useRefresh(institutionId: number | null) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => apiFetch<{ refreshed: number; elapsed_ms: number }>("/api/institute/refresh", { method: "POST" }),
+    mutationFn: () =>
+      apiFetch<{ refreshed: number; elapsed_ms: number }>(withInstitution("/api/institute/refresh", institutionId), {
+        method: "POST",
+      }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["institute"] }),
   });
 }
 
-export function useInvites() {
+export function useInvites(institutionId: number | null) {
   return useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
       form.append("file", file);
-      return apiFetch<{ email: string; link: string }[]>("/api/institute/invites", { method: "POST", body: form });
+      return apiFetch<{ email: string; link: string }[]>(withInstitution("/api/institute/invites", institutionId), {
+        method: "POST",
+        body: form,
+      });
     },
   });
 }

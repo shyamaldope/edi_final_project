@@ -1,0 +1,345 @@
+/**
+ * Voice / text intake: one question at a time.
+ * * Asks only unanswered questions that fit the student (the server's plan reuses the
+ *   profile form rules); a saved answer is never asked again.
+ * * Answer by tapping an option (saved at once: the tap is the student's own choice), or by
+ *   typing / speaking (en, mr, hi). Typed or spoken text is parsed into a value the student
+ *   checks and confirms before anything is saved.
+ * * Flags documents whose values still need the student's confirmation, and conflicts.
+ * * No counters: just the current question.
+ */
+import { AlertTriangle, CheckCircle2, Mic, MicOff, Send, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+
+import { FormError } from "@/components/FormError";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+
+import {
+  type IntakeQuestion,
+  type ParsedCandidate,
+  useConfirmIntake,
+  useIntakePlan,
+  useParseIntake,
+} from "./api";
+import { type SpeechLang, useSpeechInput } from "./useSpeechInput";
+
+/** Turn the text of an option / edit box into the value type of the question. */
+function coerce(q: Pick<IntakeQuestion, "type"> | undefined, raw: string): unknown {
+  const text = raw.trim();
+  if (!q) return text;
+  if (q.type === "integer") return text === "" ? null : Number.parseInt(text, 10);
+  if (q.type === "number") return text === "" ? null : Number(text);
+  if (q.type === "boolean") return text === "true";
+  return text;
+}
+
+export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
+  const { t, i18n } = useTranslation();
+  const initialLang = (i18n.resolvedLanguage?.slice(0, 2) as SpeechLang) || "en";
+  const [lang, setLang] = useState<SpeechLang>(
+    initialLang === "mr" || initialLang === "hi" ? initialLang : "en",
+  );
+  const [input, setInput] = useState("");
+  const [skippedFields, setSkippedFields] = useState<string[]>([]);
+  const [draftEdits, setDraftEdits] = useState<Record<string, string>>({});
+  const [candidates, setCandidates] = useState<ParsedCandidate[]>([]);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  const plan = useIntakePlan(schemeId);
+  const parse = useParseIntake();
+  const confirm = useConfirmIntake(schemeId);
+  // The hook gives the whole answer text (typed text kept + final speech), never a
+  // fragment to append, so repeated speech events cannot duplicate words.
+  const speech = useSpeechInput(setInput);
+
+  const questions = (plan.data?.next_questions ?? []).filter(
+    (q) => !skippedFields.includes(q.field),
+  );
+  const currentQ: IntakeQuestion | undefined = questions[0];
+
+  useEffect(() => {
+    setCandidates([]);
+    setSkippedFields([]);
+    setSavedNotice(null);
+    setInput("");
+  }, [schemeId]);
+
+  useEffect(() => {
+    const nextEdits: Record<string, string> = {};
+    for (const c of candidates) {
+      nextEdits[c.field] = c.value === null || c.value === undefined ? "" : String(c.value);
+    }
+    setDraftEdits(nextEdits);
+  }, [candidates]);
+
+  function handleParse(textOverride?: string) {
+    const text = (textOverride ?? input).trim();
+    if (!text) return;
+    setSavedNotice(null);
+    parse.mutate(
+      {
+        text,
+        language: lang,
+        target_field: currentQ?.field ?? null,
+        scheme_id: schemeId ?? null,
+      },
+      {
+        onSuccess: (res) => {
+          setCandidates(res.candidates);
+        },
+      },
+    );
+  }
+
+  const questionOf = (field: string) => (plan.data?.next_questions ?? []).find((x) => x.field === field);
+
+  function save(payload: Record<string, unknown>) {
+    if (Object.keys(payload).length === 0) return;
+    if (speech.listening) speech.stop();
+    confirm.mutate(payload, {
+      onSuccess: () => {
+        setCandidates([]);
+        setInput("");
+        parse.reset();
+        setSavedNotice(t("intake.savedNotice"));
+      },
+    });
+  }
+
+  function handleConfirm() {
+    const payload: Record<string, unknown> = {};
+    for (const c of candidates) {
+      const raw = draftEdits[c.field] ?? "";
+      if (raw !== "") payload[c.field] = coerce(questionOf(c.field), raw);
+    }
+    save(payload);
+  }
+
+  /** Labels of a question's options: Yes / No, or the translated value. */
+  const choicesOf = (q: Pick<IntakeQuestion, "field" | "type" | "values"> | undefined) => {
+    if (!q) return null;
+    if (q.type === "boolean") return ["true", "false"];
+    return q.values && q.values.length > 0 ? q.values : null;
+  };
+  const choiceLabel = (field: string, type: string, v: string) =>
+    type === "boolean" ? t(v === "true" ? "common.yes" : "common.no") : t(`values.${field}.${v}`, v);
+
+  if (plan.isLoading) return <p aria-busy="true">{t("common.loading")}</p>;
+  if (plan.error || !plan.data) return <FormError error={plan.error} />;
+
+  return (
+    <Card className="space-y-4 border-primary/30" data-testid="conversational-intake-panel">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <Sparkles aria-hidden="true" className="h-5 w-5 text-primary" />
+            {t("intake.title")}
+          </h2>
+          <p className="text-xs text-muted-foreground">{t("intake.subtitle")}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <select
+            aria-label={t("intake.languageLabel")}
+            className="min-h-9 rounded-md border border-border bg-background px-2 text-xs"
+            value={lang}
+            onChange={(e) => {
+              if (speech.listening) speech.stop();
+              setLang(e.target.value as SpeechLang);
+            }}
+          >
+            <option value="en">English</option>
+            <option value="mr">मराठी</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+        </div>
+      </div>
+
+      {plan.data.unconfirmed_documents.length > 0 && (
+        <div className="rounded-md border border-warn/40 bg-warn-soft/50 p-3 text-xs" data-testid="intake-unconfirmed-docs">
+          <p className="flex items-center gap-1.5 font-semibold text-warn">
+            <AlertTriangle aria-hidden="true" className="h-4 w-4" />
+            {t("intake.unconfirmedTitle", { count: plan.data.unconfirmed_documents.length })}
+          </p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            {plan.data.unconfirmed_documents.map((d) => (
+              <li key={d.document_id}>
+                <Link to={`/student#doc-${d.document_id}`} className="font-medium text-primary underline">
+                  {t(`docTypes.${d.doc_type ?? ""}`, d.doc_type ?? d.filename ?? `Doc #${d.document_id}`)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {plan.data.conflicts.length > 0 && (
+        <div className="rounded-md border border-fail/40 bg-fail-soft/40 p-3 text-xs" data-testid="intake-conflicts">
+          <p className="font-semibold text-fail">{t("intake.conflictsTitle")}</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            {plan.data.conflicts.map((c) => (
+              <li key={`${c.field}-${c.code}`}>
+                {c.field}: {typeof c.detail === "string" && c.detail ? c.detail : c.code}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {savedNotice && (
+        <p role="status" className="flex items-center gap-1.5 rounded-md bg-ok-soft p-2.5 text-xs font-medium text-ok">
+          <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+          {savedNotice}
+        </p>
+      )}
+
+      {currentQ ? (
+        <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3.5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p className="text-sm font-semibold" data-testid="intake-current-question">
+                {t(`fields.${currentQ.field}`, currentQ.field)}
+                {currentQ.unit === "INR" ? " (₹)" : currentQ.unit === "percent" ? " (%)" : ""}
+              </p>
+              {i18n.exists(`hints.${currentQ.field}`) && (
+                <p className="mt-0.5 text-xs text-muted-foreground">{t(`hints.${currentQ.field}`)}</p>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-8 px-2.5 text-xs"
+              onClick={() => setSkippedFields((prev) => [...prev, currentQ.field])}
+            >
+              {t("intake.skip")}
+            </Button>
+          </div>
+
+          {choicesOf(currentQ) && (
+            <div className="flex flex-wrap gap-1.5" data-testid="intake-options">
+              {choicesOf(currentQ)?.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  disabled={confirm.isPending}
+                  onClick={() => save({ [currentQ.field]: coerce(currentQ, opt) })}
+                  className="min-h-9 rounded-full border border-border bg-background px-3 py-1 text-sm hover:border-primary"
+                >
+                  {choiceLabel(currentQ.field, currentQ.type, opt)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <Input
+              aria-label={t("intake.inputLabel")}
+              placeholder={t("intake.inputPlaceholder")}
+              className="flex-1 min-w-[200px]"
+              value={input}
+              readOnly={speech.listening}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleParse();
+                }
+              }}
+            />
+            {speech.supported && (
+              <Button
+                type="button"
+                variant={speech.listening ? "danger" : "outline"}
+                onClick={() => (speech.listening ? speech.stop() : speech.start(lang, input))}
+                aria-label={speech.listening ? t("intake.stopVoice") : t("intake.startVoice")}
+              >
+                {speech.listening ? <MicOff aria-hidden="true" className="h-4 w-4" /> : <Mic aria-hidden="true" className="h-4 w-4" />}
+              </Button>
+            )}
+            <Button type="button" onClick={() => handleParse()} disabled={parse.isPending || !input.trim()}>
+              <Send aria-hidden="true" className="mr-1.5 h-4 w-4" />
+              {t("intake.parseButton")}
+            </Button>
+          </div>
+          {speech.listening && (
+            <p role="status" className="text-xs text-primary" data-testid="intake-listening">
+              {t("intake.listening")} <span className="italic text-muted-foreground">{speech.interim}</span>
+            </p>
+          )}
+          {speech.error && <p className="text-xs text-fail">{t("intake.voiceError")}</p>}
+          {parse.data?.unmatched && (
+            <p className="text-xs text-warn">{t("intake.unmatched")}</p>
+          )}
+        </div>
+      ) : (
+        <p className="flex items-center gap-2 rounded-md bg-ok-soft/60 p-3 text-sm font-medium text-ok" data-testid="intake-all-complete">
+          <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+          {t("intake.allAnswered")}
+        </p>
+      )}
+
+      {candidates.length > 0 && (
+        <div className="space-y-3 rounded-lg border border-primary/40 bg-primary-soft/30 p-3.5" data-testid="intake-candidates">
+          <p className="text-sm font-semibold">{t("intake.reviewTitle")}</p>
+          {candidates.map((c) => {
+            const q = questionOf(c.field) ?? (c.field === currentQ?.field ? currentQ : undefined);
+            const choices = choicesOf(q);
+            return (
+            <div key={c.field} className="space-y-1 rounded-md border border-border bg-background p-2.5">
+              <label htmlFor={`intake-edit-${c.field}`} className="text-xs font-medium">
+                {t(`fields.${c.field}`, c.field)}
+              </label>
+              {choices && q ? (
+                <select
+                  id={`intake-edit-${c.field}`}
+                  className="block min-h-10 w-full rounded-md border border-border bg-background px-2 text-sm"
+                  value={draftEdits[c.field] ?? ""}
+                  onChange={(e) => setDraftEdits((prev) => ({ ...prev, [c.field]: e.target.value }))}
+                >
+                  <option value="">{t("questions.notAnswered")}</option>
+                  {choices.map((v) => (
+                    <option key={v} value={v}>
+                      {choiceLabel(c.field, q.type, v)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Input
+                  id={`intake-edit-${c.field}`}
+                  value={draftEdits[c.field] ?? ""}
+                  onChange={(e) => setDraftEdits((prev) => ({ ...prev, [c.field]: e.target.value }))}
+                />
+              )}
+              {!c.valid && c.error_code && (
+                <p className="text-xs text-fail">
+                  {t(`profile.errors.${c.error_code}`, { defaultValue: c.error_code, ...(c.error_params ?? {}) })}
+                </p>
+              )}
+              {c.conflicts_with_document && (
+                <p className="text-xs text-warn">
+                  {t("intake.docConflict", {
+                    doc: t(`docTypes.${c.conflicts_with_document.document_type ?? ""}`, c.conflicts_with_document.document_type ?? ""),
+                    val: String(c.conflicts_with_document.document_value),
+                  })}
+                </p>
+              )}
+            </div>
+            );
+          })}
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" onClick={handleConfirm} disabled={confirm.isPending}>
+              {t("intake.confirmSave")}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setCandidates([])}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+          <FormError error={confirm.error} />
+        </div>
+      )}
+    </Card>
+  );
+}

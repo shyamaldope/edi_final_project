@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Scheme Document Pre-Check",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "tagline": "Scheme eligibility & document pre-verification"
   },
   "disclaimer": "Pre-check only. Final verification by the government authority.",
   "language": {
@@ -32,15 +33,42 @@
       "submitting": "Creating account…",
       "haveAccount": "Already have an account? Log in",
       "passwordHint": "At least 8 characters",
-      "success": "Account created. Please log in."
-    }
+      "success": "Account created. Please log in.",
+      "staffNote": "Only students and citizens register here. College, CSC operator, reviewer and administrator accounts are created by the administrator.",
+      "errors": {
+        "nameRequired": "Please enter your full name.",
+        "emailInvalid": "Enter a valid email address.",
+        "passwordShort": "Password must be at least 8 characters.",
+        "instituteNameRequired": "Enter the institute name (at least 3 characters).",
+        "instituteCodeInvalid": "Use 2–40 uppercase letters, digits, _ or -.",
+        "districtRequired": "Enter the district.",
+        "addressRequired": "Enter the official address.",
+        "phoneInvalid": "Enter a valid 7–15 digit phone number."
+      },
+      "accountType": "Account type",
+      "types": {
+        "student": "Student",
+        "citizen": "Citizen",
+        "institute": "Register as Institute"
+      },
+      "institutePendingNote": "Institute accounts stay PENDING until reviewed and approved by an Administrator.",
+      "contactPerson": "Authorized contact person name",
+      "address": "Institute address",
+      "contactPhone": "Official contact phone",
+      "registrationNumber": "AISHE / UDISE / Registration No. (optional)"
+    },
+    "emailInvalid": "Enter a valid email address.",
+    "passwordRequired": "Enter your password."
   },
   "errors": {
     "invalid_credentials": "Email or password is wrong.",
     "email_taken": "An account with this email already exists.",
     "rate_limited": "Too many attempts. Please wait a minute and try again.",
     "validation": "Please check the details you entered.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "code_taken": "A college with this code already exists.",
+    "admin_of_other_institution": "This account already manages another college. Unlink it there first.",
+    "not_institute_admin": "Only a college-admin account can be linked to a college."
   },
   "roles": {
     "student": "Student",
@@ -140,7 +168,17 @@
     "rejectTask": "Reject the whole draft",
     "decideAll": "Choose approve or reject for every rule first.",
     "readyToPublish": "Approved. Publishing makes this version visible to students.",
-    "publish": "Publish"
+    "publish": "Publish",
+    "queueIntro": "Drafts read from GR PDFs. Nothing reaches students until you approve and publish it.",
+    "stats": {
+      "open": "Open review tasks",
+      "withErrors": "Open tasks with errors",
+      "published": "Published from this queue"
+    },
+    "search": "Search scheme",
+    "statusFilter": "Filter by status",
+    "allStatuses": "All statuses",
+    "noMatch": "No tasks match the filter."
   },
   "consent": {
     "title": "Your consent",
@@ -162,6 +200,10 @@
       "notifications": {
         "title": "Reminders",
         "body": "Send me reminders about deadlines and documents that expire."
+      },
+      "ai_cloud": {
+        "title": "Read my documents with AI (Google Gemini)",
+        "body": "Your document image is sent to Google's Gemini service so Marathi and Hindi certificates can be read. Aadhaar numbers are hidden first and an Aadhaar card image is never sent. Without this, documents are read on our server only (English text works best). The AI only reads values; it never decides eligibility."
       }
     },
     "retention": "Original images are stored encrypted and deleted automatically after 24 hours. Aadhaar numbers are always masked (last 4 digits only).",
@@ -214,7 +256,51 @@
     },
     "exportData": "Download my data",
     "deleteAccount": "Delete my account",
-    "deleteAccountConfirm": "Delete your account and ALL your data (documents, results, consents)? This cannot be undone."
+    "deleteAccountConfirm": "Delete your account and ALL your data (documents, results, consents)? This cannot be undone.",
+    "eyebrow": "Step 1 of 3",
+    "uploadedTitle": "Your uploads ({{count}})",
+    "tipsTitle": "Before you upload",
+    "tips": {
+      "page": "Photograph the full page, flat on a table, all four corners visible.",
+      "light": "Use daylight; avoid shadows and glare from lamps.",
+      "formats": "JPG, PNG or PDF, up to 5 MB each. One document per upload.",
+      "aadhaar": "Your Aadhaar number is masked to the last 4 digits everywhere.",
+      "retention": "Original images are deleted after 24 hours; the values read stay until you delete them."
+    },
+    "page": "Page {{page}}",
+    "pages": "Pages",
+    "confirmHint": "Values are used for your eligibility check only after you confirm them.",
+    "missing": {
+      "title": "Not found on this document",
+      "add": "Type it",
+      "hint": "Type the value exactly as printed on the document. Typed values are marked as typed by you."
+    },
+    "ai": {
+      "on": "AI reading is on: your documents are read with Google Gemini.",
+      "off": "AI reading (Google Gemini) can read Marathi and Hindi certificates. It is off.",
+      "turnOn": "Change consent",
+      "notOfficial": "AI reading is only a suggestion. It is not an official verification of your document. Check every value before you confirm.",
+      "readByAi": "Read with AI (Google Gemini). Check every value.",
+      "readLocal": "Read on our server (offline reader).",
+      "skippedNoConsent": "AI reading (Google Gemini) was skipped because AI consent is off. Turn on \"Read my documents with AI\" in Privacy / Consent, then click Re-read document.",
+      "reread": "Re-read document",
+      "imageOnly": "Read by AI from the image. Check it carefully against the document.",
+      "imageOnlyBadge": "AI read, {{value}}%",
+      "unreadable": "The AI says this document is hard to read. If values are wrong, upload a clearer photo or type them.",
+      "fallback": {
+        "quota": "The AI service is busy (limit reached), so the offline reader was used. You can try again later by changing the document type.",
+        "timeout": "The AI service took too long, so the offline reader was used.",
+        "network": "The AI service could not be reached, so the offline reader was used.",
+        "server": "The AI service had an error, so the offline reader was used.",
+        "auth": "The AI service is not set up correctly, so the offline reader was used.",
+        "blocked": "The AI service refused to read this document, so the offline reader was used.",
+        "invalid_output": "The AI answer could not be used, so the offline reader was used.",
+        "no_fields": "The AI found no values, so the offline reader was used.",
+        "other": "The AI could not read this document, so the offline reader was used."
+      }
+    },
+    "duplicate": "This is exactly the same file you already uploaded. You can delete this copy.",
+    "duplicateOpen": "Open the earlier upload"
   },
   "quality": {
     "too_blurry": "Too blurry. Hold the phone steady and tap to focus.",
@@ -247,8 +333,53 @@
     "disability_percentage": "Disability percentage",
     "is_hosteller": "Lives in a hostel",
     "age": "Age",
-    "has_caste_validity": "Caste validity certificate",
-    "gap_years": "Gap years"
+    "has_caste_validity": "Do you have a caste validity certificate?",
+    "gap_years": "Gap years",
+    "passed_ssc": "Passed SSC (10th)",
+    "ssc_percentage": "SSC percentage",
+    "is_professional_course": "Professional course",
+    "institution_in_maharashtra": "Institution is in Maharashtra",
+    "institution_recognised": "Institution is government-recognised",
+    "course_mode": "Mode of study",
+    "availing_other_scholarship": "Already getting another scholarship",
+    "goi_post_matric_scholarship_holder": "Getting the GOI Post-Matric Scholarship",
+    "in_full_time_employment": "In full-time employment",
+    "minority_community": "Minority community",
+    "among_first_two_children": "Among the first two children of the family",
+    "karnataka_border_resident": "Resident of the Maharashtra–Karnataka border area",
+    "admission_category": "Admission category",
+    "failures_in_course": "Times failed in this course",
+    "parent_ex_serviceman": "Parent is an ex-serviceman",
+    "parent_freedom_fighter": "Parent is a freedom fighter",
+    "parent_listed_worker": "Parent is a beedi, cine, mine (IOMC/LSDM) or mica worker",
+    "ward_of_rpf_rpsf": "Ward of RPF / RPSF personnel",
+    "swanath_hardship_category": "Orphan, parent died of Covid-19, ward of a martyr, or parent critically ill / severely disabled",
+    "marital_status": "Marital status",
+    "dmer_2019_affected_list": "On the DMER 2019-20 list of affected OPEN-category medical students",
+    "hsc_percentage": "HSC (12th) percentage",
+    "graduation_percentage": "Graduation percentage",
+    "ssc_from_govt_vidyaniketan": "Passed SSC from a Government Vidyaniketan",
+    "certificate_number": "Certificate number",
+    "school_class": "Class (standard)",
+    "school_board": "Board",
+    "degree_name": "Degree or diploma name",
+    "branch": "Branch / specialisation",
+    "current_semester": "Current semester",
+    "university": "University",
+    "grade_system": "How is your latest result shown?",
+    "cgpa_scale": "Grade point scale (maximum)",
+    "latest_sgpa": "SGPA (latest semester)",
+    "latest_cgpa": "CGPA (overall)",
+    "pg_course": "PG course name",
+    "previous_degree": "Bachelor's degree completed",
+    "last_exam_passing_year": "Year you passed your latest exam",
+    "institution_name": "School / college / institute name",
+    "bank_aadhaar_seeded": "Bank account is Aadhaar-seeded (DBT enabled)",
+    "otr_number": "NSP OTR (One Time Registration) ID",
+    "mahadbt_username_ready": "MahaDBT account / Aadhaar login ready",
+    "academic_year": "Academic year",
+    "has_disability": "Do you have a disability?",
+    "passed_hsc": "Did you pass 12th (HSC)?"
   },
   "values": {
     "gender": {
@@ -257,12 +388,14 @@
       "transgender": "Transgender"
     },
     "course_level": {
-      "ssc": "SSC (10th)",
-      "hsc": "HSC (12th)",
+      "ssc": "School: Class 9 or 10",
+      "hsc": "Junior college: 11th or 12th (HSC)",
       "diploma": "Diploma",
       "ug": "Undergraduate",
       "pg": "Postgraduate",
-      "phd": "PhD"
+      "phd": "PhD",
+      "pre_matric": "School: Class 1 to 8",
+      "iti": "ITI"
     },
     "course_stream": {
       "engineering": "Engineering",
@@ -272,7 +405,16 @@
       "commerce": "Commerce",
       "science": "Science",
       "law": "Law",
-      "other": "Other"
+      "other": "Other",
+      "dental": "Dental",
+      "nursing": "Nursing",
+      "architecture": "Architecture",
+      "agriculture": "Agriculture",
+      "veterinary": "Veterinary",
+      "fine_arts": "Fine arts",
+      "education": "Education (B.Ed etc.)",
+      "management": "Management",
+      "vocational": "Vocational"
     },
     "institution_type": {
       "government": "Government",
@@ -284,9 +426,58 @@
       "cap": "CAP (centralised)",
       "institute_level": "Institute level",
       "management": "Management quota"
-    }
+    },
+    "course_mode": {
+      "regular": "Regular",
+      "distance": "Distance",
+      "part_time": "Part-time",
+      "virtual": "Online/virtual"
+    },
+    "minority_community": {
+      "muslim": "Muslim",
+      "christian": "Christian",
+      "sikh": "Sikh",
+      "buddhist": "Buddhist",
+      "parsi": "Parsi",
+      "jain": "Jain",
+      "jewish": "Jewish",
+      "none": "Not a minority community"
+    },
+    "marital_status": {
+      "unmarried": "Unmarried",
+      "married": "Married",
+      "widowed": "Widowed",
+      "divorced": "Divorced"
+    },
+    "domicile_state": {
+      "MH": "Maharashtra",
+      "OTHER": "Other state"
+    },
+    "school_board": {
+      "maharashtra_state_board": "Maharashtra State Board",
+      "cbse": "CBSE",
+      "icse": "ICSE",
+      "other": "Other board"
+    },
+    "grade_system": {
+      "percentage": "Percentage (%)",
+      "cgpa": "Grade points (CGPA / SGPA)"
+    },
+    "cgpa_scale": {
+      "4": "4-point scale",
+      "7": "7-point scale",
+      "10": "10-point scale"
+    },
+    "course_year_hsc": {
+      "1": "11th standard (FYJC)",
+      "2": "12th standard"
+    },
+    "school_class": "Class {{n}}"
   },
   "docTypes": {
+    "ex_serviceman_certificate": "Ex-serviceman eligibility certificate",
+    "freedom_fighter_certificate": "Freedom fighter certificate",
+    "vidyaniketan_entitlement_card": "Government Vidyaniketan entitlement card",
     "aadhaar": "Aadhaar card",
     "income_certificate": "Income certificate",
     "caste_certificate": "Caste certificate",
@@ -299,7 +490,18 @@
     "hostel_certificate": "Hostel certificate",
     "gap_certificate": "Gap certificate",
     "school_leaving_certificate": "School leaving certificate",
-    "birth_certificate": "Birth certificate"
+    "birth_certificate": "Birth certificate",
+    "cap_allotment_letter": "CAP allotment letter",
+    "family_declaration": "Family declaration (number of children)",
+    "attendance_certificate": "Attendance certificate",
+    "guardian_certificate": "Guardian certificate",
+    "affidavit": "Affidavit",
+    "pan_card": "PAN card",
+    "non_creamy_layer_certificate": "Non-creamy layer certificate",
+    "father_death_certificate": "Father's death certificate",
+    "ration_card": "Ration card",
+    "fee_receipt": "Fee receipt",
+    "ews_certificate": "EWS certificate"
   },
   "consistency": {
     "title": "Do your documents agree?",
@@ -339,14 +541,34 @@
       "unknown_type": "We could not tell what kind of document this is. Choose the type.",
       "field_not_read": "We could not read the {{field}} on your {{document}}. Type it in.",
       "image_quality": "The photo of your {{document}} is not very clear. A better photo gives better results.",
-      "missing_document": "Your {{missing}} is missing."
+      "missing_document": "Your {{missing}} is missing.",
+      "not_confirmed": "Your {{document}} is not confirmed yet. Its values are not used until you confirm them.",
+      "annual_family_income_mismatch": "The income on your {{document}} is different from your {{reference}}.",
+      "course_level_mismatch": "The course level on your {{document}} is different from your {{reference}}.",
+      "course_stream_mismatch": "The course on your {{document}} is different from your {{reference}}.",
+      "course_year_mismatch": "The year of study on your {{document}} is different from your {{reference}}."
     }
   },
   "studentNav": {
     "label": "Student steps",
-    "documents": "1. Documents",
-    "results": "2. Results",
-    "assistant": "3. Ask the assistant"
+    "documents": "2. Documents",
+    "results": "3. Results",
+    "assistant": "4. Ask the assistant",
+    "documentsHint": "Upload and confirm your certificates",
+    "resultsHint": "Which schemes fit and what to fix",
+    "assistantHint": "Ask questions in your language",
+    "profile": "1. Your profile",
+    "profileHint": "Answer what the schemes need",
+    "badges": {
+      "profileDone": "Complete",
+      "docsReady": "{{ready}} ready",
+      "docsReview": "{{count}} to confirm",
+      "docsNone": "Start upload",
+      "resultsCount": "{{eligible}} eligible",
+      "resultsManual": "{{eligible}} eligible · {{review}} review",
+      "assistantReady": "Ask doubts",
+      "profileToDo": "In progress"
+    }
   },
   "results": {
     "title": "Your results",
@@ -387,7 +609,33 @@
       "date_of_birth_mismatch": "date of birth differs",
       "image_quality": "unclear photo",
       "field_not_read": "value not read"
-    }
+    },
+    "eyebrow": "Step 2 of 3",
+    "intro": "Every published scheme checked by the rule engine against your confirmed documents and answers.",
+    "stat": {
+      "eligible": "Ready to apply",
+      "fixDocs": "Eligible, fix documents",
+      "needInfo": "Need more information",
+      "notEligible": "Not eligible"
+    },
+    "prepareDocuments": "Prepare documents for this scheme",
+    "filterAll": "All ({{count}})",
+    "filterEligible": "Eligible ({{count}})",
+    "filterManual": "Eligible — manual check ({{count}})",
+    "filterNeedInfo": "Need more info ({{count}})",
+    "filterNotEligible": "Not eligible ({{count}})",
+    "searchPlaceholder": "Search schemes by name or department...",
+    "allPortals": "All portals",
+    "eligibleAuto": "Eligible",
+    "eligibleManual": "Eligible (manual verification required)",
+    "viewDetails": "View details",
+    "prepareApplication": "Prepare application",
+    "guidelines": "Official guidelines",
+    "portalGeneral": "Official portal (general — select scheme after login)",
+    "windowDates": "Window: {{start}} – {{end}}",
+    "windowNotPublished": "Dates not published",
+    "jumpTools": "Fix-it roadmap & missing questions ({{count}})",
+    "showOtherLevel": "Also show {{count}} schemes meant for other education levels"
   },
   "trace": {
     "found": "Your value",
@@ -502,7 +750,10 @@
       "unsupported_eligibility_claim": "An answer without the rule engine's result was blocked.",
       "no_answer": "No answer could be built.",
       "other": "Safety check applied."
-    }
+    },
+    "eyebrow": "Step 3 of 3",
+    "pageTitle": "Assistant",
+    "pageIntro": "Questions about your results, documents and schemes, in English, Marathi or Hindi. Answers come from your rule-engine results and the GRs."
   },
   "digilocker": {
     "title": "Import from DigiLocker",
@@ -527,13 +778,24 @@
     "saved": "Saved.",
     "emailReport": "Email me my report",
     "result": {
-      "sent": "Report sent to your email.",
+      "sent": "Email sent.",
       "failed": "The email could not be sent.",
       "no_consent": "Allow notifications first.",
       "not_opted_in": "Choose this email type first.",
-      "duplicate": "Already sent."
+      "duplicate": "Already sent.",
+      "console_only": "Report generated and recorded locally. Email delivery is not configured yet."
     },
-    "history": "Emails sent ({{count}})"
+    "history": "Emails sent ({{count}})",
+    "recipient": "Send emails to",
+    "changeEmail": "Change email",
+    "invalidEmail": "Enter a valid email address.",
+    "consoleModeNote": "Local dev mode (console outbox): configure NOTIFIER=smtp and SMTP credentials in backend/.env to send real external emails.",
+    "status": {
+      "sent": "Email sent",
+      "queued": "Queued",
+      "failed": "Failed",
+      "console_only": "Local log only – not emailed"
+    }
   },
   "institute": {
     "title": "College readiness dashboard",
@@ -595,7 +857,14 @@
       "missing_value": "Value not read",
       "invalid_value": "Invalid value",
       "dob_mismatch": "Date of birth does not match"
-    }
+    },
+    "pickInstitution": "Institution",
+    "noInstitutionTitle": "No college linked",
+    "noInstitution": "This account does not manage a college yet. The administrator links a college admin account to its college.",
+    "pendingTitle": "Institute registration pending approval",
+    "pendingDesc": "Your institute ({{name}}) is awaiting administrator review. Dashboard and student records remain restricted until approved.",
+    "rejectedTitle": "Institute registration rejected",
+    "rejectedDesc": "Your institute registration ({{name}}) was not approved. Please contact the platform administrator."
   },
   "operator": {
     "title": "Operator mode",
@@ -612,7 +881,13 @@
     "checklist": "Print checklist (PDF)",
     "endHelp": "End the session when the citizen leaves. Their documents and data will be deleted.",
     "end": "End session and delete data",
-    "endConfirm": "End the session and delete all of this citizen's data?"
+    "endConfirm": "End the session and delete all of this citizen's data?",
+    "stepsLabel": "Session steps",
+    "steps": {
+      "consent": "Consent",
+      "documents": "Documents",
+      "results": "Results & end"
+    }
   },
   "join": {
     "title": "Join your college",
@@ -636,6 +911,626 @@
       "changed": "changed – new review task created",
       "error": "could not fetch"
     },
-    "jobsDone": "Daily jobs done: {{emails}} emails, {{purged}} operator sessions ended."
+    "jobsDone": "Daily jobs done: {{emails}} emails, {{purged}} operator sessions ended.",
+    "intro": "Accounts and roles, published scheme versions, maintenance and platform analytics.",
+    "tabs": {
+      "overview": "Overview",
+      "users": "Users & roles",
+      "schemes": "Schemes & versions",
+      "colleges": "Colleges",
+      "monitoring": "Source monitoring"
+    },
+    "stats": {
+      "published": "Published schemes",
+      "toReview": "Drafts awaiting review",
+      "jobs": "GR ingestion jobs",
+      "students": "Students with a result"
+    },
+    "noIssues": "No problems recorded yet.",
+    "maintenanceHelp": "These normally run on the daily schedule. Run them now for a demo or after a GR update."
+  },
+  "nav": {
+    "label": "Main menu",
+    "documents": "My documents",
+    "results": "Eligibility results",
+    "assistant": "Assistant",
+    "institute": "College dashboard",
+    "operator": "Walk-in sessions",
+    "reviewer": "Rule review queue",
+    "admin": "Administration",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "signedInAs": "Signed in as {{name}} · {{role}}",
+    "schemes": "Browse schemes",
+    "profile": "My profile",
+    "applications": "Applications"
+  },
+  "landing": {
+    "badge": "Maharashtra scholarship schemes · pre-check",
+    "title": "Know before you apply: are your documents ready?",
+    "subtitle": "We read your certificates, find the problems that get applications sent back, and show which schemes you meet. Eligibility is decided by published rules from the government resolutions (GRs), never by AI.",
+    "ctaRegister": "Create student account",
+    "ctaLogin": "Sign in",
+    "problemTitle": "Why applications get sent back",
+    "problem": {
+      "fy": "Income certificate from the wrong financial year",
+      "validity": "Caste validity certificate missing or still pending",
+      "name": "Name spelt differently on two certificates"
+    },
+    "problemFix": "These are usually found at the college or department step, often after the deadline. We move that check to the start.",
+    "howTitle": "How it works",
+    "steps": {
+      "upload": {
+        "title": "Add your documents",
+        "text": "Photo, scan, PDF, or the mock DigiLocker import. Bad photos are refused with a reason."
+      },
+      "check": {
+        "title": "We read and cross-check",
+        "text": "Values are read with their position on the image; you confirm them. Names, dates and validity are compared across documents."
+      },
+      "results": {
+        "title": "See results with reasons",
+        "text": "Every scheme: eligible, fix documents, not eligible or need information, each with the rule and the GR quote."
+      },
+      "apply": {
+        "title": "Fix, then apply officially",
+        "text": "Follow the fix-it roadmap, download your report and upload pack, and apply on the official portal."
+      }
+    },
+    "rolesTitle": "Who uses the platform",
+    "rolesIntro": "One sign-in for everyone. After signing in you go straight to the workspace of your role.",
+    "roles": {
+      "student": {
+        "title": "Students & citizens",
+        "text": "Check documents, see eligible schemes, follow the fix-it roadmap, ask the assistant."
+      },
+      "institute": {
+        "title": "College scholarship cell",
+        "text": "See the readiness of students who chose to share, filter by problem, send reminders, export."
+      },
+      "operator": {
+        "title": "CSC / Seva Kendra operator",
+        "text": "Run a quick assisted check for a walk-in citizen, print a checklist, delete the data at the end."
+      },
+      "reviewer": {
+        "title": "Scheme rule reviewer",
+        "text": "Check rules read from GR PDFs against the highlighted source, approve or reject, publish versions."
+      },
+      "admin": {
+        "title": "Administrator",
+        "text": "Manage accounts and roles, scheme versions, GR change checks, daily jobs and platform analytics."
+      }
+    },
+    "accessSelf": "Register yourself",
+    "accessAdmin": "Account created by the administrator",
+    "trustTitle": "Built to be trusted",
+    "trust": {
+      "rules": {
+        "title": "Rules decide, not AI",
+        "text": "A deterministic rule engine makes every eligibility decision and shows the exact rule and GR quote behind it."
+      },
+      "human": {
+        "title": "People approve every rule",
+        "text": "Rules read by AI from a GR pass 7 automatic checks and a human reviewer before anyone sees them."
+      },
+      "privacy": {
+        "title": "Your data, your choice",
+        "text": "Consent per purpose, Aadhaar masked, original images deleted after 24 hours, export or delete everything any time."
+      }
+    },
+    "notGov": "This is a final-year project, not a government service. It does not submit applications and is not connected to MahaDBT. DigiLocker import is a clearly labelled mock. All data in the demo is synthetic."
+  },
+  "loginInfo": {
+    "title": "One sign-in for every role",
+    "text": "Use the account you were given. You will land in your own workspace.",
+    "lands": {
+      "student": "Your documents, results and assistant",
+      "institute_admin": "Your college's readiness dashboard",
+      "operator": "Assisted walk-in sessions",
+      "reviewer": "The rule review queue",
+      "super_admin": "Administration and every staff area"
+    },
+    "staffNote": "Staff accounts are created by the administrator. Students can create their own account.",
+    "demoTitle": "Demo accounts (local development only)",
+    "demoText": "Pick a role to fill in its email. The password is SEED_DEMO_PASSWORD in .env.example."
+  },
+  "checklist": {
+    "title": "Documents you need",
+    "basis": "For the {{count}} schemes that fit your profile.",
+    "progressLabel": "required documents ready",
+    "filter": {
+      "all": "All",
+      "todo": "To do",
+      "done": "Done"
+    },
+    "includeAll": "Also show schemes I do not qualify for",
+    "empty": "No document requirements yet. Add a document or answer the questions on the Results step.",
+    "noneInFilter": "Nothing in this list.",
+    "mandatory": "Required",
+    "optional": "Optional",
+    "status": {
+      "problem": "Problem found",
+      "expired": "Expired",
+      "failed": "Could not read",
+      "not_uploaded": "Not uploaded",
+      "reading": "Reading…",
+      "to_confirm": "Confirm values",
+      "check": "Please check",
+      "passed": "No problems found"
+    },
+    "next": {
+      "problem": "Get a corrected or newer certificate, then upload it again.",
+      "expired": "Renew the certificate at the issuing office, then upload the new one.",
+      "failed": "Upload a clearer photo or the PDF.",
+      "not_uploaded": "Upload this document, or import it from DigiLocker if you have it there.",
+      "reading": "We are reading it. This takes a few seconds.",
+      "to_confirm": "Open the document, check each value and press \"All values are correct\".",
+      "check": "It passes the rules, but look at the note on the document.",
+      "passed": "Nothing to do. Keep the original ready for the official application."
+    },
+    "openDocument": "Open document",
+    "upload": "Upload",
+    "note": "\"No problems found\" means our pre-check found nothing wrong. It is not an official verification.",
+    "schemeLabel": "Show documents for",
+    "allSchemes": "All schemes that fit me",
+    "financialYear": {
+      "current": "Must be for the current financial year.",
+      "current_or_previous": "Must be for the current or the previous financial year."
+    },
+    "forYou": {
+      "school": "For you: your latest marksheet is the Class {{cls}} marksheet.",
+      "ssc": "For you (11th): your latest marksheet is the 10th (SSC) marksheet.",
+      "fyjc": "For you (12th): your latest marksheet is the 11th standard marksheet; keep your 10th (SSC) marksheet ready too.",
+      "hsc": "For you (first year): your latest marksheet is the 12th (HSC) marksheet.",
+      "degree": "For you (first year of PG): your latest marksheet is your final-year degree marksheet.",
+      "qualifying": "For you (first year): your latest marksheet is the one of the exam that gave you admission.",
+      "semester": "For you: your latest marksheet is the Semester {{sem}} marksheet.",
+      "year": "For you: your latest marksheet is the Year {{year}} marksheet.",
+      "bonafide": "For you: it must be for this academic year (year {{year}} of your course).",
+      "gapYes": "You told us you have {{n}} gap year(s), so prepare this document.",
+      "gapNone": "You told us you have no gap year. The scheme asks for this only if there is a gap.",
+      "bonafideSchool": "For you: must be signed/stamped by your school principal for the current academic year.",
+      "feeReceipt": "For you: upload the current academic year (year {{year}}) tuition/fee payment receipt."
+    },
+    "basisScheme": "Only the documents this scheme asks for, from its published rules.",
+    "allPagesBadge": "All pages / combined PDF",
+    "progress": "{{done}} of {{total}} required documents ready",
+    "emptyProfile": "No documents to show yet. Finish your profile so we know which schemes fit you.",
+    "goProfile": "Finish my profile",
+    "neededFor": "Needed for {{count}} scheme(s)",
+    "optionalForCount": "Optional for {{count}} scheme(s)",
+    "whichSchemes": "Which schemes and what they ask",
+    "purpose": {
+      "income_certificate": "Shows your family's yearly income.",
+      "caste_certificate": "Shows your caste category.",
+      "caste_validity_certificate": "Confirms that your caste certificate is valid.",
+      "non_creamy_layer_certificate": "Shows you are not in the creamy layer.",
+      "domicile_certificate": "Shows the state you are domiciled in.",
+      "marksheet": "Shows your exam result.",
+      "bonafide_certificate": "Shows you study at your school or college now.",
+      "admission_letter": "Shows your admission to the course.",
+      "cap_allotment_letter": "Shows your seat was allotted in the CAP rounds.",
+      "fee_receipt": "Shows the fees you paid this year.",
+      "hostel_certificate": "Shows you live in a hostel.",
+      "gap_certificate": "Explains a gap in your studies.",
+      "disability_certificate": "Shows your disability percentage.",
+      "aadhaar": "Proof of identity.",
+      "school_leaving_certificate": "Shows your school record and date of birth.",
+      "family_declaration": "A declaration about your family, signed by you or a parent."
+    }
+  },
+  "adminUsers": {
+    "title": "Accounts ({{count}})",
+    "search": "Search name or email",
+    "roleFilter": "Filter by role",
+    "allRoles": "All roles",
+    "role": "Role",
+    "language": "Language",
+    "none": "No accounts match.",
+    "createTitle": "Create an account",
+    "createHelp": "Staff accounts (college, operator, reviewer, administrator) can only be created here. The action is recorded in the audit log.",
+    "create": "Create account",
+    "created": "Account {{email}} created.",
+    "invalid": {
+      "full_name": "Enter the full name.",
+      "email": "Enter a valid email address.",
+      "password": "At least 8 characters."
+    }
+  },
+  "adminSchemes": {
+    "title": "Published schemes ({{count}})",
+    "intro": "Open a scheme to see its versions. Rolling back publishes an older version again as a new version; nothing is deleted.",
+    "version": "Version",
+    "status": "Status",
+    "published": "Published",
+    "notes": "Notes",
+    "actions": "Actions",
+    "rollback": "Re-publish",
+    "rollbackConfirm": "Publish version {{version}} again as a new version? Students will be checked against it immediately.",
+    "rolledBack": "Published as version {{version}}.",
+    "publishedV": "Published v{{version}}",
+    "synthetic": "Synthetic",
+    "amountUnverified": "Amount not verified",
+    "officialLink": "Official page",
+    "todoTitle": "Values to verify from the GR",
+    "todoIntro": "These latest versions still contain TODO_VERIFY_FROM_GR and cannot be published until a reviewer enters the value from the official GR.",
+    "todoNone": "No open values to verify."
+  },
+  "adminColleges": {
+    "title": "Colleges ({{count}})",
+    "none": "No colleges yet. Create one on the right.",
+    "noAdmin": "No admin linked: nobody can open this college's dashboard.",
+    "unlink": "Unlink {{name}}",
+    "unlinkConfirm": "Unlink {{name}} from {{college}}? They will lose access to its dashboard.",
+    "linkLabel": "Link a college-admin account",
+    "pick": "Choose an account",
+    "noFreeAdmins": "No unlinked college-admin accounts (create one in Users & roles)",
+    "link": "Link",
+    "students": "{{count}} students",
+    "createTitle": "Add a college",
+    "createHelp": "Then link a college-admin account to it. Students join through the college's invite links.",
+    "name": "College name",
+    "code": "College code",
+    "codeHint": "Capital letters, digits, - or _, 2–40 characters (e.g. COEP01).",
+    "district": "District (optional)",
+    "invalidName": "At least 3 characters.",
+    "create": "Add college",
+    "approve": "Approve",
+    "reject": "Reject",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
+  },
+  "schemes": {
+    "eyebrow": "Published schemes",
+    "title": "Browse schemes",
+    "intro": "All schemes whose rules were reviewed and published, with your own result next to each.",
+    "search": "Search schemes",
+    "statusFilter": "Filter by your status",
+    "allStatuses": "All statuses",
+    "none": "No schemes match.",
+    "amount": "Benefit: {{amount}} per year",
+    "yourStatus": "Your status",
+    "noStatus": "Add documents to see your status",
+    "details": "Details",
+    "back": "All schemes",
+    "benefit": "Benefit",
+    "window": "Application window",
+    "windowUnknown": "Not verified yet – check the official page",
+    "seeWhy": "See why",
+    "whoCanApply": "Who can apply (published rules)",
+    "documents": "Documents",
+    "toChecklist": "Go to my document checklist",
+    "sources": "Source GRs",
+    "notVerified": "value not verified yet",
+    "fy": {
+      "current": "Must be from the current financial year",
+      "current_or_previous": "Must be from the current or previous financial year"
+    },
+    "yourMatch": "Your eligibility breakdown",
+    "guidelinesList": "Official scheme guidelines",
+    "portalLink": "Official application portal",
+    "generalPortalNote": "General portal: log in and select this scheme from the portal list."
+  },
+  "profile": {
+    "eyebrow": "Step by step",
+    "title": "Your profile",
+    "intro": "Answer only what applies to you. Values read from your documents are locked.",
+    "step": "Step {{n}} of {{total}}",
+    "fromDocument": "From your {{doc}}",
+    "back": "Back",
+    "saveNext": "Save and continue",
+    "finish": "Save and see my documents",
+    "complete": "Your profile has every answer the published schemes need.",
+    "sections": {
+      "basics": "About you",
+      "category": "Category and special groups",
+      "family": "Family and income",
+      "education": "Education",
+      "other": "Other scholarships and work",
+      "course": "School or college details"
+    },
+    "yearReminder": "A new academic year has started since you entered your class / year / semester. If you moved up, update it under Education so the checklist asks for the right marksheet.",
+    "unsaved": "unsaved",
+    "requiredNote": "Questions marked * must be answered for your education level.",
+    "required": "required",
+    "newQuestions": "Saved. A few more questions for you appeared below.",
+    "fixErrors": "Please fix the answers marked in red.",
+    "errors": {
+      "required": "Please answer this question.",
+      "out_of_range": "Enter a value from {{min}} to {{max}}.",
+      "not_a_number": "Enter a number.",
+      "whole_number": "Enter a whole number.",
+      "above_scale": "Cannot be more than {{scale}} (your grade point scale).",
+      "semester_mismatch": "Year {{year}} has semesters {{allowed}}. Check your year or semester.",
+      "future_year": "The passing year cannot be after {{year}}.",
+      "before_birth": "This passing year is too early for your date of birth.",
+      "not_for_level": "Not possible for your education level. Choose one of: {{allowed}}.",
+      "invalid_dob": "Enter a valid date of birth (age between {{min_age}} and {{max_age}} years, not in the future).",
+      "invalid_academic_year": "Use format YYYY-YY (for example 2026-27).",
+      "too_long": "Keep this answer under {{max}} characters."
+    }
+  },
+  "apply": {
+    "eyebrow": "Prepare application",
+    "start": "Prepare application",
+    "steps": {
+      "eligibility": "1. Eligibility",
+      "documents": "2. Documents",
+      "details": "3. Details the form will ask for",
+      "manual": "4. Check on the official page",
+      "approve": "5. Your approval",
+      "handoff": "6. Apply on the official portal",
+      "track": "7. Track",
+      "form": "3. Prepared application form (prefilled & editable)"
+    },
+    "detailsIntro": "Each value and where it came from. Fix a wrong value in My documents or My profile.",
+    "missing": "Missing",
+    "source": {
+      "document": "From {{doc}}",
+      "typed": "Typed by you",
+      "derived": "Calculated",
+      "draft": "Saved in draft",
+      "account": "From your account"
+    },
+    "blockersTitle": "You cannot approve yet:",
+    "blockers": {
+      "rules_not_verified": "This scheme's rules are not verified from an official source.",
+      "not_eligible": "The published rules say you are not eligible.",
+      "missing_fields": "Some details are missing. Add them in My profile or upload the document.",
+      "documents": "A required document is missing or has a problem.",
+      "window_not_open": "The application window has not opened yet.",
+      "window_closed": "The application window is closed."
+    },
+    "manualIntro": "These conditions are not automatic rules. Check them yourself on the official page.",
+    "none": "None",
+    "confirm": "I checked every detail above and it is correct.",
+    "approve": "Approve my details",
+    "approved": "You approved these details on {{date}}.",
+    "stale": "Your details changed after you approved. Check them and approve again.",
+    "handoffIntro": "This app does not submit applications. You apply yourself on the official portal: you log in there and complete any OTP or CAPTCHA. We never ask for your portal password.",
+    "handoff": "Open the official portal",
+    "handedOff": "You opened the official portal on {{date}}.",
+    "reference": "Application ID shown by the portal",
+    "referenceHelp": "Type it exactly as the portal shows it. This app never creates reference numbers.",
+    "saveReference": "Save application ID",
+    "localTitle": "Progress in this app",
+    "govTitle": "Status on the official portal (reported by you)",
+    "govHelp": "We cannot read the portal. Update this when the portal shows a new status.",
+    "note": "Note (optional)",
+    "saveStatus": "Save status",
+    "lastUpdate": "Updated {{date}}",
+    "history": "History",
+    "stage": {
+      "not_started": "Not started",
+      "preparing": "Preparing",
+      "approved": "Approved by you",
+      "handed_off": "Applying on the official portal"
+    },
+    "govStatus": {
+      "not_reported": "Not reported yet",
+      "submitted": "Submitted",
+      "under_scrutiny": "Under scrutiny",
+      "returned_for_correction": "Sent back for correction",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "disbursed": "Amount paid"
+    },
+    "event": {
+      "started": "Started preparing",
+      "approved": "Approved the details",
+      "handed_off": "Opened the official portal",
+      "reference_entered": "Saved the application ID",
+      "government_status_reported": "Reported the portal status",
+      "draft_saved": "Draft saved"
+    },
+    "docStatus": {
+      "ok": "Ready",
+      "warning": "Check the note",
+      "missing": "Not uploaded",
+      "invalid": "Problem found",
+      "not_provided": "Not uploaded"
+    },
+    "prepStatusTitle": "Application preparation",
+    "prepStatus": {
+      "not_started": "Not started",
+      "preparation_in_progress": "Preparation in progress",
+      "missing_information": "Missing information",
+      "ready_for_review": "Ready for review",
+      "ready_to_apply": "Ready to apply",
+      "submitted_on_portal": "Submitted on official portal",
+      "application_completed": "Application completed"
+    },
+    "formIntro": "Values from confirmed documents are locked to match your certificates. Fill any remaining fields below and save your draft.",
+    "saveDraft": "Save draft",
+    "draftSaved": "Draft saved. You can close and continue later.",
+    "downloadSummary": "Download prepared summary",
+    "generalPortalHelp": "This opens the general official portal. Log in, locate this scheme, and copy the details from your prepared summary.",
+    "editInDocs": "Update in Documents",
+    "required": "Required",
+    "sections": {
+      "personal": "Personal & identity details",
+      "category_income": "Category, caste & income",
+      "academic": "Academic & institution details",
+      "family_special": "Family & special eligibility",
+      "portal_readiness": "Official portal readiness"
+    }
+  },
+  "applications": {
+    "eyebrow": "Applications",
+    "title": "My applications",
+    "intro": "Schemes you are preparing or have applied for.",
+    "none": "No application yet. Open a scheme and choose “Prepare application”.",
+    "open": "Open",
+    "local": "In this app",
+    "gov": "On the portal (reported by you)"
+  },
+  "schemesX": {
+    "level": {
+      "state": "State scheme",
+      "central": "Central scheme",
+      "centrally_sponsored": "Centrally sponsored"
+    },
+    "levelFilter": "Scheme type",
+    "allLevels": "All types",
+    "educationFilter": "Course level",
+    "allEducation": "All course levels",
+    "verified": "Verified {{date}}",
+    "grNotChecked": "Rules taken from the official scheme page; the GR PDF is not cross-checked yet.",
+    "save": "Save",
+    "saved": "Saved",
+    "savedOnly": "Saved only",
+    "savedHint": "Saved on this device",
+    "compare": "Compare",
+    "compareSelected": "Compare ({{count}})",
+    "compareTitle": "Compare schemes",
+    "compareClear": "Clear",
+    "compareMax": "You can compare up to 3 schemes.",
+    "pendingTitle": "On official portals, rules not verified yet ({{count}})",
+    "pendingIntro": "Listed so you know they exist. No eligibility result is shown until their rules are verified from an official source.",
+    "openOfficial": "Official page",
+    "verification": "Source and verification",
+    "lastVerified": "Last verified",
+    "sourceKind": {
+      "official_portal": "Official scheme page",
+      "gr": "Government Resolution (GR)",
+      "guidelines": "Official guidelines",
+      "synthetic": "Synthetic test data"
+    },
+    "rulesVersion": "Rule version",
+    "alert": "The official source for this scheme changed on {{date}}. Our rules are being re-checked: confirm the details on the official page.",
+    "department": "Department",
+    "reviewLevel": "GR check",
+    "reviewLevels": {
+      "portal_only": "Rules taken from the official scheme page; the GR PDF is not cross-checked yet.",
+      "gr_partial": "Partly checked against the GR: some conditions could not be confirmed (see open issues).",
+      "gr_checked": "Eligibility rules checked against the linked GR pages listed below.",
+      "gr_unavailable": "The GR could not be read (missing or illegible); rules come from the scheme page only."
+    },
+    "lifecycle": {
+      "review_due": "This scheme changed recently or its guidelines have an end date. Check the latest notice before applying.",
+      "cohort_closed": "Closed group: only a fixed past group of students can benefit. New students are not eligible."
+    },
+    "humanReviewPending": "Human sign-off of this review is still pending.",
+    "grPagesRead": "GR pages read",
+    "pages": "pages",
+    "effectiveFrom": "effective",
+    "openIssues": "Open issues (not confirmed or conflicting)"
+  },
+  "monitoring": {
+    "tab": "Source monitoring",
+    "intro": "The app watches the official scheme sources for new schemes and changes. MahaDBT, myScheme and DigiLocker are never fetched automatically: save the page or PDF and upload it here, and the same change detection runs. Nothing is published without review.",
+    "lastScan": "Last scan",
+    "never": "Never",
+    "sources": "Sources monitored",
+    "split": "{{auto}} automatic · {{manual}} manual",
+    "newSchemes": "New schemes detected",
+    "changed": "Changed sources",
+    "pendingExtraction": "Waiting for extraction",
+    "pendingValidation": "Waiting for review",
+    "published": "Updates published (30 days)",
+    "failed": "Failed checks",
+    "manualDue": "Manual checks due",
+    "coverage": "Scheme inventory",
+    "coverageStatus": {
+      "verified": "Verified and published",
+      "awaiting_source": "Awaiting official source",
+      "incomplete": "Incomplete",
+      "out_of_scope": "Out of scope"
+    },
+    "scanNow": "Scan now",
+    "events": "Open items",
+    "noEvents": "Nothing to act on.",
+    "resolve": "Mark handled",
+    "resolution": "What did you do?",
+    "upload": "Upload saved copy",
+    "sourcesTitle": "Sources",
+    "lastChecked": "Last checked",
+    "reviewQueue": "Sent to the review queue (job {{id}})",
+    "policy": {
+      "automatic": "Automatic",
+      "manual": "Manual"
+    },
+    "eventKind": {
+      "first_snapshot": "First copy stored",
+      "changed": "Content changed",
+      "new_item": "New scheme listed",
+      "removed_item": "No longer listed",
+      "error": "Could not fetch",
+      "manual_check_due": "Manual check due"
+    }
+  },
+  "onboarding": {
+    "title": "Start with your profile",
+    "body": "Answer a few questions first (about 2 minutes). We then show only the documents that the schemes you may qualify for actually need.",
+    "start": "Start my profile",
+    "why": "You can still upload documents now: values read from them fill your profile automatically."
+  },
+  "hints": {
+    "course_level": "The course you study in now (this academic year), not the one you finished.",
+    "school_class": "The class you study in now.",
+    "previous_marks_percentage": "Percentage of your last passed exam, as printed on the marksheet (e.g. 78.40).",
+    "grade_system": "Look at your latest marksheet: does it show a percentage (e.g. 78.40%) or grade points (e.g. SGPA 8.2)?",
+    "cgpa_scale": "The maximum grade point printed on the marksheet (often 10).",
+    "latest_sgpa": "SGPA of your last passed semester (e.g. 8.20).",
+    "latest_cgpa": "CGPA printed on your latest marksheet (e.g. 8.45).",
+    "course_year": "The year of the course you are in now (1 = first year).",
+    "current_semester": "The semester you are in now (year 2 = semester 3 or 4).",
+    "last_exam_passing_year": "Year of your last passed exam (e.g. 2026).",
+    "annual_family_income": "Yearly family income in rupees, as on your income certificate (e.g. 180000).",
+    "admission_type": "CAP if your seat was allotted in the government CAP rounds.",
+    "institution_type": "Printed on your bonafide certificate, or ask your school/college office.",
+    "is_professional_course": "For example engineering, medicine, pharmacy, law or management, as your college classifies the course.",
+    "ssc_percentage": "Percentage on your 10th (SSC) marksheet (e.g. 86.20).",
+    "hsc_percentage": "Percentage on your 12th (HSC) marksheet (e.g. 81.60).",
+    "graduation_percentage": "Final percentage of your bachelor's degree (e.g. 74.50).",
+    "gap_years": "Years you were not studying between two courses. 0 if none.",
+    "failures_in_course": "Times you failed (or got ATKT) in the current course. 0 if none.",
+    "degree_name": "For example B.E., B.Tech., B.Sc., B.Com. or Diploma in Mechanical Engineering.",
+    "pg_course": "For example M.Sc. Physics, M.B.A. or M.Tech.",
+    "university": "The university named on your marksheet.",
+    "institution_name": "As printed on your ID card or bonafide certificate.",
+    "academic_year": "For example 2026-27.",
+    "has_disability": "If yes, we ask for the percentage on your disability certificate.",
+    "passed_hsc": "Choose No if you joined after a diploma (direct second year)."
+  },
+  "gradeHelper": {
+    "toggle": "SGPA vs CGPA & Percentage Guide",
+    "title": "How to enter your marks without mistakes",
+    "sgpaRule": "SGPA = single semester grade point (printed per semester). CGPA = overall cumulative grade point across completed semesters.",
+    "noFakeRule": "Always enter the exact number printed on your marksheet. Do not convert CGPA to percentage manually unless a field specifically asks for percentage and your university provides an official conversion.",
+    "previewLabel": "Reference preview only (10-point CGPA × 9.5 estimate)",
+    "previewInput": "Sample CGPA (e.g. 8.20)",
+    "previewResult": "Approximate reference: {{pct}}% (informational only — never auto-saved to your profile)."
+  },
+  "fyHelper": {
+    "currentFy": "Current financial year: FY {{fy}} (1 Apr {{startYear}} – 31 Mar {{endYear}}). A certificate that must be for this year says so in the list below."
+  },
+  "intake": {
+    "title": "Answer by voice or text",
+    "subtitle": "English, मराठी or हिंदी. You check every value before it is saved.",
+    "openButton": "Fill by Voice / Chat",
+    "hideButton": "Hide Voice / Chat",
+    "languageLabel": "Conversation language",
+    "unconfirmedTitle": "{{count}} uploaded document(s) still need your confirmation before their values can be used:",
+    "conflictsTitle": "Document / Profile Conflicts to Clarify:",
+    "reasonScheme": "Needed for this scholarship application",
+    "reasonProfile": "Needed for your student profile",
+    "skip": "Skip for now",
+    "inputLabel": "Type or speak your answer",
+    "inputPlaceholder": "e.g. My family income is 1.5 lakh, or OBC, or yes...",
+    "startVoice": "Start voice input",
+    "stopVoice": "Stop voice input",
+    "parseButton": "Review answer",
+    "voiceError": "Voice input unavailable or blocked. Please type your answer.",
+    "unmatched": "We could not understand that. Please answer the question above, or pick an option.",
+    "reviewTitle": "Check before saving:",
+    "docConflict": "Your confirmed {{doc}} says {{val}}. The document value is used.",
+    "confirmSave": "Confirm & Save",
+    "savedNotice": "Saved.",
+    "allAnswered": "All questions answered.",
+    "listening": "Listening… speak now."
   }
 }

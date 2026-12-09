@@ -53,6 +53,19 @@ const doc: StudentDocument = {
     field({ id: 3, name: "issue_date", value: null, raw_text: "09/0712026", confidence: 0.3 }),
   ],
   qr: null,
+  extract_info: { reader: "local", vision: false, fallback: null },
+  missing_fields: [],
+};
+
+/** The same certificate read by (fake) Gemini: a Marathi value read from the image only. */
+const aiDoc: StudentDocument = {
+  ...doc,
+  extract_method: "gemini",
+  extract_info: { reader: "gemini", vision: true, fallback: null, language: "mr", readable: true },
+  fields: [
+    field({ name: "name", value: "प्रिया सुनील पाटील", raw_text: "प्रिया सुनील पाटील", bbox: null, method: "gemini_image", confidence: 0.7 }),
+  ],
+  missing_fields: ["district"],
 };
 
 function json(status: number, body: unknown): Response {
@@ -62,9 +75,15 @@ function json(status: number, body: unknown): Response {
 let consentGranted = true;
 let requests: { url: string; method: string; body: unknown }[] = [];
 let uploadResponse: Response | null = null;
+let onboarded = true;
+let docAi = { available: false, vision: true, consented: false };
+let docs: StudentDocument[] = [doc];
 
 beforeEach(() => {
   consentGranted = true;
+  onboarded = true;
+  docAi = { available: false, vision: true, consented: false };
+  docs = [doc];
   requests = [];
   uploadResponse = null;
   setAccessToken("t");
@@ -84,8 +103,18 @@ beforeEach(() => {
         );
       }
       if (url === "/api/consents") return Promise.resolve(json(200, { ...(body as object), text_version: "v1", updated_at: null }));
+      if (url === "/api/profile/form") {
+        // Guided profile form: category and course level are known only once onboarded.
+        const field = (name: string, value: unknown) => ({ field: name, type: "enum", value, locked: false, needed_by: ["s"] });
+        const value = onboarded ? "OBC" : null;
+        const level = onboarded ? "ug" : null;
+        return Promise.resolve(
+          json(200, { sections: [{ key: "about", fields: [field("category", value), field("course_level", level)], answered: 0, total: 2 }], answered: 0, total: 2, percent: 0 }),
+        );
+      }
+      if (url === "/api/doc-ai") return Promise.resolve(json(200, docAi));
       if (url === "/api/consistency") return Promise.resolve(json(200, { issues: [], profile: { values: {} } }));
-      if (url === "/api/documents" && method === "GET") return Promise.resolve(json(200, [doc]));
+      if (url === "/api/documents" && method === "GET") return Promise.resolve(json(200, docs));
       if (url === "/api/documents" && method === "POST") return Promise.resolve(uploadResponse ?? json(201, doc));
       if (url === "/api/documents/5/pages/1") return Promise.resolve(new Response(new Blob(["png"]), { status: 200 }));
       if (url.startsWith("/api/documents/5")) return Promise.resolve(json(200, { ...doc, confirmed: true }));
@@ -125,6 +154,8 @@ describe("student documents page", () => {
     await user.click(await screen.findByLabelText(/Check my documents/));
     await user.click(screen.getByRole("button", { name: "Save my choices" }));
     await waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(4));
+    // Gemini is not set up on this server: its consent is neither shown nor saved.
+    expect(screen.queryByText(/Read my documents with AI/)).not.toBeInTheDocument();
     expect(requests.find((r) => r.method === "POST")?.body).toEqual({ purpose: "check", granted: true });
     expect(requests.some((r) => r.url === "/api/documents")).toBe(false); // no documents before consent
   });
@@ -140,6 +171,22 @@ describe("student documents page", () => {
     expect(within(date).getAllByText("Not read, please type it")[0]).toBeInTheDocument();
     expect(screen.getByText(/A little blurry/)).toBeInTheDocument();
     await waitFor(() => expect(document.querySelectorAll("svg rect")).toHaveLength(3));
+  });
+
+  it("leads to the profile first and hides the checklist until onboarding is done", async () => {
+    onboarded = false;
+    renderWithProviders(<StudentDocumentsPage />);
+    expect(await screen.findByRole("heading", { name: "Start with your profile" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Start my profile" })).toHaveAttribute("href", "/student/profile");
+    // Uploading stays possible before onboarding.
+    expect(screen.getByRole("heading", { name: "Income certificate" })).toBeInTheDocument();
+  });
+
+  it("shows the personalised checklist, not the onboarding card, once the profile is known", async () => {
+    renderWithProviders(<StudentDocumentsPage />);
+    expect(await screen.findByRole("heading", { name: "Income certificate" })).toBeInTheDocument();
+    await waitFor(() => expect(requests.some((r) => r.url === "/api/profile/form")).toBe(true));
+    expect(screen.queryByRole("heading", { name: "Start with your profile" })).not.toBeInTheDocument();
   });
 
   it("edits a value and confirms the document", async () => {
@@ -167,5 +214,44 @@ describe("student documents page", () => {
     await user.upload(screen.getByTestId("file-input"), file);
     expect(await screen.findByText("This photo cannot be read well enough:")).toBeInTheDocument();
     expect(screen.getByText(/Too blurry. Hold the phone steady/)).toBeInTheDocument();
+  });
+
+  it("offers the AI consent only when the server has Gemini", async () => {
+    consentGranted = false;
+    docAi = { available: true, vision: true, consented: false };
+    const user = userEvent.setup();
+    renderWithProviders(<StudentDocumentsPage />);
+    await user.click(await screen.findByLabelText(/Check my documents/));
+    await user.click(await screen.findByLabelText(/Read my documents with AI/));
+    await user.click(screen.getByRole("button", { name: "Save my choices" }));
+    await waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(5));
+    expect(requests).toContainEqual({ url: "/api/consents", method: "POST", body: { purpose: "ai_cloud", granted: true } });
+  });
+
+  it("marks AI image-only values, lets the student type a missing value, and says it is not official", async () => {
+    docAi = { available: true, vision: true, consented: true };
+    docs = [aiDoc];
+    const user = userEvent.setup();
+    renderWithProviders(<StudentDocumentsPage />);
+    expect(await screen.findByText(/Read with AI \(Google Gemini\)/)).toBeInTheDocument();
+    expect(screen.getByTestId("ai-reader-notice")).toHaveTextContent("not an official verification");
+    const name = document.querySelector('[data-field="name"]') as HTMLElement;
+    expect(within(name).getByTestId("image-only")).toHaveTextContent("Read by AI from the image");
+    expect(within(name).getByText("AI read, 70%").closest("[data-status]")).toHaveAttribute("data-status", "warn");
+    expect(screen.getByText(/only after you confirm/)).toBeInTheDocument();
+
+    const missing = document.querySelector('[data-missing="district"]') as HTMLElement;
+    await user.click(within(missing).getByRole("button", { name: "Type it" }));
+    await user.type(within(missing).getByLabelText("District"), "Pune");
+    await user.click(within(missing).getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(requests).toContainEqual({ url: "/api/documents/5/fields", method: "POST", body: { name: "district", value: "Pune" } }),
+    );
+  });
+
+  it("explains why the offline reader was used", async () => {
+    docs = [{ ...doc, extract_info: { reader: "local", vision: true, fallback: "quota" } }];
+    renderWithProviders(<StudentDocumentsPage />);
+    expect(await screen.findByText(/AI service is busy/)).toBeInTheDocument();
   });
 });

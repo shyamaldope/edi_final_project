@@ -13,6 +13,9 @@ export interface Prefs {
   kinds: NotificationKind[];
   consent: boolean; // the "notifications" consent from the consent screen
   available: NotificationKind[];
+  email?: string;
+  delivery_mode?: string;
+  smtp_configured?: boolean;
 }
 
 export interface SentEmail {
@@ -20,6 +23,8 @@ export interface SentEmail {
   subject: string;
   status: string;
   channel: string;
+  recipient?: string | null;
+  error?: string | null;
   created_at: string;
 }
 
@@ -45,6 +50,18 @@ export function useEmailReport() {
   return useMutation({
     mutationFn: () => apiFetch<{ result: string }>("/api/notifications/report", { method: "POST" }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications", "history"] }),
+  });
+}
+
+export function useUpdateNotificationEmail() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (email: string) =>
+      apiFetch<Prefs>("/api/notifications/email", {
+        method: "PATCH",
+        body: JSON.stringify({ email }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
   });
 }
 

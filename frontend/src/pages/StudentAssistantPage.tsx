@@ -12,9 +12,15 @@ import { useTranslation } from "react-i18next";
 import { FormError } from "@/components/FormError";
 import { StudentNav } from "@/components/StudentNav";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/PageHeader";
+import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
-import { type ChatReply, type Citation, useChat } from "@/features/assistant/api";
+import {
+  type ChatReply,
+  type Citation,
+  useChat,
+} from "@/features/assistant/api";
+import { ConversationalIntakePanel } from "@/features/intake/ConversationalIntakePanel";
 import { SourcePageDialog } from "@/features/results/SourcePage";
 
 interface Turn {
@@ -22,16 +28,59 @@ interface Turn {
   reply: ChatReply;
 }
 
-const EXAMPLES = ["assistant.examples.why", "assistant.examples.income", "assistant.examples.whatIf", "assistant.examples.search"];
+const EXAMPLES = [
+  "assistant.examples.why",
+  "assistant.examples.income",
+  "assistant.examples.whatIf",
+  "assistant.examples.search",
+];
 
-function SourceItem({ source, onOpen }: { source: Citation; onOpen: (s: Citation) => void }) {
+function AssistantIntakeToggle() {
   const { t } = useTranslation();
-  const canOpen = source.doc_id !== null && source.page !== null && (source.kind === "gr" || source.kind === "rule");
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary-soft/40 p-4">
+        {!open ? (
+          <div>
+            <h2 className="text-base font-semibold">{t("intake.title")}</h2>
+            <p className="text-xs text-muted-foreground">{t("intake.subtitle")}</p>
+          </div>
+        ) : (
+          <span />
+        )}
+        <Button type="button" variant={open ? "outline" : "default"} onClick={() => setOpen((v) => !v)} data-testid="toggle-intake-btn">
+          {open ? t("intake.hideButton") : t("intake.openButton")}
+        </Button>
+      </div>
+      {open && <ConversationalIntakePanel />}
+    </div>
+  );
+}
+
+function SourceItem({
+  source,
+  onOpen,
+}: {
+  source: Citation;
+  onOpen: (s: Citation) => void;
+}) {
+  const { t } = useTranslation();
+  const canOpen =
+    source.doc_id !== null &&
+    source.page !== null &&
+    (source.kind === "gr" || source.kind === "rule");
   return (
     <li className="text-sm">
-      <span className="font-medium">{t(`assistant.kinds.${source.kind}`)}:</span>{" "}
+      <span className="font-medium">
+        {t(`assistant.kinds.${source.kind}`)}:
+      </span>{" "}
       {canOpen ? (
-        <button type="button" className="underline underline-offset-2 hover:text-primary" onClick={() => onOpen(source)}>
+        <button
+          type="button"
+          className="underline underline-offset-2 hover:text-primary"
+          onClick={() => onOpen(source)}
+        >
           {t("assistant.grPage", { doc: source.doc_id, page: source.page })}
         </button>
       ) : (
@@ -40,21 +89,36 @@ function SourceItem({ source, onOpen }: { source: Citation; onOpen: (s: Citation
           {source.status && ` (${t(`results.status.${source.status}`)})`}
         </span>
       )}
-      {source.quote && source.kind === "rule" && <span className="block italic text-muted-foreground">“{source.quote}”</span>}
+      {source.quote && source.kind === "rule" && (
+        <span className="block italic text-muted-foreground">
+          “{source.quote}”
+        </span>
+      )}
     </li>
   );
 }
 
-function Answer({ turn, onOpen }: { turn: Turn; onOpen: (s: Citation) => void }) {
+function Answer({
+  turn,
+  onOpen,
+}: {
+  turn: Turn;
+  onOpen: (s: Citation) => void;
+}) {
   const { t } = useTranslation();
   const { reply } = turn;
-  const refused = reply.guardrail && !["unknown_citations_removed"].includes(reply.guardrail);
+  const refused =
+    reply.guardrail && !["unknown_citations_removed"].includes(reply.guardrail);
   return (
     <Card className="space-y-3" data-testid="answer">
-      <p className="rounded-md bg-muted px-3 py-2 font-medium">{turn.question}</p>
+      <p className="rounded-md bg-muted px-3 py-2 font-medium">
+        {turn.question}
+      </p>
       {refused && (
         <p className="text-sm font-medium text-warn" data-testid="guardrail">
-          {t(`assistant.guardrails.${reply.guardrail}`, { defaultValue: t("assistant.guardrails.other") })}
+          {t(`assistant.guardrails.${reply.guardrail}`, {
+            defaultValue: t("assistant.guardrails.other"),
+          })}
         </p>
       )}
       <p className="whitespace-pre-line" lang={reply.lang}>
@@ -62,7 +126,12 @@ function Answer({ turn, onOpen }: { turn: Turn; onOpen: (s: Citation) => void })
       </p>
       {reply.tool_calls.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          {t("assistant.toolsUsed")}: {reply.tool_calls.map((c) => t(`assistant.tools.${c.tool}`, { defaultValue: c.tool })).join(", ")}
+          {t("assistant.toolsUsed")}:{" "}
+          {reply.tool_calls
+            .map((c) =>
+              t(`assistant.tools.${c.tool}`, { defaultValue: c.tool }),
+            )
+            .join(", ")}
         </p>
       )}
       {reply.sources.length > 0 && (
@@ -106,9 +175,15 @@ export function StudentAssistantPage() {
 
   return (
     <div className="space-y-6">
+      <PageHeader
+        eyebrow={t("assistant.eyebrow")}
+        title={t("assistant.pageTitle")}
+        description={t("assistant.pageIntro")}
+      />
       <StudentNav />
+      <AssistantIntakeToggle />
       <Card className="space-y-3">
-        <CardTitle>{t("assistant.title")}</CardTitle>
+        <h2 className="text-xl font-semibold">{t("assistant.title")}</h2>
         <p className="text-muted-foreground">{t("assistant.intro")}</p>
         <form onSubmit={onSubmit} className="space-y-2">
           <Label htmlFor="assistant-message">{t("assistant.label")}</Label>
@@ -126,22 +201,41 @@ export function StudentAssistantPage() {
             </Button>
           </div>
         </form>
-        <div className="flex flex-wrap gap-2" aria-label={t("assistant.examplesLabel")}>
+        <div
+          className="flex flex-wrap gap-2"
+          aria-label={t("assistant.examplesLabel")}
+        >
           {EXAMPLES.map((key) => (
-            <Button key={key} type="button" variant="outline" className="text-sm" onClick={() => ask(t(key))} disabled={chat.isPending}>
+            <Button
+              key={key}
+              type="button"
+              variant="outline"
+              className="text-sm"
+              onClick={() => ask(t(key))}
+              disabled={chat.isPending}
+            >
               {t(key)}
             </Button>
           ))}
         </div>
         <FormError error={chat.error} />
       </Card>
-      <section aria-live="polite" aria-label={t("assistant.conversation")} className="space-y-4">
+      <section
+        aria-live="polite"
+        aria-label={t("assistant.conversation")}
+        className="space-y-4"
+      >
         {turns.map((turn, i) => (
           <Answer key={turns.length - i} turn={turn} onOpen={setOpen} />
         ))}
       </section>
       {open && open.doc_id && open.page !== null && (
-        <SourcePageDialog docId={open.doc_id} page={open.page} quote={open.quote ?? ""} onClose={() => setOpen(null)} />
+        <SourcePageDialog
+          docId={open.doc_id}
+          page={open.page}
+          quote={open.quote ?? ""}
+          onClose={() => setOpen(null)}
+        />
       )}
     </div>
   );

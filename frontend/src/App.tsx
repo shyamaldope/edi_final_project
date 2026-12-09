@@ -7,14 +7,20 @@ import { useSession } from "@/features/auth/hooks";
 import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { type Area, homePath } from "@/features/auth/roles";
 import { AdminPage } from "@/pages/AdminPage";
+import { ApplicationsPage } from "@/pages/ApplicationsPage";
+import { ApplyPage } from "@/pages/ApplyPage";
 import { InstitutePage } from "@/pages/InstitutePage";
 import { JoinPage } from "@/pages/JoinPage";
+import { LandingPage } from "@/pages/LandingPage";
 import { OperatorPage } from "@/pages/OperatorPage";
+import { ProfilePage } from "@/pages/ProfilePage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { ReviewQueuePage } from "@/pages/ReviewQueuePage";
 import { ReviewTaskPage } from "@/pages/ReviewTaskPage";
+import { SchemeDetailPage } from "@/pages/SchemeDetailPage";
+import { SchemesPage } from "@/pages/SchemesPage";
 import { StudentDocumentsPage } from "@/pages/StudentDocumentsPage";
 import { StudentAssistantPage } from "@/pages/StudentAssistantPage";
 import { StudentResultsPage } from "@/pages/StudentResultsPage";
@@ -28,12 +34,12 @@ const AREA_ROLES: Record<Area, Role[]> = {
   admin: ["super_admin"],
 };
 
-/** "/" sends a logged-in user to their own area, everyone else to login. */
+/** "/" sends a logged-in user to their own area; everyone else sees the public landing page. */
 function RootRedirect() {
   const { t } = useTranslation();
   const { data: user, isLoading } = useSession();
   if (isLoading) return <p aria-busy="true">{t("common.loading")}</p>;
-  return <Navigate to={user ? homePath(user.role) : "/login"} replace />;
+  return user ? <Navigate to={homePath(user.role)} replace /> : <LandingPage />;
 }
 
 export function App() {
@@ -69,6 +75,46 @@ export function App() {
           element={
             <ProtectedRoute roles={AREA_ROLES.student}>
               <StudentResultsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="student/schemes"
+          element={
+            <ProtectedRoute roles={AREA_ROLES.student}>
+              <SchemesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="student/schemes/:schemeId"
+          element={
+            <ProtectedRoute roles={AREA_ROLES.student}>
+              <SchemeDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="student/profile"
+          element={
+            <ProtectedRoute roles={AREA_ROLES.student}>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="student/applications"
+          element={
+            <ProtectedRoute roles={AREA_ROLES.student}>
+              <ApplicationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="student/apply/:schemeId"
+          element={
+            <ProtectedRoute roles={AREA_ROLES.student}>
+              <ApplyPage />
             </ProtectedRoute>
           }
         />
