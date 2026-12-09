@@ -170,6 +170,23 @@ def test_title_row_is_not_read_as_a_field() -> None:
     assert [(f.name, f.text, f.row) for f in found] == [("caste", "Maratha", 1)]
 
 
+def test_institution_name_row_is_not_read_as_the_institution_type() -> None:
+    """A bonafide certificate names the college ("Institution: ...") and, on another row,
+    its type ("Institution Type: Government"). Only the second is the type. (Regression:
+    from commit 2cc406b until J6 the name row won, so the type was never read.)"""
+    rows = [
+        (0, "BONAFIDE CERTIFICATE"),
+        (1, "Institution: Demo College of Studies (SYNTHETIC)"),
+        (2, "Institution Type: Government"),
+    ]
+    found = {f.name: f.text for f in regex_find(rows, "bonafide_certificate")}
+    assert found["institution_type"] == "Government"
+    assert regex_find([(0, "Type of Institution: Aided")], "bonafide_certificate")[0].text == (
+        "Aided"
+    )
+    assert regex_find([(0, "संस्थेचा प्रकार: शासकीय")], "bonafide_certificate")[0].text == ("शासकीय")
+
+
 def test_fields_limited_to_the_document_type() -> None:
     page = page_of("AADHAAR", "Name: A B", "Annual Family Income: Rs. 1,00,000")
     result = extract_document([page], use_llm=False)

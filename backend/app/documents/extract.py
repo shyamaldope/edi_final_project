@@ -145,7 +145,9 @@ LABELS: list[tuple[str, str]] = [
         "previous_marks_percentage",
         r"(?:(?:semester|aggregate|final|overall|grand\s*total|marks)\s+)*percentage(?:\s*of\s*marks)?|(?:%|percent)\s*marks|टक्केवारी|प्रतिशत",
     ),
-    ("institution_type", r"(?:type\s*of\s*)?institution(?:\s*type)?|संस्थेचा\s*प्रकार"),
+    # "type" is required: a bonafide certificate also has an "Institution: <college name>"
+    # row, which is the name, not the type (regression found by the J6 evaluation run).
+    ("institution_type", r"type\s*of\s*institution|institution\s*type|संस्थेचा\s*प्रकार"),
     ("admission_type", r"(?:type\s*of\s*)?admission(?:\s*type)?|प्रवेश\s*प्रकार"),
     ("is_hosteller", r"hostel\s*resident|staying\s*in\s*hostel|वसतिगृह"),
     ("domicile_state", r"domicile(?:\s*state)?|अधिवास|निवास\s*राज्य"),
