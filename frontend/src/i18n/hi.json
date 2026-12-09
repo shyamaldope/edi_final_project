@@ -385,7 +385,19 @@
     "mahadbt_username_ready": "MahaDBT खाता / आधार लॉगिन तैयार है",
     "academic_year": "शैक्षणिक वर्ष",
     "has_disability": "क्या आपको दिव्यांगता है?",
-    "passed_hsc": "क्या आपने 12वीं (एचएससी) पास की है?"
+    "passed_hsc": "क्या आपने 12वीं (एचएससी) पास की है?",
+    "taluka": "तालुका",
+    "pincode": "पिन कोड",
+    "parent_occupation": "माता-पिता का व्यवसाय",
+    "udid_number": "UDID कार्ड / नामांकन संख्या",
+    "disability_type": "दिव्यांगता का प्रकार",
+    "udise_code": "स्कूल का UDISE कोड",
+    "hsc_roll_number": "कक्षा 12 बोर्ड रोल नंबर",
+    "father_deceased": "पिता का निधन हो चुका है",
+    "parent_registered_labour": "माता/पिता पंजीकृत श्रमिक हैं",
+    "parent_marginal_landholder": "माता/पिता सीमांत भूमिधारक हैं",
+    "hostel_accommodation_type": "आप कहाँ रहते हैं",
+    "previous_mahadbt_application_id": "पिछला MahaDBT आवेदन क्रमांक (नवीनीकरण)"
   },
   "values": {
     "gender": {
@@ -478,7 +490,11 @@
       "1": "कक्षा 11",
       "2": "कक्षा 12"
     },
-    "school_class": "कक्षा {{n}}"
+    "school_class": "कक्षा {{n}}",
+    "hostel_accommodation_type": {
+      "govt_institute": "सरकारी या कॉलेज छात्रावास",
+      "private_rented": "निजी छात्रावास, PG या किराए का कमरा"
+    }
   },
   "docTypes": {
     "ex_serviceman_certificate": "पूर्व सैनिक पात्रता प्रमाण पत्र",
@@ -1421,7 +1437,45 @@
       "category_income": "श्रेणी, जाति और आय",
       "academic": "शैक्षणिक व संस्थान विवरण",
       "family_special": "पारिवारिक व विशेष पात्रता",
-      "portal_readiness": "आधिकारिक पोर्टल तैयारी"
+      "portal_readiness": "आधिकारिक पोर्टल तैयारी",
+      "address": "पता",
+      "bank": "बैंक",
+      "scheme": "इस योजना के लिए प्रश्न"
+    },
+    "sheet": {
+      "title": "आवेदन पत्रक",
+      "intro": "नीचे की सारी जानकारी केवल आपके पुष्टि किए दस्तावेज़ों और आपके दिए उत्तरों से है। पोर्टल पर टाइप करने से पहले हर मान जाँचें।",
+      "official": "योजना के आधिकारिक पेज पर बताई गई जानकारी",
+      "officialHint": "आधिकारिक पेज या दिशानिर्देश यह जानकारी माँगते हैं। पोर्टल पर सटीक शब्द अलग हो सकते हैं।",
+      "onPortal": "यह आप पोर्टल पर भरें",
+      "onPortalHint": "इन फ़ील्ड का लाइव फ़ॉर्म हमने अभी तक नहीं देखा है, इसलिए ये आपके लिए कभी अपने-आप नहीं भरे जाते। मान कॉपी करें और ख़ुद टाइप करें।",
+      "onlyYou": "ये केवल आप भरें (हम इन्हें कभी नहीं रखते)",
+      "onlyYouHint": "इन्हें तैयार रखें: इस ऐप सहित किसी से कभी साझा न करें।",
+      "field": "फ़ील्ड",
+      "value": "आपका मान",
+      "from": "कहाँ से आया",
+      "basis": "आधिकारिक पेज क्या कहता है",
+      "missing": "जानकारी नहीं: हमें बताएँ या पोर्टल पर भरें",
+      "notCollected": "हम यह जानकारी नहीं लेते: पोर्टल पर भरें",
+      "documents": "अपलोड करने के दस्तावेज़",
+      "maps": "फ़ॉर्म किससे बना",
+      "mapNames": {
+        "mahadbt_base_profile": "MahaDBT आवेदक प्रोफ़ाइल",
+        "nsp_otr_base": "NSP वन टाइम रजिस्ट्रेशन",
+        "rules": "इस योजना के पात्रता नियम",
+        "researched": "इस योजना के लिए जाँची गई जानकारी"
+      },
+      "downloadPdf": "आवेदन पत्रक (PDF, अंग्रेज़ी)",
+      "downloadPdfMr": "आवेदन पत्रक (PDF, मराठी)",
+      "downloadPack": "आवेदन पैक (ZIP)",
+      "copy": "कॉपी",
+      "copied": "कॉपी हो गया",
+      "copyLabel": "{{field}} कॉपी करें",
+      "step": "आपका आवेदन पत्रक",
+      "official_count": "आधिकारिक पेज से {{count}} फ़ील्ड",
+      "checkedOn": "तैयार करने की तारीख",
+      "portal": "पोर्टल",
+      "link": "आधिकारिक लिंक"
     }
   },
   "applications": {
@@ -1680,5 +1734,16 @@
     "questions_one": "उन योजनाओं के लिए {{count}} प्रश्न अभी बाकी है।",
     "questions_other": "उन योजनाओं के लिए {{count}} प्रश्न अभी बाकी हैं।",
     "seeResults": "अपनी योजनाएँ देखें"
+  },
+  "formKeys": {
+    "applicant_name": "आवेदक का नाम",
+    "email": "ईमेल",
+    "mobile": "मोबाइल नंबर (आधार से जुड़ा)",
+    "ifsc_code": "बैंक IFSC कोड",
+    "aadhaar_number": "पूरा आधार नंबर",
+    "bank_account_number": "बैंक खाता संख्या",
+    "password_otp_captcha": "पासवर्ड, OTP और CAPTCHA",
+    "declaration": "घोषणाएँ और हस्ताक्षर",
+    "face_authentication": "आधार फेस प्रमाणीकरण"
   }
 }

@@ -34,6 +34,7 @@ import {
   useWorkspace,
   useWorkspaceAction,
 } from "@/features/applications/api";
+import { ApplicationSheet } from "@/features/applications/ApplicationSheet";
 import { ConversationalIntakePanel } from "@/features/intake/ConversationalIntakePanel";
 import { schemeName } from "@/features/results/api";
 import { STATUS_STYLE } from "@/features/schemes/status";
@@ -416,6 +417,12 @@ export function ApplyPage() {
           <LinkButton to="/student/profile" variant="outline" className="mt-3">
             {t("nav.profile")}
           </LinkButton>
+        </Step>
+      )}
+
+      {sections.length > 0 && (
+        <Step title={t("apply.sheet.step")}>
+          <ApplicationSheet w={w} />
         </Step>
       )}
 

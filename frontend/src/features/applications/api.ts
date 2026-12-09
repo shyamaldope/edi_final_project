@@ -82,6 +82,24 @@ export interface ApplicationField {
   locked: boolean;
   required: boolean;
   rule_result: "pass" | "fail" | "unknown" | null;
+  /** The field on the official form (form map key). */
+  form_key?: string | null;
+  /** Section 3 status of the value; never "candidate" (unconfirmed values stay out). */
+  value_status?: "typed" | "from_document" | "issuer_signed" | "derived" | null;
+  /** How sure we are that the official form has this field. */
+  verification?: "official_source" | "owner_confirmed_on_portal" | "unknown";
+  source_url?: string | null;
+  basis?: string | null;
+  /** Listed under "You enter this on the portal" (never auto-filled). */
+  on_portal?: boolean;
+}
+
+/** A field only the student enters on the portal; the app never holds its value. */
+export interface PortalOnlyField {
+  form_key: string;
+  section: string;
+  /** true: never stored (Aadhaar number, bank account, OTP...); false: not collected. */
+  sensitive: boolean;
 }
 
 export interface ApplicationSection {
@@ -110,6 +128,9 @@ export interface Workspace {
     rule_result: "pass" | "fail" | "unknown" | null;
   }[];
   sections?: ApplicationSection[];
+  /** Which form maps the form is built from (base map, researched additions, rules). */
+  form_maps?: string[];
+  portal_only?: PortalOnlyField[];
   draft_data?: Record<string, unknown>;
   missing_fields: string[];
   documents: DocumentCheck[];

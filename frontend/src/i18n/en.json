@@ -385,7 +385,19 @@
     "mahadbt_username_ready": "MahaDBT account / Aadhaar login ready",
     "academic_year": "Academic year",
     "has_disability": "Do you have a disability?",
-    "passed_hsc": "Did you pass 12th (HSC)?"
+    "passed_hsc": "Did you pass 12th (HSC)?",
+    "taluka": "Taluka",
+    "pincode": "PIN code",
+    "parent_occupation": "Parent's occupation",
+    "udid_number": "UDID card / enrolment number",
+    "disability_type": "Type of disability",
+    "udise_code": "School UDISE code",
+    "hsc_roll_number": "Class 12 board roll number",
+    "father_deceased": "Father has passed away",
+    "parent_registered_labour": "Parent is a registered labourer",
+    "parent_marginal_landholder": "Parent is a marginal landholder (alpabhudharak)",
+    "hostel_accommodation_type": "Where you stay",
+    "previous_mahadbt_application_id": "Previous MahaDBT application ID (renewal)"
   },
   "values": {
     "gender": {
@@ -478,7 +490,11 @@
       "1": "11th standard (FYJC)",
       "2": "12th standard"
     },
-    "school_class": "Class {{n}}"
+    "school_class": "Class {{n}}",
+    "hostel_accommodation_type": {
+      "govt_institute": "Government or college hostel",
+      "private_rented": "Private hostel, PG or rented room"
+    }
   },
   "docTypes": {
     "ex_serviceman_certificate": "Ex-serviceman eligibility certificate",
@@ -1421,7 +1437,45 @@
       "category_income": "Category, caste & income",
       "academic": "Academic & institution details",
       "family_special": "Family & special eligibility",
-      "portal_readiness": "Official portal readiness"
+      "portal_readiness": "Official portal readiness",
+      "address": "Address",
+      "bank": "Bank",
+      "scheme": "Questions for this scheme"
+    },
+    "sheet": {
+      "title": "Application sheet",
+      "intro": "Everything below comes only from documents you confirmed and answers you gave. Check each value before you type it on the portal.",
+      "official": "Fields named on the scheme's official page",
+      "officialHint": "The official page or guideline asks for these. The exact wording on the portal may differ.",
+      "onPortal": "You enter this on the portal",
+      "onPortalHint": "We have not seen the live form for these fields yet, so they are never filled for you. Copy the value and type it yourself.",
+      "onlyYou": "Only you enter these (we never store them)",
+      "onlyYouHint": "Have them ready: never share them with anyone, including this app.",
+      "field": "Field",
+      "value": "Your value",
+      "from": "Where it comes from",
+      "basis": "Official page says",
+      "missing": "Missing: tell us, or enter it on the portal",
+      "notCollected": "We do not collect this: enter it on the portal",
+      "documents": "Documents to upload",
+      "maps": "Form built from",
+      "mapNames": {
+        "mahadbt_base_profile": "MahaDBT applicant profile",
+        "nsp_otr_base": "NSP One Time Registration",
+        "rules": "this scheme's eligibility rules",
+        "researched": "researched fields for this scheme"
+      },
+      "downloadPdf": "Application sheet (PDF, English)",
+      "downloadPdfMr": "Application sheet (PDF, Marathi)",
+      "downloadPack": "Application pack (ZIP)",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyLabel": "Copy {{field}}",
+      "step": "Your application sheet",
+      "official_count": "{{count}} field(s) from the official page",
+      "checkedOn": "Prepared on",
+      "portal": "Portal",
+      "link": "Official link"
     }
   },
   "applications": {
@@ -1680,5 +1734,16 @@
     "questions_one": "{{count}} question is still open for those schemes.",
     "questions_other": "{{count}} questions are still open for those schemes.",
     "seeResults": "See your schemes"
+  },
+  "formKeys": {
+    "applicant_name": "Applicant's name",
+    "email": "Email",
+    "mobile": "Mobile number (linked to Aadhaar)",
+    "ifsc_code": "Bank IFSC code",
+    "aadhaar_number": "Full Aadhaar number",
+    "bank_account_number": "Bank account number",
+    "password_otp_captcha": "Password, OTP and CAPTCHA",
+    "declaration": "Declarations and signature",
+    "face_authentication": "Aadhaar face authentication"
   }
 }
