@@ -25,7 +25,12 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.pii import mask_aadhaar
 from app.llm.prompts import load_prompt
-from app.llm.providers import LLMProvider, get_provider
+from app.llm.providers import (
+    Attachment,
+    LLMProvider,
+    ProviderUnavailableError,
+    get_provider,
+)
 from app.models import LlmCall
 
 logger = logging.getLogger(__name__)
@@ -54,6 +59,23 @@ T = TypeVar("T", bound=BaseModel)  # the Pydantic model the caller wants back
 
 class LLMOutputError(Exception):
     """The model did not return valid output after all retries."""
+
+
+class LLMUnavailableError(Exception):
+    """The provider gave no answer (quota, timeout, auth, network...). `code` says why."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+def _strip_json_fence(text: str) -> str:
+    s = text.strip()
+    if s.startswith("```"):
+        s = s.split("\n", 1)[1] if "\n" in s else s[3:]
+        if s.endswith("```"):
+            s = s[:-3]
+    return s.strip()
 
 
 def wrap_untrusted(text: str) -> str:
@@ -93,6 +115,7 @@ class LLMClient:
         variables: dict[str, str] | None = None,
         untrusted: set[str] | None = None,
         prompt_version: int | None = None,
+        attachments: list[Attachment] | None = None,
     ) -> T:
         """Run a prompt and return a validated `output_model` instance.
 
@@ -110,14 +133,22 @@ class LLMClient:
         last_error: str | None = None
         attempts = 0
         result: T | None = None
+        unavailable: str | None = None
 
         for attempt in range(1, self.max_retries + 2):  # 1 try + max_retries retries
             attempts = attempt
-            response = self.provider.complete_json(system, user, schema)
+            try:
+                response = self.provider.complete_json(system, user, schema, attachments)
+            except ProviderUnavailableError as exc:
+                # No answer at all: retrying the same request now would not help.
+                unavailable = exc.code
+                last_error = f"unavailable: {exc.code}"
+                logger.warning("LLM provider unavailable (%s)", exc.code)
+                break
             input_tokens += response.input_tokens
             output_tokens += response.output_tokens
             try:
-                result = output_model.model_validate(json.loads(response.text))
+                result = output_model.model_validate(json.loads(_strip_json_fence(response.text)))
                 break
             except (json.JSONDecodeError, ValidationError) as exc:
                 last_error = f"{type(exc).__name__}: {str(exc)[:200]}"
@@ -137,6 +168,8 @@ class LLMClient:
         )
         if self.call_logger:
             self.call_logger(record)
+        if unavailable is not None:
+            raise LLMUnavailableError(unavailable)
         if result is None:
             raise LLMOutputError(f"{prompt_name}: invalid output after {attempts} attempts")
         return result

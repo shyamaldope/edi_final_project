@@ -74,6 +74,28 @@ def institute_headers(client: TestClient) -> dict[str, str]:
 # ------------------------------------------------------------------ dashboard
 
 
+def test_institution_list_is_scoped_by_role(client: TestClient, db: Session) -> None:
+    inst = college(db, n=5)
+    make_user(db, Role.SUPER_ADMIN, "root@example.test")
+    make_user(db, Role.INSTITUTE_ADMIN, "other-college@example.test")
+    make_user(db, Role.REVIEWER, "rev@example.test")
+    db.commit()
+    own = client.get("/api/institute/institutions", headers=institute_headers(client)).json()
+    assert [i["id"] for i in own] == [inst.id]
+    root = auth_header(login(client, "root@example.test"))
+    listed = client.get("/api/institute/institutions", headers=root).json()
+    assert [i["id"] for i in listed] == [inst.id]
+    # a super admin opens the dashboard by naming the institution
+    board = client.get(f"/api/institute/dashboard?institution_id={inst.id}", headers=root)
+    assert board.status_code == 200 and board.json()["total"] == 5
+    # a college admin without a college sees an empty list, not someone else's college
+    other = auth_header(login(client, "other-college@example.test"))
+    assert client.get("/api/institute/institutions", headers=other).json() == []
+    # other roles are refused by the API itself
+    rev = auth_header(login(client, "rev@example.test"))
+    assert client.get("/api/institute/institutions", headers=rev).status_code == 403
+
+
 def test_dashboard_200_students_under_2_seconds(client: TestClient, db: Session) -> None:
     college(db)
     headers = institute_headers(client)
@@ -217,7 +239,9 @@ def test_prefs_and_report_email(client: TestClient, db: Session, outbox: Console
     assert bad.status_code == 422
     prefs = client.put("/api/notifications/prefs", json={"kinds": ["reminders"]}, headers=headers)
     assert prefs.json()["kinds"] == ["reminders"] and prefs.json()["consent"] is True
-    assert client.post("/api/notifications/report", headers=headers).json()["result"] == "sent"
+    assert (
+        client.post("/api/notifications/report", headers=headers).json()["result"] == "console_only"
+    )
     assert "Demo" in outbox.outbox[-1].body and "Pre-check only" in outbox.outbox[-1].body
     history = client.get("/api/notifications", headers=headers).json()
     assert history[0]["kind"] == "report" and history[0]["channel"] == "console"
@@ -252,6 +276,187 @@ def test_daily_jobs_reminders_deadlines_and_updates(
     assert run_student_jobs(db, today)["deadlines"] > 0
     kinds = set(db.scalars(select(Notification.kind)))
     assert {"reminders", "deadlines", "scheme_updates"} <= kinds
+
+
+def test_notification_email_update_rich_report_and_failure_handling(
+    client: TestClient, db: Session, outbox: ConsoleNotifier
+) -> None:
+    import smtplib
+
+    from app.notifications.notifier import SmtpNotifier
+
+    seed_schemes(db)
+    headers = _student(client, db)
+    client.post(
+        "/api/consents", json={"purpose": "notifications", "granted": True}, headers=headers
+    )
+    # Invalid email rejected
+    assert (
+        client.patch(
+            "/api/notifications/email", json={"email": "not-an-email"}, headers=headers
+        ).status_code
+        == 422
+    )
+    # Valid email updated and persisted
+    upd = client.patch(
+        "/api/notifications/email", json={"email": "student.updated@example.com"}, headers=headers
+    )
+    assert upd.status_code == 200 and upd.json()["email"] == "student.updated@example.com"
+    assert (
+        client.get("/api/notifications/prefs", headers=headers).json()["email"]
+        == "student.updated@example.com"
+    )
+
+    # Rich report includes HTML + Eligibility Summary + Document Readiness + Applications
+    rep = client.post("/api/notifications/report", headers=headers)
+    assert rep.status_code == 200 and rep.json()["result"] == "console_only"
+    last_mail = outbox.outbox[-1]
+    assert last_mail.to == "student.updated@example.com"
+    assert last_mail.html_body and "Eligibility Summary" in last_mail.html_body
+    assert "Document Readiness" in last_mail.body
+    assert "Application Preparation Status" in last_mail.html_body
+
+    # History shows recipient and status
+    hist = client.get("/api/notifications", headers=headers).json()
+    assert hist[0]["recipient"] == "student.updated@example.com"
+    assert hist[0]["status"] == "console_only"
+
+    # SMTP auth/connection failure is recorded safely as status="failed"
+    class FailingSmtp(SmtpNotifier):
+        def send(self, email: object) -> None:
+            raise smtplib.SMTPAuthenticationError(535, b"auth failed")
+
+    user = db.scalar(select(User).where(User.email == "student.updated@example.com"))
+    assert user is not None
+    status = notify(db, user, "report", {"lines": "test"}, notifier=FailingSmtp("h", 587, "a@b.c"))
+    db.commit()
+    assert status == "failed"
+    hist2 = client.get("/api/notifications", headers=headers).json()
+    assert hist2[0]["status"] == "failed"
+    assert hist2[0]["error"] == "SMTPAuthenticationError"
+
+
+def test_real_smtp_wire_delivery(tmp_path: object) -> None:
+    """Exercise SmtpNotifier against a real local TCP SMTP listener."""
+    import socket
+    import threading
+
+    from app.notifications.notifier import Email, SmtpNotifier
+
+    received: list[bytes] = []
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    port = srv.getsockname()[1]
+
+    def handle() -> None:
+        conn, _ = srv.accept()
+        with conn:
+            conn.sendall(b"220 localhost ESMTP\r\n")
+            data_mode = False
+            buf = b""
+            while True:
+                chunk = conn.recv(4096)
+                if not chunk:
+                    break
+                buf += chunk
+                if data_mode:
+                    if b"\r\n.\r\n" in buf:
+                        received.append(buf)
+                        conn.sendall(b"250 OK\r\n")
+                        data_mode = False
+                        buf = b""
+                elif b"\r\n" in buf:
+                    line, buf = buf.split(b"\r\n", 1)
+                    cmd = line.decode("ascii", "ignore").upper()
+                    if cmd.startswith(("EHLO", "HELO")):
+                        conn.sendall(b"250 localhost\r\n")
+                    elif cmd.startswith(("MAIL FROM", "RCPT TO")):
+                        conn.sendall(b"250 OK\r\n")
+                    elif cmd.startswith("DATA"):
+                        conn.sendall(b"354 End with .\r\n")
+                        data_mode = True
+                    elif cmd.startswith("QUIT"):
+                        conn.sendall(b"221 Bye\r\n")
+                        break
+
+    t = threading.Thread(target=handle, daemon=True)
+    t.start()
+    try:
+        notifier = SmtpNotifier("127.0.0.1", port, "no-reply@edi.local", use_tls=False)
+        notifier.send(
+            Email(
+                to="student@example.com",
+                subject="ClearElig Report",
+                body="Plain text body",
+                html_body="<p>HTML body</p>",
+            )
+        )
+    finally:
+        t.join(timeout=3)
+        srv.close()
+
+    assert len(received) == 1
+    raw = received[0].decode("utf-8", "ignore")
+    assert "Subject: ClearElig Report" in raw
+    assert "Plain text body" in raw and "<p>HTML body</p>" in raw
+
+
+def test_per_student_recipient_isolation_and_sender_separation(
+    client: TestClient, db: Session
+) -> None:
+    """Two students receive their own emails at their own saved addresses, never the sender."""
+    from app.notifications.notifier import Email
+
+    seed_schemes(db)
+    make_user(db, Role.STUDENT, "alpha@example.test")
+    make_user(db, Role.STUDENT, "beta@example.test")
+    hdr_a = auth_header(login(client, "alpha@example.test"))
+    hdr_b = auth_header(login(client, "beta@example.test"))
+
+    for hdr in (hdr_a, hdr_b):
+        client.post(
+            "/api/consents", json={"purpose": "notifications", "granted": True}, headers=hdr
+        )
+
+    assert (
+        client.patch(
+            "/api/notifications/email", json={"email": "alpha.custom@example.com"}, headers=hdr_a
+        ).status_code
+        == 200
+    )
+    assert (
+        client.patch(
+            "/api/notifications/email", json={"email": "beta.custom@example.com"}, headers=hdr_b
+        ).status_code
+        == 200
+    )
+
+    sent_emails: list[Email] = []
+
+    class CaptureNotifier:
+        name = "smtp"
+
+        def send(self, email: Email) -> None:
+            sent_emails.append(email)
+
+    notifier = CaptureNotifier()
+    user_a = db.scalar(select(User).where(User.email == "alpha.custom@example.com"))
+    user_b = db.scalar(select(User).where(User.email == "beta.custom@example.com"))
+    assert user_a is not None and user_b is not None
+
+    assert notify(db, user_a, "report", {"lines": "Alpha only"}, notifier=notifier) == "sent"
+    assert notify(db, user_b, "report", {"lines": "Beta only"}, notifier=notifier) == "sent"
+    db.commit()
+
+    assert [e.to for e in sent_emails] == ["alpha.custom@example.com", "beta.custom@example.com"]
+    assert "Alpha only" in sent_emails[0].body and "Beta only" not in sent_emails[0].body
+    assert "Beta only" in sent_emails[1].body and "Alpha only" not in sent_emails[1].body
+
+    hist_a = client.get("/api/notifications", headers=hdr_a).json()
+    hist_b = client.get("/api/notifications", headers=hdr_b).json()
+    assert all(item["recipient"] == "alpha.custom@example.com" for item in hist_a)
+    assert all(item["recipient"] == "beta.custom@example.com" for item in hist_b)
 
 
 # ------------------------------------------------------------------ operator mode

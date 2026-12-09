@@ -228,6 +228,12 @@ def test_consistency_api(client: TestClient, db: Session, fake_ocr: None) -> Non
     headers = _student(client, db)
     first = _upload(client, headers, image_bytes()).json()
     second = _upload(client, headers, image_bytes()).json()
+    # Rule 3: read values are not used until the student confirms the document.
+    report = client.get("/api/consistency?as_of=2026-12-06", headers=headers).json()
+    assert {i["code"] for i in report["issues"]} == {"not_confirmed"}
+    assert "annual_family_income" not in report["profile"]["values"]
+    for doc in (first, second):
+        client.post(f"/api/documents/{doc['id']}/confirm", headers=headers)
     report = client.get("/api/consistency?as_of=2026-12-06", headers=headers).json()
     assert report["issues"] == []
     assert report["profile"]["values"]["annual_family_income"]["value"] == 240000

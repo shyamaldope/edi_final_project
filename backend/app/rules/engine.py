@@ -75,6 +75,10 @@ class DocumentCheck(BaseModel):
     status: Literal["ok", "warning", "missing", "invalid", "not_provided"]
     document_id: str | None = None
     issues: list[DocumentIssue] = []
+    # Passed through unchanged from the scheme's official required_documents entry (the
+    # wording comes from the GR / scheme page; nothing is added here).
+    note: str | None = None
+    financial_year: str | None = None  # validity rule, e.g. "current_or_previous"
 
 
 class SchemeResult(BaseModel):
@@ -91,6 +95,11 @@ class SchemeResult(BaseModel):
     unverified_rules: list[str]
     benefit_amount: float | None  # only when the scheme data marks it verified
     official_link: str | None
+    department: str | None = None
+    portal: str | None = None
+    application_window: dict[str, str | None] = {}
+    guideline_urls: list[dict[str, str | None]] = []
+    official_link_is_general: bool = False
 
 
 # --------------------------------------------------------------------------- values
@@ -115,7 +124,7 @@ def lookup(profile: Profile, field: str, as_of: date) -> ProfileValue | None:
     if field == "age":
         dob = profile.get("date_of_birth")
         dob_date = _as_date(dob.value) if dob else None
-        if dob and dob_date:
+        if dob and dob_date and dob_date <= as_of:
             source = dob.source.model_copy(update={"method": "derived"})
             return ProfileValue(value=age_on(dob_date, as_of), source=source)
     return None
@@ -306,6 +315,8 @@ def check_documents(scheme: SchemeDSL, profile: Profile, as_of: date) -> list[Do
                     type=req.type,
                     mandatory=req.mandatory,
                     status="missing" if req.mandatory else "not_provided",
+                    note=req.note,
+                    financial_year=req.validity.financial_year if req.validity else None,
                 )
             )
             continue
@@ -327,6 +338,8 @@ def check_documents(scheme: SchemeDSL, profile: Profile, as_of: date) -> list[Do
                 status=status,
                 document_id=doc.document_id,
                 issues=issues,
+                note=req.note,
+                financial_year=req.validity.financial_year if req.validity else None,
             )
         )
     return checks
@@ -337,6 +350,18 @@ def _blocks(check: DocumentCheck) -> bool:
 
 
 # --------------------------------------------------------------------------- scheme
+
+
+def _is_general_portal(url: str | None) -> bool:
+    if not url:
+        return False
+    stripped = url.rstrip("/").lower()
+    return stripped in {
+        "https://scholarships.gov.in",
+        "http://scholarships.gov.in",
+        "https://mahadbt.maharashtra.gov.in",
+        "http://mahadbt.maharashtra.gov.in",
+    }
 
 
 def evaluate_scheme(scheme: SchemeDSL, profile: Profile, as_of: date | None = None) -> SchemeResult:
@@ -375,6 +400,18 @@ def evaluate_scheme(scheme: SchemeDSL, profile: Profile, as_of: date | None = No
         unverified_rules=[n.id for n in leaves if n.reason == "unverified_rule_value" and n.id],
         benefit_amount=verified_amount,
         official_link=scheme.official_link,
+        department=scheme.department,
+        portal=scheme.catalogue.portal if scheme.catalogue else None,
+        application_window={
+            "start": str(scheme.application_window.start)
+            if scheme.application_window.start
+            else None,
+            "end": str(scheme.application_window.end) if scheme.application_window.end else None,
+        },
+        guideline_urls=[
+            {"doc_id": s.doc_id, "title": s.title, "url": s.url} for s in scheme.sources if s.url
+        ],
+        official_link_is_general=_is_general_portal(scheme.official_link),
     )
 
 

@@ -8,11 +8,11 @@
 # derived_from: computed from another field (e.g. age from date_of_birth)
 #
 # The enum values below are generic profile vocabularies, not official scheme values.
-version: 1
+version: 2
 fields:
   category:
     type: enum
-    values: [SC, ST, OBC, VJNT, SBC, SEBC, EWS, OPEN]
+    values: [SC, NB, ST, OBC, VJNT, SBC, SEBC, EWS, OPEN]
     provided_by: [caste_certificate]
     description: Social category as printed on the caste certificate
   annual_family_income:
@@ -46,11 +46,11 @@ fields:
     provided_by: [domicile_certificate, aadhaar, income_certificate]
   course_level:
     type: enum
-    values: [ssc, hsc, diploma, ug, pg, phd]
+    values: [pre_matric, ssc, hsc, iti, diploma, ug, pg, phd]
     provided_by: [admission_letter, bonafide_certificate]
   course_stream:
     type: enum
-    values: [engineering, medical, pharmacy, arts, commerce, science, law, other]
+    values: [engineering, medical, dental, pharmacy, nursing, architecture, agriculture, veterinary, fine_arts, education, management, arts, commerce, science, law, vocational, other]
     provided_by: [admission_letter, bonafide_certificate]
   course_year:
     type: integer
@@ -92,3 +92,179 @@ fields:
     min: 0
     max: 20
     provided_by: [gap_certificate]
+
+  # ---- Added for the real Maharashtra catalogue (version 2). Each field exists because
+  # ---- an official scheme page uses the condition; see docs/research/SCHEME_INVENTORY.md.
+  passed_ssc:
+    type: boolean
+    provided_by: [marksheet, school_leaving_certificate]
+    description: Passed SSC (10th) or an equivalent matriculation exam
+  ssc_percentage:
+    type: number
+    unit: percent
+    min: 0
+    max: 100
+    provided_by: [marksheet]
+    description: Percentage in the SSC (10th) exam
+  is_professional_course:
+    type: boolean
+    provided_by: [admission_letter, bonafide_certificate]
+    description: The course is a professional course (as the scheme / institute classifies it)
+  institution_in_maharashtra:
+    type: boolean
+    provided_by: [bonafide_certificate, admission_letter]
+  institution_recognised:
+    type: boolean
+    provided_by: [bonafide_certificate]
+    description: Institute and course are recognised by the government / university / council
+  course_mode:
+    type: enum
+    values: [regular, distance, part_time, virtual]
+    provided_by: [admission_letter, bonafide_certificate]
+  availing_other_scholarship:
+    type: boolean
+    description: Already receives another scholarship or stipend for this course
+  goi_post_matric_scholarship_holder:
+    type: boolean
+    description: Holds the Government of India post-matric scholarship this year
+  in_full_time_employment:
+    type: boolean
+  minority_community:
+    type: enum
+    values: [muslim, christian, sikh, buddhist, parsi, jain, jewish, none]
+    description: Religious minority community declared by the student
+  among_first_two_children:
+    type: boolean
+    description: The student is one of the first two children of the family
+  karnataka_border_resident:
+    type: boolean
+    description: Resident of the Maharashtra-Karnataka border area covered by the scheme
+  admission_category:
+    type: enum
+    values: [SC, NB, ST, OBC, VJNT, SBC, SEBC, EWS, OPEN]
+    provided_by: [admission_letter]
+    description: Category under which the admission was taken (may differ from caste category)
+  dmer_2019_affected_list:
+    type: boolean
+    description: >-
+      The student's name is on the DMER list of OPEN-category medical/dental students whose
+      2019-20 admission was affected by SEBC/EWS reservation (GR MED-1019/291, 09.10.2020)
+  failures_in_course:
+    type: integer
+    min: 0
+    max: 20
+    provided_by: [marksheet]
+    description: Number of times the student failed during the current course
+  parent_ex_serviceman:
+    type: boolean
+  parent_freedom_fighter:
+    type: boolean
+  marital_status:
+    type: enum
+    values: [unmarried, married]
+  # ---- Added 2026-12-07 for the DHE / School Education merit scholarships (batch 5).
+  hsc_percentage:
+    type: number
+    unit: percent
+    min: 0
+    max: 100
+    provided_by: [marksheet]
+    description: Percentage in the HSC (12th) exam
+  graduation_percentage:
+    type: number
+    unit: percent
+    min: 0
+    max: 100
+    provided_by: [marksheet]
+    description: Percentage in the graduation (bachelor's degree) exam
+  ssc_from_govt_vidyaniketan:
+    type: boolean
+    provided_by: [school_leaving_certificate]
+    description: Passed SSC (10th) from a Government Vidyaniketan school
+  # ---- Added 2026-12-07 for NSP schemes whose core condition is about the family.
+  parent_listed_worker:
+    type: boolean
+    description: >-
+      A parent is a beedi, cine, iron/manganese/chrome ore mine (IOMC), limestone/dolomite
+      mine (LSDM) or mica worker with at least six months' service (Ministry of Labour scheme)
+  ward_of_rpf_rpsf:
+    type: boolean
+    description: The student is a ward (or widow) of serving or ex-RPF / RPSF personnel
+  swanath_hardship_category:
+    type: boolean
+    description: >-
+      Orphan, or a parent died of Covid-19, or ward of Armed Forces / CAPF personnel martyred in
+      action, or a parent with a critical life-threatening disease or died / severely disabled
+      (above 80%) in an accident (AICTE Swanath list)
+  # ---- Added 2026-12-07: academic details for the personalised profile. NO scheme rule uses
+  # ---- these; they tailor the form and the document checklist (which marksheet, which
+  # ---- year). Generic vocabularies, not official scheme values.
+  school_class:
+    type: integer
+    min: 1
+    max: 10
+    description: Class (standard) the school student studies in now
+  school_board:
+    type: enum
+    values: [maharashtra_state_board, cbse, icse, other]
+    description: Board of the school / junior college
+  degree_name:
+    type: string
+    description: Degree or diploma being studied (for example B.E., B.Sc., B.Com.)
+  branch:
+    type: string
+    description: Branch or specialisation (for example Computer Engineering)
+  current_semester:
+    type: integer
+    min: 1
+    max: 12
+    description: Semester the student studies in now
+  university:
+    type: string
+    description: University or board that awards the degree
+  grade_system:
+    type: enum
+    values: [percentage, cgpa]
+    description: How the latest marksheet reports the result
+  cgpa_scale:
+    type: integer
+    min: 4
+    max: 10
+    description: Maximum grade point of the university scale (printed on the marksheet)
+  latest_sgpa:
+    type: number
+    min: 0
+    max: 10
+    description: SGPA of the latest semester marksheet
+  latest_cgpa:
+    type: number
+    min: 0
+    max: 10
+    description: CGPA (overall) printed on the latest marksheet
+  pg_course:
+    type: string
+    description: Post-graduate course being studied (for example M.Sc. Physics)
+  previous_degree:
+    type: string
+    description: Bachelor's degree completed before the PG course
+  last_exam_passing_year:
+    type: integer
+    min: 1980
+    max: 2100
+    description: Year in which the latest examination was passed
+  institution_name:
+    type: string
+    description: School, junior college, or college/institute name where the student studies now
+  academic_year:
+    type: string
+    description: Current academic year (for example 2026-27)
+  # ---- Added 2026-12-09: yes/no "gate" questions for the profile form. NO scheme rule uses
+  # ---- them. They decide whether a follow-up question is asked at all, so a student
+  # ---- without a disability is not asked for a disability percentage, and a student who
+  # ---- joined a degree after a diploma (direct second year) is not asked for 12th marks.
+  has_disability:
+    type: boolean
+    description: The student has a disability (if no, the disability percentage is 0)
+  passed_hsc:
+    type: boolean
+    description: Passed HSC (12th); no for students who joined after a diploma

@@ -24,6 +24,7 @@ from typing import Any, Literal
 from pydantic import BaseModel
 
 from app.agent.guardrails import looks_like_injection
+from app.profile.relevance import is_relevant
 from app.rag.search import SearchIndex, tokens
 from app.results.roadmap import RoadmapItem
 from app.results.whatif import WhatIfError, WhatIfRequest, what_if
@@ -156,8 +157,14 @@ def _rule_citation(scheme_id: str, node: Any) -> Citation | None:
 def get_my_results(ctx: AssistantContext, args: dict[str, Any]) -> ToolOutput:
     focus = mentioned_scheme(ctx, str(args.get("scheme") or ""))
     rows, cites = [], []
+    # Without a named scheme, only the schemes relevant to the student (their education
+    # level, stream, ...): a Class 6 student is not told about degree-college schemes.
+    by_id = {s.scheme_id: s for s in ctx.schemes}
     for r in ctx.results:
         if focus and r.scheme_id != focus.scheme_id:
+            continue
+        scheme = by_id.get(r.scheme_id)
+        if not focus and scheme is not None and not is_relevant(scheme, ctx.profile, ctx.as_of):
             continue
         failed = []
         for rule_id in r.failed_rules:

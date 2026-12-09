@@ -1,5 +1,6 @@
 """Loads `field_registry.yaml` and checks values against it."""
 
+import math
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -33,17 +34,23 @@ class FieldSpec(BaseModel):
         if self.type == "integer":
             return isinstance(value, int) and not isinstance(value, bool)
         if self.type == "number":
-            return isinstance(value, int | float) and not isinstance(value, bool)
+            return (
+                isinstance(value, int | float)
+                and not isinstance(value, bool)
+                and math.isfinite(value)
+            )
         if self.type == "boolean":
             return isinstance(value, bool)
         if self.type == "enum":
             return isinstance(value, str) and value in (self.values or [])
         if self.type == "date":
             return isinstance(value, date)
-        return isinstance(value, str)
+        return isinstance(value, str) and bool(value.strip()) and len(value.strip()) <= 200
 
     def in_range(self, value: float) -> bool:
         """Sanity range check (validation layer 3)."""
+        if not math.isfinite(value):
+            return False
         if self.min is not None and value < self.min:
             return False
         return not (self.max is not None and value > self.max)

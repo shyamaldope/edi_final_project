@@ -7,7 +7,7 @@ environment variables only"). `.env.example` lists every variable with a dev val
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The dev secret shipped in .env.example. Production must override it.
@@ -53,11 +53,31 @@ class Settings(BaseSettings):
     refresh_token_days: int = 7
     cookie_secure: bool = False
     login_rate_limit: str = "10/minute"
+    # Made-up demo/test schemes never reach students in real use. Tests and the old
+    # synthetic demo turn this on explicitly (INCLUDE_SYNTHETIC_SCHEMES=true).
+    include_synthetic_schemes: bool = False
 
     # AI: "mock" (default, offline) or "claude" (needs the [claude] extra + credentials).
     llm_provider: str = "mock"
     llm_model: str = "mock-1"
     llm_max_retries: int = 2
+    # Gemini (Google AI). The key is read ONLY from the environment / git-ignored .env and
+    # is never logged, returned by the API or sent to the frontend (SecretStr hides it).
+    gemini_api_key: SecretStr = SecretStr("")
+    # gemini-2.5-flash is closed to new API keys (HTTP 404, checked 2026-12-07). 3.5 Flash-Lite
+    # read the synthetic Marathi certificate correctly in ~5 s; 3.5 Flash took 47-115 s.
+    gemini_model: str = "gemini-3.5-flash-lite"
+    # thinkingConfig.thinkingLevel sent to Gemini ("" = the model's default).
+    gemini_thinking: str = "low"
+    gemini_timeout_s: float = 60.0
+    # Document reading: "local" (OCR + rules, offline, default) or "gemini". Gemini is used
+    # only when the key is set AND the student gave the "ai_cloud" consent; otherwise, and on
+    # any Gemini error, the local reader is used. Gemini never decides eligibility.
+    doc_ai_provider: Literal["local", "gemini"] = "local"
+    # Send the page image to Gemini (needed for Marathi/Devanagari scans, which the local OCR
+    # cannot read). Aadhaar cards are never sent as images; Aadhaar numbers found by OCR on
+    # other pages are blacked out before sending.
+    doc_ai_vision: bool = True
     embedding_provider: str = "mock"
     embedding_dim: int = 1024
 
@@ -71,6 +91,10 @@ class Settings(BaseSettings):
     # Email
     smtp_host: str = "localhost"
     smtp_port: int = 1025
+    smtp_username: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_use_tls: bool = True
+    smtp_use_ssl: bool = False
     mail_from: str = "no-reply@edi.local"
     # console (default: log + in-memory outbox, no network) | smtp
     notifier: str = "console"

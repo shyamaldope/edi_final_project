@@ -14,6 +14,8 @@ from app.core.db import get_db
 from app.core.deps import require_roles
 from app.institutions.readiness import has_documents, save_snapshot, summarize
 from app.models import ProfileAnswer, RoadmapStep, Role, User
+from app.profile.onboarding import SECTIONS, stale_answers
+from app.profile.validation import check_answers
 from app.results.pack import build_pack
 from app.results.report import build_report
 from app.results.service import StudentResults, answers_of, complete_profile, student_results
@@ -97,17 +99,41 @@ def upload_pack(
 
 @router.put("/profile/answers", response_model=dict[str, Any])
 def put_answers(
-    body: dict[str, Any], user: User = Depends(student), db: Session = Depends(get_db)
+    body: dict[str, Any],
+    section: str | None = None,
+    user: User = Depends(student),
+    db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """Values the student types for fields no document provides (LOW trust).
     null removes an answer. Only registry fields, checked against the registry."""
     registry = load_registry()
-    for name, value in body.items():
+    for name, value in list(body.items()):
         spec = registry.get(name)
         if spec is None or spec.derived_from:
             raise HTTPException(422, {"code": "unknown_field", "field": name})
-        if value is not None and not spec.accepts(value):
+        checked = value
+        if value is not None and spec.type == "date" and isinstance(value, str):
+            try:
+                checked = date.fromisoformat(value)
+            except ValueError:
+                checked = value
+        if value is not None and not spec.accepts(checked):
             raise HTTPException(422, {"code": "bad_value", "field": name})
+        if isinstance(value, str) and spec.type == "string":
+            body[name] = value.strip()
+    # The whole profile as it would be after this save (document values win, as always).
+    today = date.today()
+    current = complete_profile(user_report(db, user.id, today), answers_of(db, user.id))
+    values = {n: pv.value for n, pv in current.values.items()}
+    for name, value in body.items():
+        if current.get(name) is None or current.values[name].source.method == "typed":
+            values[name] = value
+    values = {n: v for n, v in values.items() if v is not None}
+    errors = check_answers(body, values, registry, today, SECTIONS.get(section or ""))
+    if errors:
+        raise HTTPException(
+            422, {"code": "invalid_answers", "errors": [e.model_dump() for e in errors]}
+        )
     for name, value in body.items():
         db.execute(
             delete(ProfileAnswer).where(
@@ -116,6 +142,16 @@ def put_answers(
         )
         if value is not None:
             db.add(ProfileAnswer(user_id=user.id, field=name, value=value))
+    # Typed answers that no longer fit (e.g. a stream after switching to school) are removed,
+    # so a hidden question can never feed the rule engine.
+    typed = [n for n in answers_of(db, user.id) if n not in body]
+    stale = stale_answers(typed, values)
+    if stale:
+        db.execute(
+            delete(ProfileAnswer).where(
+                ProfileAnswer.user_id == user.id, ProfileAnswer.field.in_(stale)
+            )
+        )
     db.commit()
     return answers_of(db, user.id)
 

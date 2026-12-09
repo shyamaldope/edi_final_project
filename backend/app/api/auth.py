@@ -15,7 +15,13 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.schemas import LoginRequest, RegisterRequest, TokenResponse, UserOut
+from app.api.schemas import (
+    LoginRequest,
+    RegisterInstituteRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserOut,
+)
 from app.core import audit
 from app.core.config import get_settings
 from app.core.db import get_db
@@ -29,7 +35,7 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
-from app.models import RefreshToken, Role, User
+from app.models import Institution, InstitutionMember, RefreshToken, Role, User
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -74,9 +80,67 @@ def register(body: RegisterRequest, request: Request, db: Session = Depends(get_
     )
     db.add(user)
     db.flush()  # assigns user.id
-    audit.record(db, "auth.register", actor_user_id=user.id, request=request)
+    audit.record(
+        db,
+        "auth.register",
+        actor_user_id=user.id,
+        details={"account_type": body.account_type},
+        request=request,
+    )
     db.commit()
     return user
+
+
+@router.post("/register-institute", status_code=status.HTTP_201_CREATED)
+def register_institute(
+    body: RegisterInstituteRequest, request: Request, db: Session = Depends(get_db)
+) -> dict[str, object]:
+    """Public institute registration: always creates a PENDING institution for Admin review."""
+    email = body.email.lower()
+    if db.scalar(select(User).where(User.email == email)):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="email_taken")
+    if db.scalar(select(Institution).where(Institution.code == body.institute_code)):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="code_taken")
+
+    user = User(
+        email=email,
+        full_name=body.full_name,
+        password_hash=hash_password(body.password),
+        role=Role.INSTITUTE_ADMIN,
+        preferred_language=body.preferred_language,
+    )
+    db.add(user)
+    db.flush()
+
+    inst = Institution(
+        name=body.institute_name,
+        code=body.institute_code,
+        district=body.district.strip(),
+        synthetic=False,
+        status="pending",
+        address=body.address,
+        contact_email=email,
+        contact_phone=body.contact_phone,
+        registration_number=body.registration_number.strip() if body.registration_number else None,
+    )
+    db.add(inst)
+    db.flush()
+
+    db.add(InstitutionMember(institution_id=inst.id, user_id=user.id, member_role="admin"))
+    audit.record(
+        db,
+        "auth.register_institute",
+        actor_user_id=user.id,
+        target=f"institution:{inst.id}",
+        details={"status": "pending", "code": inst.code},
+        request=request,
+    )
+    db.commit()
+    return {
+        "user": UserOut.model_validate(user).model_dump(),
+        "institution_id": inst.id,
+        "institution_status": inst.status,
+    }
 
 
 @router.post("/login", response_model=TokenResponse)

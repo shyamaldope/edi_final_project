@@ -18,7 +18,8 @@ from typing import Any, Literal
 from pydantic import BaseModel
 from rapidfuzz import fuzz
 
-from app.consistency.names import compare_names
+from app.consistency.names import compare_names, to_latin
+from app.documents.extract import DOCUMENT_ONLY_FIELDS
 from app.rules.profile import (
     TRUST_BY_METHOD,
     DocumentIssue,
@@ -50,7 +51,16 @@ TYPE_PRIORITY = [
     "hostel_certificate",
 ]
 NAME_FIELDS = ["name", "father_name"]
-EXACT_FIELDS = {"date_of_birth": "fail", "gender": "fail", "category": "fail"}
+EXACT_FIELDS = {
+    "date_of_birth": "fail",
+    "gender": "fail",
+    "category": "fail",
+    # Can legitimately differ (another financial year; a course changed), so only a warning:
+    "annual_family_income": "warn",
+    "course_level": "warn",
+    "course_stream": "warn",
+    "course_year": "warn",
+}
 RESERVED_CATEGORIES = {"SC", "ST", "OBC", "VJNT", "SBC", "SEBC"}
 
 
@@ -75,6 +85,9 @@ class DocView:
     fields: dict[str, FieldView] = field(default_factory=dict)
     quality_warnings: list[str] = field(default_factory=list)
     filename: str | None = None
+    # The student checked the read values (CLAUDE.md rule 3). Unconfirmed documents are
+    # still checked for problems, but their values never reach the eligibility profile.
+    confirmed: bool = True
 
 
 class IssueRef(BaseModel):
@@ -192,7 +205,8 @@ def compare_exact_fields(docs: list[DocView]) -> list[Issue]:
     holders = _holders(docs, "district")
     for doc, f in holders[1:]:
         ref_doc, ref_field = holders[0]
-        score = fuzz.ratio(str(f.value).lower(), str(ref_field.value).lower())
+        # Marathi "पुणे" vs English "Pune": compare both in Latin letters.
+        score = fuzz.ratio(to_latin(str(f.value)).lower(), to_latin(str(ref_field.value)).lower())
         if score < 85:
             issues.append(
                 Issue(
@@ -316,11 +330,21 @@ def missing_documents(docs: list[DocView], expected: list[str]) -> list[Issue]:
 # ------------------------------------------------------------------ profile
 
 
+def unconfirmed(docs: list[DocView]) -> list[Issue]:
+    """A read document the student has not confirmed yet: its values are not used."""
+    return [
+        Issue(code="not_confirmed", severity="warn", documents=[_ref(doc)])
+        for doc in docs
+        if doc.doc_type and not doc.confirmed
+    ]
+
+
 def build_profile(docs: list[DocView], issues: list[Issue]) -> Profile:
     values: dict[str, ProfileValue] = {}
-    names = {name for d in docs for name in d.fields}
+    usable = [d for d in docs if d.confirmed]  # rule 3: only student-confirmed values
+    names = {name for d in usable for name in d.fields} - DOCUMENT_ONLY_FIELDS
     for name in sorted(names):
-        holders = _holders(docs, name)
+        holders = _holders(usable, name)
         if not holders:
             continue
         doc, f = holders[0]
@@ -368,6 +392,7 @@ def check_documents(
         + validity(docs, as_of)
         + readability(docs)
         + missing_documents(docs, expected_types or [])
+        + unconfirmed(docs)
     )
     issues.sort(key=lambda i: (i.severity != "fail", i.code))
     return ConsistencyReport(issues=issues, profile=build_profile(docs, issues))

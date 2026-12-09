@@ -156,6 +156,11 @@ def test_results_api_flow(client: TestClient, db: Session, fake_ocr: None) -> No
     assert len(data["results"]) == 8
     statuses = {r["scheme_id"]: r["status"] for r in data["results"]}
     assert statuses[OBC] == "CANNOT_DECIDE"  # category etc. unknown
+    # The education level is asked first; college questions follow once it is known.
+    asked = {q["field"] for q in data["questions"]}
+    assert "course_level" in asked and "admission_type" not in asked
+    client.put("/api/profile/answers", json={"course_level": "ug"}, headers=headers)
+    data = client.get("/api/results?as_of=2026-12-06", headers=headers).json()
     question = next(q for q in data["questions"] if q["field"] == "admission_type")
     assert question["type"] == "enum" and "cap" in question["values"]
     codes = {i["code"] for i in data["roadmap"]}
@@ -165,7 +170,7 @@ def test_results_api_flow(client: TestClient, db: Session, fake_ocr: None) -> No
     bad = client.put("/api/profile/answers", json={"category": "XYZ"}, headers=headers)
     assert bad.status_code == 422
     ok = client.put("/api/profile/answers", json={"admission_type": "cap"}, headers=headers)
-    assert ok.json() == {"admission_type": "cap"}
+    assert ok.json() == {"admission_type": "cap", "course_level": "ug"}
 
     # What-if: nothing is saved.
     body = {"values": {"category": "OBC", "course_level": "ug"}}

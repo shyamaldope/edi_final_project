@@ -17,7 +17,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
 
-CONSENT_PURPOSES = ("check", "store_vault", "share_institute", "notifications")
+# "ai_cloud": the student allows their document images/text to be sent to Google Gemini
+# for reading (separate, optional consent: without it only the offline reader is used).
+CONSENT_PURPOSES = ("check", "store_vault", "share_institute", "notifications", "ai_cloud")
 
 
 class Consent(TimestampMixin, Base):
@@ -59,6 +61,9 @@ class Document(TimestampMixin, Base):
     # Aadhaar Secure QR result only (found/verified/which fields match), never the
     # decoded data (SPEC F5).
     qr: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    # Which reader ran: {"reader": "gemini"|"local", "vision": bool, "fallback": code|None,
+    # "language": ..., "readable": bool}. Shown to the student; never used for eligibility.
+    extract_info: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
 

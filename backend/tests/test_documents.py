@@ -120,6 +120,19 @@ def test_parse_course() -> None:
 # ------------------------------------------------------------------ classify + extract
 
 
+def test_supporting_documents_of_real_schemes_are_recognised() -> None:
+    """Real schemes ask for documents that give no rule value (CAP letter, declaration,
+    fee receipt...). They must be uploadable as their own type so the check can pass."""
+    from app.documents.extract import DOC_FIELDS, SUPPORTING_TYPES
+
+    assert classify("CAP ALLOTMENT LETTER\nSeat allotted").doc_type == "cap_allotment_letter"
+    assert classify("FEE RECEIPT\nReceipt No 12\nAmount paid").doc_type == "fee_receipt"
+    assert classify("Family Declaration\nNumber of children: 2").doc_type == "family_declaration"
+    assert classify("INCOME CERTIFICATE\nAnnual income").doc_type == "income_certificate"
+    for doc_type in SUPPORTING_TYPES:
+        assert DOC_FIELDS[doc_type] == ["name", "issue_date"]
+
+
 def test_classify_handles_missing_spaces_and_marathi() -> None:
     assert classify("CASTECERTIFICATE\nCaste:Maratha").doc_type == "caste_certificate"
     assert classify("उत्पन्नाचा दाखला").doc_type == "income_certificate"
@@ -457,3 +470,93 @@ def test_real_ocr_upload_end_to_end(client: TestClient, db: Session) -> None:
         io.BytesIO(client.get(f"/api/documents/{doc['id']}/pages/1", headers=headers).content)
     )
     assert image.width > 500
+
+
+def test_same_file_twice_is_marked_duplicate(
+    client: TestClient, db: Session, fake_ocr: None
+) -> None:
+    headers = _student(client, db)
+    data = image_bytes()
+    first = _upload(client, headers, data).json()["id"]
+    second = _upload(client, headers, data).json()["id"]
+    docs = {d["id"]: d for d in client.get("/api/documents", headers=headers).json()}
+    assert docs[first]["duplicate_of"] is None
+    assert docs[second]["duplicate_of"] == first
+
+
+def test_hindi_and_multilingual_classification_and_normalisation() -> None:
+    from app.documents.classify import classify
+    from app.documents.extract import regex_find
+    from app.documents.normalize import normalise, parse_course
+
+    assert classify("आय प्रमाण पत्र\nवार्षिक आय: 1,50,000").doc_type == "income_certificate"
+    assert classify("जाति प्रमाण पत्र\nप्रवर्ग: अन्य पिछड़ा वर्ग").doc_type == "caste_certificate"
+    assert classify("निवास प्रमाण पत्र").doc_type == "domicile_certificate"
+    assert classify("छात्रावास प्रमाण पत्र").doc_type == "hostel_certificate"
+
+    assert normalise("date_of_birth", "2006-11-23") == "2006-11-23"
+    assert normalise("issue_date", "15 April 2026") == "2026-04-15"
+    assert normalise("issue_date", "१५ एप्रिल २०२६") == "2026-04-15"
+    assert normalise("previous_marks_percentage", "512 / 600 (85.33%)") == 85.33
+    assert normalise("course_year", "द्वितीय वर्ष") == 2
+    assert normalise("institution_type", "शासकीय") == "government"
+    assert normalise("institution_type", "विनाअनुदानित") == "unaided"
+    assert normalise("admission_type", "केंद्रीभूत प्रवेश प्रक्रिया") == "cap"
+    assert normalise("is_hosteller", "Hostel Resident") is True
+    assert normalise("is_hosteller", "हाँ") is True
+    assert normalise("category", "NT(B)") == "VJNT"
+    assert normalise("category", "अराखीव") == "OPEN"
+    assert parse_course("बी.टेक अभियांत्रिकी") == ("ug", "engineering")
+    assert parse_course("B.Arch") == ("ug", "engineering")
+
+    found = {
+        f.name: f.text
+        for f in regex_find(
+            [
+                (0, "1. Student Name: Priya Patil"),
+                (1, "वार्षिक आय: रुपये 1,50,000"),
+                (2, "Percentage of Marks: 88.50%"),
+            ],
+            None,
+        )
+    }
+    assert found["name"] == "Priya Patil"
+    assert found["annual_family_income"] == "रुपये 1,50,000"
+    assert found["previous_marks_percentage"] == "88.50%"
+
+
+def test_marksheet_multiple_percentages_and_parse_percent() -> None:
+    from app.documents.extract import regex_find
+    from app.documents.normalize import normalise
+
+    # 4-digit total marks must not be split into 150 + 2
+    assert normalise("previous_marks_percentage", "1502 / 1600 %Marks 93.88") == 93.88
+    assert normalise("previous_marks_percentage", "%Marks93.88") == 93.88
+
+    # Aggregate label wins over semester/credit percentage
+    agg = {
+        f.name: f
+        for f in regex_find(
+            [
+                (0, "Semester Percentage: 88.20%"),
+                (1, "Total Credits Acquired: 180"),
+                (2, "Aggregate Marks Percentage: 91.45%"),
+            ],
+            "marksheet",
+        )
+    }
+    assert agg["previous_marks_percentage"].text == "91.45%"
+    assert agg["previous_marks_percentage"].confidence == 0.9
+
+    # Multiple percentages without an aggregate label are flagged (< 0.8) for confirmation
+    ambig = {
+        f.name: f
+        for f in regex_find(
+            [
+                (0, "Percentage: 81.00%"),
+                (1, "Percentage: 84.00%"),
+            ],
+            "marksheet",
+        )
+    }
+    assert ambig["previous_marks_percentage"].confidence < 0.8

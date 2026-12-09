@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.consistency.checker import ConsistencyReport
 from app.consistency.service import user_report
 from app.models import ProfileAnswer, RoadmapStep
+from app.profile.relevance import for_other_level, relevant_schemes
 from app.results.roadmap import RoadmapItem, build_roadmap
 from app.rules.engine import SchemeResult, evaluate_all
 from app.rules.profile import TRUST_BY_METHOD, Profile, ProfileValue, ValueSource
@@ -54,6 +55,12 @@ class StudentResults(BaseModel):
     consistency: ConsistencyReport
     answers: dict[str, Any]
     questions: list[Question]
+    # Schemes whose official page is for other education levels (catalogue data, not an
+    # eligibility decision): shown apart so a Class 6 student does not see degree schemes.
+    other_level: list[str] = []
+    # Schemes set aside from questions and the document checklist (other level, or a rule
+    # on the student's level / stream / gender / domicile / category already fails).
+    not_relevant: list[str] = []
     disclaimer: str = DISCLAIMER
 
 
@@ -80,7 +87,35 @@ def complete_profile(report: ConsistencyReport, answers: dict[str, Any]) -> Prof
     for name, value in answers.items():
         if name not in profile.values and value is not None:
             profile.values[name] = ProfileValue(value=value, source=typed)
+    _add_implied(profile)
     return profile
+
+
+# Education levels that can only be reached after passing SSC (10th). ITI is left out on
+# purpose: some ITI trades admit students after the 8th standard.
+AFTER_SSC_LEVELS = {"hsc", "diploma", "ug", "pg", "phd"}
+
+
+def _add_implied(profile: Profile) -> None:
+    """Values that follow directly from the student's own answers, so we do not ask twice.
+
+    * Studying in 11th/12th, a diploma, a degree, PG or PhD  ->  passed SSC = yes.
+    * "Do you have a disability?" = no                        ->  disability % = 0.
+    Each implied value keeps the trust of the answer it comes from (method "derived") and
+    never replaces a value from a document or a typed answer.
+    """
+    level = profile.get("course_level")
+    if level is not None and level.value in AFTER_SSC_LEVELS and profile.get("passed_ssc") is None:
+        source = ValueSource(method="derived", trust=level.source.trust)
+        profile.values["passed_ssc"] = ProfileValue(value=True, source=source)
+    disability = profile.get("has_disability")
+    if (
+        disability is not None
+        and disability.value is False
+        and profile.get("disability_percentage") is None
+    ):
+        source = ValueSource(method="derived", trust=disability.source.trust)
+        profile.values["disability_percentage"] = ProfileValue(value=0, source=source)
 
 
 def sort_results(results: list[SchemeResult]) -> list[SchemeResult]:
@@ -97,17 +132,35 @@ def benefit_summary(results: list[SchemeResult]) -> BenefitSummary:
     )
 
 
-def answerable_fields(results: list[SchemeResult]) -> list[Question]:
-    """Missing fields the student may type (registry fields, not derived ones)."""
+def answerable_fields(results: list[SchemeResult], profile: Profile) -> list[Question]:
+    """Missing answers the student may type, asked the same way as the profile form:
+    * a derived field (age) is asked through its source (date of birth);
+    * a question the form hides for this student (wrong education level) is not asked;
+    * a follow-up behind an unanswered yes/no gate asks the gate first
+      (disability % -> "Do you have a disability?")."""
+    # Local import: onboarding imports this module.
+    from app.profile.onboarding import GATES, is_visible
+
     registry = load_registry()
-    missing = {f for r in results for f in r.missing_fields}
+    values = {n: pv.value for n, pv in profile.values.items()}
+    gate_of = {follow_up: gate for gate, follow_up in GATES.items()}
+    names: set[str] = set()
+    for name in {f for r in results for f in r.missing_fields}:
+        spec = registry.fields.get(name)
+        if spec is not None and spec.derived_from:
+            name = spec.derived_from
+        gate = gate_of.get(name)
+        if gate is not None and values.get(gate) is None and is_visible(gate, values):
+            name = gate
+        if is_visible(name, values):
+            names.add(name)
     questions = []
-    for name in sorted(missing):
+    for name in sorted(names):
         spec = registry.fields.get(name)
         if spec is None or spec.derived_from:
             continue
-        values = [str(v) for v in spec.values] if spec.values else None
-        questions.append(Question(field=name, type=spec.type, values=values, unit=spec.unit))
+        values_list = [str(v) for v in spec.values] if spec.values else None
+        questions.append(Question(field=name, type=spec.type, values=values_list, unit=spec.unit))
     return questions
 
 
@@ -118,8 +171,14 @@ def student_results(db: Session, user_id: int, as_of: date | None = None) -> Stu
     profile = complete_profile(report, answers)
     schemes = published_schemes(db)
     results = sort_results(evaluate_all(schemes, profile, today))
+    # Questions and fix-it steps only for schemes relevant to this student (education
+    # level, stream, ...): a Class 6 student is never asked about CAP admission. The
+    # engine's result for every scheme is still returned unchanged.
+    relevant = relevant_schemes(schemes, profile, today)
+    relevant_ids = {s.scheme_id for s in relevant}
+    relevant_results = [r for r in results if r.scheme_id in relevant_ids]
     done = set(db.scalars(select(RoadmapStep.key).where(RoadmapStep.user_id == user_id)).all())
-    roadmap = build_roadmap(schemes, profile, results, report, today, done)
+    roadmap = build_roadmap(relevant, profile, relevant_results, report, today, done)
     return StudentResults(
         as_of=today,
         results=results,
@@ -127,5 +186,7 @@ def student_results(db: Session, user_id: int, as_of: date | None = None) -> Stu
         benefit=benefit_summary(results),
         consistency=report,
         answers=answers,
-        questions=answerable_fields(results),
+        questions=answerable_fields(relevant_results, profile),
+        other_level=[s.scheme_id for s in schemes if for_other_level(s, profile)],
+        not_relevant=[r.scheme_id for r in results if r.scheme_id not in relevant_ids],
     )

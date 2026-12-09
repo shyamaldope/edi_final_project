@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pymupdf
+import yaml
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -13,10 +14,19 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.deps import get_current_user, require_roles
 from app.models import Role, Scheme, Source, User
-from app.rules.dsl import Benefit, LocalizedText, SchemeDSL
+from app.monitoring.service import source_alerts
+from app.rules.dsl import (
+    ApplicationWindow,
+    Benefit,
+    CatalogueInfo,
+    LocalizedText,
+    SchemeDSL,
+    Verification,
+)
 from app.rules.engine import SchemeResult, evaluate_all
 from app.rules.profile import DocumentState, Profile
 from app.rules.todo_check import find_todos
+from app.schemes.catalog import INVENTORY_PATH
 from app.schemes.versioning import latest_version, published_schemes, published_versions, to_dsl
 
 router = APIRouter(prefix="/api", tags=["schemes"])
@@ -29,6 +39,11 @@ class SchemeSummary(BaseModel):
     synthetic: bool
     benefit: Benefit
     official_link: str | None
+    department: str | None = None
+    application_window: ApplicationWindow = ApplicationWindow()
+    verification: Verification = Verification()
+    catalogue: CatalogueInfo = CatalogueInfo()
+    document_types: list[str] = []
 
 
 @router.get("/schemes", response_model=list[SchemeSummary])
@@ -42,8 +57,62 @@ def list_schemes(db: Session = Depends(get_db)) -> list[SchemeSummary]:
             synthetic=s.synthetic,
             benefit=s.benefit,
             official_link=s.official_link,
+            department=s.department,
+            application_window=s.application_window,
+            verification=s.verification,
+            catalogue=s.catalogue,
+            document_types=[d.type for d in s.required_documents],
         )
         for s in published_schemes(db)
+    ]
+
+
+class PendingScheme(BaseModel):
+    """A real scheme found on an official portal whose rules are not verified yet."""
+
+    key: str
+    name: str
+    portal: str
+    department: str | None
+    level: str | None
+    url: str
+    status: str
+    window: str | None
+
+
+@router.get("/schemes-pending", response_model=list[PendingScheme])
+def pending_schemes() -> list[PendingScheme]:
+    """Official schemes we know about but have not verified yet (scheme inventory).
+    Students see them as "rules not verified yet - check the official page"; the
+    app never shows an eligibility result for them."""
+    inventory = yaml.safe_load(INVENTORY_PATH.read_text(encoding="utf-8"))
+    return [
+        PendingScheme(
+            key=str(e["key"]),
+            name=e["name"],
+            portal=e.get("portal", "MahaDBT"),
+            department=e.get("department"),
+            level=e.get("level"),
+            url=e["url"],
+            status=e["status"],
+            window=e.get("window"),
+        )
+        for e in inventory["schemes"]
+        if e["status"] in ("awaiting_source", "incomplete") and e.get("url")
+    ]
+
+
+class SourceAlert(BaseModel):
+    title: str
+    detected_at: str
+
+
+@router.get("/schemes/{scheme_id}/alerts", response_model=list[SourceAlert])
+def scheme_alerts(scheme_id: str, db: Session = Depends(get_db)) -> list[SourceAlert]:
+    """Open 'official page changed' warnings: the rules are being re-checked."""
+    return [
+        SourceAlert(title=e.title, detected_at=e.created_at.isoformat())
+        for e in source_alerts(db, scheme_id)
     ]
 
 

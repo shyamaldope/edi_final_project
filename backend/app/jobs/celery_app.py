@@ -41,6 +41,8 @@ celery_app.conf.update(
         "daily-notifications": {"task": "jobs.daily_notifications", "schedule": 86400.0},
         # SPEC F15: GR change detection.
         "check-gr-changes": {"task": "jobs.check_gr_changes", "schedule": 86400.0},
+        # Official-source monitoring: new schemes, changed pages, overdue manual checks.
+        "monitor-sources": {"task": "jobs.monitor_sources", "schedule": 86400.0},
     },
 )
 

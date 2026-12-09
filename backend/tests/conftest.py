@@ -18,6 +18,10 @@ os.environ["DATABASE_URL"] = os.environ.get(
 os.environ.setdefault("REDIS_URL", "")  # empty = jobs run in-process
 os.environ["STORAGE_DIR"] = f"{_TMP}/storage"
 os.environ["LLM_PROVIDER"] = "mock"
+# Rule 7: no network in tests, even if backend/.env turns Gemini on for the app. The opt-in
+# REAL tests (RUN_REAL_GEMINI=1, tests/test_gemini.py) switch it on themselves.
+os.environ["DOC_AI_PROVIDER"] = "local"
+os.environ["INCLUDE_SYNTHETIC_SCHEMES"] = "true"  # tests use the synthetic fixtures
 os.environ["EMBEDDING_PROVIDER"] = "mock"
 os.environ["LOGIN_RATE_LIMIT"] = "1000/minute"
 

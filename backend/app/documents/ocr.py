@@ -88,8 +88,8 @@ def ocr_pdf(data: bytes) -> list[OcrPage]:
     return pages
 
 
-def render_pdf_page(data: bytes, page: int) -> bytes:
-    """PNG of one PDF page (for the highlight view)."""
+def render_pdf_page(data: bytes, page: int, dpi: int = 110) -> bytes:
+    """PNG of one PDF page (110 dpi for the highlight view; more for AI reading)."""
     with pymupdf.open(stream=data, filetype="pdf") as doc:  # type: ignore[no-untyped-call]
-        png: bytes = doc[page - 1].get_pixmap(dpi=110).tobytes("png")
+        png: bytes = doc[page - 1].get_pixmap(dpi=dpi).tobytes("png")
     return png

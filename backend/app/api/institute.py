@@ -59,7 +59,62 @@ def my_institution(db: Session, user: User, institution_id: int | None = None) -
         inst = db.get(Institution, member.institution_id) if member else None
     if inst is None:
         raise HTTPException(404, "institution_not_found")
+    if user.role != Role.SUPER_ADMIN and inst.status != "approved":
+        raise HTTPException(403, {"code": f"institution_{inst.status}"})
     return inst
+
+
+class InstituteStatusOut(BaseModel):
+    status: str  # pending | approved | rejected | unlinked
+    institution_name: str | None = None
+    review_note: str | None = None
+    registration_number: str | None = None
+
+
+@router.get("/institute/status", response_model=InstituteStatusOut)
+def institute_status(
+    user: User = Depends(admins), db: Session = Depends(get_db)
+) -> InstituteStatusOut:
+    if user.role == Role.SUPER_ADMIN:
+        return InstituteStatusOut(status="approved")
+    member = db.scalar(
+        select(InstitutionMember).where(
+            InstitutionMember.user_id == user.id, InstitutionMember.member_role == "admin"
+        )
+    )
+    inst = db.get(Institution, member.institution_id) if member else None
+    if inst is None:
+        return InstituteStatusOut(status="unlinked")
+    return InstituteStatusOut(
+        status=inst.status,
+        institution_name=inst.name,
+        review_note=inst.review_note,
+        registration_number=inst.registration_number,
+    )
+
+
+class InstitutionOut(BaseModel):
+    id: int
+    name: str
+    code: str
+    district: str | None
+    synthetic: bool
+
+
+@router.get("/institute/institutions", response_model=list[InstitutionOut])
+def institutions(user: User = Depends(admins), db: Session = Depends(get_db)) -> list[Institution]:
+    """Institutions this user may open: all of them for a super admin (who must pick
+    one), only the ones they administer for an institute admin."""
+    query = select(Institution).order_by(Institution.name)
+    if user.role != Role.SUPER_ADMIN:
+        query = query.join(
+            InstitutionMember, InstitutionMember.institution_id == Institution.id
+        ).where(
+            InstitutionMember.user_id == user.id,
+            InstitutionMember.member_role == "admin",
+            Institution.status == "approved",
+        )
+    return list(db.scalars(query))
 
 
 class InstituteDashboard(Dashboard):
@@ -182,7 +237,7 @@ def send_reminders(
             "problems": problems or "your documents",
         }
         key = f"institute:{inst.id}:{row.user_id}:{today}"
-        if target and notify(db, target, "institute", values, key) == "sent":
+        if target and notify(db, target, "institute", values, key) in ("sent", "console_only"):
             sent += 1
         else:
             skipped += 1

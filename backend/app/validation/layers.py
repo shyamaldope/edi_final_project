@@ -208,6 +208,11 @@ def number_in_text(value: float, text: str) -> bool:
     numbers = [float(n) for n in re.findall(r"\d+(?:\.\d+)?", digits)]
     if value in numbers:
         return True
+    # Indian notation used in GRs: "Rs. 8.00 lakh", "2.5 lac", "1 crore".
+    for amount, unit in re.findall(r"(\d+(?:\.\d+)?)\s*(lakhs?|lacs?|crores?)\b", digits.lower()):
+        scale = 10_000_000 if unit.startswith("crore") else 100_000
+        if round(float(amount) * scale) == value:
+            return True
     return (
         float(value).is_integer()
         and int(value) in ORDINALS

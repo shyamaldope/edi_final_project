@@ -18,6 +18,8 @@ from sqlalchemy.orm import Session
 from app.consistency.secure_qr import check_qr
 from app.core.config import get_settings
 from app.documents import storage
+from app.documents.ai_reader import ai_client, ai_configured, ai_consented, page_images
+from app.documents.classify import classify
 from app.documents.extract import ExtractionResult, default_client, extract_document
 from app.documents.ocr import OcrPage, ocr_image, ocr_pdf, render_pdf_page
 from app.documents.preprocess import preprocess, to_png
@@ -100,6 +102,7 @@ def _replace_fields(doc: Document, result: ExtractionResult) -> None:
     doc.type_confidence = result.type_confidence
     doc.type_method = result.type_method
     doc.extract_method = result.method
+    doc.extract_info = result.info or None
     doc.confirmed = False
     doc.fields.clear()
     for f in result.fields:
@@ -110,15 +113,53 @@ def _replace_fields(doc: Document, result: ExtractionResult) -> None:
                 raw_text=f.raw_text,
                 confidence=f.confidence,
                 page=f.page,
-                bbox=list(f.bbox),
+                bbox=list(f.bbox) if f.bbox else None,
                 method=f.method,
                 user_edited=False,
             )
         )
 
 
-def process_document(db: Session, doc_id: int, client: LLMClient | None = None) -> Document:
-    """The background job. Any failure is recorded on the document, not raised."""
+def _read(
+    db: Session,
+    doc: Document,
+    pages: list[OcrPage],
+    client: LLMClient | None,
+    ai: LLMClient | None,
+    image: np.ndarray | None = None,
+    pdf_data: bytes | None = None,
+    doc_type: str | None = None,
+) -> ExtractionResult:
+    """Pick the reader: Gemini (configured + consented, or injected by a test) else local."""
+    use_ai = ai is not None or (ai_configured() and ai_consented(db, doc.user_id))
+    if not use_ai:
+        result = extract_document(
+            pages, client or default_client(db_call_logger(db)), doc_type=doc_type
+        )
+        if ai_configured() and not ai_consented(db, doc.user_id):
+            result.info = {**result.info, "ai_skipped": "no_consent"}
+        return result
+    all_text = " ".join(p.text for p in pages)
+    guess = classify(all_text)
+    # Suppress page images only when we are confident the document IS an Aadhaar card
+    # (user-selected "aadhaar" or Aadhaar-card indicators matched, not a bare mention).
+    is_aadhaar_card = doc_type == "aadhaar" or (
+        guess.doc_type == "aadhaar" and guess.confidence > 0.7
+    )
+    known_type = "aadhaar" if is_aadhaar_card else doc_type
+    images = page_images(known_type, doc.mime, pages, image=image, pdf_data=pdf_data)
+    return extract_document(pages, ai or ai_client(db), doc_type=doc_type, images=images)
+
+
+def process_document(
+    db: Session, doc_id: int, client: LLMClient | None = None, ai: LLMClient | None = None
+) -> Document:
+    """The background job. Any failure is recorded on the document, not raised.
+
+    `client`: the offline/LLM_PROVIDER reader (tests inject a mock); `ai`: force the Gemini
+    reader with this client (tests inject a fake Gemini). Neither given: decided by config
+    and the student's "ai_cloud" consent.
+    """
     doc = db.get(Document, doc_id)
     if doc is None:
         raise ValueError(f"document {doc_id} not found")
@@ -128,8 +169,10 @@ def process_document(db: Session, doc_id: int, client: LLMClient | None = None) 
         data = storage.load_decrypted(doc.storage_path)
         pages: list[OcrPage]
         image = None
+        pdf_data = None
         if doc.mime == "application/pdf":
             pages = ocr_pdf(data)
+            pdf_data = data
             doc.preprocess_steps = []
         else:
             image, steps = preprocess(decode_image(data))
@@ -142,9 +185,14 @@ def process_document(db: Session, doc_id: int, client: LLMClient | None = None) 
             storage.delete_file(old_path)
         doc.page_count = len(pages)
         doc.ocr = [p.model_dump(mode="json") for p in pages]
-        result = extract_document(
+        result = _read(
+            db,
+            doc,
             pages,
-            client or default_client(db_call_logger(db)),
+            client,
+            ai,
+            image=image,
+            pdf_data=pdf_data,
             doc_type=doc.doc_type if doc.type_method == "user" else None,
         )
         _replace_fields(doc, result)
@@ -171,15 +219,28 @@ def qr_result(doc: Document, image: np.ndarray | None) -> dict[str, object] | No
         return {"found": True, "verified": False, "error": "qr_check_failed"}
 
 
-def change_type(db: Session, doc: Document, doc_type: str, client: LLMClient | None = None) -> None:
+def change_type(
+    db: Session,
+    doc: Document,
+    doc_type: str | None,
+    client: LLMClient | None = None,
+    ai: LLMClient | None = None,
+) -> None:
     """The user corrects the document type: extract again from the stored OCR text
-    (no new OCR needed). Their earlier field edits are dropped with the old type."""
+    (no new OCR needed). Their earlier field edits are dropped with the old type.
+    With Gemini, the stored page image is sent again if it has not expired yet."""
     if not doc.ocr:
         raise DocumentError("not_ready", 409)
     pages = [OcrPage.model_validate(p) for p in doc.ocr]
-    result = extract_document(
-        pages, client or default_client(db_call_logger(db)), doc_type=doc_type
-    )
+    image = None
+    pdf_data = None
+    if doc.storage_path is not None:
+        data = storage.load_decrypted(doc.storage_path)
+        if doc.mime == "application/pdf":
+            pdf_data = data
+        else:
+            image = decode_image(data)
+    result = _read(db, doc, pages, client, ai, image=image, pdf_data=pdf_data, doc_type=doc_type)
     _replace_fields(doc, result)
     doc.qr = None  # the QR is checked on upload only (the image may be gone by now)
 

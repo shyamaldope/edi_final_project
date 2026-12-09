@@ -10,8 +10,14 @@ from app.models import Document
 from app.rules.profile import SourceMethod
 
 
-def field_method(doc: Document, name: str, user_edited: bool) -> SourceMethod:
-    """How a value was obtained, which sets its trust level (SPEC F4)."""
+def field_method(
+    doc: Document, name: str, user_edited: bool, read_by: str | None = None
+) -> SourceMethod:
+    """How a value was obtained, which sets its trust level (SPEC F4).
+
+    `read_by` is the field's extraction method. A value Gemini read from the image only
+    ("gemini_image": no OCR row backs it) is never above "ocr" (medium) trust, even on a
+    PDF with a text layer."""
     if user_edited:
         return "typed"
     if doc.source == "digilocker":
@@ -19,6 +25,8 @@ def field_method(doc: Document, name: str, user_edited: bool) -> SourceMethod:
     qr = doc.qr or {}
     if qr.get("verified") and (qr.get("matches") or {}).get(name):
         return "qr"
+    if read_by is not None and read_by.endswith("_image"):
+        return "ocr"
     if doc.ocr and all(page.get("method") == "text_layer" for page in doc.ocr):
         return "pdf_text"
     return "ocr"
@@ -32,7 +40,7 @@ def doc_view(doc: Document) -> DocView:
             field_id=f.id,
             page=f.page,
             bbox=f.bbox,
-            method=field_method(doc, f.name, f.user_edited),
+            method=field_method(doc, f.name, f.user_edited, f.method),
         )
         for f in doc.fields
     }
@@ -43,6 +51,7 @@ def doc_view(doc: Document) -> DocView:
         fields=fields,
         quality_warnings=warnings,
         filename=doc.filename,
+        confirmed=bool(doc.confirmed),
     )
 
 

@@ -33,7 +33,7 @@ def test_register_creates_student(client: TestClient, db: Session) -> None:
 
 
 def test_register_cannot_choose_role(client: TestClient) -> None:
-    """An extra 'role' field is ignored: self-registration is always a student."""
+    """Role manipulation in self-registration is rejected (422)."""
     response = client.post(
         "/api/auth/register",
         json={
@@ -43,8 +43,7 @@ def test_register_cannot_choose_role(client: TestClient) -> None:
             "role": "super_admin",
         },
     )
-    assert response.status_code == 201
-    assert response.json()["role"] == "student"
+    assert response.status_code == 422
 
 
 def test_register_duplicate_email(client: TestClient, db: Session) -> None:

@@ -21,7 +21,8 @@ from app.consistency.service import user_report
 from app.core.audit import record
 from app.core.db import get_db
 from app.core.deps import get_current_user, require_roles
-from app.documents.extract import DOC_FIELDS
+from app.documents.ai_reader import ai_configured
+from app.documents.extract import DOC_FIELDS, DOCUMENT_ONLY_FIELDS
 from app.documents.normalize import normalise
 from app.documents.pipeline import (
     DocumentError,
@@ -34,6 +35,7 @@ from app.documents.pipeline import (
 from app.jobs.tasks import process_document_task
 from app.models import CONSENT_PURPOSES, Consent, Document, ExtractedField, Role, User
 from app.models.base import utcnow
+from app.rules.registry import load_registry
 
 router = APIRouter(prefix="/api", tags=["documents"])
 student = require_roles(Role.STUDENT)
@@ -79,6 +81,24 @@ def list_consents(
             )
         )
     return out
+
+
+class DocAiStatus(BaseModel):
+    available: bool  # the server can use Gemini (configured + key present); never the key
+    vision: bool
+    consented: bool  # this student allowed it ("ai_cloud" consent)
+
+
+@router.get("/doc-ai", response_model=DocAiStatus)
+def doc_ai_status(user: User = Depends(student), db: Session = Depends(get_db)) -> DocAiStatus:
+    from app.core.config import get_settings  # noqa: PLC0415
+
+    row = active_consent(db, user.id, "ai_cloud")
+    return DocAiStatus(
+        available=ai_configured(),
+        vision=get_settings().doc_ai_vision,
+        consented=bool(row and row.granted),
+    )
 
 
 @router.post("/consents", response_model=ConsentOut)
@@ -153,6 +173,10 @@ class DocumentOut(BaseModel):
     quality: dict[str, Any] | None
     preprocess_steps: list[str] | None
     extract_method: str | None
+    # Which reader ran (local / gemini), vision or not, and why it fell back, if it did.
+    extract_info: dict[str, Any] | None
+    # Fields this document type usually provides that were not found (the student can type them).
+    missing_fields: list[str]
     qr: dict[str, Any] | None
     confirmed: bool
     error: str | None
@@ -161,6 +185,25 @@ class DocumentOut(BaseModel):
     raw_expires_at: datetime | None
     pages: list[PageOut]
     fields: list[FieldOut]
+    # An older upload of this student with exactly the same file (same SHA-256), if any.
+    duplicate_of: int | None = None
+
+
+def expected_fields(doc_type: str | None) -> list[str]:
+    """Profile-level field names a document type provides ("course" -> level + stream)."""
+    out: list[str] = []
+    for name in DOC_FIELDS.get(doc_type or "", []):
+        if name in DOCUMENT_ONLY_FIELDS:  # optional, not asked for
+            continue
+        out += ["course_level", "course_stream"] if name == "course" else [name]
+    return out
+
+
+def missing_fields(doc: Document) -> list[str]:
+    if doc.status != "ready":
+        return []
+    have = {f.name for f in doc.fields if f.value is not None}
+    return [name for name in expected_fields(doc.doc_type) if name not in have]
 
 
 def document_out(doc: Document) -> DocumentOut:
@@ -179,6 +222,8 @@ def document_out(doc: Document) -> DocumentOut:
         quality=doc.quality,
         preprocess_steps=doc.preprocess_steps,
         extract_method=doc.extract_method,
+        extract_info=doc.extract_info,
+        missing_fields=missing_fields(doc),
         qr=doc.qr,
         confirmed=doc.confirmed,
         error=doc.error,
@@ -249,7 +294,18 @@ def list_documents(
     docs = db.scalars(
         select(Document).where(Document.user_id == user.id).order_by(Document.id.desc())
     ).all()
-    return [document_out(d) for d in docs]
+    # Same file uploaded twice (same SHA-256): point the newer copy at the older one, so the
+    # student can delete the extra copy instead of confirming the same certificate twice.
+    first: dict[str, int] = {}
+    for d in sorted(docs, key=lambda d: d.id):
+        first.setdefault(d.sha256, d.id)
+    out = []
+    for d in docs:
+        item = document_out(d)
+        if first[d.sha256] != d.id:
+            item.duplicate_of = first[d.sha256]
+        out.append(item)
+    return out
 
 
 @router.get("/documents/{doc_id}", response_model=DocumentOut)
@@ -292,8 +348,37 @@ def set_document_type(
     return document_out(doc)
 
 
+@router.post("/documents/{doc_id}/reread", response_model=DocumentOut)
+def reread_document(
+    doc_id: int, user: User = Depends(student), db: Session = Depends(get_db)
+) -> DocumentOut:
+    """Re-run extraction on an existing document (e.g. after enabling AI consent)."""
+    doc = own_document(db, user, doc_id)
+    keep_type = doc.doc_type if doc.type_method == "user" else None
+    try:
+        change_type(db, doc, keep_type)
+    except DocumentError as exc:
+        raise _error(exc) from exc
+    db.commit()
+    db.refresh(doc)
+    return document_out(doc)
+
+
 class FieldEdit(BaseModel):
     value: str  # as the user typed it; normalised like OCR text ("2,40,000" -> 240000)
+
+
+def _normalise_edited_field(name: str, raw: str) -> Any:
+    if name in ("course_level", "course_stream"):
+        return raw.strip().lower() or None  # chosen from a list in the UI
+    value = normalise(name, raw)
+    if name == "certificate_number" and isinstance(value, str):
+        import re
+
+        if not re.match(r"^[A-Za-z0-9][A-Za-z0-9\-/.\s]{2,39}$", value.strip()):
+            return None
+        return value.strip()
+    return value
 
 
 @router.patch("/documents/{doc_id}/fields/{field_id}", response_model=DocumentOut)
@@ -308,15 +393,55 @@ def edit_field(
     item = db.get(ExtractedField, field_id)
     if item is None or item.document_id != doc.id:
         raise HTTPException(http.HTTP_404_NOT_FOUND, "field_not_found")
-    if item.name in ("course_level", "course_stream"):
-        value: Any = body.value.strip().lower() or None  # chosen from a list in the UI
-    else:
-        value = normalise(item.name, body.value)
+    value = _normalise_edited_field(item.name, body.value)
     if value is None:
         raise HTTPException(http.HTTP_422_UNPROCESSABLE_ENTITY, {"code": "invalid_value"})
     if not item.user_edited:
         item.original_value = item.value  # keep what the OCR read, for the audit trail
     item.value, item.user_edited, item.method = value, True, "user"
+    doc.confirmed = False
+    db.commit()
+    db.refresh(doc)
+    return document_out(doc)
+
+
+class FieldAdd(BaseModel):
+    name: str
+    value: str  # typed by the student; normalised like OCR text
+
+
+@router.post("/documents/{doc_id}/fields", response_model=DocumentOut)
+def add_field(
+    doc_id: int, body: FieldAdd, user: User = Depends(student), db: Session = Depends(get_db)
+) -> DocumentOut:
+    """The reader did not find a value the document type provides: the student types it,
+    looking at the document. It is marked as typed (method "user"), never as read."""
+    doc = own_document(db, user, doc_id)
+    if doc.status != "ready":
+        raise HTTPException(http.HTTP_409_CONFLICT, {"code": "not_ready"})
+    if body.name not in expected_fields(doc.doc_type):
+        raise HTTPException(http.HTTP_422_UNPROCESSABLE_ENTITY, {"code": "unknown_field"})
+    value = _normalise_edited_field(body.name, body.value)
+    spec = load_registry().get(body.name)  # e.g. course_level must be one of its values
+    if value is None or (spec is not None and not spec.accepts(value)):
+        raise HTTPException(http.HTTP_422_UNPROCESSABLE_ENTITY, {"code": "invalid_value"})
+    existing = next((f for f in doc.fields if f.name == body.name), None)
+    if existing is not None:  # present but unreadable (value None): fill it in
+        existing.original_value = existing.value
+        existing.value, existing.user_edited, existing.method = value, True, "user"
+    else:
+        doc.fields.append(
+            ExtractedField(
+                name=body.name,
+                value=value,
+                raw_text=None,
+                confidence=1.0,
+                page=1,
+                bbox=None,
+                method="user",
+                user_edited=True,
+            )
+        )
     doc.confirmed = False
     db.commit()
     db.refresh(doc)

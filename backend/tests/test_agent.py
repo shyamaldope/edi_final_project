@@ -239,3 +239,24 @@ def test_assistant_is_student_only(client: TestClient, db: Session) -> None:
     admin = auth_header(login(client, "super_admin@example.test"))
     r = client.post("/api/assistant/chat", json={"message": "hi"}, headers=admin)
     assert r.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "lang_q",
+    [
+        "Why would my scholarship be rejected?",
+        "माझी शिष्यवृत्ती का नाकारली जाईल?",
+        "मेरी छात्रवृत्ति क्यों अस्वीकार होगी?",
+    ],
+)
+def test_answers_are_short_for_students(ctx: AssistantContext, lang_q: str) -> None:
+    """Student-friendly answers: at most 3 schemes listed plus a header and a pointer line,
+    every listed scheme backed by a source, in the student's language."""
+    reply = chat(lang_q, ctx)
+    assert reply.guardrail is None, reply.answer
+    lines = [ln for ln in reply.answer.splitlines() if ln.strip()]
+    assert len(lines) <= 7, reply.answer
+    assert all(len(ln) <= 400 for ln in lines)
+    listed = [ln for ln in lines if ln.startswith("•")]
+    result_sources = [s for s in reply.sources if s.kind == "result"]
+    assert len(listed) <= 3 and len(result_sources) <= 3

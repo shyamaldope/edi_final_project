@@ -41,6 +41,21 @@ def decode_image(data: bytes) -> np.ndarray:
     image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError("not a readable image")
+    # Apply EXIF orientation if present (common in phone camera photos).
+    try:
+        from io import BytesIO  # noqa: PLC0415
+
+        from PIL import Image, ImageOps  # noqa: PLC0415
+
+        with Image.open(BytesIO(data)) as pil_img:
+            exif = pil_img.getexif()
+            if exif and exif.get(274, 1) != 1:
+                transposed = ImageOps.exif_transpose(pil_img)
+                if transposed is not None:
+                    rgb = np.array(transposed.convert("RGB"))
+                    return rgb[:, :, ::-1].copy()
+    except (OSError, ValueError):
+        return image
     return image
 
 
@@ -52,14 +67,19 @@ def check_quality(image: np.ndarray) -> QualityReport:
 
     blur = float(cv2.Laplacian(grey, cv2.CV_64F).var())
     brightness = float(grey.mean())
-    # Glare: flat patches clearly BRIGHTER than the paper itself (the median grey,
-    # since most pixels are paper). On paper that is already white (median > 235)
-    # a reflection cannot be told apart, so glare is not measured there.
-    paper = float(np.median(grey))
+    # Glare: flat, almost white patches clearly BRIGHTER than the paper itself.
+    # The paper's grey is the median of the bright (Otsu) part of the image, not of the
+    # whole photo: in a phone photo the dark table around the page would otherwise pull
+    # the median down and the plain paper would count as "glare" (found with the
+    # real-document test, 2026-12-07). On paper that is already white (> 235) a
+    # reflection cannot be told apart, so glare is not measured there.
+    threshold, _ = cv2.threshold(grey, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    bright = grey[grey > threshold]
+    paper = float(np.median(bright)) if bright.size > 0.2 * grey.size else float(np.median(grey))
     local_var = cv2.blur((grey.astype(np.float32) - cv2.blur(grey, (15, 15))) ** 2, (15, 15))
     glare = 0.0
     if paper <= 235:
-        glare = float(((grey >= paper + 20) & (local_var < 4)).mean())
+        glare = float(((grey >= max(paper + 20, 245)) & (local_var < 4)).mean())
     metrics = {
         "blur": round(blur, 1),
         "brightness": round(brightness, 1),

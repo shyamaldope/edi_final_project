@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.models import Scheme, SchemeVersion
 from app.rules.dsl import SchemeDSL
 from app.rules.todo_check import find_todos
@@ -65,6 +66,12 @@ def publish(
     todos = find_todos(dsl)
     if todos:
         raise PublishError(f"{dsl.scheme_id} has unverified values: {', '.join(todos)}")
+    if not dsl.synthetic and dsl.verification.status != "verified":
+        # A real scheme reaches students only when its rules trace to an official source.
+        raise PublishError(
+            f"{dsl.scheme_id} is not verified from an official source "
+            f"(verification.status = {dsl.verification.status})"
+        )
     for other in db.scalars(
         select(SchemeVersion).where(
             SchemeVersion.scheme_pk == row.scheme_pk,
@@ -106,14 +113,17 @@ def rollback(
     return publish(db, copy, reviewer_id, reviewer_name)
 
 
-def published_versions(db: Session) -> list[SchemeVersion]:
-    return list(
-        db.scalars(
-            select(SchemeVersion)
-            .where(SchemeVersion.status == "published")
-            .order_by(SchemeVersion.scheme_pk)
-        )
+def published_versions(db: Session, include_synthetic: bool | None = None) -> list[SchemeVersion]:
+    """Live scheme versions. Synthetic (made-up) schemes are left out unless the
+    INCLUDE_SYNTHETIC_SCHEMES setting (tests, old demo) or the caller asks for them."""
+    if include_synthetic is None:
+        include_synthetic = get_settings().include_synthetic_schemes
+    rows = db.scalars(
+        select(SchemeVersion)
+        .where(SchemeVersion.status == "published")
+        .order_by(SchemeVersion.scheme_pk)
     )
+    return [r for r in rows if include_synthetic or not r.dsl.get("synthetic", False)]
 
 
 def published_schemes(db: Session) -> list[SchemeDSL]:

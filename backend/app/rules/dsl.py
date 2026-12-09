@@ -137,6 +137,63 @@ class ExtractionInfo(_Strict):
     confidence: float | None = None
 
 
+VerificationStatus = Literal[
+    "verified",  # every critical condition traces to an official source (may be published)
+    "awaiting_source",  # official source not yet read; never shown as confirmed
+    "incomplete",  # source read, but some values could not be confirmed
+    "outdated",  # the source changed after we verified it (change detection)
+    "discontinued",
+    "temporarily_unavailable",
+]
+
+
+# How far the rules were checked against the Government Resolution (GR) itself
+# (see backend/data/gr_review.yaml for the definitions and the evidence).
+ReviewLevel = Literal["portal_only", "gr_partial", "gr_checked", "gr_unavailable"]
+# active = open to eligible students; review_due = its GR/guidelines have an end date or
+# changed recently; cohort_closed = only a fixed past group of students can benefit.
+Lifecycle = Literal["active", "review_due", "cohort_closed"]
+
+
+class GrReference(_Strict):
+    """One GR document the rules were checked against."""
+
+    doc_id: str  # matches a SchemeSource.doc_id
+    url: str | None = None
+    pages: str | None = None  # PDF pages that were read, e.g. "13-19, 67-68"
+    effective_from: str | None = None
+    readability: str | None = None  # text | partly_scanned | scanned | unavailable ...
+
+
+class Verification(_Strict):
+    """How far a scheme's data is backed by official sources. Shown to students."""
+
+    # "verified" = may be published (rules traced to an official source). It does NOT mean
+    # GR-verified or human-verified; see review_level and human_reviewed for that.
+    status: VerificationStatus = "awaiting_source"
+    last_verified: date | None = None
+    # official_portal = the scheme's own page on the government portal (e.g. MahaDBT);
+    # gr = the Government Resolution PDF itself.
+    source_kind: Literal["gr", "official_portal", "guidelines", "synthetic"] | None = None
+    gr_cross_checked: bool = False
+    notes: str | None = None
+    review_level: ReviewLevel = "portal_only"
+    lifecycle: Lifecycle = "active"
+    human_reviewed: bool = False
+    gr_refs: list[GrReference] = []
+    # What could not be confirmed, and where the portal page and the GR disagree.
+    open_issues: list[str] = []
+
+
+class CatalogueInfo(_Strict):
+    """Facts used to browse and filter the catalogue (not for eligibility)."""
+
+    level: Literal["state", "central", "centrally_sponsored"] = "state"
+    portal: str | None = None  # e.g. "MahaDBT", "NSP"
+    target_groups: list[str] = []
+    education_levels: list[str] = []
+
+
 class SchemeDSL(_Strict):
     scheme_id: str = Field(pattern=r"^[a-z0-9_]{3,80}$")
     version: int = 1
@@ -157,6 +214,8 @@ class SchemeDSL(_Strict):
     reviewed_by: str | None = None
     reviewed_at: str | None = None
     official_link: str | None = None
+    verification: Verification = Verification()
+    catalogue: CatalogueInfo = CatalogueInfo()
 
 
 def iter_conditions(node: Any) -> list[Condition]:

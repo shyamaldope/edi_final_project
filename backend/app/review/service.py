@@ -172,6 +172,19 @@ def publish_task(
     report = validate_scheme(version.dsl, as_of=date.today())
     if not report.passed:
         raise ReviewError("validation errors", report.to_json()["flags"])
+    if not version.dsl.get("synthetic", False):
+        # The reviewer approved every rule against the highlighted GR: that approval is
+        # the human verification a real scheme needs before students see it.
+        version.dsl = {
+            **version.dsl,
+            "verification": {
+                "status": "verified",
+                "last_verified": date.today().isoformat(),
+                "source_kind": "gr",
+                "gr_cross_checked": True,
+                "notes": f"Each rule approved by {reviewer_name} against the GR.",
+            },
+        }
     publish(db, version, reviewer_id, reviewer_name)
     task.status = "published"
     db.flush()

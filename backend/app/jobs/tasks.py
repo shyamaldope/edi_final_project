@@ -63,3 +63,29 @@ def check_gr_changes() -> int:
     for job_id in jobs:
         ingest_gr.delay(job_id)
     return len(jobs)
+
+
+@celery_app.task(name="jobs.monitor_sources")  # type: ignore[misc]
+def monitor_sources() -> dict[str, int]:
+    """Scan the official scheme sources (new schemes, changed pages/GRs, overdue
+    manual checks). Changed documents are re-extracted into review tasks."""
+    from sqlalchemy import select  # noqa: PLC0415
+
+    from app.models import SourceEvent  # noqa: PLC0415
+    from app.monitoring.service import notify_admins, run_scan  # noqa: PLC0415
+
+    with get_sessionmaker()() as db:
+        scan = run_scan(db, trigger="scheduled")
+        jobs = [
+            e.ingestion_job_id
+            for e in db.scalars(select(SourceEvent).where(SourceEvent.scan_id == scan.id))
+            if e.ingestion_job_id
+        ]
+        notify_admins(db, scan)
+        db.commit()
+        summary = {"checked": scan.checked, "changed": scan.changed,
+                   "new_items": scan.new_items, "errors": scan.errors,
+                   "manual_due": scan.manual_due}  # fmt: skip
+    for job_id in jobs:
+        ingest_gr.delay(job_id)
+    return summary

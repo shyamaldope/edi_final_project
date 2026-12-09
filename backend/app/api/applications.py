@@ -1,0 +1,106 @@
+"""Student profile form + application preparation and tracking (students only).
+
+See app/applications/service.py for what the app does and, on purpose, does not do
+(no portal submission, no portal passwords, no invented reference numbers).
+"""
+
+from typing import Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from app.applications import service
+from app.applications.service import ApplicationSummary, WorkflowError, Workspace
+from app.core.audit import record
+from app.core.db import get_db
+from app.core.deps import require_roles
+from app.models import Role, User
+from app.profile.onboarding import ProfileForm, profile_form
+
+router = APIRouter(prefix="/api", tags=["applications"])
+student = require_roles(Role.STUDENT)
+
+
+def _fail(exc: WorkflowError) -> HTTPException:
+    code = 404 if exc.code == "scheme_not_found" else 409
+    if exc.code in ("bad_reference", "bad_status", "bad_draft_field", "bad_draft_value"):
+        code = 422
+    return HTTPException(code, {"code": exc.code})
+
+
+@router.get("/profile/form", response_model=ProfileForm)
+def get_profile_form(user: User = Depends(student), db: Session = Depends(get_db)) -> ProfileForm:
+    """The guided profile: only questions some published scheme needs, in sections."""
+    return profile_form(db, user.id)
+
+
+@router.get("/applications", response_model=list[ApplicationSummary])
+def list_applications(
+    user: User = Depends(student), db: Session = Depends(get_db)
+) -> list[ApplicationSummary]:
+    return service.list_applications(db, user.id)
+
+
+@router.get("/applications/{scheme_id}", response_model=Workspace)
+def get_workspace(
+    scheme_id: str, user: User = Depends(student), db: Session = Depends(get_db)
+) -> Workspace:
+    try:
+        return service.workspace(db, user.id, scheme_id)
+    except WorkflowError as exc:
+        raise _fail(exc) from exc
+
+
+class Action(BaseModel):
+    action: Literal["start", "save_draft", "approve", "hand_off", "reference", "government_status"]
+    # The student must tick "I checked these details" before approving.
+    confirm: bool = False
+    draft: dict[str, Any] | None = None
+    reference: str | None = Field(default=None, max_length=60)
+    status: str | None = None
+    note: str | None = Field(default=None, max_length=500)
+
+
+class ActionResult(BaseModel):
+    workspace: Workspace
+    official_link: str | None = None  # only for hand_off
+
+
+@router.post("/applications/{scheme_id}", response_model=ActionResult)
+def act(
+    scheme_id: str,
+    body: Action,
+    request: Request,
+    user: User = Depends(student),
+    db: Session = Depends(get_db),
+) -> ActionResult:
+    link = None
+    try:
+        if body.action == "start":
+            service.start(db, user.id, scheme_id)
+        elif body.action == "save_draft":
+            service.save_draft(db, user.id, scheme_id, body.draft or {})
+        elif body.action == "approve":
+            if not body.confirm:
+                raise HTTPException(422, {"code": "confirmation_required"})
+            service.approve(db, user.id, scheme_id)
+        elif body.action == "hand_off":
+            link = service.hand_off(db, user.id, scheme_id)
+        elif body.action == "reference":
+            service.set_reference(db, user.id, scheme_id, body.reference or "")
+        else:
+            service.set_government_status(db, user.id, scheme_id, body.status or "", body.note)
+    except WorkflowError as exc:
+        db.rollback()
+        raise _fail(exc) from exc
+    record(
+        db,
+        f"application.{body.action}",
+        actor_user_id=user.id,
+        target=scheme_id,
+        details={"status": body.status} if body.status else None,
+        request=request,
+    )
+    db.commit()
+    return ActionResult(workspace=service.workspace(db, user.id, scheme_id), official_link=link)

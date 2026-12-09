@@ -168,6 +168,16 @@ TEXT: dict[str, dict[Lang, str]] = {
         "hi": "आपकी खोज से मेल खाने वाली योजनाएँ (नियम-इंजन की जाँच के लिए परिणाम टैब खोलें):",
     },
     "gr_says": {"en": "The GR says:", "mr": "GR मध्ये असे म्हटले आहे:", "hi": "GR में लिखा है:"},
+    "more": {
+        "en": "…and {n} more on the Results page.",
+        "mr": "…आणि आणखी {n} निकाल पानावर.",
+        "hi": "…और {n} परिणाम पेज पर।",
+    },
+    "more_rules": {
+        "en": "…and {n} more conditions on the scheme page.",
+        "mr": "…आणि आणखी {n} अटी योजनेच्या पानावर.",
+        "hi": "…और {n} शर्तें योजना पेज पर।",
+    },
 }
 # Document issue codes / statuses in the answer text (unknown codes stay as they are).
 ISSUES: dict[str, dict[Lang, str]] = {
@@ -224,9 +234,14 @@ def _issue(code: str, lang: Lang) -> str:
     return ISSUES.get(code, {}).get(lang) or code.replace("_", " ")
 
 
-def _compose_results(data: dict[str, Any], lang: Lang) -> list[str]:
+# Short answers for students: at most this many schemes / rules are listed; the rest are
+# on the Results page.
+MAX_ITEMS = 3
+
+
+def _compose_results(data: dict[str, Any], lang: Lang, limit: int = MAX_ITEMS) -> list[str]:
     lines = [TEXT["results"][lang]]
-    for r in data["results"]:
+    for r in data["results"][:limit]:
         line = f"• {r['name'].get(lang) or r['name']['en']}: {STATUS[r['status']][lang]}"
         reasons = [
             f"{TEXT['rule_failed'][lang]}: \"{f['quote']}\""
@@ -239,16 +254,20 @@ def _compose_results(data: dict[str, Any], lang: Lang) -> list[str]:
             for p in r["document_problems"]
         ]
         if r["status"] == "CANNOT_DECIDE" and r["missing_fields"]:
-            reasons.append(f"{TEXT['missing'][lang]}: {', '.join(r['missing_fields'])}")
-        lines.append(line + ("; " + "; ".join(reasons[:3]) if reasons else ""))
+            fields = [f.replace("_", " ") for f in r["missing_fields"][:3]]
+            reasons.append(f"{TEXT['missing'][lang]}: {', '.join(fields)}")
+        lines.append(line + ("; " + reasons[0] if reasons else ""))
+    more = len(data["results"]) - limit
+    if more > 0:
+        lines.append(TEXT["more"][lang].format(n=more))
     return lines
 
 
-def _compose_fix(data: dict[str, Any], lang: Lang) -> list[str]:
+def _compose_fix(data: dict[str, Any], lang: Lang, limit: int = MAX_ITEMS) -> list[str]:
     if not data["steps"]:
         return [TEXT["nothing_to_fix"][lang]]
     lines = [TEXT["fix"][lang]]
-    for i, s in enumerate(data["steps"], start=1):
+    for i, s in enumerate(data["steps"][:limit], start=1):
         text = s["text"].get(lang) or s["text"]["en"]
         title = text["title"].replace("{document}", _doc(s["document_type"], lang))
         step = text["steps"][0].replace("{document}", _doc(s["document_type"], lang))
@@ -257,14 +276,14 @@ def _compose_fix(data: dict[str, Any], lang: Lang) -> list[str]:
     return lines
 
 
-def _compose(output: dict[str, Any], lang: Lang) -> list[str]:
+def _compose(output: dict[str, Any], lang: Lang, limit: int = MAX_ITEMS) -> list[str]:
     tool, data = output["tool"], output.get("data") or {}
     if output.get("error"):
         return []
     if tool == "get_my_results":
-        return _compose_results(data, lang) if data["results"] else []
+        return _compose_results(data, lang, limit) if data["results"] else []
     if tool == "get_fix_steps":
-        return _compose_fix(data, lang)
+        return _compose_fix(data, lang, limit)
     if tool == "run_what_if":
         lines = [TEXT["whatif"][lang]]
         for c in data["changes"]:
@@ -274,13 +293,15 @@ def _compose(output: dict[str, Any], lang: Lang) -> list[str]:
     if tool == "explain_rule":
         name = data["name"].get(lang) or data["name"]["en"]
         lines = [TEXT["rules_of"][lang].format(name=name)]
-        for r in data["rules"]:
+        for r in data["rules"][: limit + 1]:
             mine = ""
             if r["your_result"]:
                 value = r["your_value"] if r["your_value"] is not None else "—"
                 outcome = RESULT_LABEL[r["your_result"]][lang]
                 mine = f" ({TEXT['your_value'][lang]}: {value}, {outcome})"
             lines.append(f"• \"{r['quote']}\" ({TEXT['page'][lang]} {r['page']}){mine}")
+        if len(data["rules"]) > limit + 1:
+            lines.append(TEXT["more_rules"][lang].format(n=len(data["rules"]) - limit - 1))
         return lines
     if tool == "search_schemes":
         if not data["schemes"]:
@@ -294,8 +315,8 @@ def _compose(output: dict[str, Any], lang: Lang) -> list[str]:
         if not data["passages"]:
             return []
         lines = [TEXT["gr_says"][lang]]
-        for p in data["passages"][:2]:  # the best two passages, quoted with their page
-            text = re.sub(r"\s+", " ", p["text"]).strip()[:400]
+        for p in data["passages"][:1]:  # the best passage, quoted with its page
+            text = re.sub(r"\s+", " ", p["text"]).strip()[:300]
             lines.append(f"• \"{text}\" (GR {p['doc_id']}, {TEXT['page'][lang]} {p['page']})")
         return lines
     return []
@@ -304,13 +325,23 @@ def _compose(output: dict[str, Any], lang: Lang) -> list[str]:
 def compose(outputs: list[dict[str, Any]], lang: Lang) -> tuple[str, list[str]]:
     lines: list[str] = []
     sources: list[str] = []
+    # Two tools answering together (e.g. results + fix steps): 2 items each, not 3.
+    useful = [o for o in outputs if _compose(o, lang)]
+    limit = MAX_ITEMS if len(useful) <= 1 else 2
     for out in outputs:
-        part = _compose(out, lang)
+        part = _compose(out, lang, limit)
         if part:
             lines += part
             cites = out.get("citations", [])
             if out["tool"] == "rag_search":
-                cites = cites[:2]  # only the two passages quoted above
+                cites = cites[:1]  # only the passage quoted above
+            if out["tool"] == "get_fix_steps":
+                cites = cites[:limit]  # only the steps listed above
+            if out["tool"] == "explain_rule":
+                cites = cites[: limit + 1]  # only the conditions quoted above
+            if out["tool"] == "get_my_results":
+                shown = {f"result:{r['scheme_id']}" for r in out["data"]["results"][:limit]}
+                cites = [c for c in cites if c["kind"] != "result" or c["id"] in shown]
             sources += [c["id"] for c in cites]
     if not lines:
         return MESSAGES["dont_know"][lang], []

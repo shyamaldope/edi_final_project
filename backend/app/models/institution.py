@@ -30,6 +30,13 @@ class Institution(TimestampMixin, Base):
     code: Mapped[str] = mapped_column(String(40), unique=True)
     district: Mapped[str | None] = mapped_column(String(80), nullable=True)
     synthetic: Mapped[bool] = mapped_column(default=False)
+    # pending | approved | rejected
+    status: Mapped[str] = mapped_column(String(20), default="approved")
+    address: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    contact_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    contact_phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    registration_number: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
 
 class InstitutionMember(TimestampMixin, Base):
@@ -88,6 +95,8 @@ class Notification(TimestampMixin, Base):
     channel: Mapped[str] = mapped_column(String(20))  # console | smtp
     subject: Mapped[str] = mapped_column(String(300))
     status: Mapped[str] = mapped_column(String(20))  # sent | failed
+    recipient: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    error: Mapped[str | None] = mapped_column(String(200), nullable=True)
     # Same key = same message: reminders are not sent twice.
     dedupe_key: Mapped[str | None] = mapped_column(String(200), unique=True, nullable=True)
 

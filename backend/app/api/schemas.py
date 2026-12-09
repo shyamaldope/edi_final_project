@@ -25,14 +25,51 @@ def _check_email(value: str) -> str:
         raise ValueError(str(exc)) from exc
 
 
+def _check_name(value: str) -> str:
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError("Name cannot be blank")
+    return cleaned
+
+
 EmailStr = Annotated[str, Field(max_length=255), AfterValidator(_check_email)]
+NameStr = Annotated[str, Field(min_length=1, max_length=200), AfterValidator(_check_name)]
+
+
+def _check_phone(value: str) -> str:
+    cleaned = value.strip()
+    digits = [c for c in cleaned if c.isdigit()]
+    if len(digits) < 7 or len(digits) > 15 or len(cleaned) > 30:
+        raise ValueError("Invalid phone number")
+    return cleaned
+
+
+PhoneStr = Annotated[str, Field(min_length=7, max_length=30), AfterValidator(_check_phone)]
 
 
 class RegisterRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
-    full_name: str = Field(min_length=1, max_length=200)
+    full_name: NameStr
     preferred_language: Language = "en"
+    account_type: Literal["student", "citizen"] = "student"
+
+
+class RegisterInstituteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    full_name: NameStr
+    preferred_language: Language = "en"
+    institute_name: NameStr
+    institute_code: str = Field(pattern=r"^[A-Z0-9_-]{2,40}$")
+    district: str = Field(min_length=2, max_length=80)
+    address: NameStr
+    contact_phone: PhoneStr
+    registration_number: str | None = Field(default=None, max_length=100)
 
 
 class LoginRequest(BaseModel):
