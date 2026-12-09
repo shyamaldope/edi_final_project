@@ -2581,3 +2581,130 @@ Browser check (demo student, mock API, nothing confirmed or saved):
 - "What changed" was not clicked in the browser, so the demo account's data is unchanged. It is covered by 4 backend tests and 2 vitest tests.
 - The left sidebar menu still shows the older labels ("My documents", "My profile"…), and the results page still says "Step 2 of 3". Only the step navigation was renamed in J2. A wording tidy-up for J4 or J6.
 - While formatting one file I ran `npx prettier`. It is not a project dependency, so npx downloaded it from the npm registry. I reverted its whole-file reformat and reapplied only my edits; nothing from it remains.
+
+## Phase J4: Application preparation, Step 7 (2026-12-09)
+
+Scope: SPEC_VOICE_ASSISTANT.md §2 Step 7, §2A and §8 (J4). Owner decisions taken for this phase (2026-12-09):
+- the hand-filled correct forms are filled in by the owner, not by me;
+- the MahaDBT and NSP base-map fields stay `unknown` until the owner records them from the live forms.
+
+### What the student sees now
+- On each scheme's application page, a new step, **"Your application sheet"**. Every field of that scheme's application form is listed with:
+  - the student's value;
+  - where it came from ("You told us", "From your document (Income certificate)", "Signature checked");
+  - a **Copy** button, which copies the value as it should be typed (for example "Female", "No").
+- The fields are in three groups:
+  - **"Fields named on the scheme's official page"**: fields the scheme's official page or guideline asks for, each with what that page says.
+  - **"You enter this on the portal"**: fields whose place on the live form we have never seen. They are never filled for the student.
+  - **"Only you enter these (we never store them)"**: full Aadhaar number, bank account number, password/OTP/CAPTCHA, declarations and signature, and NSP face authentication. These are names only, with no value and no copy button. Mobile number and IFSC code are listed here too, marked "We do not collect this".
+- Downloads:
+  - **Application sheet (PDF)** in English and in Marathi;
+  - **Application pack (ZIP)**: both PDFs, the scheme's confirmed documents resized and clearly named, and a plain-text version.
+- Missing scheme-specific fields (for example the Class 12 board roll number for PM-USP CSSS) are asked in the same conversation ("Fill with the assistant" on the application page).
+
+### How it works
+- `backend/app/applications/form_maps.yaml` (data) and `form_maps.py` (code): **layered form maps**.
+  - A scheme's form is built from three layers:
+    - its portal's base map (`mahadbt_base_profile` or `nsp_otr_base`);
+    - its researched additions (11 schemes, from `docs/research/FORM_MAPPING_PHASE2A.md`);
+    - any field its eligibility rules check that is not already there.
+  - So all 69 published schemes have a form without 69 hand-written maps.
+  - Each field has `verification`:
+    - `official_source` needs a `source_url` and a `basis`; the model refuses it otherwise;
+    - `owner_confirmed_on_portal` is unused so far;
+    - `unknown` is the default.
+  - A `sensitive` field may not have a value source.
+- `applications/service.py`:
+  - The draft is built only from confirmed values:
+    - the profile (documents the student confirmed, answers they gave);
+    - what they typed on the application page;
+    - their account name and email.
+  - A value whose status would be `candidate` is dropped.
+  - New application-only fields: taluka, PIN code, parent's occupation, UDID number, disability type, UDISE code, Class 12 roll number, father deceased, registered labourer, marginal landholder, hostel type, previous MahaDBT application ID, father's name. Each is validated (PIN 6 digits, UDISE 11 digits, choices, yes/no).
+  - Any text that looks like a full Aadhaar number is refused (`sensitive_value`) in every text field.
+- `applications/sheet.py`:
+  - the PDF sheet reuses the PDF report renderer (PyMuPDF; Devanagari through its built-in Noto font);
+  - the pack reuses the upload-pack image compression.
+  - Labels come from `form_labels.json`, a copy of the frontend i18n written by `scripts/sync_form_labels.py`. A test fails if the copy is stale.
+- API:
+  - `GET /api/applications/{scheme}/sheet.pdf?lang=en|mr`
+  - `GET /api/applications/{scheme}/pack.zip`
+  - Both are audited (`application.sheet`, `application.pack`).
+- Frontend: `features/applications/ApplicationSheet.tsx`, `sheetText.ts`, and i18n in en/mr/hi (`formKeys.*`, `apply.sheet.*`, new fields and sections).
+- **Hand-filled correct forms:**
+  - `scripts/make_hand_fill_sheets.py` wrote one blank sheet per researched scheme to `backend/tests/hand_filled/`. Each sheet holds a synthetic persona's facts, every form field with an empty expected value, and the fields that must never have a value.
+  - The owner fills them in by hand. `test_the_draft_matches_the_hand_filled_correct_form` then compares them field by field.
+  - The script never overwrites a sheet that has `filled_by` set.
+
+### Test results (mock mode)
+| Check | J4 | J3 |
+|---|---|---|
+| Backend pytest | **1110 passed, 0 failed, 14 skipped** (10 min) | 1089 / 0 / 3 |
+| Reference personas (engine) | **196/196** | 196/196 |
+| ruff / ruff format / mypy | clean (149 files) | clean |
+| tsc / eslint | 0 errors / 0 errors, 0 warnings | clean |
+| vitest | **106 passed** (19 files) | 100 |
+| Playwright | **6 passed** | 6 |
+
+Skips:
+- 11 are the hand-filled form comparisons, which are NOT TESTED until the owner fills the sheets.
+- 3 are the real-Gemini tests, as before.
+
+New tests:
+- `backend/tests/test_application_draft.py`, 21 tests plus 11 hand-fill comparisons:
+  - every map field has a known value source;
+  - the base maps are all `unknown` and list the sensitive fields;
+  - an `official_source` without a URL and basis is refused (49 fields carry one);
+  - all 69 schemes have a layered form that covers every rule field;
+  - **every published scheme reaches a draft, both PDF sheets and the ZIP pack** (69 of 69: the first reference persona for whom the scheme is still possible, plus one synthetic female diploma student for AICTE Pragati Diploma, which no reference persona reaches);
+  - draft values are only "typed" or "derived" for students with no documents;
+  - the Marathi sheet is in Marathi and embeds a Devanagari font;
+  - a document value enters the draft only after Confirm;
+  - sensitive fields are refused (Aadhaar number, bank account, OTP, password, declaration);
+  - a full Aadhaar number typed into any text field is refused and never stored;
+  - application-only fields are validated;
+  - the conversation asks the CSSS roll number and the OTR ID, and never a sensitive, uncollected or account field;
+  - backend labels match the frontend;
+  - every form field has an English and a Marathi label.
+- `frontend/src/test/applicationSheet.test.tsx`, 6 tests:
+  - the three groups;
+  - copy (the value as it should be typed);
+  - sensitive fields have no value and no button;
+  - the download URLs;
+  - Marathi;
+  - all sheet labels exist in en/mr/hi.
+
+Browser check (demo student, mock API, read only, nothing saved or downloaded): on "Post Matric Scholarship to OBC Students", the sheet shows:
+- "Form built from: MahaDBT applicant profile, researched fields for this scheme, this scheme's eligibility rules";
+- under official-page fields: Category "SEBC" (From your document (Caste certificate)) and income 240000 (From your document (Income certificate)), each with what the official page says;
+- under "You enter this on the portal": the applicant's name ("You told us") and date of birth (From your document (Aadhaar card));
+- the sensitive list, names only.
+
+The Marathi PDF was checked by eye on a rendered page; the conjuncts are correct.
+
+### Acceptance criteria (SPEC_VOICE_ASSISTANT.md §8, J4)
+| Criterion | Result | Evidence |
+|---|---|---|
+| Every published scheme reaches a draft and a PDF pack on the synthetic personas | **PASS** | `test_every_published_scheme_reaches_a_draft_and_a_pdf_pack`: 69/69, through the real API.<br>Smoke run: all 143 personas × every still-possible scheme = 1,156 drafts, each built only from confirmed values. |
+| No field is marked verified without a source | **PASS** | The `FormField` model refuses it; a test covers both levels; all 49 `official_source` fields have an https source and a basis. |
+| Fields outside a verified map are listed under "You enter this on the portal" | **PASS** | `on_portal` is true for every `unknown` field; tested in the sheet HTML order and on screen. |
+| For the researched schemes the draft matches a hand-filled correct form | **NOT TESTED** | 11 blank sheets are in `backend/tests/hand_filled/` (the 12th researched scheme, NSP minority MCM, is not published). The comparison test is ready and skips until you fill them in. |
+| Sensitive fields never stored | **PASS** | They are not in any accepted field list (save refused); the Aadhaar-like value guard covers every text field; the DB is checked after the attempts; sensitive fields never appear in a draft section. |
+
+**J4 status: complete except the hand-filled comparison**, which waits for the owner. Waiting for review.
+
+### Decisions I made (please confirm or change)
+1. **What counts as `official_source`:**
+   - Only rows the research labels "Verified (Scheme Page)" or "Verified (Guideline PDF)" (batches 2 and 3), with that page as the source and the row's text as the basis.
+   - Batch 1 rows (schemes 1 to 4) have no per-row basis in the research, so they stay `unknown`.
+   - An official page asking for something does not prove the live form's field name; that is what `owner_confirmed_on_portal` (J5) is for.
+2. **Mobile number and IFSC code are not collected.** They are listed for the student to enter, like the sensitive fields but marked "We do not collect this". No pattern is enforced for the NSP OTR ID: the research's "14 digits" is not from an official quote.
+3. **The applicant's name comes from the account** ("You told us"), not from the Aadhaar card. The name is not a registry field, so documents do not feed it today.
+4. **The pack contains only confirmed documents** of the scheme's document types. The older results-page upload pack (all ready documents) is unchanged.
+5. **PDF sheets in English and Marathi only**, as the spec says. Hindi is on screen only.
+
+### Known gaps
+- The hand-filled comparison (above) waits for the owner.
+- The demo student's sheet shows income as "240000". The copy value is the raw number, which is what a portal form expects, but there is no Indian grouping on screen.
+- Draft values from the application page that are also registry fields still sync to the profile (behaviour from before J4).
+- The Playwright suite does not yet open the sheet; it is covered by vitest and the backend API tests.
