@@ -27,7 +27,13 @@ from app.documents.extract import ReadDocument, ReadField, extract_document
 from app.documents.normalize import normalise
 from app.documents.ocr import OcrLine, OcrPage
 from app.llm.client import LLMClient
-from app.llm.gemini_gate import GateDecision, age_on, confirmed_birth_date, gemini_gate
+from app.llm.gemini_gate import (
+    AI_CLOUD_TEXT_VERSION,
+    GateDecision,
+    age_on,
+    confirmed_birth_date,
+    gemini_gate,
+)
 from app.llm.providers import (
     Attachment,
     GeminiProvider,
@@ -689,7 +695,7 @@ def test_gemini_is_used_only_when_every_gate_passes(
 def test_old_consent_text_no_longer_counts(
     client: TestClient, db: Session, gemini_on: list[MockProvider]
 ) -> None:
-    """An "ai_cloud" consent given on the v1 text is shown as not given and asked again."""
+    """An "ai_cloud" consent given on an older text is shown as not given and asked again."""
     headers = _student(client, db)
     _born(client, headers)
     user = db.scalar(select(User).where(User.email == "student@example.test"))
@@ -703,7 +709,11 @@ def test_old_consent_text_no_longer_counts(
     assert gemini_on == [] and doc["extract_info"]["ai_skipped"] == "consent_outdated"
     _consent_ai(client, headers)  # agrees again: saved on the current text
     consents = {c["purpose"]: c for c in client.get("/api/consents", headers=headers).json()}
-    assert consents["ai_cloud"] == {**consents["ai_cloud"], "granted": True, "text_version": "v2"}
+    assert consents["ai_cloud"] == {
+        **consents["ai_cloud"],
+        "granted": True,
+        "text_version": AI_CLOUD_TEXT_VERSION,
+    }
 
 
 def test_free_demo_tier_allows_only_synthetic_demo_accounts(
@@ -719,7 +729,14 @@ def test_free_demo_tier_allows_only_synthetic_demo_accounts(
         ("someone@gmail.com", GateDecision(False, "not_demo_account")),
     ]:
         user = make_user(db, Role.STUDENT, email=email)
-        db.add(Consent(user_id=user.id, purpose="ai_cloud", granted=True, text_version="v2"))
+        db.add(
+            Consent(
+                user_id=user.id,
+                purpose="ai_cloud",
+                granted=True,
+                text_version=AI_CLOUD_TEXT_VERSION,
+            )
+        )
         db.add(ProfileAnswer(user_id=user.id, field="date_of_birth", value="2001-07-15"))
         db.commit()
         assert gemini_gate(db, user.id, today) == expected

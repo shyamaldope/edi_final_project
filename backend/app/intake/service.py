@@ -23,11 +23,17 @@ from sqlalchemy.orm import Session
 
 from app.applications import service as app_service
 from app.consistency.service import user_report
+from app.intake import understand
+from app.intake.ai_understand import understand_with_ai
+from app.intake.plausibility import Clarification, age_course_clash, check_said
+from app.llm.gemini_gate import gemini_gate
 from app.models import Document, ProfileAnswer
 from app.profile.onboarding import profile_form, stale_answers
 from app.profile.validation import AnswerError, check_answers
 from app.results.service import answers_of, complete_profile
+from app.rules.engine import evaluate_all
 from app.rules.registry import FieldRegistry, load_registry
+from app.schemes.versioning import published_schemes
 
 
 class IntakeQuestion(BaseModel):
@@ -40,6 +46,10 @@ class IntakeQuestion(BaseModel):
     required: bool = False
     section: str  # "profile" | "application"
     reason: str  # "missing_for_profile" | "missing_for_scheme"
+    # How many schemes the student can still qualify for use this answer (ranking, J2).
+    needed_by_count: int = 0
+    # Documents that can supply the answer later ("I don't know": where it will come from).
+    from_documents: list[str] = []
 
 
 class UnconfirmedDocSummary(BaseModel):
@@ -65,6 +75,8 @@ class IntakePlan(BaseModel):
     unconfirmed_documents: list[UnconfirmedDocSummary]
     conflicts: list[IntakeConflict]
     ready_for_draft: bool
+    # Questions the student answered "I don't know / later": not asked again now.
+    skipped: list[IntakeQuestion] = []
 
 
 class ParsedCandidate(BaseModel):
@@ -75,6 +87,7 @@ class ParsedCandidate(BaseModel):
     error_code: str | None = None
     error_params: dict[str, Any] = {}
     conflicts_with_document: dict[str, Any] | None = None
+    note: str | None = None  # e.g. "monthly_x12": a monthly income was multiplied by 12
 
 
 class ParseResponse(BaseModel):
@@ -82,6 +95,19 @@ class ParseResponse(BaseModel):
     language: str
     candidates: list[ParsedCandidate]
     unmatched: bool = False
+    # "deterministic" (offline parser) or "gemini" (J1 gate passed); shown to the student.
+    mode: str = "deterministic"
+    # Why Gemini was or was not used (gate reason, "ok", "ai_failed"); None = not tried.
+    ai_reason: str | None = None
+    # Implausible or ambiguous input: ask these first, save nothing until clear.
+    clarifications: list[Clarification] = []
+    # Understood but no scheme rule uses it (e.g. "farmer"): shown, never saved.
+    notes: list[str] = []
+    # An age the student said ("I am 19"). Not a field (age comes from the birth date);
+    # sent back on confirm so the age/course check still applies.
+    stated_age: int | None = None
+    # "I don't know" / "later": skip the question.
+    dont_know: bool = False
 
 
 class IntakeValidationError(Exception):
@@ -90,8 +116,37 @@ class IntakeValidationError(Exception):
         self.errors = errors
 
 
-def intake_plan(db: Session, user_id: int, scheme_id: str | None = None) -> IntakePlan:
-    """Compute only the unanswered, relevant questions + unconfirmed docs + conflicts."""
+# The core questions, asked first in this order (they decide which schemes apply).
+PRIORITY: dict[str, int] = {
+    "course_level": 0,
+    "category": 1,
+    "annual_family_income": 2,
+    "domicile_state": 3,
+    "school_class": 4,
+    "course_year": 5,
+}
+
+
+def still_possible(db: Session, user_id: int, today: date | None = None) -> set[str]:
+    """Ids of published schemes the student can still qualify for (not NOT_ELIGIBLE)."""
+    as_of = today or date.today()
+    profile = complete_profile(user_report(db, user_id, as_of), answers_of(db, user_id))
+    results = evaluate_all(published_schemes(db), profile, as_of)
+    return {r.scheme_id for r in results if r.status != "NOT_ELIGIBLE"}
+
+
+def intake_plan(
+    db: Session, user_id: int, scheme_id: str | None = None, skipped: list[str] | None = None
+) -> IntakePlan:
+    """Compute only the unanswered, relevant questions + unconfirmed docs + conflicts.
+
+    Order (journey v2, Step 2): scheme-application questions, the core questions, required
+    ones, then those a scheme rule uses, optional details last; among equals, the question
+    needed by the most schemes the student can still qualify for comes first.
+    `skipped` = fields answered "I don't know / later": listed apart, not asked now."""
+    registry = load_registry()
+    possible = still_possible(db, user_id)
+    count: dict[str, int] = {}
     form = profile_form(db, user_id)
     questions: list[IntakeQuestion] = []
     seen: set[str] = set()
@@ -108,6 +163,7 @@ def intake_plan(db: Session, user_id: int, scheme_id: str | None = None) -> Inta
             elif not f.locked and f.field not in seen:
                 seen.add(f.field)
                 weight[f.field] = 0 if f.required else (1 if f.needed_by else 2)
+                count[f.field] = len(set(f.needed_by) & possible)
                 questions.append(
                     IntakeQuestion(
                         field=f.field,
@@ -146,21 +202,21 @@ def intake_plan(db: Session, user_id: int, scheme_id: str | None = None) -> Inta
 
     # Order: scheme-application questions, then the core questions below, then required
     # ones, then those a scheme rule uses; optional details last. Otherwise form order.
-    priority = {
-        "course_level": 0,
-        "category": 1,
-        "annual_family_income": 2,
-        "domicile_state": 3,
-        "school_class": 4,
-        "course_year": 5,
-    }
     questions.sort(
         key=lambda q: (
             0 if q.reason == "missing_for_scheme" else 1,
-            priority.get(q.field, 50),
+            PRIORITY.get(q.field, 50),
             weight.get(q.field, 1),
+            -count.get(q.field, 0),
         )
     )
+    for q in questions:
+        q.needed_by_count = count.get(q.field, 0)
+        spec = registry.fields.get(q.field)
+        q.from_documents = list(spec.provided_by) if spec and spec.provided_by else []
+    skip = set(skipped or [])
+    later = [q for q in questions if q.field in skip]
+    questions = [q for q in questions if q.field not in skip]
 
     unconfirmed_docs: list[UnconfirmedDocSummary] = []
     docs = db.scalars(
@@ -201,6 +257,7 @@ def intake_plan(db: Session, user_id: int, scheme_id: str | None = None) -> Inta
         unconfirmed_documents=unconfirmed_docs,
         conflicts=conflicts,
         ready_for_draft=ready_for_draft,
+        skipped=later,
     )
 
 
@@ -223,57 +280,6 @@ _NO_WORDS = {"no", "false", "nope", "nahi", "nahin", "na", "नहीं", "न�
 
 _L = r"(?:^|(?<=[\s,.;!?।()]))"
 _R = r"(?=$|[\s,.;!?।()])"
-
-_COURSE_LEVEL_MAP = [
-    (
-        _L
-        + r"(class\s*[1-8]|std\s*[1-8]|pre[\s-]*matric|इयत्ता\s*[1-8]|कक्षा\s*[1-8]|पांचवीं|पाँचवीं)"
-        + _R,
-        "pre_matric",
-    ),
-    (_L + r"(class\s*(9|10)|10th|ssc|matric|दहावी|10वी|दसवीं|कक्षा\s*(9|10))" + _R, "ssc"),
-    (
-        _L
-        + r"(class\s*(11|12)|11th|12th|hsc|junior\s*college|बारावी|12वी|अकरावी|11वी|बारहवीं|ग्यारहवीं)"
-        + _R,
-        "hsc",
-    ),
-    (_L + r"(iti)" + _R, "iti"),
-    (_L + r"(diploma|polytechnic|डिप्लोमा)" + _R, "diploma"),
-    (
-        _L
-        + r"(b\.?e\.?|b\.?tech|b\.?sc|b\.?com|b\.?a\.?|undergraduate|ug|graduation|"
-        + r"engineering|अभियांत्रिकी|पदवी|स्नातक|इंजीनियरिंग|बी\.?ई\.?|बी\.?टेक)"
-        + _R,
-        "ug",
-    ),
-    (
-        _L
-        + r"(m\.?e\.?|m\.?tech|m\.?sc|m\.?com|m\.?a\.?|mba|postgraduate|pg|master|"
-        + r"पदव्युत्तर|स्नातकोत्तर|एम\.?टेक|एम\.?ई\.?)"
-        + _R,
-        "pg",
-    ),
-    (_L + r"(phd|ph\.d|doctorate|पीएचडी)" + _R, "phd"),
-]
-
-_CATEGORY_MAP = [
-    (_L + r"(vjnt|vj|nt[\s\-\(\)]*[a-d]?)" + _R, "VJNT"),
-    (_L + r"(obc|other\s*backward|इ\.मा\.व\.|ओबीसी)" + _R, "OBC"),
-    (_L + r"(sebc|maratha)" + _R, "SEBC"),
-    (_L + r"(sbc)" + _R, "SBC"),
-    (_L + r"(ews|economically\s*weaker)" + _R, "EWS"),
-    (_L + r"(sc|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति)" + _R, "SC"),
-    (_L + r"(st|scheduled\s*tribe|अनुसूचित\s*जमाती|अनुसूचित\s*जनजाति)" + _R, "ST"),
-    (_L + r"(nb|neo[\s-]*buddhist|नवबौद्ध)" + _R, "NB"),
-    (_L + r"(open|general|unreserved|खुला|सामान्य)" + _R, "OPEN"),
-]
-
-_GENDER_MAP = [
-    (_L + r"(female|girl|woman|महिला|मुलगी|स्त्री|लड़की|औरत)" + _R, "female"),
-    (_L + r"(male|boy|man|पुरुष|मुलगा|लड़का|आदमी)" + _R, "male"),
-    (_L + r"(transgender|तृतीयपंथी)" + _R, "transgender"),
-]
 
 
 def _extract_income(low: str) -> int | None:
@@ -393,6 +399,14 @@ def _parse_for_target(
     return []
 
 
+# "I don't know" typed or spoken as an answer: skip the question, never guess a value.
+_DONT_KNOW = re.compile(
+    r"^\s*(?:i\s*)?(?:don'?t|do not)\s*know|^\s*not\s*sure|^\s*later\b|माहित नाही|माहीत नाही|"
+    r"माहिती नाही|पता नहीं|मालूम नहीं|नंतर सांगतो|बाद में",
+    re.IGNORECASE,
+)
+
+
 def parse_utterance(
     db: Session,
     user_id: int,
@@ -400,44 +414,41 @@ def parse_utterance(
     language: str = "en",
     target_field: str | None = None,
     scheme_id: str | None = None,
+    ai_client: Any = None,
 ) -> ParseResponse:
-    """Parse voice/text input into validated, unconfirmed candidate values."""
+    """Parse voice/text input into validated, unconfirmed candidate values.
+
+    * Answer to one question (`target_field`): the targeted parser, then the free-form one.
+    * Free-form ("Tell us about yourself"): Gemini if the J1 gate allows it, otherwise
+      the deterministic parser. Same output either way; `mode` says which was used.
+    * Plausibility checks (plausibility.py) may ask a clarifying question: then
+      `clarifications` is not empty and the page saves nothing until it is clear.
+    """
     registry = load_registry()
     cleaned = text.strip()
-    low = cleaned.lower()
+    if _DONT_KNOW.search(cleaned):
+        return ParseResponse(text=cleaned, language=language, candidates=[], dont_know=True)
+    digits = cleaned.translate(understand.DEVANAGARI_DIGITS)
     found: dict[str, Any] = {}
+    free = understand.FreeParse()
+    mode, ai_reason = "deterministic", None
 
     if target_field:
-        for k, v in _parse_for_target(cleaned, target_field, registry):
+        for k, v in _parse_for_target(digits, target_field, registry):
             found[k] = v
 
-    # Also scan multi-field phrases if nothing matched target_field or free-form chat was used.
     if not found:
-        for pat, val in _COURSE_LEVEL_MAP:
-            if re.search(pat, low):
-                found.setdefault("course_level", val)
-                break
-        cls_m = re.search(r"\b(?:class|std|इयत्ता|कक्षा)\s*(\d{1,2})\b", low)
-        if cls_m:
-            found.setdefault("school_class", int(cls_m.group(1)))
-        for pat, val in _CATEGORY_MAP:
-            if re.search(pat, low):
-                found.setdefault("category", val)
-                break
-        for pat, val in _GENDER_MAP:
-            if re.search(pat, low):
-                found.setdefault("gender", val)
-                break
-        if "income" in low or "उत्पन्न" in low or "आय" in low or "lakh" in low or "लाख" in low:
-            inc = _extract_income(low)
-            if inc is not None:
-                found.setdefault("annual_family_income", inc)
-        pct_m = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|percent|percentage|टक्के|प्रतिशत)", low)
-        if pct_m:
-            found.setdefault("previous_marks_percentage", float(pct_m.group(1)))
-        ay_m = re.search(r"\b(20\d{2}-\d{2,4})\b", cleaned)
-        if ay_m:
-            found.setdefault("academic_year", ay_m.group(1))
+        if target_field is None:
+            gate = gemini_gate(db, user_id)
+            ai_reason = gate.reason
+            ai = understand_with_ai(db, cleaned, ai_client) if gate.allowed else None
+            if ai is not None:
+                free, mode = ai, "gemini"
+            elif gate.allowed:
+                ai_reason = "ai_failed"
+        if mode == "deterministic":
+            free = understand.parse_free_text(cleaned)
+        found = dict(free.values)
 
     today = date.today()
     current = complete_profile(user_report(db, user_id, today), answers_of(db, user_id))
@@ -461,7 +472,7 @@ def parse_utterance(
                 valid, err_code = False, "bad_value"
             else:
                 merged = dict(values)
-                merged[field] = val
+                merged.update(found)
                 errs = check_answers({field: val}, merged, registry, today, section=None)
                 if errs:
                     valid, err_code, err_params = False, errs[0].code, errs[0].params
@@ -489,14 +500,26 @@ def parse_utterance(
                 error_code=err_code,
                 error_params=err_params,
                 conflicts_with_document=conflict_doc,
+                note=free.explain.get(field),
             )
         )
 
+    clarifications = check_said(found, values, today, free.stated_age, free.unclear)
+    for cand in candidates:
+        # Nothing from this sentence is saved until it is clear (spec Step 1). A more
+        # specific error (invalid_dob ...) is kept.
+        if cand.valid and clarifications:
+            cand.valid, cand.error_code = False, "needs_clarification"
     return ParseResponse(
         text=cleaned,
         language=language,
         candidates=candidates,
-        unmatched=len(candidates) == 0,
+        unmatched=len(candidates) == 0 and not clarifications,
+        mode=mode,
+        ai_reason=ai_reason,
+        clarifications=clarifications,
+        notes=free.notes,
+        stated_age=free.stated_age,
     )
 
 
@@ -505,8 +528,14 @@ def confirm_answers(
     user_id: int,
     answers: dict[str, Any],
     scheme_id: str | None = None,
+    stated_age: int | None = None,
+    skipped: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Explicit student confirmation: persist to ProfileAnswer + optional scheme draft."""
+    """Explicit student confirmation: persist to ProfileAnswer + optional scheme draft.
+
+    `stated_age` = an age the student said in the same sentence ("I am 13"): the
+    age/course plausibility check also uses it, so "13 years old, third-year BTech" can
+    never be saved, whichever page sends it."""
     registry = load_registry()
     today = date.today()
     current = complete_profile(user_report(db, user_id, today), answers_of(db, user_id))
@@ -547,6 +576,9 @@ def confirm_answers(
             values[n] = v
         values = {n: v for n, v in values.items() if v is not None}
         errors = check_answers(registry_body, values, registry, today, section=None)
+        clash = age_course_clash(values, today, stated_age) if stated_age is not None else None
+        if clash is not None and not any(e.code == "age_course_mismatch" for e in errors):
+            errors.append(AnswerError(field=clash.ask, code=clash.code, params=clash.params))
         if errors:
             raise IntakeValidationError(errors)
 
@@ -576,7 +608,7 @@ def confirm_answers(
             app_service.save_draft(db, user_id, scheme_id, draft_body)
         ws = app_service.workspace(db, user_id, scheme_id)
 
-    plan = intake_plan(db, user_id, scheme_id)
+    plan = intake_plan(db, user_id, scheme_id, skipped=skipped)
     saved = sorted(set(registry_body) | set(draft_body))
     return {
         "saved_fields": saved,

@@ -107,6 +107,19 @@ def check_answers(
             age_years = today.year - dob_parsed.year - int(not_yet_birthday)
             if dob_parsed > today or age_years < 3 or age_years > 100:
                 add("date_of_birth", "invalid_dob", min_age=3, max_age=100)
+    # Age against course and year (journey v2, J2): "13 years old, third-year BTech" cannot
+    # be right. Lenient bounds, see app/intake/plausibility.py. Never an eligibility rule.
+    if {"date_of_birth", "course_level", "course_year", "school_class"} & set(body):
+        from app.intake.plausibility import age_course_clash  # local: avoids an import cycle
+
+        clash = age_course_clash(values, today)
+        if clash is not None:
+            field = (
+                "date_of_birth"
+                if "date_of_birth" in body
+                else next(f for f in ("course_year", "school_class", "course_level") if f in body)
+            )
+            add(field, "age_course_mismatch", **clash.params)
     acad_year = body.get("academic_year")
     if isinstance(acad_year, str) and acad_year.strip():
         m = re.match(r"^(\d{4})(?:-(\d{2,4}))?$", acad_year.strip())

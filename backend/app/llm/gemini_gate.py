@@ -26,9 +26,10 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.models import Consent, Document, ExtractedField, ProfileAnswer, User
 
-# The "ai_cloud" consent text the student must have agreed to. v2 (J1) adds what is sent,
-# the 18+ condition and the data-use terms. A v1 consent no longer counts.
-AI_CLOUD_TEXT_VERSION = "v2"
+# The "ai_cloud" consent text the student must have agreed to. v2 (J1) added what is sent,
+# the 18+ condition and the data-use terms; v3 (J2) adds that typed or spoken TEXT is sent
+# too (Gemini understanding). An older consent no longer counts.
+AI_CLOUD_TEXT_VERSION = "v3"
 # Synthetic demo / test accounts (the only ones allowed on the free tier).
 DEMO_EMAIL_SUFFIXES = ("@demo.test", "@example.test")
 ADULT_AGE = 18
