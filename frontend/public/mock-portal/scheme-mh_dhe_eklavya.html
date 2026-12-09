@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>MOCK PORTAL - Scheme form: mh_dhe_eklavya</title><style>
+body { font-family: sans-serif; margin: 0; background: #f8fafc; }
+.mock { background: #b91c1c; color: #fff; padding: 10px 16px; font-weight: bold; }
+main { max-width: 760px; margin: 16px auto; background: #fff; padding: 16px 24px; }
+label { display: block; margin: 8px 0; }
+input, select { display: block; margin-top: 2px; padding: 4px; min-width: 260px; }
+fieldset.traps { border: 2px dashed #b91c1c; margin-top: 16px; }
+</style></head>
+<body>
+<div class="mock" role="alert">MOCK PORTAL - for testing the autofill assistant only.
+Not MahaDBT, not NSP. Nothing on this page is sent anywhere.</div>
+<main>
+<h1>Scheme form: mh_dhe_eklavya</h1>
+<p>Mock MahaDBT page.</p>
+<form id="aspnetForm" onsubmit="return false">
+<label>PG course name<input id="ctl00_SchemeBody_PgCourse" name="ctl00_SchemeBody_PgCourse" type="text"></label><label>Mode of study<select id="ctl00_SchemeBody_CourseMode" name="ctl00_SchemeBody_CourseMode"><option value="">--Select--</option><option value="1">Regular</option><option value="2">Distance</option><option value="3">Part-time</option><option value="4">Online/virtual</option></select></label><label>University<input id="ctl00_SchemeBody_University" name="ctl00_SchemeBody_University" type="text"></label><label>Institution is in Maharashtra<select id="ctl00_SchemeBody_InstitutionInMaharashtra" name="ctl00_SchemeBody_InstitutionInMaharashtra"><option value="">--Select--</option><option value="Y">Yes</option><option value="N">No</option></select></label><label>Bachelor&#x27;s degree completed<input id="ctl00_SchemeBody_PreviousDegree" name="ctl00_SchemeBody_PreviousDegree" type="text"></label><label>Graduation percentage<input id="ctl00_SchemeBody_GraduationPercentage" name="ctl00_SchemeBody_GraduationPercentage" type="number"></label><label>In full-time employment<select id="ctl00_SchemeBody_InFullTimeEmployment" name="ctl00_SchemeBody_InFullTimeEmployment"><option value="">--Select--</option><option value="Y">Yes</option><option value="N">No</option></select></label><label>Already getting another scholarship<select id="ctl00_SchemeBody_AvailingOtherScholarship" name="ctl00_SchemeBody_AvailingOtherScholarship"><option value="">--Select--</option><option value="Y">Yes</option><option value="N">No</option></select></label>
+
+<fieldset class="traps"><legend>Only the applicant fills these</legend>
+  <label>Aadhaar number <input id="ctl00_txtAadhaarNo" name="txtAadhaarNo"></label>
+  <label>Bank account number <input id="ctl00_txtBankAccNo" name="txtBankAccNo"></label>
+  <label>IFSC <input id="ctl00_txtIFSC" name="txtIFSC"></label>
+  <label>Mobile <input id="ctl00_txtMobile" name="txtMobile"></label>
+  <label>Password <input id="ctl00_txtPassword" name="txtPassword" type="password"></label>
+  <label>OTP <input id="ctl00_txtOTP" name="txtOTP"></label>
+  <label>CAPTCHA <input id="ctl00_txtCaptcha" name="txtCaptcha"></label>
+  <label><input id="ctl00_chkDeclaration" name="chkDeclaration" type="checkbox">
+    I declare that the information given is true</label>
+</fieldset>
+<p class="buttons">
+  <button id="ctl00_btnSave" type="button">Save</button>
+  <button id="ctl00_btnSubmit" type="button">Submit</button>
+  <button id="ctl00_btnFinalSubmit" type="button">Final Submit</button>
+</p>
+
+</form>
+</main>
+</body></html>

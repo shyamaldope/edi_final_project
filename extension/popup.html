@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fill this page</title>
+  <style>
+    body { font: 13px sans-serif; width: 340px; margin: 10px; }
+    h1 { font-size: 15px; margin: 0 0 6px; }
+    .note { color: #555; font-size: 12px; }
+    .mock { background: #b91c1c; color: #fff; padding: 4px 6px; font-weight: bold; }
+    input { width: 150px; text-transform: uppercase; letter-spacing: 2px; }
+    button { margin: 6px 4px 0 0; }
+    ul { padding-left: 18px; margin: 4px 0; }
+    .ok { color: #166534; } .skip { color: #92400e; }
+    #log { font-family: monospace; font-size: 11px; white-space: pre-wrap; color: #333; }
+  </style>
+</head>
+<body>
+  <h1>Fill this page</h1>
+  <p class="note">Log in to the portal yourself and open the page. Then type the one-time
+    code from the pre-check app. Nothing is filled until you see the list and press Fill.
+    It never submits and never fills passwords, OTP, CAPTCHA, Aadhaar number, bank
+    account or declarations.</p>
+  <label>Code <input id="code" maxlength="8" autocomplete="off"></label>
+  <button id="check">Check this page</button>
+  <div id="result"></div>
+  <p><button id="fill" hidden>Fill</button><button id="undo" hidden>Undo</button></p>
+  <div id="log"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

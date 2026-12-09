@@ -1,0 +1,677 @@
+{
+ "mock_mahadbt_profile": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/mahadbt-profile.html",
+  "portal": "MahaDBT",
+  "scheme_id": null,
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "applicant_name",
+    "selector": "#ctl00_ContentPlaceHolder1_ApplicantName",
+    "control": "text"
+   },
+   {
+    "form_key": "date_of_birth",
+    "selector": "#ctl00_ContentPlaceHolder1_DateOfBirth",
+    "control": "date"
+   },
+   {
+    "form_key": "gender",
+    "selector": "#ctl00_ContentPlaceHolder1_Gender",
+    "control": "select"
+   },
+   {
+    "form_key": "marital_status",
+    "selector": "#ctl00_ContentPlaceHolder1_MaritalStatus",
+    "control": "select"
+   },
+   {
+    "form_key": "email",
+    "selector": "#ctl00_ContentPlaceHolder1_Email",
+    "control": "text"
+   },
+   {
+    "form_key": "category",
+    "selector": "#ctl00_ContentPlaceHolder1_Category",
+    "control": "select"
+   },
+   {
+    "form_key": "domicile_state",
+    "selector": "#ctl00_ContentPlaceHolder1_DomicileState",
+    "control": "select"
+   },
+   {
+    "form_key": "annual_family_income",
+    "selector": "#ctl00_ContentPlaceHolder1_AnnualFamilyIncome",
+    "control": "number"
+   },
+   {
+    "form_key": "district",
+    "selector": "#ctl00_ContentPlaceHolder1_District",
+    "control": "text"
+   },
+   {
+    "form_key": "taluka",
+    "selector": "#ctl00_ContentPlaceHolder1_Taluka",
+    "control": "text"
+   },
+   {
+    "form_key": "pincode",
+    "selector": "#ctl00_ContentPlaceHolder1_Pincode",
+    "control": "text"
+   },
+   {
+    "form_key": "father_name",
+    "selector": "#ctl00_ContentPlaceHolder1_FatherName",
+    "control": "text"
+   },
+   {
+    "form_key": "parent_occupation",
+    "selector": "#ctl00_ContentPlaceHolder1_ParentOccupation",
+    "control": "text"
+   },
+   {
+    "form_key": "course_level",
+    "selector": "#ctl00_ContentPlaceHolder1_CourseLevel",
+    "control": "select"
+   },
+   {
+    "form_key": "course_stream",
+    "selector": "#ctl00_ContentPlaceHolder1_CourseStream",
+    "control": "select"
+   },
+   {
+    "form_key": "course_year",
+    "selector": "#ctl00_ContentPlaceHolder1_CourseYear",
+    "control": "number"
+   },
+   {
+    "form_key": "institution_name",
+    "selector": "#ctl00_ContentPlaceHolder1_InstitutionName",
+    "control": "text"
+   },
+   {
+    "form_key": "bank_aadhaar_seeded",
+    "selector": "#ctl00_ContentPlaceHolder1_BankAadhaarSeeded",
+    "control": "select"
+   },
+   {
+    "form_key": "mahadbt_username_ready",
+    "selector": "#ctl00_ContentPlaceHolder1_MahadbtUsernameReady",
+    "control": "select"
+   }
+  ]
+ },
+ "mock_nsp_otr": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/nsp-otr.html",
+  "portal": "NSP",
+  "scheme_id": null,
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "otr_number",
+    "selector": "#ctl00_OtrBody_OtrNumber",
+    "control": "text"
+   },
+   {
+    "form_key": "applicant_name",
+    "selector": "#ctl00_OtrBody_ApplicantName",
+    "control": "text"
+   },
+   {
+    "form_key": "date_of_birth",
+    "selector": "#ctl00_OtrBody_DateOfBirth",
+    "control": "date"
+   },
+   {
+    "form_key": "gender",
+    "selector": "#ctl00_OtrBody_Gender",
+    "control": "select"
+   },
+   {
+    "form_key": "category",
+    "selector": "#ctl00_OtrBody_Category",
+    "control": "select"
+   },
+   {
+    "form_key": "annual_family_income",
+    "selector": "#ctl00_OtrBody_AnnualFamilyIncome",
+    "control": "number"
+   },
+   {
+    "form_key": "domicile_state",
+    "selector": "#ctl00_OtrBody_DomicileState",
+    "control": "select"
+   },
+   {
+    "form_key": "district",
+    "selector": "#ctl00_OtrBody_District",
+    "control": "text"
+   },
+   {
+    "form_key": "father_name",
+    "selector": "#ctl00_OtrBody_FatherName",
+    "control": "text"
+   },
+   {
+    "form_key": "course_level",
+    "selector": "#ctl00_OtrBody_CourseLevel",
+    "control": "select"
+   },
+   {
+    "form_key": "institution_name",
+    "selector": "#ctl00_OtrBody_InstitutionName",
+    "control": "text"
+   },
+   {
+    "form_key": "bank_aadhaar_seeded",
+    "selector": "#ctl00_OtrBody_BankAadhaarSeeded",
+    "control": "select"
+   }
+  ]
+ },
+ "mock_scheme_in_nsp_pwd_pre_matric": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-in_nsp_pwd_pre_matric.html",
+  "portal": "NSP",
+  "scheme_id": "in_nsp_pwd_pre_matric",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "udid_number",
+    "selector": "#ctl00_SchemeBody_UdidNumber",
+    "control": "text"
+   },
+   {
+    "form_key": "disability_type",
+    "selector": "#ctl00_SchemeBody_DisabilityType",
+    "control": "text"
+   },
+   {
+    "form_key": "disability_percentage",
+    "selector": "#ctl00_SchemeBody_DisabilityPercentage",
+    "control": "number"
+   },
+   {
+    "form_key": "school_class",
+    "selector": "#ctl00_SchemeBody_SchoolClass",
+    "control": "number"
+   },
+   {
+    "form_key": "udise_code",
+    "selector": "#ctl00_SchemeBody_UdiseCode",
+    "control": "text"
+   },
+   {
+    "form_key": "previous_marks_percentage",
+    "selector": "#ctl00_SchemeBody_PreviousMarksPercentage",
+    "control": "number"
+   }
+  ]
+ },
+ "mock_scheme_mh_school_open_merit_junior": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-mh_school_open_merit_junior.html",
+  "portal": "MahaDBT",
+  "scheme_id": "mh_school_open_merit_junior",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "school_board",
+    "selector": "#ctl00_SchemeBody_SchoolBoard",
+    "control": "select"
+   },
+   {
+    "form_key": "last_exam_passing_year",
+    "selector": "#ctl00_SchemeBody_LastExamPassingYear",
+    "control": "number"
+   },
+   {
+    "form_key": "ssc_percentage",
+    "selector": "#ctl00_SchemeBody_SscPercentage",
+    "control": "number"
+   }
+  ]
+ },
+ "mock_scheme_mh_dte_shahu_fee_ebc": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-mh_dte_shahu_fee_ebc.html",
+  "portal": "MahaDBT",
+  "scheme_id": "mh_dte_shahu_fee_ebc",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "degree_name",
+    "selector": "#ctl00_SchemeBody_DegreeName",
+    "control": "text"
+   },
+   {
+    "form_key": "current_semester",
+    "selector": "#ctl00_SchemeBody_CurrentSemester",
+    "control": "number"
+   },
+   {
+    "form_key": "institution_type",
+    "selector": "#ctl00_SchemeBody_InstitutionType",
+    "control": "select"
+   },
+   {
+    "form_key": "admission_type",
+    "selector": "#ctl00_SchemeBody_AdmissionType",
+    "control": "select"
+   },
+   {
+    "form_key": "is_professional_course",
+    "selector": "#ctl00_SchemeBody_IsProfessionalCourse",
+    "control": "select"
+   },
+   {
+    "form_key": "among_first_two_children",
+    "selector": "#ctl00_SchemeBody_AmongFirstTwoChildren",
+    "control": "select"
+   },
+   {
+    "form_key": "gap_years",
+    "selector": "#ctl00_SchemeBody_GapYears",
+    "control": "number"
+   },
+   {
+    "form_key": "failures_in_course",
+    "selector": "#ctl00_SchemeBody_FailuresInCourse",
+    "control": "number"
+   },
+   {
+    "form_key": "previous_marks_percentage",
+    "selector": "#ctl00_SchemeBody_PreviousMarksPercentage",
+    "control": "number"
+   }
+  ]
+ },
+ "mock_scheme_mh_dhe_eklavya": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-mh_dhe_eklavya.html",
+  "portal": "MahaDBT",
+  "scheme_id": "mh_dhe_eklavya",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "pg_course",
+    "selector": "#ctl00_SchemeBody_PgCourse",
+    "control": "text"
+   },
+   {
+    "form_key": "course_mode",
+    "selector": "#ctl00_SchemeBody_CourseMode",
+    "control": "select"
+   },
+   {
+    "form_key": "university",
+    "selector": "#ctl00_SchemeBody_University",
+    "control": "text"
+   },
+   {
+    "form_key": "institution_in_maharashtra",
+    "selector": "#ctl00_SchemeBody_InstitutionInMaharashtra",
+    "control": "select"
+   },
+   {
+    "form_key": "previous_degree",
+    "selector": "#ctl00_SchemeBody_PreviousDegree",
+    "control": "text"
+   },
+   {
+    "form_key": "graduation_percentage",
+    "selector": "#ctl00_SchemeBody_GraduationPercentage",
+    "control": "number"
+   },
+   {
+    "form_key": "in_full_time_employment",
+    "selector": "#ctl00_SchemeBody_InFullTimeEmployment",
+    "control": "select"
+   },
+   {
+    "form_key": "availing_other_scholarship",
+    "selector": "#ctl00_SchemeBody_AvailingOtherScholarship",
+    "control": "select"
+   }
+  ]
+ },
+ "mock_scheme_mh_sjsa_goi_post_matric_sc": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-mh_sjsa_goi_post_matric_sc.html",
+  "portal": "MahaDBT",
+  "scheme_id": "mh_sjsa_goi_post_matric_sc",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "category",
+    "selector": "#ctl00_SchemeBody_Category",
+    "control": "select"
+   },
+   {
+    "form_key": "annual_family_income",
+    "selector": "#ctl00_SchemeBody_AnnualFamilyIncome",
+    "control": "number"
+   },
+   {
+    "form_key": "passed_ssc",
+    "selector": "#ctl00_SchemeBody_PassedSsc",
+    "control": "select"
+   },
+   {
+    "form_key": "is_professional_course",
+    "selector": "#ctl00_SchemeBody_IsProfessionalCourse",
+    "control": "select"
+   },
+   {
+    "form_key": "has_caste_validity",
+    "selector": "#ctl00_SchemeBody_HasCasteValidity",
+    "control": "select"
+   },
+   {
+    "form_key": "gap_years",
+    "selector": "#ctl00_SchemeBody_GapYears",
+    "control": "number"
+   },
+   {
+    "form_key": "is_hosteller",
+    "selector": "#ctl00_SchemeBody_IsHosteller",
+    "control": "select"
+   }
+  ]
+ },
+ "mock_scheme_mh_obc_post_matric": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-mh_obc_post_matric.html",
+  "portal": "MahaDBT",
+  "scheme_id": "mh_obc_post_matric",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "category",
+    "selector": "#ctl00_SchemeBody_Category",
+    "control": "select"
+   },
+   {
+    "form_key": "is_professional_course",
+    "selector": "#ctl00_SchemeBody_IsProfessionalCourse",
+    "control": "select"
+   },
+   {
+    "form_key": "annual_family_income",
+    "selector": "#ctl00_SchemeBody_AnnualFamilyIncome",
+    "control": "number"
+   },
+   {
+    "form_key": "among_first_two_children",
+    "selector": "#ctl00_SchemeBody_AmongFirstTwoChildren",
+    "control": "select"
+   },
+   {
+    "form_key": "admission_type",
+    "selector": "#ctl00_SchemeBody_AdmissionType",
+    "control": "select"
+   },
+   {
+    "form_key": "gap_years",
+    "selector": "#ctl00_SchemeBody_GapYears",
+    "control": "number"
+   },
+   {
+    "form_key": "father_deceased",
+    "selector": "#ctl00_SchemeBody_FatherDeceased",
+    "control": "select"
+   }
+  ]
+ },
+ "mock_scheme_in_nsp_csss": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-in_nsp_csss.html",
+  "portal": "NSP",
+  "scheme_id": "in_nsp_csss",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "school_board",
+    "selector": "#ctl00_SchemeBody_SchoolBoard",
+    "control": "select"
+   },
+   {
+    "form_key": "hsc_roll_number",
+    "selector": "#ctl00_SchemeBody_HscRollNumber",
+    "control": "text"
+   },
+   {
+    "form_key": "last_exam_passing_year",
+    "selector": "#ctl00_SchemeBody_LastExamPassingYear",
+    "control": "number"
+   },
+   {
+    "form_key": "course_stream",
+    "selector": "#ctl00_SchemeBody_CourseStream",
+    "control": "select"
+   },
+   {
+    "form_key": "hsc_percentage",
+    "selector": "#ctl00_SchemeBody_HscPercentage",
+    "control": "number"
+   },
+   {
+    "form_key": "course_mode",
+    "selector": "#ctl00_SchemeBody_CourseMode",
+    "control": "select"
+   },
+   {
+    "form_key": "institution_recognised",
+    "selector": "#ctl00_SchemeBody_InstitutionRecognised",
+    "control": "select"
+   },
+   {
+    "form_key": "gap_years",
+    "selector": "#ctl00_SchemeBody_GapYears",
+    "control": "number"
+   },
+   {
+    "form_key": "annual_family_income",
+    "selector": "#ctl00_SchemeBody_AnnualFamilyIncome",
+    "control": "number"
+   },
+   {
+    "form_key": "availing_other_scholarship",
+    "selector": "#ctl00_SchemeBody_AvailingOtherScholarship",
+    "control": "select"
+   },
+   {
+    "form_key": "disability_percentage",
+    "selector": "#ctl00_SchemeBody_DisabilityPercentage",
+    "control": "number"
+   }
+  ]
+ },
+ "mock_scheme_mh_dte_panjabrao_hostel": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-mh_dte_panjabrao_hostel.html",
+  "portal": "MahaDBT",
+  "scheme_id": "mh_dte_panjabrao_hostel",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "parent_registered_labour",
+    "selector": "#ctl00_SchemeBody_ParentRegisteredLabour",
+    "control": "select"
+   },
+   {
+    "form_key": "parent_marginal_landholder",
+    "selector": "#ctl00_SchemeBody_ParentMarginalLandholder",
+    "control": "select"
+   },
+   {
+    "form_key": "is_hosteller",
+    "selector": "#ctl00_SchemeBody_IsHosteller",
+    "control": "select"
+   },
+   {
+    "form_key": "hostel_accommodation_type",
+    "selector": "#ctl00_SchemeBody_HostelAccommodationType",
+    "control": "select"
+   },
+   {
+    "form_key": "admission_type",
+    "selector": "#ctl00_SchemeBody_AdmissionType",
+    "control": "select"
+   },
+   {
+    "form_key": "among_first_two_children",
+    "selector": "#ctl00_SchemeBody_AmongFirstTwoChildren",
+    "control": "select"
+   },
+   {
+    "form_key": "gap_years",
+    "selector": "#ctl00_SchemeBody_GapYears",
+    "control": "number"
+   }
+  ]
+ },
+ "mock_scheme_mh_tdd_goi_post_matric_st": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-mh_tdd_goi_post_matric_st.html",
+  "portal": "MahaDBT",
+  "scheme_id": "mh_tdd_goi_post_matric_st",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "category",
+    "selector": "#ctl00_SchemeBody_Category",
+    "control": "select"
+   },
+   {
+    "form_key": "annual_family_income",
+    "selector": "#ctl00_SchemeBody_AnnualFamilyIncome",
+    "control": "number"
+   },
+   {
+    "form_key": "passed_ssc",
+    "selector": "#ctl00_SchemeBody_PassedSsc",
+    "control": "select"
+   },
+   {
+    "form_key": "is_professional_course",
+    "selector": "#ctl00_SchemeBody_IsProfessionalCourse",
+    "control": "select"
+   },
+   {
+    "form_key": "has_caste_validity",
+    "selector": "#ctl00_SchemeBody_HasCasteValidity",
+    "control": "select"
+   }
+  ]
+ },
+ "mock_scheme_mh_vjnt_post_matric": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-mh_vjnt_post_matric.html",
+  "portal": "MahaDBT",
+  "scheme_id": "mh_vjnt_post_matric",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "category",
+    "selector": "#ctl00_SchemeBody_Category",
+    "control": "select"
+   },
+   {
+    "form_key": "annual_family_income",
+    "selector": "#ctl00_SchemeBody_AnnualFamilyIncome",
+    "control": "number"
+   },
+   {
+    "form_key": "among_first_two_children",
+    "selector": "#ctl00_SchemeBody_AmongFirstTwoChildren",
+    "control": "select"
+   },
+   {
+    "form_key": "is_professional_course",
+    "selector": "#ctl00_SchemeBody_IsProfessionalCourse",
+    "control": "select"
+   },
+   {
+    "form_key": "gap_years",
+    "selector": "#ctl00_SchemeBody_GapYears",
+    "control": "number"
+   },
+   {
+    "form_key": "father_deceased",
+    "selector": "#ctl00_SchemeBody_FatherDeceased",
+    "control": "select"
+   }
+  ]
+ },
+ "mock_scheme_mh_dhe_shahu_fee_ebc": {
+  "host": "localhost:5173",
+  "path": "/mock-portal/scheme-mh_dhe_shahu_fee_ebc.html",
+  "portal": "MahaDBT",
+  "scheme_id": "mh_dhe_shahu_fee_ebc",
+  "recorded_by": "mock_portal",
+  "mock": true,
+  "fields": [
+   {
+    "form_key": "domicile_state",
+    "selector": "#ctl00_SchemeBody_DomicileState",
+    "control": "select"
+   },
+   {
+    "form_key": "karnataka_border_resident",
+    "selector": "#ctl00_SchemeBody_KarnatakaBorderResident",
+    "control": "select"
+   },
+   {
+    "form_key": "annual_family_income",
+    "selector": "#ctl00_SchemeBody_AnnualFamilyIncome",
+    "control": "number"
+   },
+   {
+    "form_key": "among_first_two_children",
+    "selector": "#ctl00_SchemeBody_AmongFirstTwoChildren",
+    "control": "select"
+   },
+   {
+    "form_key": "course_mode",
+    "selector": "#ctl00_SchemeBody_CourseMode",
+    "control": "select"
+   },
+   {
+    "form_key": "institution_recognised",
+    "selector": "#ctl00_SchemeBody_InstitutionRecognised",
+    "control": "select"
+   },
+   {
+    "form_key": "failures_in_course",
+    "selector": "#ctl00_SchemeBody_FailuresInCourse",
+    "control": "number"
+   },
+   {
+    "form_key": "gap_years",
+    "selector": "#ctl00_SchemeBody_GapYears",
+    "control": "number"
+   },
+   {
+    "form_key": "previous_mahadbt_application_id",
+    "selector": "#ctl00_SchemeBody_PreviousMahadbtApplicationId",
+    "control": "text"
+   }
+  ]
+ }
+}
