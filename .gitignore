@@ -48,3 +48,6 @@ frontend/playwright-report/
 
 # Official source PDFs/texts the owner stores locally for the scheme audit (never committed)
 backend/data/sources/
+
+# J6 user study: raw record sheets stay outside git (only the summary is reported)
+docs/user_study/results/
