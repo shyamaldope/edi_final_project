@@ -2708,3 +2708,124 @@ The Marathi PDF was checked by eye on a rendered page; the conjuncts are correct
 - The demo student's sheet shows income as "240000". The copy value is the raw number, which is what a portal form expects, but there is no Indian grouping on screen.
 - Draft values from the application page that are also registry fields still sync to the profile (behaviour from before J4).
 - The Playwright suite does not yet open the sheet; it is covered by vitest and the backend API tests.
+
+## Phase J5: Review gate and autofill, Step 8 (2026-12-09)
+
+Scope: SPEC_VOICE_ASSISTANT.md §2 Step 8, §6 and §8 (J5, the optional cut-line phase).
+
+Owner decision (2026-12-09):
+- each portal page has its own recording;
+- the local MOCK portal is recorded by us, because we built it;
+- real MahaDBT and NSP pages have no recording, so the assistant fills nothing there until the owner records fields from their own account.
+
+### What the student sees now
+- **Stricter review gate.** "Approve my details" stays closed until:
+  - nothing in the documents or answers disagrees;
+  - every document this scheme needs that was read has been confirmed;
+  - every required field of the form is filled;
+  - the student ticks "I have checked every field above and it is correct".
+
+  These come on top of the earlier blockers: missing answers, document problems, the application window. Any later change to the draft, an answer or a document makes the approval stale, and the student must approve again.
+- **"Autofill assistant (optional)" step.**
+  - Locked until the details are approved; it says plainly that for now it works only on the MOCK portal.
+  - After approval: "Get a one-time code" (8 characters, valid for 5 minutes, works once), the three steps to follow, and links to the mock pages.
+- **Browser extension** (`extension/`, Manifest V3, loaded unpacked in Chrome or Edge):
+  - The student types the code and presses **Check this page**, then sees a **dry run**: what it will fill and what it will skip, with reasons.
+  - **Fill** fills those fields, highlights them in green, lists what was skipped, and **stops**. **Undo** restores the previous values.
+- **MOCK portal** (`http://localhost:5173/mock-portal/`): a MahaDBT-like applicant profile, an NSP-like One Time Registration, and one page per researched scheme.
+  - Each page has a red "MOCK PORTAL" banner and title, and sends nothing anywhere.
+  - Each page also carries the fields the assistant must never touch: password, OTP, CAPTCHA, Aadhaar number, bank account, mobile, IFSC, the declaration checkbox, Save, Submit, Final Submit.
+
+### How it works
+- `applications/service.py` (review gate):
+  - new blockers `conflicts`, `unconfirmed_documents` and `draft_missing`;
+  - the approval snapshot now includes every draft value;
+  - `fill_ready` = approved and not stale.
+- `applications/autofill.py` + `portal_recordings.yaml`:
+  - A recording says which field is which on one exact page (host + path).
+  - A recording can never contain a sensitive field (the model refuses it).
+  - The one-time codes are kept in this server's memory only.
+  - `fill_plan` returns only:
+    - recorded fields of that page,
+    - for the right portal and scheme,
+    - after the review gate,
+    - with confirmed values (typed, from_document, issuer_signed or derived);
+  - every other form field is listed as skipped, with a reason.
+- API:
+  - `POST /api/applications/{scheme}/fill-code` (student; 409 `review_needed` before the gate);
+  - `POST /api/fill` with `{code, url}` (for the extension; the one-time code is the permission; rate-limited like login; code not in the URL);
+  - both are audited.
+- `extension/fill.js`:
+  - The in-page code (dry run, fill, undo). One plain script is used by the extension, vitest and Playwright alike.
+  - It refuses again, on its own: password/hidden/file/checkbox/radio inputs, every button, and any field whose id, name or label mentions password, OTP, CAPTCHA, Aadhaar, UID, account number, bank account, IFSC, mobile, phone, declaration, signature, consent or submit.
+  - It skips, never guesses: a selector that is missing, a selector that matches twice, or a choice that matches no option or two options.
+  - It never clicks and never submits.
+- `extension/popup.js`: code → plan for the open tab → dry run → Fill on click → report → Undo. The plan is held in the popup's memory only and dropped after the fill.
+  - Permissions: `activeTab`, `scripting`, and only `localhost:5173` and `localhost:8000`.
+  - The real portal domains are not in the manifest. They are added only after you confirm them.
+- `scripts/build_mock_portal.py` writes:
+  - the mock pages;
+  - the recording;
+  - a JSON copy of the recording for the in-page tests.
+
+  The ids imitate a typical ASP.NET form (`ctl00_...`) rather than our own field names.
+
+### Test results (mock mode)
+| Check | J5 | J4 |
+|---|---|---|
+| Backend pytest | **1135 passed, 0 failed, 14 skipped** (10 min) | 1110 / 0 / 14 |
+| Reference personas (engine) | **196/196** | 196/196 |
+| ruff / ruff format / mypy | clean (150 files) | clean |
+| tsc / eslint | 0 errors / 0 errors, 0 warnings | clean |
+| vitest | **125 passed** (21 files) | 106 |
+| Playwright | **9 passed** (6 + 3 new) | 6 |
+
+The skips are unchanged: 11 hand-filled comparisons (owner) and 3 real-Gemini tests.
+
+New tests:
+- `backend/tests/test_autofill.py`, 25 tests:
+  - recordings cover both base maps and all 11 researched schemes, and the mock only;
+  - each sensitive field (7) is refused in a recording;
+  - every recorded selector is on its mock page exactly once;
+  - review gate: draft_missing, the tick, no code before approval, stale after any change;
+  - unconfirmed documents of this scheme block approval, other types do not;
+  - a code works once, is case-insensitive and expires; a bad code is refused;
+  - **for each researched scheme (11)**, the plans for its portal's profile page and its own page contain only recorded fields with confirmed values, and report every other field as skipped; another portal's page, another scheme's page and the real MahaDBT/NSP addresses fill nothing;
+  - an unconfirmed document value never reaches a plan.
+- `frontend/src/test/autofill.test.ts`, 16 tests:
+  - **all 13 mock pages**: the dry run changes nothing, fill sets exactly the planned fields and highlights them, the 11 traps stay untouched and no button is clicked, undo restores everything;
+  - every trap is refused even when a plan points at it;
+  - a missing, ambiguous or unmatched field is skipped, never guessed.
+- `frontend/src/test/autofillStep.test.tsx`, 3 tests: locked before approval and says mock-only; the code after approval; the mock links.
+- `frontend/e2e/autofill.spec.ts`, 3 tests: the same fill, undo and traps in a real browser (Edge) on the MahaDBT-like, NSP-like and CSSS mock pages.
+- Updated on purpose: `test_applications.py` now answers the required "bank account Aadhaar-seeded" field before approving (stricter gate) and expects the `draft_saved` event; `applications.test.tsx` uses the new tick wording.
+
+Browser check: the mock MahaDBT-like profile page renders with its MOCK banner. The signed-in autofill step was not checked in the browser: restarting the API ended the session, and I did not type the demo password. The step is covered by the vitest tests above.
+
+### Acceptance criteria (SPEC_VOICE_ASSISTANT.md §8, J5)
+| Criterion | Result | Evidence |
+|---|---|---|
+| Exclusion tests pass | **PASS** | Server: a recording may never hold a sensitive field (7 tests); sensitive fields never enter a draft or a plan.<br>Page: every trap is refused by type or word, no button is clicked, checkboxes are never ticked; in jsdom and in a real browser. |
+| Fill works on the mock portal for both base maps and each researched scheme | **PASS** | Plans for all 11 researched schemes on their profile page (MahaDBT or NSP) and their own page; fill + undo on all 13 mock pages (vitest) and 3 in Playwright.<br>Two yes/no MahaDBT readiness fields are deliberately refused by the in-page word check (see decisions). |
+| It never fills a `candidate` | **PASS** | Plans carry only typed / from_document / issuer_signed / derived values (asserted for every plan); an unconfirmed document value stays out. |
+| A real-portal trial only per section 6 | **PASS (none done)** | No real host is recorded or in the extension's permissions; real MahaDBT/NSP addresses return `page_not_recorded`. |
+
+**J5 status: complete on the MOCK portal**, as the spec's cut line allows. A real-portal trial waits for your recordings and the project guide's agreement. Waiting for review.
+
+### Decisions I made (please confirm or change)
+1. **The application pack ZIP stays available before approval.**
+   - The spec says "autofill and pack export stay disabled" until the review gate. J4 promised the pack "always works", and it only helps the student copy values themselves.
+   - Only autofill is gated. Gating the pack too is a one-line change.
+2. **"Missing field" in the gate** means the engine's missing answers plus the form's required fields (applicant's name, bank account Aadhaar-seeded). Optional form fields that are still empty are listed as skipped by the fill and marked "Missing" on the sheet; they do not block approval.
+3. **The in-page word check is conservative.** It also refuses "Bank account Aadhaar-seeded" and "MahaDBT account / Aadhaar login ready" (yes/no questions whose label mentions Aadhaar or a bank account), and reports them as skipped. A wrongly refused field costs the student one click; a wrongly filled sensitive field is not acceptable.
+4. **The code is typed by hand** into the extension (8 characters, no 0/O/1/I), instead of linking the app and the extension. There is no extension ID to configure, and nothing passes automatically between the two.
+5. **Codes are held in the server's memory.** They are lost on restart, which is fine for one local server; a shared database table would be needed for several servers.
+
+### Known gaps
+- **Engine quirk (found in J5, not changed):**
+  - For Rajarshi Shahu (DHE), a Maharashtra student is ELIGIBLE through the "domicile MH" branch, yet "Karnataka border resident" is still listed as missing, and the conversation does not ask it for MH students. Approval waits until the student answers it on the application page.
+  - The test answers it explicitly.
+  - The engine (rule 1) is untouched; the fix belongs in the engine's missing-field logic, with your approval.
+- The packed extension itself is not loaded in automation (msedge does not allow it in Playwright). The page code it injects is tested in a real browser, and the popup is small and untested.
+- Changing the stricter approval snapshot makes approvals saved before J5 stale: those students must approve again.
+- No real portal fields are recorded yet (spec §11 item 5).
