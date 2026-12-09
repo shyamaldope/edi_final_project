@@ -25,6 +25,7 @@ from app.core.security import hash_password
 from app.institutions.seed import seed_college
 from app.models import InstitutionMember, Role, Scheme, User
 from app.schemes.catalog import GOLD_DIR, SYNTHETIC_DIR, load_scheme_files
+from app.schemes.real_catalogue import load_real_schemes
 from app.schemes.versioning import create_version, publish
 
 DEMO_USERS = [
@@ -80,6 +81,7 @@ def main() -> int:
     try:
         users = seed_users(session, password)
         published, drafts = seed_schemes(session)
+        real = load_real_schemes(session)
         session.commit()
         # Phase 8: synthetic college with 200 students (documents + readiness snapshots)
         college = seed_college(session, hash_password(password), n=200)
@@ -105,7 +107,10 @@ def main() -> int:
         session.commit()
     finally:
         session.close()
-    print(f"Users created: {users}. Synthetic schemes published: {published}. ")
+    print(
+        f"Users created: {users}. Synthetic schemes published (hidden from students): {published}."
+    )
+    print(f"Real schemes published: {len(real.published)}, unchanged: {len(real.unchanged)}.")
     print(f"Gold skeletons added for review: {drafts}.")
     print("Demo college: 200 synthetic students (student001..200@demo-college.test).")
     for email, _, role, _ in DEMO_USERS:
