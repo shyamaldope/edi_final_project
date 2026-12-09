@@ -294,7 +294,12 @@ export function StudentResultsPage() {
         )}
         {filtered.length === 0 && <p className="text-muted-foreground">{t("results.noSchemes")}</p>}
         {filtered.map((r) => (
-          <SchemeCard key={r.scheme_id} result={r} prepStatus={prepByScheme.get(r.scheme_id)} />
+          <SchemeCard
+            key={r.scheme_id}
+            result={r}
+            prepStatus={prepByScheme.get(r.scheme_id)}
+            review={data.rules_review?.[r.scheme_id]}
+          />
         ))}
       </section>
 

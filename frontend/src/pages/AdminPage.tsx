@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { Card } from "@/components/ui/card";
+import { AuditPanel } from "@/features/admin/AuditPanel";
 import { CollegesPanel } from "@/features/admin/CollegesPanel";
 import { MonitoringPanel } from "@/features/admin/MonitoringPanel";
 import { SchemesPanel } from "@/features/admin/SchemesPanel";
@@ -40,6 +41,7 @@ const TABS = [
   "users",
   "colleges",
   "schemes",
+  "audit",
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -116,6 +118,7 @@ export function AdminPage() {
       {tab === "users" && <UsersPanel />}
       {tab === "colleges" && <CollegesPanel />}
       {tab === "schemes" && <SchemesPanel />}
+      {tab === "audit" && <AuditPanel />}
       {tab === "overview" && (
         <Overview stats={stats} check={check} jobs={jobs} />
       )}

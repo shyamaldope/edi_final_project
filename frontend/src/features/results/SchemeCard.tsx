@@ -9,6 +9,7 @@ import { Button, LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 import { STATUS_BADGE, type SchemeResult, resultBucket, schemeName } from "./api";
+import { type RulesReview, RulesReviewLabel } from "./RulesReviewLabel";
 import { TraceTree } from "./TraceTree";
 
 const DOC_STATUS: Record<string, Status> = {
@@ -22,9 +23,11 @@ const DOC_STATUS: Record<string, Status> = {
 export function SchemeCard({
   result,
   prepStatus,
+  review,
 }: {
   result: SchemeResult;
   prepStatus?: string;
+  review?: RulesReview;
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -60,6 +63,7 @@ export function SchemeCard({
               .filter(Boolean)
               .join(" · ")}
           </p>
+          <RulesReviewLabel review={review} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {prepStatus && prepStatus !== "not_started" && (

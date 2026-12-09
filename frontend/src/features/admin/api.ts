@@ -38,6 +38,9 @@ export interface Verification {
   review_level?: "portal_only" | "gr_partial" | "gr_checked" | "gr_unavailable";
   lifecycle?: "active" | "review_due" | "cohort_closed";
   human_reviewed?: boolean;
+  // Owner sign-off (backend/data/scheme_signoff.yaml); null = not yet reviewed by a person.
+  reviewed_by?: string | null;
+  reviewed_on?: string | null;
   gr_refs?: GrReference[];
   open_issues?: string[];
 }
@@ -172,5 +175,42 @@ export function useReviewCollege() {
         body: JSON.stringify({ decision, note }),
       }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: COLLEGES_KEY }),
+  });
+}
+
+// --- Scheme audit (journey v2, J1): read-only checks over every published real scheme ---
+
+export type AuditSeverity = "high" | "medium" | "info";
+
+export interface AuditFinding {
+  code: string;
+  severity: AuditSeverity;
+  detail: string;
+}
+
+export interface SchemeAudit {
+  scheme_id: string;
+  name: string;
+  portal: string | null;
+  review_level: string;
+  lifecycle: string;
+  reviewed_by: string | null;
+  reviewed_on: string | null;
+  rules: number;
+  unmapped: number;
+  findings: AuditFinding[];
+}
+
+export interface SchemeAuditReport {
+  generated_on: string;
+  schemes: SchemeAudit[];
+  counts: Record<string, number>;
+  sources_checked: number;
+}
+
+export function useSchemeAudit() {
+  return useQuery({
+    queryKey: ["admin", "scheme-audit"],
+    queryFn: () => apiFetch<SchemeAuditReport>("/api/admin/scheme-audit"),
   });
 }

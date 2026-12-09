@@ -2183,3 +2183,134 @@ Note: commits 2 and 3 depend on each other, because backend tests load the real 
 - [x] Nothing was committed, pushed, reset or deleted.
 
 **Stopped for owner review.** J1 has not been started.
+
+---
+
+## Phase J1: Correctness and trust gates (2026-12-09)
+
+Scope: J1 only (SPEC_VOICE_ASSISTANT.md §5 and §8). The rule engine, the Gemini model (`gemini-3.5-flash-lite`) and the extraction logic are unchanged. Nothing committed.
+
+### Gemini model (owner clarification)
+- The owner confirmed the document-extraction model is **`gemini-3.5-flash-lite`**.
+- Uncommitted edits left from a discarded session (switching to `gemini-3.5-flash`, timeout 120 s) were reverted to the committed state.
+- `SPEC_VOICE_ASSISTANT.md` decision 6, §5.7 and the J1 row now say Flash-Lite.
+- New guard test `test_default_model_is_gemini_3_5_flash_lite`.
+
+### 1. Honest rules-review label
+- `Verification` (`rules/dsl.py`) has optional `reviewed_by` and `reviewed_on`.
+- The owner signs off in **`backend/data/scheme_signoff.yaml`**. `scripts/build_real_schemes.py` (`apply_signoffs`) writes the sign-off into the scheme JSON (`human_reviewed=true`). The file is empty today, so every scheme says "not yet reviewed".
+- The label "Rules reviewed by <name> on <date>" or **"Rules not yet reviewed by a person"** appears on:
+  - every result (`StudentResults.rules_review`, `SchemeCard`),
+  - the scheme detail page (it replaces the old "sign-off pending" line),
+  - the PDF report, one line per scheme,
+  - the upload-pack README.
+- It is translated (en/mr/hi). A name without a date is not a sign-off.
+- `real_catalogue.comparable` ignores the new fields while they are empty, so they did not create new versions of the 69 stored schemes.
+
+### 2. Automated scheme audit
+- Code:
+  - `app/schemes/audit.py` (read-only),
+  - `scripts/audit_schemes.py`, which writes **`docs/audits/SCHEME_AUDIT.md`**,
+  - `GET /api/admin/scheme-audit` (super admin),
+  - the admin tab **Scheme audit** (`AuditPanel.tsx`), which filters schemes by finding.
+- Checks:
+  - rule without a quote,
+  - a quote citing an unlisted source,
+  - `TODO_VERIFY` placeholders,
+  - quote not found in the source text,
+  - no `course_level` rule,
+  - GR review level, lifecycle, portal-vs-GR conflicts, open issues and manual checks,
+  - sign-off status,
+  - MahaDBT 2.0 not compared.
+- Results over **69 schemes**:
+
+| Finding | Schemes |
+|---|---|
+| Rule without a quote / unknown source / TODO_VERIFY | **0** |
+| No education-level rule | 19 (was 23) |
+| GR partly checked / unavailable | 20 / 5 |
+| Due for review / closed cohort | 10 / 1 |
+| Portal and GR disagree (GR applied) | 21 |
+| Open issues recorded | 66 |
+| Conditions needing a manual check | 68 |
+| Not yet reviewed by a person | 69 |
+| MahaDBT 2.0 not compared | 50 |
+
+- **Limitation:** "quote not found in the source" cannot be checked yet. The repo stores only each source's SHA-256, not its text, so the audit reports "source text not stored" for all 69. To turn the check on, save the official PDFs as `backend/data/sources/<doc_id>.pdf` (git-ignored). The audit then compares every quote, allowing for spacing, case and an English gloss in brackets.
+
+### 3. Education-level rules (from recorded quotes only)
+- A level rule is added only where a quote **already recorded for that scheme** states the level. The new rule copies that rule's document, page and quote exactly (`LEVEL_RULES` in `scripts/build_real_schemes.py`). Nothing comes from scheme titles or the catalogue.
+
+| Scheme | Rule | Quote reused |
+|---|---|---|
+| `mh_minority_professional_mcaer` | `course_level in [ug, pg]` | "admitted for Professional and Technical course (Graduation / Post Graduation Degree)" |
+| `mh_sjsa_freeship_sc` | `course_level not_in [pre_matric, ssc]` | "Student should be passes SSC/equivalent Matric." |
+| `mh_sjsa_goi_post_matric_sc` | same | same |
+| `mh_tdd_goi_post_matric_st` | same | "Minimum 10th Pass" |
+
+- The 19 schemes left unchanged:
+  - **The level appears only in the scheme title ("Post Matric")**, with no recorded quote: `in_nsp_labour_post_matric`, `mh_disability_post_matric`.
+  - **No level stated in any recorded quote:** `mh_tdd_freeship_st`, `in_nsp_st_topclass`, `in_nsp_yasasvi_college`, `mh_dhe_ex_servicemen_concession`.
+    - **Highest risk:** `mh_tdd_freeship_st` has only income and category rules, so the engine can say Eligible to an ST school student. Today only the relevance filter hides it.
+  - **Course lists or "professional course" only**, with no level stated: `mh_dhe_panjabrao_hostel`, `mh_dhe_shahu_fee_ebc`, `mh_doa_panjabrao_hostel`, `mh_doa_shahu_fee_ebc`, `mh_obc_girls_fee_professional`, `mh_obc_girls_post_matric_professional`, `mh_sjsa_maintenance_professional_sc`, `mh_tdd_vocational_fee_st`, `mh_tdd_vocational_maintenance_st`, `mh_vjnt_sbc_maintenance_professional`, `mh_minority_professional_dmer`.
+    - Most of these already require `is_professional_course` or CAP admission, which a school student does not have.
+  - **Recorded quotes conflict:** `mh_mafsu_panjabrao_hostel`, `mh_mafsu_shahu_fee_ebc`. The portal page says "Graduation / Post Graduation Degree", but the GR course list includes diplomas.
+- **Owner action:** for the first two groups, read the source and add a quote in `gr_review.yaml` (or tell me the page and quote). I will then add the rule the same way.
+- **Local DB:** `scripts/load_real_schemes.py` published the 4 changed schemes as **new versions**. The old versions are kept, and the other 65 were unchanged. Backup taken first: `C:\Users\hp\Desktop\EDI_PROJECT_MY_backups\local.db.20261209-103828-pre-j1`.
+
+### 4. Gemini data-use gates (`app/llm/gemini_gate.py`)
+- One gate for the existing document reading, reused by J2 text understanding. Gemini is called only when **all** checks pass:
+  1. the server is configured (`DOC_AI_PROVIDER=gemini` and a key);
+  2. **`GEMINI_TIER`** (new): `off` (default) | `free_demo` (only `@demo.test` / `@example.test` accounts) | `paid`;
+  3. an active `ai_cloud` consent on the **current text, v2**;
+  4. a **confirmed date of birth showing 18 or older**, from a confirmed document or the student's own answer. Unknown age is never assumed.
+- When a check fails, the local reader is used. `extract_info.ai_skipped` records the reason, and the audit log gets a `gemini.skipped` row with the reason only (no personal data).
+- `pipeline.py` only swapped its old two-line check for the gate. The now-duplicate `ai_consented` was removed. The model and the extraction code are unchanged.
+- `/api/doc-ai` now returns `allowed` and `reason`. The consent card explains why AI reading stays off: switched off, demo accounts only, add your date of birth, or under 18.
+- **Behaviour change:** with the default `GEMINI_TIER=off`, nobody's documents go to Gemini, even though `backend/.env` sets `DOC_AI_PROVIDER=gemini`. For a viva demo with synthetic accounts, set `GEMINI_TIER=free_demo`. Use `paid` only after billing is enabled (§11 item 2, still open).
+
+### 5. Consent text v2 (en/mr/hi)
+- It now states:
+  - what is sent: the image and the text read from it, Aadhaar numbers hidden, Aadhaar card images never sent;
+  - the recipient: Google Gemini;
+  - **18 or older only**;
+  - paid tier only, where Google does not use the data to improve its products;
+  - the student confirms every value, and AI never decides eligibility;
+  - withdrawing means server-only reading.
+- `ai_cloud` is stored as `text_version=v2`. Earlier v1 consents show as not given and are asked again. The other purposes keep v1.
+
+### How to run / demo
+- `backend\.venv\Scripts\python.exe scripts\audit_schemes.py` regenerates `docs/audits/SCHEME_AUDIT.md`.
+- Admin: log in as `admin@demo.test`, then **Administration → Scheme audit**.
+- Student: **Eligibility results** shows "Rules not yet reviewed by a person" on every scheme.
+- Sign off a scheme:
+  1. Add an entry to `backend/data/scheme_signoff.yaml`.
+  2. Run `scripts/build_real_schemes.py`, then `scripts/load_real_schemes.py` (from `backend/`).
+
+### Test results (mock mode: `DOC_AI_PROVIDER=local GEMINI_API_KEY= LLM_PROVIDER=mock NOTIFIER=console`)
+
+| Check | Result | J0 | Why it changed |
+|---|---|---|---|
+| Backend pytest | **1053 passed**, 3 skipped | 1031 | +12 `test_scheme_audit.py`, +9 gate tests, +1 model guard |
+| ruff / ruff format / mypy | clean (141 files) | clean | |
+| tsc / eslint | clean | clean | |
+| vitest | **78 passed** (16 files) | 74 | +4 `trust.test.tsx`. One assertion in `schemes.test.tsx` was updated: the "sign-off pending" line is replaced by the review label |
+| Playwright (API on 8000 via `api-mock`) | **6 passed** | 6 | |
+| Reference personas | **196/196** (143 personas) | 196/196 | unchanged: no persona expectation was affected by the 4 level rules |
+
+Existing Gemini tests now set `GEMINI_TIER=paid` and an adult date of birth (the new gates). The opt-in real-API journey uses `free_demo`.
+
+### Acceptance criteria
+- [x] **Audit over all 69 schemes, listing every finding:** see the table above and `SCHEME_AUDIT.md`.
+- [x] **Every scheme shows its review status:** on results, the detail page, the PDF report and the upload pack.
+- [x] **Reference personas still pass:** 196/196, unchanged.
+- [x] **No rule value without a quote:** the audit finds 0 rules without a quote and 0 unknown sources. The 4 new level rules reuse exact recorded quotes.
+- [x] **Gemini is never called when a gate fails:** tested for tier off, demo-only, no consent, outdated consent, unknown age and under 18.
+
+### Known gaps / owner decisions
+1. **Paid tier (§11 item 2):** still open. Until billing is enabled, keep `GEMINI_TIER=off`, or `free_demo` for synthetic demos.
+2. **Quote-in-source check** needs the source PDFs stored locally (see 2).
+3. **19 schemes without a level rule** (see 3). `mh_tdd_freeship_st` is the most important to check.
+4. **Minors and DPDP (§5.8):** the 18+ gate keeps minors' data away from Gemini. Guardian consent for the rest of the app is not built. Confirm with the project guide.
+5. **Gemini API terms:** re-read the current terms before real students use Gemini (§5.7).
+6. **Consent text** describes the paid tier. Under `free_demo` only synthetic demo accounts are allowed, so no real student sees the text in that mode.

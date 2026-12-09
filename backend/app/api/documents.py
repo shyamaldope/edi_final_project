@@ -33,6 +33,7 @@ from app.documents.pipeline import (
     page_image,
 )
 from app.jobs.tasks import process_document_task
+from app.llm.gemini_gate import AI_CLOUD_TEXT_VERSION, ai_cloud_consent_ok, gemini_gate
 from app.models import CONSENT_PURPOSES, Consent, Document, ExtractedField, Role, User
 from app.models.base import utcnow
 from app.rules.registry import load_registry
@@ -40,6 +41,11 @@ from app.rules.registry import load_registry
 router = APIRouter(prefix="/api", tags=["documents"])
 student = require_roles(Role.STUDENT)
 CONSENT_TEXT_VERSION = "v1"
+
+
+def text_version_for(purpose: str) -> str:
+    """The consent text version shown for a purpose ("ai_cloud" was reworded in J1)."""
+    return AI_CLOUD_TEXT_VERSION if purpose == "ai_cloud" else CONSENT_TEXT_VERSION
 
 
 # ------------------------------------------------------------------ consent
@@ -75,8 +81,10 @@ def list_consents(
         out.append(
             ConsentOut(
                 purpose=purpose,
-                granted=bool(row and row.granted),
-                text_version=row.text_version if row else CONSENT_TEXT_VERSION,
+                # An "ai_cloud" consent on an older text no longer counts: asked again.
+                granted=bool(row and row.granted)
+                and (purpose != "ai_cloud" or ai_cloud_consent_ok(row)),
+                text_version=row.text_version if row else text_version_for(purpose),
                 updated_at=row.created_at if row else None,
             )
         )
@@ -86,7 +94,10 @@ def list_consents(
 class DocAiStatus(BaseModel):
     available: bool  # the server can use Gemini (configured + key present); never the key
     vision: bool
-    consented: bool  # this student allowed it ("ai_cloud" consent)
+    consented: bool  # this student allowed it ("ai_cloud" consent on the current text)
+    # Every data-use gate passes (tier, consent, confirmed age 18+), so Gemini will be used.
+    allowed: bool = False
+    reason: str = "not_configured"  # "ok" or the first failed gate (app/llm/gemini_gate.py)
 
 
 @router.get("/doc-ai", response_model=DocAiStatus)
@@ -94,10 +105,13 @@ def doc_ai_status(user: User = Depends(student), db: Session = Depends(get_db)) 
     from app.core.config import get_settings  # noqa: PLC0415
 
     row = active_consent(db, user.id, "ai_cloud")
+    gate = gemini_gate(db, user.id)
     return DocAiStatus(
         available=ai_configured(),
         vision=get_settings().doc_ai_vision,
-        consented=bool(row and row.granted),
+        consented=ai_cloud_consent_ok(row),
+        allowed=gate.allowed,
+        reason=gate.reason,
     )
 
 
@@ -118,7 +132,7 @@ def set_consent(
         user_id=user.id,
         purpose=body.purpose,
         granted=body.granted,
-        text_version=CONSENT_TEXT_VERSION,
+        text_version=text_version_for(body.purpose),
     )
     db.add(row)
     record(

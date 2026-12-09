@@ -23,8 +23,19 @@ from app.schemes.versioning import create_version, latest_version, publish
 _VOLATILE = {"status", "version", "reviewed_by", "reviewed_at"}
 
 
+# Verification keys added later (J1 owner sign-off). While empty they are not a change, so
+# adding the fields does not create a new version of every stored scheme.
+_OPTIONAL_VERIFICATION = ("reviewed_by", "reviewed_on")
+
+
 def comparable(dsl: dict[str, Any]) -> dict[str, Any]:
-    return {k: v for k, v in dsl.items() if k not in _VOLATILE}
+    out = {k: v for k, v in dsl.items() if k not in _VOLATILE}
+    verification = out.get("verification")
+    if isinstance(verification, dict):
+        out["verification"] = {
+            k: v for k, v in verification.items() if not (k in _OPTIONAL_VERIFICATION and v is None)
+        }
+    return out
 
 
 @dataclass

@@ -16,15 +16,17 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.consistency.secure_qr import check_qr
+from app.core import audit
 from app.core.config import get_settings
 from app.documents import storage
-from app.documents.ai_reader import ai_client, ai_configured, ai_consented, page_images
+from app.documents.ai_reader import ai_client, page_images
 from app.documents.classify import classify
 from app.documents.extract import ExtractionResult, default_client, extract_document
 from app.documents.ocr import OcrPage, ocr_image, ocr_pdf, render_pdf_page
 from app.documents.preprocess import preprocess, to_png
 from app.documents.quality import QualityReport, check_quality, decode_image
 from app.llm.client import LLMClient, db_call_logger
+from app.llm.gemini_gate import gemini_gate
 from app.models import Document, ExtractedField
 from app.models.base import utcnow
 
@@ -130,14 +132,24 @@ def _read(
     pdf_data: bytes | None = None,
     doc_type: str | None = None,
 ) -> ExtractionResult:
-    """Pick the reader: Gemini (configured + consented, or injected by a test) else local."""
-    use_ai = ai is not None or (ai_configured() and ai_consented(db, doc.user_id))
-    if not use_ai:
+    """Pick the reader: Gemini (only when every data-use gate passes, or injected by a test)
+    else the local reader. The gate (app/llm/gemini_gate.py) checks the server set-up, the
+    GEMINI_TIER, the student's current "ai_cloud" consent and a confirmed age of 18+."""
+    gate = None if ai is not None else gemini_gate(db, doc.user_id)
+    if gate is not None and not gate.allowed:
         result = extract_document(
             pages, client or default_client(db_call_logger(db)), doc_type=doc_type
         )
-        if ai_configured() and not ai_consented(db, doc.user_id):
-            result.info = {**result.info, "ai_skipped": "no_consent"}
+        if gate.reason != "not_configured":
+            # Gemini is set up on the server but a gate failed: say why (no personal data).
+            result.info = {**result.info, "ai_skipped": gate.reason}
+            audit.record(
+                db,
+                "gemini.skipped",
+                actor_user_id=doc.user_id,
+                target=f"document:{doc.id}",
+                details={"reason": gate.reason},
+            )
         return result
     all_text = " ".join(p.text for p in pages)
     guess = classify(all_text)

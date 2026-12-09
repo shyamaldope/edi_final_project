@@ -1,0 +1,17 @@
+# Owner sign-off of real schemes (journey v2, J1; SPEC_VOICE_ASSISTANT section 5.1).
+#
+# A second reviewer is not required (decision 5). The owner may sign off a scheme after
+# checking its encoded rules (backend/data/real_schemes/<id>.json) against the official
+# source it cites (GR / guideline page numbers and quotes).
+#
+# Applied by scripts/build_real_schemes.py: a signed-off scheme gets
+# verification.reviewed_by, verification.reviewed_on and human_reviewed = true, and every
+# result and report then says "Rules reviewed by <name> on <date>". A scheme that is not
+# listed says "Rules not yet reviewed by a person".
+#
+# Only list a scheme you have actually checked. Example (not active):
+#   - scheme_id: mh_dhe_shahu_fee_ebc
+#     reviewed_by: S. Dope
+#     reviewed_on: 2026-12-15
+#     checked: "All rules and quotes against GR 24 pages 1-6; benefit amount; documents."
+signoffs: []

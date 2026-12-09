@@ -1,9 +1,8 @@
 """When and how a document is sent to Gemini for reading (privacy gate + redaction).
 
-Gemini is used for a document only if ALL of these hold:
-  1. DOC_AI_PROVIDER=gemini and GEMINI_API_KEY is set (server configuration);
-  2. the student gave the separate "ai_cloud" consent (DPDP: consent per purpose);
-Otherwise the offline reader (OCR + label patterns) is used, as before.
+WHETHER a document may go to Gemini is decided by app/llm/gemini_gate.py (server set-up,
+GEMINI_TIER, the student's current "ai_cloud" consent and a confirmed age of 18+). When any
+check fails the offline reader (OCR + label patterns) is used, as before.
 
 What is sent:
   * the OCR rows, with Aadhaar numbers already masked (ocr.py, CLAUDE.md rule 6);
@@ -19,7 +18,6 @@ import re
 
 import cv2
 import numpy as np
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -27,7 +25,6 @@ from app.documents.ocr import OcrPage, render_pdf_page
 from app.documents.preprocess import to_png
 from app.llm.client import LLMClient, db_call_logger
 from app.llm.providers import Attachment, gemini_from_settings
-from app.models import Consent
 
 MAX_PAGES = 3
 PDF_DPI = 150  # Devanagari needs a bit more resolution than the 110 dpi preview
@@ -37,19 +34,6 @@ _MASKED = re.compile(r"XXXX XXXX \d{4}")
 def ai_configured() -> bool:
     settings = get_settings()
     return settings.doc_ai_provider == "gemini" and bool(settings.gemini_api_key.get_secret_value())
-
-
-def ai_consented(db: Session, user_id: int) -> bool:
-    row = db.scalar(
-        select(Consent)
-        .where(
-            Consent.user_id == user_id,
-            Consent.purpose == "ai_cloud",
-            Consent.revoked_at.is_(None),
-        )
-        .order_by(Consent.id.desc())
-    )
-    return row is not None and bool(row.granted)
 
 
 def ai_client(db: Session) -> LLMClient:

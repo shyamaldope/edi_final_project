@@ -1,7 +1,8 @@
 /**
  * Consent per purpose (SPEC §9, DPDP Act 2023). "check" is needed to upload;
  * the others are optional and can be changed at any time. "ai_cloud" (reading documents
- * with Google Gemini) is only offered when the server has Gemini set up.
+ * with Google Gemini) is only offered when the server has Gemini set up. Even with this
+ * consent Gemini is used only when the other gates pass (tier, age 18+); the card says why not.
  */
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -13,11 +14,15 @@ import { Card } from "@/components/ui/card";
 
 import { CONSENT_PURPOSES, type Consent, type ConsentPurpose, useDocAi, useSetConsents } from "./api";
 
+const AI_GATE_NOTES = ["tier_off", "not_demo_account", "age_unknown", "under_18"] as const;
+
 export function ConsentCard({ consents, onDone }: { consents: Consent[]; onDone?: () => void }) {
   const { t } = useTranslation();
   const save = useSetConsents();
   const docAi = useDocAi();
   const shown = CONSENT_PURPOSES.filter((p) => p !== "ai_cloud" || docAi.data?.available);
+  // Gates other than consent itself that keep Gemini off for this student (J1).
+  const aiBlocked = AI_GATE_NOTES.find((r) => r === docAi.data?.reason);
   const [choices, setChoices] = useState<Record<ConsentPurpose, boolean>>(() => {
     const initial = {
       check: false,
@@ -61,6 +66,9 @@ export function ConsentCard({ consents, onDone }: { consents: Consent[]; onDone?
               <span className="block text-sm text-muted-foreground">
                 {t(`consent.purposes.${purpose}.body`)}
               </span>
+              {purpose === "ai_cloud" && aiBlocked && (
+                <span className="mt-1 block text-sm font-medium text-warn">{t(`consent.aiGate.${aiBlocked}`)}</span>
+              )}
             </span>
           </label>
         ))}

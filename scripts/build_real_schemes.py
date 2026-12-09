@@ -4821,10 +4821,85 @@ def apply_gr_review(schemes: list[dict[str, Any]], review: dict[str, Any]) -> No
         )
 
 
+# ---------------------------------------------------------------------------------------
+# Education-level rules (journey v2 J1, SPEC_VOICE_ASSISTANT 5.2). The scheme audit lists
+# schemes without a course_level rule. A level rule is added ONLY where a quote already
+# recorded for that scheme states the level; the new rule reuses that exact quote, page
+# and document (copied from the rule named in `from_rule`). Nothing is added from a
+# scheme's title or from the catalogue. Schemes not listed here keep no level rule and stay
+# hidden from other levels by the relevance filter only (see docs/audits/SCHEME_AUDIT.md).
+# ---------------------------------------------------------------------------------------
+SCHOOL_LEVELS = ["pre_matric", "ssc"]  # still at school: SSC (10th) not yet passed
+
+LEVEL_RULES: dict[str, dict[str, Any]] = {
+    # "admitted for Professional and Technical course (Graduation / Post Graduation Degree)"
+    "mh_minority_professional_mcaer": {"from_rule": "professional", "op": "in", "value": ["ug", "pg"]},
+    # "Student should be passes SSC/equivalent Matric." -> not still at school level
+    "mh_sjsa_freeship_sc": {"from_rule": "ssc", "op": "not_in", "value": SCHOOL_LEVELS},
+    "mh_sjsa_goi_post_matric_sc": {"from_rule": "ssc", "op": "not_in", "value": SCHOOL_LEVELS},
+    # "Minimum 10th Pass" -> not still at school level
+    "mh_tdd_goi_post_matric_st": {"from_rule": "ssc", "op": "not_in", "value": SCHOOL_LEVELS},
+}
+
+
+def _find_leaf(node: dict[str, Any], rule_id: str) -> dict[str, Any] | None:
+    if node.get("id") == rule_id and "field" in node:
+        return node
+    for key in ("all", "any"):
+        for child in node.get(key, []):
+            found = _find_leaf(child, rule_id)
+            if found is not None:
+                return found
+    return None
+
+
+def apply_level_rules(schemes: list[dict[str, Any]]) -> None:
+    by_id = {s["scheme_id"]: s for s in schemes}
+    for scheme_id, spec in LEVEL_RULES.items():
+        scheme = by_id[scheme_id]
+        source_rule = _find_leaf(scheme["criteria"], spec["from_rule"])
+        if source_rule is None or not source_rule.get("source", {}).get("quote"):
+            raise SystemExit(f"{scheme_id}: rule {spec['from_rule']} with a quote not found")
+        if _find_leaf(scheme["criteria"], "level") is not None:
+            raise SystemExit(f"{scheme_id}: already has a 'level' rule")
+        scheme["criteria"]["all"].append(
+            {
+                "id": "level",
+                "field": "course_level",
+                "op": spec["op"],
+                "value": spec["value"],
+                "source": dict(source_rule["source"]),
+            }
+        )
+
+
+# ---------------------------------------------------------------------------------------
+# Owner sign-off (backend/data/scheme_signoff.yaml, journey v2 J1). Only schemes the owner
+# actually checked are listed; everything else stays "not yet reviewed by a person".
+# ---------------------------------------------------------------------------------------
+SIGNOFF_PATH = ROOT / "backend" / "data" / "scheme_signoff.yaml"
+
+
+def apply_signoffs(schemes: list[dict[str, Any]], signoff: dict[str, Any]) -> None:
+    by_id = {s["scheme_id"]: s for s in schemes}
+    for entry in signoff.get("signoffs") or []:
+        scheme = by_id.get(entry["scheme_id"])
+        if scheme is None:
+            raise SystemExit(f"{SIGNOFF_PATH.name}: unknown scheme {entry['scheme_id']}")
+        if not str(entry.get("reviewed_by", "")).strip() or not entry.get("reviewed_on"):
+            raise SystemExit(f"{SIGNOFF_PATH.name}: {entry['scheme_id']} needs a name and date")
+        v = scheme["verification"]
+        v["human_reviewed"] = True
+        v["reviewed_by"] = str(entry["reviewed_by"]).strip()
+        v["reviewed_on"] = str(entry["reviewed_on"])
+
+
 def main() -> None:
     import yaml  # only needed here; the backend venv has PyYAML
 
     apply_gr_review(SCHEMES, yaml.safe_load(REVIEW_PATH.read_text(encoding="utf-8")))
+    apply_level_rules(SCHEMES)
+    apply_signoffs(SCHEMES, yaml.safe_load(SIGNOFF_PATH.read_text(encoding="utf-8")))
     OUT.mkdir(parents=True, exist_ok=True)
     for s in SCHEMES:
         path = OUT / f"{s['scheme_id']}.json"

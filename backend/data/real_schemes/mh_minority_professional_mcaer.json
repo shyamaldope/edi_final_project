@@ -140,6 +140,20 @@
           "page": 3,
           "quote": "दूरस्थ माध्यम / पत्रव्यवहार माध्यम याद्वारे शिकत असलेले विद्यार्थी व अंशकालीन अभ्यासक्रमात शिकत असलेले विद्यार्थी या योजनेकरिता पात्र राहणार नाहीत (distance, correspondence and part-time students are not eligible) - GR 04.10.2022, para 5(घ)"
         }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_mcaer",
+          "page": null,
+          "quote": "Applicant should be ”Bonafide Student of Institute” and admitted for Professional and Technical course (Graduation / Post Graduation Degree) as mentioned in GR."
+        }
       }
     ]
   },

@@ -176,7 +176,8 @@ describe("scheme browser", () => {
     );
     expect(await screen.findByText(/Partly checked against the GR/)).toBeInTheDocument();
     expect(screen.getByText(/Closed group: only a fixed past group/)).toBeInTheDocument();
-    expect(screen.getByText("Human sign-off of this review is still pending.")).toBeInTheDocument();
+    // J1: the honest rules-review label replaces the old "sign-off pending" line.
+    expect(screen.getByText("Rules not yet reviewed by a person")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "mahadbt_pdf_85" })).toHaveAttribute("href", "https://mahadbt.maharashtra.gov.in/PDF/85.pdf");
     expect(screen.getByText(/pages 1-3/)).toBeInTheDocument();
     expect(screen.getByText("Course-duration cap could not be confirmed")).toBeInTheDocument();

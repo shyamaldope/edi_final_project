@@ -131,6 +131,10 @@ export interface DocAiStatus {
   available: boolean;
   vision: boolean;
   consented: boolean;
+  /** Every Gemini data-use gate passes (tier, current consent, confirmed age 18+). */
+  allowed?: boolean;
+  /** "ok" or the first gate that failed (backend app/llm/gemini_gate.py). */
+  reason?: string;
 }
 
 export interface QrResult {

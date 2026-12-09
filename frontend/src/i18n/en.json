@@ -202,13 +202,19 @@
         "body": "Send me reminders about deadlines and documents that expire."
       },
       "ai_cloud": {
-        "title": "Read my documents with AI (Google Gemini)",
-        "body": "Your document image is sent to Google's Gemini service so Marathi and Hindi certificates can be read. Aadhaar numbers are hidden first and an Aadhaar card image is never sent. Without this, documents are read on our server only (English text works best). The AI only reads values; it never decides eligibility."
+        "title": "Read my documents with AI (Google Gemini) - only if I am 18 or older",
+        "body": "Your document image and the text we read from it are sent to Google's Gemini service, so Marathi and Hindi certificates can be read. Aadhaar numbers are hidden first and an Aadhaar card image is never sent. This is used only if you are 18 or older (your confirmed date of birth) and only when the service runs on Google's paid tier, where Google does not use your data to improve its products. The AI only reads values; you check and confirm every value, and it never decides eligibility. Without this, or if you withdraw it, documents are read on our server only."
       }
     },
     "retention": "Original images are stored encrypted and deleted automatically after 24 hours. Aadhaar numbers are always masked (last 4 digits only).",
     "save": "Save my choices",
-    "change": "Change my consent"
+    "change": "Change my consent",
+    "aiGate": {
+      "tier_off": "AI reading is switched off on this server right now. Your documents are read on our server.",
+      "not_demo_account": "AI reading is only for demo accounts on this server. Your documents are read on our server.",
+      "age_unknown": "Add your date of birth in your profile first: AI reading is only for students aged 18 or older.",
+      "under_18": "AI reading is only for students aged 18 or older. Your documents are read on our server."
+    }
   },
   "documents": {
     "title": "Your documents",
@@ -635,7 +641,9 @@
     "windowDates": "Window: {{start}} – {{end}}",
     "windowNotPublished": "Dates not published",
     "jumpTools": "Fix-it roadmap & missing questions ({{count}})",
-    "showOtherLevel": "Also show {{count}} schemes meant for other education levels"
+    "showOtherLevel": "Also show {{count}} schemes meant for other education levels",
+    "rulesReviewed": "Rules reviewed by {{name}} on {{date}}",
+    "rulesNotReviewed": "Rules not yet reviewed by a person"
   },
   "trace": {
     "found": "Your value",
@@ -918,7 +926,8 @@
       "users": "Users & roles",
       "schemes": "Schemes & versions",
       "colleges": "Colleges",
-      "monitoring": "Source monitoring"
+      "monitoring": "Source monitoring",
+      "audit": "Scheme audit"
     },
     "stats": {
       "published": "Published schemes",
@@ -927,7 +936,41 @@
       "students": "Students with a result"
     },
     "noIssues": "No problems recorded yet.",
-    "maintenanceHelp": "These normally run on the daily schedule. Run them now for a demo or after a GR update."
+    "maintenanceHelp": "These normally run on the daily schedule. Run them now for a demo or after a GR update.",
+    "audit": {
+      "title": "Scheme audit",
+      "intro": "Automated checks over {{count}} published real schemes ({{date}}). Read-only: nothing here changes a rule. Click a finding to see its schemes.",
+      "sourcesChecked": "Source texts stored for quote comparison: {{count}}. Save official PDFs as backend/data/sources/<doc_id>.pdf to compare quotes.",
+      "finding": "Finding",
+      "severityLabel": "Severity",
+      "schemes": "Schemes",
+      "filtered": "Showing {{count}} scheme(s) with this finding.",
+      "showAll": "Show all",
+      "ruleCounts": "{{rules}} rules checked by the engine · {{manual}} manual checks",
+      "severity": {
+        "high": "High",
+        "medium": "Medium",
+        "info": "Info"
+      },
+      "codes": {
+        "rule_without_quote": "Rule without a source quote",
+        "quote_source_unknown": "Rule cites an unlisted source",
+        "todo_verify": "TODO_VERIFY placeholder",
+        "quote_not_in_source": "Quote not found in the source text",
+        "no_level_condition": "No education-level rule",
+        "gr_partial": "GR only partly checked",
+        "gr_unavailable": "GR missing or unreadable",
+        "portal_only": "Rules from the portal page only",
+        "review_due": "GR due for review",
+        "cohort_closed": "Closed cohort",
+        "conflicts": "Portal and GR disagree",
+        "open_issues": "Open issues recorded",
+        "unmapped_conditions": "Conditions needing a manual check",
+        "not_reviewed": "Not yet reviewed by a person",
+        "source_text_missing": "Source text not stored",
+        "mahadbt_2_0_not_compared": "MahaDBT 2.0 not compared"
+      }
+    }
   },
   "nav": {
     "label": "Main menu",
@@ -1413,7 +1456,6 @@
       "review_due": "This scheme changed recently or its guidelines have an end date. Check the latest notice before applying.",
       "cohort_closed": "Closed group: only a fixed past group of students can benefit. New students are not eligible."
     },
-    "humanReviewPending": "Human sign-off of this review is still pending.",
     "grPagesRead": "GR pages read",
     "pages": "pages",
     "effectiveFrom": "effective",

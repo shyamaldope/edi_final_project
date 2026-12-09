@@ -13,6 +13,9 @@ from app.core.db import get_db
 from app.core.deps import require_roles
 from app.core.security import hash_password
 from app.models import Institution, InstitutionMember, Role, User
+from app.schemes.audit import AuditReport as SchemeAuditReport
+from app.schemes.audit import audit_all
+from app.schemes.versioning import published_schemes
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -251,3 +254,14 @@ def review_institution(
     )
     db.commit()
     return _college_out(db, inst)
+
+
+@router.get("/scheme-audit", response_model=SchemeAuditReport)
+def scheme_audit(
+    _admin: User = Depends(super_admin_only), db: Session = Depends(get_db)
+) -> SchemeAuditReport:
+    """Automated audit of every published real scheme (journey v2, J1). Read-only.
+
+    The same checks as scripts/audit_schemes.py, over the versions students see now.
+    """
+    return audit_all(published_schemes(db))

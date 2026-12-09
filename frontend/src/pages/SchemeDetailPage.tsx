@@ -31,6 +31,7 @@ import { RuleTree } from "@/features/schemes/RuleTree";
 import { STATUS_STYLE } from "@/features/schemes/status";
 import { cn } from "@/lib/utils";
 import type { Verification } from "@/features/admin/api";
+import { RulesReviewLabel } from "@/features/results/RulesReviewLabel";
 
 export function SchemeDetailPage() {
   const { schemeId = "" } = useParams();
@@ -273,6 +274,14 @@ export function SchemeDetailPage() {
             <dd className="font-medium">v{s.version}</dd>
           </div>
         </dl>
+        <div className="mt-3">
+          <RulesReviewLabel
+            review={{
+              reviewed_by: s.verification.reviewed_by ?? null,
+              reviewed_on: s.verification.reviewed_on ?? null,
+            }}
+          />
+        </div>
         {!s.synthetic && <GrReview v={s.verification} />}
         {s.sources.length > 0 && (
           <div className="mt-4 border-t border-border pt-3">
@@ -323,9 +332,6 @@ function GrReview({ v }: { v: Verification }) {
         <p role="alert" className="font-medium text-warn">
           {t(`schemesX.lifecycle.${lifecycle}`)}
         </p>
-      )}
-      {!v.human_reviewed && (
-        <p className="text-muted-foreground">{t("schemesX.humanReviewPending")}</p>
       )}
       {v.gr_refs && v.gr_refs.length > 0 && (
         <div>

@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.documents.pipeline import page_image
 from app.models import Document
-from app.results.service import DISCLAIMER, StudentResults
+from app.results.service import DISCLAIMER, StudentResults, review_text
 
 
 def compress_jpeg(data: bytes, max_side: int, max_kb: int) -> bytes:
@@ -75,6 +75,7 @@ def build_pack(db: Session, user_id: int, results: StudentResults) -> bytes:
             if r.status in ("ELIGIBLE", "ELIGIBLE_BUT_DOCUMENT_ISSUES"):
                 link = r.official_link or "official link not available in our data"
                 lines.append(f"- {r.scheme_name.en}: {link}")
+                lines.append(f"  {review_text(results.rules_review.get(r.scheme_id))}")
         lines += ["", DISCLAIMER]
         archive.writestr("README.txt", "\n".join(lines))
     return buffer.getvalue()

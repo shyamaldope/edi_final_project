@@ -8,6 +8,8 @@ import { apiBlobUrl, apiFetch } from "@/api/client";
 import type { Status } from "@/components/StatusBadge";
 import type { ConsistencyReport } from "@/features/documents/api";
 
+import type { RulesReview } from "./RulesReviewLabel";
+
 export type EligibilityStatus = "ELIGIBLE" | "ELIGIBLE_BUT_DOCUMENT_ISSUES" | "NOT_ELIGIBLE" | "CANNOT_DECIDE";
 export type Outcome = "pass" | "fail" | "unknown";
 
@@ -116,6 +118,8 @@ export interface StudentResults {
   other_level?: string[];
   /** Schemes set aside from questions and the checklist (not an eligibility decision). */
   not_relevant?: string[];
+  /** Per scheme id: has a person reviewed the rules? (journey v2, J1) */
+  rules_review?: Record<string, RulesReview>;
   disclaimer: string;
 }
 

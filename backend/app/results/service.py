@@ -21,6 +21,7 @@ from app.consistency.service import user_report
 from app.models import ProfileAnswer, RoadmapStep
 from app.profile.relevance import for_other_level, relevant_schemes
 from app.results.roadmap import RoadmapItem, build_roadmap
+from app.rules.dsl import SchemeDSL
 from app.rules.engine import SchemeResult, evaluate_all
 from app.rules.profile import TRUST_BY_METHOD, Profile, ProfileValue, ValueSource
 from app.rules.registry import load_registry
@@ -47,6 +48,31 @@ class Question(BaseModel):
     unit: str | None = None
 
 
+class RulesReview(BaseModel):
+    """Has a person checked this scheme's rules against the official source? (J1)
+
+    Shown on every result and report: "Rules reviewed by <name> on <date>", or
+    "Rules not yet reviewed by a person" when `reviewed_by` is None. Never more than is true.
+    """
+
+    reviewed_by: str | None = None
+    reviewed_on: date | None = None
+
+
+def rules_review_of(scheme: SchemeDSL) -> RulesReview:
+    v = scheme.verification
+    if v.reviewed_by and v.reviewed_on:
+        return RulesReview(reviewed_by=v.reviewed_by, reviewed_on=v.reviewed_on)
+    return RulesReview()
+
+
+def review_text(review: RulesReview | None) -> str:
+    """The honest rules-review line (journey v2 section 3). Never claims more than is true."""
+    if review is not None and review.reviewed_by and review.reviewed_on:
+        return f"Rules reviewed by {review.reviewed_by} on {review.reviewed_on.isoformat()}"
+    return "Rules not yet reviewed by a person"
+
+
 class StudentResults(BaseModel):
     as_of: date
     results: list[SchemeResult]
@@ -61,6 +87,8 @@ class StudentResults(BaseModel):
     # Schemes set aside from questions and the document checklist (other level, or a rule
     # on the student's level / stream / gender / domicile / category already fails).
     not_relevant: list[str] = []
+    # Per scheme id: reviewed by a person, or not yet (journey v2 section 3).
+    rules_review: dict[str, RulesReview] = {}
     disclaimer: str = DISCLAIMER
 
 
@@ -189,4 +217,5 @@ def student_results(db: Session, user_id: int, as_of: date | None = None) -> Stu
         questions=answerable_fields(relevant_results, profile),
         other_level=[s.scheme_id for s in schemes if for_other_level(s, profile)],
         not_relevant=[r.scheme_id for r in results if r.scheme_id not in relevant_ids],
+        rules_review={s.scheme_id: rules_review_of(s) for s in schemes},
     )

@@ -136,6 +136,20 @@
           "page": null,
           "quote": "Only 1 Failure is allowed in whole curriculum."
         }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "not_in",
+        "value": [
+          "pre_matric",
+          "ssc"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_freeship_sc",
+          "page": null,
+          "quote": "Student should be passes SSC/equivalent Matric."
+        }
       }
     ]
   },

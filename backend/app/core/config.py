@@ -78,6 +78,12 @@ class Settings(BaseSettings):
     # cannot read). Aadhaar cards are never sent as images; Aadhaar numbers found by OCR on
     # other pages are blacked out before sending.
     doc_ai_vision: bool = True
+    # Gemini data-use tier (journey v2 J1, app/llm/gemini_gate.py). "off" (default): no
+    # student's data goes to Gemini. "free_demo": only synthetic demo accounts
+    # (@demo.test / @example.test), because on Google's free tier inputs may be used to
+    # improve products and read by human reviewers. "paid": real students, still only with
+    # the "ai_cloud" consent and a confirmed age of 18 or over.
+    gemini_tier: Literal["off", "free_demo", "paid"] = "off"
     embedding_provider: str = "mock"
     embedding_dim: int = 1024
 

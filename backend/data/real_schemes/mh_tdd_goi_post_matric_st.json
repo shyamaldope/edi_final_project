@@ -59,6 +59,20 @@
           "page": null,
           "quote": "Minimum 10th Pass"
         }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "not_in",
+        "value": [
+          "pre_matric",
+          "ssc"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_goi_post_matric_st",
+          "page": null,
+          "quote": "Minimum 10th Pass"
+        }
       }
     ]
   },

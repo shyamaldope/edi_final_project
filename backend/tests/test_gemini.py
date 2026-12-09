@@ -9,6 +9,7 @@ marked `real_gemini`, and is skipped unless RUN_REAL_GEMINI=1 and GEMINI_API_KEY
 
 import json
 import os
+from datetime import date
 from typing import Any
 
 import cv2
@@ -17,6 +18,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -25,6 +27,7 @@ from app.documents.extract import ReadDocument, ReadField, extract_document
 from app.documents.normalize import normalise
 from app.documents.ocr import OcrLine, OcrPage
 from app.llm.client import LLMClient
+from app.llm.gemini_gate import GateDecision, age_on, confirmed_birth_date, gemini_gate
 from app.llm.providers import (
     Attachment,
     GeminiProvider,
@@ -33,7 +36,8 @@ from app.llm.providers import (
     get_provider,
     inline_refs,
 )
-from app.models import Document
+from app.models import AuditLog, Consent, Document, ExtractedField, ProfileAnswer, Role, User
+from tests.conftest import make_user
 from tests.test_documents import INCOME, _student, _upload, image_bytes, page_of
 from tests.test_schemes_api import seed_schemes
 
@@ -327,6 +331,7 @@ def gemini_on(monkeypatch: pytest.MonkeyPatch) -> list[MockProvider]:
     settings = get_settings()
     monkeypatch.setattr(settings, "doc_ai_provider", "gemini")
     monkeypatch.setattr(settings, "gemini_api_key", SecretStr(KEY))
+    monkeypatch.setattr(settings, "gemini_tier", "paid")  # J1 data-use gate
     monkeypatch.setattr(pipeline, "ocr_image", lambda image, page=1: INCOME)
     made: list[MockProvider] = []
 
@@ -351,15 +356,30 @@ def _consent_ai(client: TestClient, headers: dict[str, str], granted: bool = Tru
     assert r.status_code == 200, r.text
 
 
+def _born(client: TestClient, headers: dict[str, str], dob: str = "2000-01-01") -> None:
+    """The student types (confirms) a date of birth: the J1 age gate needs 18+."""
+    r = client.put("/api/profile/answers", json={"date_of_birth": dob}, headers=headers)
+    assert r.status_code == 200, r.text
+
+
 def test_doc_ai_status_never_shows_the_key(
     client: TestClient, db: Session, gemini_on: list[MockProvider]
 ) -> None:
     headers = _student(client, db)
     r = client.get("/api/doc-ai", headers=headers)
-    assert r.json() == {"available": True, "vision": True, "consented": False}
+    assert r.json() == {
+        "available": True,
+        "vision": True,
+        "consented": False,
+        "allowed": False,
+        "reason": "no_consent",
+    }
     assert KEY not in r.text
     _consent_ai(client, headers)
-    assert client.get("/api/doc-ai", headers=headers).json()["consented"] is True
+    status = client.get("/api/doc-ai", headers=headers).json()
+    assert status["consented"] is True and status["reason"] == "age_unknown"
+    _born(client, headers)
+    assert client.get("/api/doc-ai", headers=headers).json()["allowed"] is True
 
 
 def test_without_ai_consent_the_local_reader_is_used(
@@ -385,6 +405,7 @@ def test_journey_upload_gemini_confirm_save_recalculate(
         "course_level": "ug",
         "course_stream": "engineering",
         "gender": "female",
+        "date_of_birth": "2004-05-01",  # 22 on the test date: passes the J1 age gate
     }
     assert client.put("/api/profile/answers", json=answers, headers=headers).status_code == 200
 
@@ -457,6 +478,7 @@ def test_gemini_quota_on_upload_falls_back_and_is_shown(
     monkeypatch.setattr(pipeline, "ai_client", quota_client)
     headers = _student(client, db)
     _consent_ai(client, headers)
+    _born(client, headers)
     doc = _upload(client, headers, image_bytes()).json()
     assert doc["status"] == "ready"
     assert doc["extract_info"]["fallback"] == "quota" and doc["extract_info"]["reader"] == "local"
@@ -536,11 +558,13 @@ def test_real_gemini_api_journey(
     from PIL import Image
 
     monkeypatch.setattr(get_settings(), "doc_ai_provider", "gemini")
+    monkeypatch.setattr(get_settings(), "gemini_tier", "free_demo")  # synthetic test account
     bgr = _smoke_module().certificate_image()
     buffer = _io.BytesIO()
     Image.fromarray(bgr[:, :, ::-1]).save(buffer, fmt, resolution=150)
     headers = _student(client, db)
     _consent_ai(client, headers)
+    _born(client, headers)
     name = "certificate.pdf" if fmt == "PDF" else "certificate.png"
     doc = _upload(client, headers, buffer.getvalue(), name).json()
     assert doc["status"] == "ready", doc
@@ -574,10 +598,14 @@ def test_bare_aadhaar_mention_does_not_suppress_image_or_lock_type(
         ReadField(name="name", text="प्रिया पाटील", row=-1, confidence=0.95),
         ReadField(name="annual_family_income", text="रुपये १,८५,०००/-", row=-1, confidence=0.95),
     )
-    monkeypatch.setattr(pipeline, "ai_configured", lambda: True)
+    settings = get_settings()
+    monkeypatch.setattr(settings, "doc_ai_provider", "gemini")
+    monkeypatch.setattr(settings, "gemini_api_key", SecretStr(KEY))
+    monkeypatch.setattr(settings, "gemini_tier", "paid")
     monkeypatch.setattr(pipeline, "ai_client", lambda _db: gem)
     headers = _student(client, db)
     _consent_ai(client, headers)
+    _born(client, headers)
     doc = _upload(client, headers, image_bytes()).json()
     assert len(seen.attachments[0]) == 1  # image WAS sent to Gemini
     assert doc["doc_type"] == "income_certificate"
@@ -599,3 +627,135 @@ def test_json_fence_is_stripped_from_llm_response() -> None:
         prompt_version=2,
     )
     assert out.doc_type == "income_certificate"
+
+
+def test_default_model_is_gemini_3_5_flash_lite() -> None:
+    """Owner decision (2026-12-09, SPEC_VOICE_ASSISTANT decision 6): document extraction
+    uses gemini-3.5-flash-lite. Changing the model needs tests and the owner's approval.
+
+    Field defaults are checked (not Settings()), so a local .env cannot hide a change.
+    """
+    assert Settings.model_fields["gemini_model"].default == "gemini-3.5-flash-lite"
+    assert GeminiProvider(KEY).model == "gemini-3.5-flash-lite"
+
+
+# ------------------------------------------------------------------ J1 data-use gates
+
+
+@pytest.mark.parametrize(
+    ("tier", "consent", "dob", "reason"),
+    [
+        ("off", True, "2000-01-01", "tier_off"),  # the default: nobody's data goes out
+        ("paid", False, "2000-01-01", "no_consent"),
+        ("paid", True, None, "age_unknown"),  # unknown age is never assumed to be 18+
+        ("paid", True, "2012-03-04", "under_18"),
+    ],
+)
+def test_gemini_is_never_called_when_a_gate_fails(
+    client: TestClient,
+    db: Session,
+    gemini_on: list[MockProvider],
+    monkeypatch: pytest.MonkeyPatch,
+    tier: str,
+    consent: bool,
+    dob: str | None,
+    reason: str,
+) -> None:
+    monkeypatch.setattr(get_settings(), "gemini_tier", tier)
+    headers = _student(client, db)
+    if consent:
+        _consent_ai(client, headers)
+    if dob:
+        _born(client, headers, dob)
+    doc = _upload(client, headers, image_bytes()).json()
+    assert gemini_on == []  # the fake Gemini was never even created
+    assert doc["extract_info"]["reader"] == "local"
+    assert doc["extract_info"]["ai_skipped"] == reason
+    logged = db.scalars(select(AuditLog).where(AuditLog.action == "gemini.skipped")).all()
+    assert [row.details for row in logged] == [{"reason": reason}]
+
+
+def test_gemini_is_used_only_when_every_gate_passes(
+    client: TestClient, db: Session, gemini_on: list[MockProvider]
+) -> None:
+    headers = _student(client, db)
+    _consent_ai(client, headers)
+    _born(client, headers, "2000-01-01")
+    doc = _upload(client, headers, image_bytes()).json()
+    assert len(gemini_on) == 1 and doc["extract_info"]["reader"] == "gemini"
+    assert "ai_skipped" not in doc["extract_info"]
+
+
+def test_old_consent_text_no_longer_counts(
+    client: TestClient, db: Session, gemini_on: list[MockProvider]
+) -> None:
+    """An "ai_cloud" consent given on the v1 text is shown as not given and asked again."""
+    headers = _student(client, db)
+    _born(client, headers)
+    user = db.scalar(select(User).where(User.email == "student@example.test"))
+    assert user is not None
+    db.add(Consent(user_id=user.id, purpose="ai_cloud", granted=True, text_version="v1"))
+    db.commit()
+    consents = {c["purpose"]: c for c in client.get("/api/consents", headers=headers).json()}
+    assert consents["ai_cloud"]["granted"] is False
+    assert client.get("/api/doc-ai", headers=headers).json()["reason"] == "consent_outdated"
+    doc = _upload(client, headers, image_bytes()).json()
+    assert gemini_on == [] and doc["extract_info"]["ai_skipped"] == "consent_outdated"
+    _consent_ai(client, headers)  # agrees again: saved on the current text
+    consents = {c["purpose"]: c for c in client.get("/api/consents", headers=headers).json()}
+    assert consents["ai_cloud"] == {**consents["ai_cloud"], "granted": True, "text_version": "v2"}
+
+
+def test_free_demo_tier_allows_only_synthetic_demo_accounts(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = get_settings()
+    monkeypatch.setattr(settings, "doc_ai_provider", "gemini")
+    monkeypatch.setattr(settings, "gemini_api_key", SecretStr(KEY))
+    monkeypatch.setattr(settings, "gemini_tier", "free_demo")
+    today = date(2026, 12, 9)
+    for email, expected in [
+        ("asha@demo.test", GateDecision(True, "ok")),
+        ("someone@gmail.com", GateDecision(False, "not_demo_account")),
+    ]:
+        user = make_user(db, Role.STUDENT, email=email)
+        db.add(Consent(user_id=user.id, purpose="ai_cloud", granted=True, text_version="v2"))
+        db.add(ProfileAnswer(user_id=user.id, field="date_of_birth", value="2001-07-15"))
+        db.commit()
+        assert gemini_gate(db, user.id, today) == expected
+
+
+def test_age_gate_uses_only_confirmed_dates_and_the_birthday(db: Session) -> None:
+    user = make_user(db, Role.STUDENT)
+    # A date of birth read from a document the student has NOT confirmed does not count.
+    doc = Document(
+        user_id=user.id,
+        status="ready",
+        filename="x.png",
+        mime="image/png",
+        size_bytes=1,
+        sha256="0" * 64,
+    )
+    db.add(doc)
+    db.flush()
+    db.add(ExtractedField(document_id=doc.id, name="date_of_birth", value="1990-01-01"))
+    db.commit()
+    assert confirmed_birth_date(db, user.id) is None
+    doc.confirmed = True
+    db.commit()
+    assert confirmed_birth_date(db, user.id) == date(1990, 1, 1)
+    # 18 on the birthday itself, not the day before.
+    assert age_on(date(2008, 12, 9), date(2026, 12, 9)) == 18
+    assert age_on(date(2008, 12, 10), date(2026, 12, 9)) == 17
+
+
+def test_not_configured_server_records_no_skip_reason(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without a Gemini key nothing changes for students: no skip note, no audit row."""
+    monkeypatch.setattr(get_settings(), "doc_ai_provider", "local")
+    monkeypatch.setattr(pipeline, "ocr_image", lambda image, page=1: INCOME)
+    headers = _student(client, db)
+    doc = _upload(client, headers, image_bytes()).json()
+    assert doc["extract_info"]["reader"] == "local" and "ai_skipped" not in doc["extract_info"]
+    assert db.scalars(select(AuditLog).where(AuditLog.action == "gemini.skipped")).all() == []

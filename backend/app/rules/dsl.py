@@ -180,6 +180,11 @@ class Verification(_Strict):
     review_level: ReviewLevel = "portal_only"
     lifecycle: Lifecycle = "active"
     human_reviewed: bool = False
+    # Owner sign-off (journey v2, J1): who checked this scheme's rules against its official
+    # source, and when. Recorded in backend/data/scheme_signoff.yaml and applied by
+    # scripts/build_real_schemes.py. None = "Rules not yet reviewed by a person".
+    reviewed_by: str | None = None
+    reviewed_on: date | None = None
     gr_refs: list[GrReference] = []
     # What could not be confirmed, and where the portal page and the GR disagree.
     open_issues: list[str] = []

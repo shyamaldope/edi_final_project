@@ -12,7 +12,7 @@ from typing import Any
 
 import pymupdf
 
-from app.results.service import DISCLAIMER, StudentResults
+from app.results.service import DISCLAIMER, RulesReview, StudentResults, review_text
 from app.rules.engine import SchemeResult, TraceNode
 
 # PyMuPDF has no type hints; treat it as Any so mypy strict accepts the calls.
@@ -51,12 +51,13 @@ def _failed_leaves(node: TraceNode) -> list[TraceNode]:
     return [leaf for child in node.children for leaf in _failed_leaves(child)]
 
 
-def _scheme_html(r: SchemeResult, lang: str) -> str:
+def _scheme_html(r: SchemeResult, lang: str, review: RulesReview | None = None) -> str:
     parts = [
         f"<h3>{escape(_name(r, lang))}</h3>",
         f'<p><b style="color:{STATUS_COLOUR[r.status]}">{STATUS_TEXT[r.status]}</b>'
         + (" <span class='small'>(synthetic demo scheme)</span>" if r.synthetic else "")
         + "</p>",
+        f"<p class='small'>{escape(review_text(review))}</p>",
     ]
     reasons = []
     for leaf in _failed_leaves(r.trace):
@@ -126,7 +127,9 @@ def report_html(results: StudentResults, student_name: str, lang: str = "en") ->
             else ""
         )
         + "</p><h2>Schemes</h2>"
-        + "".join(_scheme_html(r, lang) for r in results.results)
+        + "".join(
+            _scheme_html(r, lang, results.rules_review.get(r.scheme_id)) for r in results.results
+        )
         + "<h2>Fix-it roadmap (most useful first)</h2>"
         + _roadmap_html(results, lang)
         + f"<p class='disclaimer'>{DISCLAIMER}</p>"
