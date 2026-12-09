@@ -11,6 +11,7 @@ Input: the student's documents with their extracted fields. Output:
 Deterministic code only. No LLM is involved in any decision here.
 """
 
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Literal
@@ -112,9 +113,26 @@ class Issue(BaseModel):
     detail: dict[str, Any] = {}
 
 
+class QualificationRecord(BaseModel):
+    document_id: int
+    filename: str | None = None
+    qualification_level: str  # ssc | hsc | diploma | ug | pg | latest
+    board_or_university: str | None = None
+    course: str | None = None
+    passing_year: int | None = None
+    percentage: float | None = None
+    sgpa: float | None = None
+    cgpa: float | None = None
+    marks_obtained: int | float | None = None
+    total_marks: int | float | None = None
+    result_status: str | None = None
+    confirmed: bool = False
+
+
 class ConsistencyReport(BaseModel):
     issues: list[Issue]
     profile: Profile
+    qualifications: list[QualificationRecord] = []
 
     @property
     def fails(self) -> int:
@@ -339,25 +357,144 @@ def unconfirmed(docs: list[DocView]) -> list[Issue]:
     ]
 
 
+QUAL_ORDER = {"latest": 0, "ssc": 1, "hsc": 2, "diploma": 3, "ug": 4, "pg": 5}
+
+
+def _infer_qualification_level(doc: DocView) -> str:
+    explicit = doc.fields.get("qualification_level")
+    if explicit and explicit.value in ("ssc", "hsc", "diploma", "ug", "pg"):
+        return str(explicit.value)
+    hint_parts = [
+        doc.filename or "",
+        str(doc.fields["course"].value)
+        if "course" in doc.fields and doc.fields["course"].value
+        else "",
+        str(doc.fields["school_board"].value)
+        if "school_board" in doc.fields and doc.fields["school_board"].value
+        else "",
+    ]
+    hint = " ".join(hint_parts).lower().replace("_", " ")
+    if any(k in hint for k in ("10th", "ssc", "s.s.c", "matric")):
+        return "ssc"
+    if any(k in hint for k in ("12th", "hsc", "h.s.c", "higher secondary")):
+        return "hsc"
+    if any(k in hint for k in ("diploma", "polytechnic", "msbte")):
+        return "diploma"
+    if any(k in hint for k in ("m.e", "m.tech", "m.sc", "post graduat")) or re.search(
+        r"\bpg\b", hint
+    ):
+        return "pg"
+    if any(k in hint for k in ("b.e", "b.tech", "b.sc", "degree", "graduation")) or re.search(
+        r"\bug\b", hint
+    ):
+        return "ug"
+    return "latest"
+
+
+def _fv(doc: DocView, name: str) -> Any:
+    f = doc.fields.get(name)
+    return f.value if f is not None else None
+
+
+def extract_qualifications(docs: list[DocView]) -> list[QualificationRecord]:
+    out: list[QualificationRecord] = []
+    for doc in docs:
+        if doc.doc_type != "marksheet":
+            continue
+        level = _infer_qualification_level(doc)
+        board = _fv(doc, "university") or _fv(doc, "school_board")
+        out.append(
+            QualificationRecord(
+                document_id=doc.id,
+                filename=doc.filename,
+                qualification_level=level,
+                board_or_university=str(board) if board is not None else None,
+                course=str(_fv(doc, "course") or _fv(doc, "course_stream"))
+                if (_fv(doc, "course") or _fv(doc, "course_stream")) is not None
+                else None,
+                passing_year=_fv(doc, "last_exam_passing_year"),
+                percentage=_fv(doc, "previous_marks_percentage"),
+                sgpa=_fv(doc, "latest_sgpa"),
+                cgpa=_fv(doc, "latest_cgpa"),
+                marks_obtained=_fv(doc, "marks_obtained"),
+                total_marks=_fv(doc, "total_marks"),
+                result_status=str(_fv(doc, "result_status"))
+                if _fv(doc, "result_status") is not None
+                else None,
+                confirmed=doc.confirmed,
+            )
+        )
+    return out
+
+
+def _set_pv(
+    values: dict[str, ProfileValue], key: str, value: Any, doc: DocView, f: FieldView
+) -> None:
+    if value is None:
+        return
+    values[key] = ProfileValue(
+        value=value,
+        source=ValueSource(
+            method=f.method,
+            trust=f.trust,
+            document_id=str(doc.id),
+            document_type=doc.doc_type,
+            field_id=str(f.field_id) if f.field_id else None,
+        ),
+    )
+
+
 def build_profile(docs: list[DocView], issues: list[Issue]) -> Profile:
     values: dict[str, ProfileValue] = {}
     usable = [d for d in docs if d.confirmed]  # rule 3: only student-confirmed values
-    names = {name for d in usable for name in d.fields} - DOCUMENT_ONLY_FIELDS
+    names = {name for d in usable for name in d.fields} - DOCUMENT_ONLY_FIELDS - {
+        "qualification_level",
+        "marks_obtained",
+        "total_marks",
+        "result_status",
+    }
     for name in sorted(names):
         holders = _holders(usable, name)
         if not holders:
             continue
         doc, f = holders[0]
-        values[name] = ProfileValue(
-            value=f.value,
-            source=ValueSource(
-                method=f.method,
-                trust=f.trust,
-                document_id=str(doc.id),
-                document_type=doc.doc_type,
-                field_id=str(f.field_id) if f.field_id else None,
-            ),
-        )
+        _set_pv(values, name, f.value, doc, f)
+
+    # Map each confirmed marksheet to its own qualification fields so levels do not collide.
+    marksheets = [d for d in usable if d.doc_type == "marksheet"]
+    marksheets.sort(key=lambda d: (QUAL_ORDER.get(_infer_qualification_level(d), 0), d.id))
+    for doc in marksheets:
+        level = _infer_qualification_level(doc)
+        pct = doc.fields.get("previous_marks_percentage")
+        board = doc.fields.get("school_board")
+        univ = doc.fields.get("university")
+        year = doc.fields.get("last_exam_passing_year")
+        course = doc.fields.get("course") or doc.fields.get("course_stream")
+        if pct and pct.value is not None:
+            _set_pv(values, "previous_marks_percentage", pct.value, doc, pct)
+            if level == "ssc":
+                _set_pv(values, "ssc_percentage", pct.value, doc, pct)
+            elif level == "hsc":
+                _set_pv(values, "hsc_percentage", pct.value, doc, pct)
+            elif level == "diploma":
+                _set_pv(values, "diploma_percentage", pct.value, doc, pct)
+            elif level in ("ug", "pg"):
+                _set_pv(values, "graduation_percentage", pct.value, doc, pct)
+        if level == "diploma":
+            if board and board.value is not None:
+                _set_pv(values, "diploma_board", board.value, doc, board)
+            elif univ and univ.value is not None:
+                _set_pv(values, "diploma_board", univ.value, doc, univ)
+            if year and year.value is not None:
+                _set_pv(values, "diploma_passing_year", year.value, doc, year)
+            if course and course.value is not None:
+                _set_pv(values, "diploma_course", course.value, doc, course)
+        if board and board.value is not None and "school_board" not in values:
+            _set_pv(values, "school_board", board.value, doc, board)
+        if univ and univ.value is not None:
+            _set_pv(values, "university", univ.value, doc, univ)
+        if year and year.value is not None:
+            _set_pv(values, "last_exam_passing_year", year.value, doc, year)
     states = []
     for doc in docs:
         if doc.doc_type is None:
@@ -395,4 +532,8 @@ def check_documents(
         + unconfirmed(docs)
     )
     issues.sort(key=lambda i: (i.severity != "fail", i.code))
-    return ConsistencyReport(issues=issues, profile=build_profile(docs, issues))
+    return ConsistencyReport(
+        issues=issues,
+        profile=build_profile(docs, issues),
+        qualifications=extract_qualifications(docs),
+    )

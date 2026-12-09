@@ -55,6 +55,31 @@ class InstitutionMember(TimestampMixin, Base):
     district: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
 
+class InviteBatch(TimestampMixin, Base):
+    __tablename__ = "invite_batches"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    institution_id: Mapped[int] = mapped_column(
+        ForeignKey("institutions.id", ondelete="CASCADE"), index=True
+    )
+    created_by_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    # queued | running | completed | completed_with_errors | failed
+    status: Mapped[str] = mapped_column(String(30), default="queued")
+    delivery_mode: Mapped[str] = mapped_column(String(20), default="smtp")
+    total: Mapped[int] = mapped_column(Integer, default=0)
+    queued: Mapped[int] = mapped_column(Integer, default=0)
+    sending: Mapped[int] = mapped_column(Integer, default=0)
+    smtp_accepted: Mapped[int] = mapped_column(Integer, default=0)
+    failed: Mapped[int] = mapped_column(Integer, default=0)
+    retrying: Mapped[int] = mapped_column(Integer, default=0)
+    skipped: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class InstitutionInvite(TimestampMixin, Base):
     __tablename__ = "institution_invites"
 
@@ -62,12 +87,30 @@ class InstitutionInvite(TimestampMixin, Base):
     institution_id: Mapped[int] = mapped_column(
         ForeignKey("institutions.id", ondelete="CASCADE"), index=True
     )
-    email: Mapped[str] = mapped_column(String(255))
+    batch_id: Mapped[int | None] = mapped_column(
+        ForeignKey("invite_batches.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    email: Mapped[str] = mapped_column(String(255), index=True)
     token: Mapped[str] = mapped_column(String(64), unique=True)
     course_stream: Mapped[str | None] = mapped_column(String(40), nullable=True)
     course_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
     category: Mapped[str | None] = mapped_column(String(20), nullable=True)
     district: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # queued | sending | smtp_accepted | failed | simulated (or legacy pending/sent)
+    delivery_status: Mapped[str] = mapped_column(String(20), default="queued")
+    delivery_error: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    accepted_by_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    verification_code_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    verification_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 

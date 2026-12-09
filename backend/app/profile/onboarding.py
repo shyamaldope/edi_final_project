@@ -10,8 +10,9 @@ is a typed answer with LOW trust, saved through PUT /api/profile/answers.
 from datetime import date
 from typing import Any
 
+from fastapi import HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.consistency.service import user_report
@@ -381,3 +382,57 @@ def year_reminder(db: Session, user_id: int, today: date) -> bool:
     ).all()
     start = academic_year_start(today)
     return any(r.created_at is not None and r.created_at.date() < start for r in rows)
+
+
+def save_profile_answers(
+    db: Session, user_id: int, body: dict[str, Any], section: str | None = None
+) -> dict[str, Any]:
+    """Validate and persist typed profile answers for a student or walk-in citizen."""
+    from app.profile.validation import check_answers
+
+    registry = load_registry()
+    cleaned_body = dict(body)
+    for name, value in list(cleaned_body.items()):
+        spec = registry.get(name)
+        if spec is None or spec.derived_from:
+            raise HTTPException(422, {"code": "unknown_field", "field": name})
+        checked = value
+        if value is not None and spec.type == "date" and isinstance(value, str):
+            try:
+                checked = date.fromisoformat(value)
+            except ValueError:
+                checked = value
+        if value is not None and not spec.accepts(checked):
+            raise HTTPException(422, {"code": "bad_value", "field": name})
+        if isinstance(value, str) and spec.type == "string":
+            cleaned_body[name] = value.strip()
+    today = date.today()
+    current = complete_profile(user_report(db, user_id, today), answers_of(db, user_id))
+    values = {n: pv.value for n, pv in current.values.items()}
+    for name, value in cleaned_body.items():
+        if current.get(name) is None or current.values[name].source.method == "typed":
+            values[name] = value
+    values = {n: v for n, v in values.items() if v is not None}
+    errors = check_answers(cleaned_body, values, registry, today, SECTIONS.get(section or ""))
+    if errors:
+        raise HTTPException(
+            422, {"code": "invalid_answers", "errors": [e.model_dump() for e in errors]}
+        )
+    for name, value in cleaned_body.items():
+        db.execute(
+            delete(ProfileAnswer).where(
+                ProfileAnswer.user_id == user_id, ProfileAnswer.field == name
+            )
+        )
+        if value is not None:
+            db.add(ProfileAnswer(user_id=user_id, field=name, value=value))
+    typed = [n for n in answers_of(db, user_id) if n not in cleaned_body]
+    stale = stale_answers(typed, values)
+    if stale:
+        db.execute(
+            delete(ProfileAnswer).where(
+                ProfileAnswer.user_id == user_id, ProfileAnswer.field.in_(stale)
+            )
+        )
+    db.commit()
+    return answers_of(db, user_id)

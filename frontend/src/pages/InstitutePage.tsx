@@ -21,12 +21,12 @@ import {
   useAnalytics,
   useDashboard,
   useInstituteStatus,
-  useInvites,
   useRefresh,
   useReminders,
   useInstitutions,
   withInstitution,
 } from "@/features/institute/api";
+import { InstituteInvitesPanel } from "@/features/institute/InstituteInvitesPanel";
 import { download } from "@/features/results/api";
 
 const STATUSES: ReadinessStatus[] = [
@@ -53,7 +53,6 @@ export function InstitutePage() {
   const stats = useAnalytics(institutionId, ready);
   const reminders = useReminders(institutionId);
   const refresh = useRefresh(institutionId);
-  const invites = useInvites(institutionId);
 
   if (institutions.isLoading || board.isLoading)
     return <p aria-busy="true">{t("common.loading")}</p>;
@@ -375,36 +374,7 @@ export function InstitutePage() {
         </Card>
       )}
 
-      <Card className="space-y-3">
-        <h2 className="text-lg font-semibold">{t("institute.invitesTitle")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {t("institute.invitesHelp")}
-        </p>
-        <label className="flex flex-col gap-1">
-          {t("institute.invitesFile")}
-          <input
-            type="file"
-            accept=".csv,text/csv"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) invites.mutate(file);
-            }}
-          />
-        </label>
-        <FormError error={invites.error} />
-        {invites.data && (
-          <div role="status">
-            <p>{t("institute.invitesDone", { count: invites.data.length })}</p>
-            <ul className="mt-2 space-y-1 break-all text-sm">
-              {invites.data.map((i) => (
-                <li key={i.link}>
-                  {i.email}: <code>{i.link}</code>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </Card>
+      <InstituteInvitesPanel institutionId={institutionId} />
     </div>
   );
 }

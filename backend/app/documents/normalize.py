@@ -450,6 +450,54 @@ def parse_aadhaar_last4(raw: str) -> str | None:
     return digits[-4:] if len(digits) >= 4 else None
 
 
+def parse_qualification_level(raw: str) -> str | None:
+    low = raw.strip().lower()
+    if any(k in low for k in ("10th", "ssc", "s.s.c", "matric", "दहावी")):
+        return "ssc"
+    if any(k in low for k in ("12th", "hsc", "h.s.c", "higher secondary", "बारावी")):
+        return "hsc"
+    if any(k in low for k in ("diploma", "polytechnic", "msbte", "पदविका")):
+        return "diploma"
+    if any(
+        k in low for k in ("post graduat", "m.e", "m.tech", "m.sc", "m.a", "m.com")
+    ) or re.search(r"\bpg\b", low):
+        return "pg"
+    if any(
+        k in low for k in ("graduat", "b.e", "b.tech", "b.sc", "b.a", "b.com", "degree")
+    ) or re.search(r"\bug\b", low):
+        return "ug"
+    return None
+
+
+def parse_school_board(raw: str) -> str | None:
+    low = raw.strip().lower()
+    if any(k in low for k in ("msbshse", "maharashtra state board", "pune board", "state board")):
+        return "maharashtra_state_board"
+    if "cbse" in low:
+        return "cbse"
+    if "icse" in low:
+        return "icse"
+    return "other" if clean_text(raw) else None
+
+
+def parse_passing_year(raw: str) -> int | None:
+    m = re.search(r"\b(19\d{2}|20\d{2})\b", raw)
+    return int(m.group(1)) if m else None
+
+
+def parse_positive_int(raw: str) -> int | None:
+    m = re.search(r"\b(\d{1,5})\b", raw)
+    return int(m.group(1)) if m else None
+
+
+def parse_gpa(raw: str) -> float | None:
+    m = re.search(r"\b(\d{1,2}(?:\.\d{1,2})?)\b", raw)
+    if not m:
+        return None
+    val = float(m.group(1))
+    return val if 0.0 <= val <= 10.0 else None
+
+
 # field name -> parser. Fields not listed are plain text (names, district, caste).
 PARSERS: dict[str, Any] = {
     "date_of_birth": parse_date,
@@ -461,6 +509,14 @@ PARSERS: dict[str, Any] = {
     "gender": parse_gender,
     "category": parse_category,
     "course_year": parse_year,
+    "current_semester": parse_positive_int,
+    "last_exam_passing_year": parse_passing_year,
+    "latest_sgpa": parse_gpa,
+    "latest_cgpa": parse_gpa,
+    "marks_obtained": parse_positive_int,
+    "total_marks": parse_positive_int,
+    "qualification_level": parse_qualification_level,
+    "school_board": parse_school_board,
     "institution_type": parse_institution_type,
     "admission_type": parse_admission_type,
     "financial_year": parse_financial_year,

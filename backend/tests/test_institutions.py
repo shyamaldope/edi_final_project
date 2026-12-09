@@ -177,7 +177,7 @@ def test_invite_join_and_snapshot(client: TestClient, db: Session) -> None:
     joined = client.post("/api/institutions/join", json={"token": token}, headers=student)
     assert joined.status_code == 200 and joined.json()["sharing"] is False
     again = client.post("/api/institutions/join", json={"token": token}, headers=student)
-    assert again.status_code == 404  # an invite works once
+    assert again.status_code == 409  # an invite works once
     user = db.scalar(select(User).where(User.email == "student@example.test"))
     assert user is not None
     member = db.scalar(select(InstitutionMember).where(InstitutionMember.user_id == user.id))
@@ -200,6 +200,115 @@ def test_invite_join_and_snapshot(client: TestClient, db: Session) -> None:
         if r["user_id"] == user.id
     )
     assert row["status"] == "not_started"
+
+
+def test_invite_preview_send_failure_resend_revoke_expiry_and_new_registration(
+    client: TestClient, db: Session, outbox: ConsoleNotifier, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.models import InstitutionInvite
+
+    inst = college(db, n=2)
+    headers = institute_headers(client)
+    # 1. Preview CSV with ready, duplicate, and invalid rows
+    csv_file = (
+        "email,course_stream,course_year,category,district\n"
+        "newbie@example.test,engineering,1,obc,Pune\n"
+        "newbie@example.test,engineering,1,obc,Pune\n"
+        "not-an-email,engineering,1,obc,Pune\n"
+        "student001@demo-college.test,engineering,1,obc,Pune\n"
+    )
+    prev = client.post(
+        "/api/institute/invites/preview",
+        headers=headers,
+        files={"file": ("s.csv", io.BytesIO(csv_file.encode()))},
+    )
+    assert prev.status_code == 200
+    pdata = prev.json()
+    assert pdata["ready"] == 1 and pdata["duplicate"] == 1 and pdata["invalid"] == 1
+    assert pdata["already_member"] == 1
+
+    # 2. Send invitations -> email delivered to outbox with institute name and /join/<token>
+    ready_rows = [r for r in pdata["rows"] if r["status"] == "ready"]
+    sent_res = client.post(
+        "/api/institute/invites/send", json={"rows": ready_rows}, headers=headers
+    )
+    assert sent_res.status_code == 200
+    sjson = sent_res.json()
+    assert sjson["sent"] == 1 and sjson["failed"] == 0 and sjson["delivery_mode"] == "console"
+    assert len(outbox.outbox) == 1
+    assert inst.name in outbox.outbox[0].subject
+    token = sjson["invitations"][0]["link"].rsplit("/", 1)[1]
+
+    # 3. Email mismatch: a different logged-in student cannot accept newbie's invite
+    other_headers = _student(client, db, "other-student@example.test")
+    assert (
+        client.post(
+            "/api/institutions/join", json={"token": token}, headers=other_headers
+        ).status_code
+        == 403
+    )
+
+    # 4. New student inspects invite, requests verification code, registers & links
+    info = client.get(f"/api/institutions/invite/{token}")
+    assert info.status_code == 200 and info.json()["account_exists"] is False
+    code_res = client.post(f"/api/institutions/invite/{token}/send-code")
+    assert code_res.status_code == 200
+    # Extract 6-digit code from the email sent to outbox
+    import re
+
+    m = re.search(r"(\d{6})", outbox.outbox[-1].body)
+    assert m is not None
+    code = m.group(1)
+    reg_res = client.post(
+        f"/api/institutions/invite/{token}/register",
+        json={
+            "full_name": "New Student",
+            "password": "StrongPass123",
+            "code": code,
+            "preferred_language": "en",
+        },
+    )
+    assert reg_res.status_code == 200
+    assert reg_res.json()["membership"]["institution_id"] == inst.id
+    assert reg_res.json()["membership"]["sharing"] is False
+
+    # 5. Delivery failure handling + resend + revoke + expiry
+    def fail_send(_email: Any) -> None:
+        raise OSError("smtp_down")
+
+    monkeypatch.setattr(outbox, "send", fail_send)
+    fail_res = client.post(
+        "/api/institute/invites/send",
+        json={"rows": [{"email": "fail@example.test"}]},
+        headers=headers,
+    ).json()
+    assert fail_res["sent"] == 0 and fail_res["failed"] == 1
+    assert fail_res["invitations"][0]["delivery_status"] == "failed"
+
+    monkeypatch.undo()
+    inv_list = client.get("/api/institute/invites", headers=headers).json()
+    assert inv_list["summary"]["total_invited"] == 2
+    assert inv_list["summary"]["expired_or_failed"] == 1
+    fail_id = next(i["id"] for i in inv_list["invitations"] if i["email"] == "fail@example.test")
+
+    # Resend rotates token & succeeds
+    resend = client.post(f"/api/institute/invites/{fail_id}/resend", headers=headers)
+    assert resend.status_code == 200 and resend.json()["sent"] == 1
+    rotated_token = db.get(InstitutionInvite, fail_id).token  # type: ignore[union-attr]
+
+    # Expired invite returns 410
+    inv_row = db.get(InstitutionInvite, fail_id)
+    assert inv_row is not None
+    inv_row.expires_at = datetime.now(UTC) - timedelta(minutes=1)
+    db.commit()
+    assert client.get(f"/api/institutions/invite/{rotated_token}").json()["status"] == "expired"
+
+    # Revoke invite returns 410
+    inv_row.expires_at = datetime.now(UTC) + timedelta(days=5)
+    db.commit()
+    res = client.post(f"/api/institute/invites/{fail_id}/revoke", headers=headers)
+    assert res.status_code == 204
+    assert client.get(f"/api/institutions/invite/{rotated_token}").json()["status"] == "revoked"
 
 
 def test_bulk_reminders_respect_consent_and_run_once_a_day(
@@ -472,6 +581,8 @@ def operator(
 def test_operator_session_lifecycle(client: TestClient, db: Session, fake_ocr: None) -> None:  # noqa: F811
     seed_schemes(db)
     headers = operator(client, db)
+    dash0 = client.get("/api/operator/dashboard", headers=headers)
+    assert dash0.status_code == 200 and dash0.json()["today_total"] == 0
     assert (
         client.post(
             "/api/operator/sessions", json={"citizen_consent": False}, headers=headers
@@ -480,7 +591,20 @@ def test_operator_session_lifecycle(client: TestClient, db: Session, fake_ocr: N
     )
     session = client.post("/api/operator/sessions", json={"citizen_consent": True}, headers=headers)
     assert session.status_code == 201
-    sid = session.json()["id"]
+    sdata = session.json()
+    sid = sdata["id"]
+    assert sdata["assistance_id"].startswith("CSC-")
+    dash1 = client.get("/api/operator/dashboard", headers=headers).json()
+    assert dash1["today_total"] == 1 and dash1["today_active"] == 1
+    # Profile form & answers
+    pform = client.get(f"/api/operator/sessions/{sid}/profile-form", headers=headers)
+    assert pform.status_code == 200 and pform.json()["sections"]
+    ans = client.put(
+        f"/api/operator/sessions/{sid}/profile-answers",
+        json={"annual_family_income": 150000, "category": "OBC"},
+        headers=headers,
+    )
+    assert ans.status_code == 200 and ans.json()["category"] == "OBC"
     up = client.post(
         f"/api/operator/sessions/{sid}/documents",
         headers=headers,
@@ -498,12 +622,31 @@ def test_operator_session_lifecycle(client: TestClient, db: Session, fake_ocr: N
     assert client.get(f"/api/operator/sessions/{sid}/results", headers=other).status_code == 404
     citizen_id = db.get(OperatorSession, sid).citizen_user_id  # type: ignore[union-attr]
     stored = db.scalars(select(Document.storage_path).where(Document.user_id == citizen_id)).all()
-    assert client.delete(f"/api/operator/sessions/{sid}", headers=headers).status_code == 204
+    assert (
+        client.delete(
+            f"/api/operator/sessions/{sid}?steps_done=consent&steps_done=profile&steps_done=pii_leak",
+            headers=headers,
+        ).status_code
+        == 204
+    )
+    from app.models import AuditLog
+
+    end_log = db.scalar(
+        select(AuditLog)
+        .where(
+            AuditLog.action == "operator.session_end",
+            AuditLog.target == f"operator_session:{sid}",
+        )
+        .order_by(AuditLog.id.desc())
+    )
+    assert end_log is not None and end_log.details == {"steps_done": ["consent", "profile"]}
     db.expire_all()
     assert db.get(User, citizen_id) is None  # account and everything with it deleted
     assert db.scalar(select(Document).where(Document.user_id == citizen_id)) is None
     assert all(path is None or not Path(path).exists() for path in stored)
     assert client.get(f"/api/operator/sessions/{sid}/results", headers=headers).status_code == 410
+    dash2 = client.get("/api/operator/dashboard", headers=headers).json()
+    assert dash2["today_active"] == 0 and dash2["today_completed"] == 1
 
 
 def test_expired_operator_sessions_are_purged(client: TestClient, db: Session) -> None:
@@ -517,6 +660,296 @@ def test_expired_operator_sessions_are_purged(client: TestClient, db: Session) -
     assert purge_expired_sessions(db, datetime.now(UTC) + timedelta(hours=2)) == 1
     db.commit()
     assert db.get(User, citizen_id) is None
+
+
+def test_operator_assisted_application_workflow(
+    client: TestClient, db: Session, fake_ocr: None  # noqa: F811
+) -> None:
+    from app.models import ApplicationRecord
+    from app.schemes.real_catalogue import load_real_schemes
+    from tests.test_applications import REAL, _fill_required, _passing_persona
+
+    scheme_id = "mh_obc_fee_freeship"
+    load_real_schemes(db, [REAL[scheme_id].model_copy(update={"required_documents": []})])
+    headers = operator(client, db)
+    sid = client.post(
+        "/api/operator/sessions", json={"citizen_consent": True}, headers=headers
+    ).json()["id"]
+
+    # Profile + document upload + field edit + confirm (returns what_changed)
+    persona = _passing_persona(scheme_id)
+    assert (
+        client.put(
+            f"/api/operator/sessions/{sid}/profile-answers", json=persona, headers=headers
+        ).status_code
+        == 200
+    )
+    up = client.post(
+        f"/api/operator/sessions/{sid}/documents",
+        headers=headers,
+        files={"file": ("doc.jpg", io.BytesIO(image_bytes()))},
+    )
+    assert up.status_code == 201
+    doc = up.json()
+    doc_id = doc["id"]
+    if doc["fields"]:
+        fid = doc["fields"][0]["id"]
+        edited = client.patch(
+            f"/api/operator/sessions/{sid}/documents/{doc_id}/fields/{fid}",
+            json={"value": "140000"},
+            headers=headers,
+        )
+        assert edited.status_code == 200
+    confirmed = client.post(
+        f"/api/operator/sessions/{sid}/documents/{doc_id}/confirm", headers=headers
+    )
+    assert confirmed.status_code == 200 and confirmed.json()["confirmed"] is True
+    assert "what_changed" in confirmed.json()
+    assert (
+        client.get(f"/api/operator/sessions/{sid}/consistency", headers=headers).status_code == 200
+    )
+
+    # Open application autofill workspace for the eligible scheme
+    ws = client.get(
+        f"/api/operator/sessions/{sid}/applications/{scheme_id}", headers=headers
+    )
+    assert ws.status_code == 200 and ws.json()["fields"]
+
+    # Save draft (including portal readiness), enforce review gate, hand off, track reference
+    _fill_required(
+        client, f"/api/operator/sessions/{sid}/applications/{scheme_id}", headers
+    )
+    saved = client.post(
+        f"/api/operator/sessions/{sid}/applications/{scheme_id}",
+        json={"action": "save_draft", "draft": {"father_name": "Sunil Patil"}},
+        headers=headers,
+    )
+    assert saved.status_code == 200
+    assert (
+        client.post(
+            f"/api/operator/sessions/{sid}/applications/{scheme_id}",
+            json={"action": "approve", "confirm": False},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+    approved = client.post(
+        f"/api/operator/sessions/{sid}/applications/{scheme_id}",
+        json={"action": "approve", "confirm": True},
+        headers=headers,
+    )
+    assert approved.status_code == 200 and approved.json()["workspace"]["stage"] == "approved"
+    handoff = client.post(
+        f"/api/operator/sessions/{sid}/applications/{scheme_id}",
+        json={"action": "hand_off"},
+        headers=headers,
+    )
+    assert handoff.status_code == 200 and handoff.json()["workspace"]["stage"] == "handed_off"
+    ref = client.post(
+        f"/api/operator/sessions/{sid}/applications/{scheme_id}",
+        json={"action": "reference", "reference": "MAHA2026-9988"},
+        headers=headers,
+    )
+    assert ref.status_code == 200
+    assert ref.json()["workspace"]["official_reference"] == "MAHA2026-9988"
+
+    # Sheet PDF, Pack ZIP, Dashboard prepared count, and Session extend cap
+    assert (
+        client.get(
+            f"/api/operator/sessions/{sid}/applications/{scheme_id}/sheet.pdf", headers=headers
+        ).content.startswith(b"%PDF")
+    )
+    assert (
+        client.get(
+            f"/api/operator/sessions/{sid}/applications/{scheme_id}/pack.zip", headers=headers
+        ).status_code
+        == 200
+    )
+    dash = client.get("/api/operator/dashboard", headers=headers).json()
+    assert dash["applications_prepared"] == 1 and dash["submission_integration_available"] is False
+
+    # Extend requires confirmation, succeeds twice (+60m -> 120m cap), then 409
+    assert (
+        client.post(
+            f"/api/operator/sessions/{sid}/extend",
+            json={"citizen_confirmed": False},
+            headers=headers,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            f"/api/operator/sessions/{sid}/extend",
+            json={"citizen_confirmed": True},
+            headers=headers,
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/operator/sessions/{sid}/extend",
+            json={"citizen_confirmed": True},
+            headers=headers,
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/operator/sessions/{sid}/extend",
+            json={"citizen_confirmed": True},
+            headers=headers,
+        ).status_code
+        == 409
+    )
+
+    # Cleanup removes temporary application records too
+    citizen_id = db.get(OperatorSession, sid).citizen_user_id  # type: ignore[union-attr]
+    assert client.delete(f"/api/operator/sessions/{sid}", headers=headers).status_code == 204
+    db.expire_all()
+    assert (
+        db.scalar(select(ApplicationRecord).where(ApplicationRecord.user_id == citizen_id)) is None
+    )
+
+
+def test_marksheet_extraction_multiple_qualifications_and_autofill(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression: marksheet academic fields + multiple qualifications (10th/12th/Diploma/UG)
+    must all be extracted, preserved separately, and autofilled into official scheme forms."""
+    from app.documents import ocr as ocr_mod
+    from app.documents import pipeline as doc_pipeline
+    from app.schemes.real_catalogue import load_real_schemes
+    from tests.test_applications import REAL, _passing_persona
+
+    load_real_schemes(
+        db,
+        [
+            REAL["mh_dte_shahu_fee_ebc"],
+            REAL["in_nsp_pwd_pre_matric"],
+        ],
+    )
+    headers = operator(client, db)
+    sid = client.post(
+        "/api/operator/sessions", json={"citizen_consent": True}, headers=headers
+    ).json()["id"]
+    persona = _passing_persona("mh_dte_shahu_fee_ebc")
+    persona["course_year"] = 2
+    client.put(f"/api/operator/sessions/{sid}/profile-answers", json=persona, headers=headers)
+
+    samples = {
+        "ssc.jpg": (
+            "STATEMENT OF MARKS\n"
+            "Qualification Level: 10th SSC\n"
+            "Name: Priya Patil\n"
+            "Board: MSBSHSE\n"
+            "Passing Year: 2021\n"
+            "Percentage: 88.5%\n"
+        ),
+        "hsc.jpg": (
+            "STATEMENT OF MARKS\n"
+            "Qualification Level: 12th HSC\n"
+            "Name: Priya Patil\n"
+            "Board: MSBSHSE\n"
+            "Passing Year: 2023\n"
+            "Percentage: 82.0%\n"
+        ),
+        "diploma.jpg": (
+            "STATEMENT OF MARKS\n"
+            "Qualification Level: Diploma\n"
+            "Name: Priya Patil\n"
+            "Course: Diploma in Computer Engineering\n"
+            "Board: MSBTE\n"
+            "Passing Year: 2024\n"
+            "Percentage: 91.2%\n"
+        ),
+        "ug_sem3.jpg": (
+            "STATEMENT OF MARKS\n"
+            "Qualification Level: UG\n"
+            "Name: Priya Patil\n"
+            "University: SPPU\n"
+            "Passing Year: 2025\n"
+            "SGPA: 8.9\n"
+            "Percentage: 84.5%\n"
+        ),
+        "income.jpg": (
+            "INCOME CERTIFICATE\n"
+            "Name: Priya Patil\n"
+            "Annual Family Income: Rs. 1,50,000\n"
+            "Financial Year: 2025-26\n"
+        ),
+    }
+
+    def scripted_ocr(_image: Any, page: int = 1) -> ocr_mod.OcrPage:
+        text = current_text["text"]
+        return ocr_mod.OcrPage(
+            page=page,
+            method="ocr",
+            width=800,
+            height=1000,
+            lines=[
+                ocr_mod.OcrLine(
+                    text=ln,
+                    confidence=0.95,
+                    box=(0.0, i * 0.1, 1.0, i * 0.1 + 0.05),
+                )
+                for i, ln in enumerate(text.splitlines())
+            ],
+        )
+
+    current_text = {"text": ""}
+    monkeypatch.setattr(doc_pipeline, "ocr_image", scripted_ocr)
+
+    doc_ids = []
+    for fname, txt in samples.items():
+        current_text["text"] = txt
+        up = client.post(
+            f"/api/operator/sessions/{sid}/documents",
+            headers=headers,
+            files={"file": (fname, io.BytesIO(image_bytes()))},
+        )
+        assert up.status_code == 201, up.text
+        doc_ids.append(up.json()["id"])
+
+    for did in doc_ids:
+        res = client.post(
+            f"/api/operator/sessions/{sid}/documents/{did}/confirm", headers=headers
+        )
+        assert res.status_code == 200
+
+    # Verify all 4 qualification records are preserved separately
+    cons = client.get(f"/api/operator/sessions/{sid}/consistency", headers=headers).json()
+    levels = [q["qualification_level"] for q in cons["qualifications"]]
+    assert levels == ["ssc", "hsc", "diploma", "ug"]
+
+    # Verify DTE Shahu EBC workspace autofills 10th, 12th, Diploma, UG, and Income!
+    ws = client.get(
+        f"/api/operator/sessions/{sid}/applications/mh_dte_shahu_fee_ebc", headers=headers
+    ).json()
+    flat = {f["field"]: f for sec in ws["sections"] for f in sec["fields"]}
+    assert flat["ssc_percentage"]["value"] == 88.5
+    assert flat["ssc_percentage"]["source"] == "document"
+    assert flat["hsc_percentage"]["value"] == 82.0
+    assert flat["diploma_percentage"]["value"] == 91.2
+    assert flat["diploma_passing_year"]["value"] == 2024
+    assert flat["diploma_course"]["value"] == "engineering"
+    assert flat["university"]["value"] == "SPPU"
+    assert flat["latest_sgpa"]["value"] == 8.9
+    assert flat["annual_family_income"]["value"] == 150000
+
+    # Verify scheme-specific checklist names exact marksheets & reuse
+    checklist_by_key = {item["key"]: item for item in ws["detailed_checklist"]}
+    assert "marksheet:ssc" in checklist_by_key
+    assert checklist_by_key["marksheet:ssc"]["instructions"] == "Upload your 10th SSC marksheet."
+    assert checklist_by_key["marksheet:ssc"]["reused"] is True
+    assert "marksheet:diploma" in checklist_by_key
+    assert checklist_by_key["marksheet:diploma"]["multiple"] is True
+
+    # Verify pre-matric scheme does NOT include Diploma fields
+    ws_pre = client.get(
+        f"/api/operator/sessions/{sid}/applications/in_nsp_pwd_pre_matric", headers=headers
+    ).json()
+    pre_fields = {f["field"] for sec in ws_pre["sections"] for f in sec["fields"]}
+    assert "diploma_percentage" not in pre_fields
 
 
 # ------------------------------------------------------------------ DigiLocker (mock)
@@ -726,3 +1159,368 @@ def test_export_and_delete_my_data(client: TestClient, db: Session, fake_ocr: No
     assert db.get(ReadinessSnapshot, uid) is None
     assert all(path is None or not Path(path).exists() for path in stored)
     assert client.get("/api/auth/me", headers=headers).status_code == 401
+
+
+def _inst_admin(
+    client: TestClient, db: Session, inst: Institution, email: str = "instadmin@example.test"
+) -> dict[str, str]:
+    user = make_user(db, Role.INSTITUTE_ADMIN, email)
+    db.add(InstitutionMember(institution_id=inst.id, user_id=user.id, member_role="admin"))
+    db.commit()
+    return {"Authorization": f"Bearer {login(client, email)}"}
+
+
+def test_csv_validation_bom_empty_malformed_and_row_errors(
+    client: TestClient, db: Session
+) -> None:
+    from app.models import InstitutionInvite
+
+    inst = Institution(name="VIT Pune", code="VITP01", district="Pune")
+    db.add(inst)
+    db.flush()
+    admin_headers = _inst_admin(client, db, inst)
+
+    # Empty CSV -> 400 (not 500)
+    empty = client.post(
+        "/api/institute/invites/preview",
+        headers=admin_headers,
+        files={"file": ("empty.csv", io.BytesIO(b""), "text/csv")},
+    )
+    assert empty.status_code == 400
+    assert empty.json()["detail"]["code"] == "empty_csv"
+
+    # Missing email header -> 400 (not 500)
+    no_email = client.post(
+        "/api/institute/invites/preview",
+        headers=admin_headers,
+        files={"file": ("bad.csv", io.BytesIO(b"name,course_stream\nA,engineering\n"), "text/csv")},
+    )
+    assert no_email.status_code == 400
+    assert no_email.json()["detail"]["code"] == "missing_email_column"
+
+    # Malformed NUL bytes -> 400 (not 500)
+    nul_csv = client.post(
+        "/api/institute/invites/preview",
+        headers=admin_headers,
+        files={"file": ("nul.csv", io.BytesIO(b"email\x00,course_stream\n"), "text/csv")},
+    )
+    assert nul_csv.status_code == 400
+    assert nul_csv.json()["detail"]["code"] == "malformed_csv"
+
+    # UTF-8 BOM + mixed valid/invalid/duplicate rows -> valid rows preserved
+    bom_csv = (
+        "\ufeffemail,course_stream,course_year,category,district\n"
+        "good1@example.test,engineering,2,OBC,Pune\n"
+        "bad-email,engineering,2,OBC,Pune\n"
+        "badyear@example.test,engineering,9,OBC,Pune\n"
+        "badcat@example.test,engineering,2,XYZCAT,Pune\n"
+        "good1@example.test,engineering,2,OBC,Pune\n"
+        "good2@example.test,diploma,1,SC,Pune\n"
+    ).encode()
+    prev = client.post(
+        "/api/institute/invites/preview",
+        headers=admin_headers,
+        files={"file": ("students.csv", io.BytesIO(bom_csv), "text/csv")},
+    )
+    assert prev.status_code == 200, prev.text
+    p = prev.json()
+    assert p["total"] == 6
+    assert p["ready"] == 2
+    assert p["invalid"] == 3
+    assert p["duplicate"] == 1
+    reasons = [r["reason"] for r in p["rows"]]
+    assert reasons == [
+        None,
+        "invalid_email",
+        "invalid_course_year",
+        "invalid_category",
+        "duplicate_in_csv",
+        None,
+    ]
+    # Preview must NOT create DB invite records
+    assert db.scalars(select(InstitutionInvite)).all() == []
+
+
+def test_smtp_config_validation_and_real_smtp_delivery(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import socket
+    import threading
+
+    from app.core.config import get_settings
+    from app.notifications.notifier import SmtpConfigError, validate_smtp_config
+
+    # 1. Config validation fails when NOTIFIER=console and require_smtp=True
+    with pytest.raises(SmtpConfigError) as exc:
+        validate_smtp_config(require_smtp=True)
+    assert exc.value.code == "smtp_not_configured"
+
+    # 2. Controlled local SMTP server in a background thread
+    received_messages: list[tuple[str, list[str], str]] = []
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(5)
+    port = srv.getsockname()[1]
+
+    def _smtp_server() -> None:
+        srv.settimeout(5.0)
+        while True:
+            try:
+                conn, _ = srv.accept()
+            except OSError:
+                break
+            with conn:
+                conn.sendall(b"220 127.0.0.1 ESMTP TestServer\r\n")
+                buf = b""
+                mail_from = ""
+                rcpts: list[str] = []
+                in_data = False
+                data_lines: list[bytes] = []
+                while True:
+                    chunk = conn.recv(4096)
+                    if not chunk:
+                        break
+                    buf += chunk
+                    while b"\r\n" in buf:
+                        line, buf = buf.split(b"\r\n", 1)
+                        if in_data:
+                            if line == b".":
+                                in_data = False
+                                text_msg = b"\r\n".join(data_lines).decode("utf-8", "replace")
+                                received_messages.append((mail_from, list(rcpts), text_msg))
+                                rcpts.clear()
+                                data_lines.clear()
+                                conn.sendall(b"250 2.0.0 OK\r\n")
+                            else:
+                                data_lines.append(line)
+                            continue
+                        upper = line.upper()
+                        if upper.startswith(b"EHLO") or upper.startswith(b"HELO"):
+                            conn.sendall(b"250-127.0.0.1\r\n250 OK\r\n")
+                        elif upper.startswith(b"MAIL FROM:"):
+                            mail_from = line.decode("utf-8", "replace")
+                            conn.sendall(b"250 OK\r\n")
+                        elif upper.startswith(b"RCPT TO:"):
+                            rcpt = line.decode("utf-8", "replace")
+                            if "permfail@" in rcpt.lower():
+                                conn.sendall(b"550 5.1.1 User unknown\r\n")
+                            else:
+                                rcpts.append(rcpt)
+                                conn.sendall(b"250 OK\r\n")
+                        elif upper == b"DATA":
+                            in_data = True
+                            conn.sendall(b"354 End data with <CR><LF>.<CR><LF>\r\n")
+                        elif upper == b"QUIT":
+                            conn.sendall(b"221 Bye\r\n")
+                            break
+                        else:
+                            conn.sendall(b"250 OK\r\n")
+
+    t = threading.Thread(target=_smtp_server, daemon=True)
+    t.start()
+    try:
+        monkeypatch.setenv("NOTIFIER", "smtp")
+        monkeypatch.setenv("SMTP_HOST", "127.0.0.1")
+        monkeypatch.setenv("SMTP_PORT", str(port))
+        monkeypatch.setenv("SMTP_USE_TLS", "false")
+        monkeypatch.setenv("SMTP_USE_SSL", "false")
+        monkeypatch.setenv("SMTP_USERNAME", "")
+        monkeypatch.setenv("SMTP_PASSWORD", "")
+        monkeypatch.setenv("MAIL_FROM", "invites@vit.edu.test")
+        get_settings.cache_clear()
+
+        inst = Institution(name="VIT Pune SMTP", code="VITSMTP", district="Pune")
+        db.add(inst)
+        db.flush()
+        admin_headers = _inst_admin(client, db, inst, email="smtpadmin@vit.test")
+
+        send_res = client.post(
+            "/api/institute/invites/send",
+            headers=admin_headers,
+            json={
+                "rows": [
+                    {
+                        "email": "realstudent@example.test",
+                        "course_stream": "engineering",
+                        "course_year": 2,
+                        "category": "OBC",
+                        "district": "Pune",
+                    },
+                    {
+                        "email": "permfail@example.test",
+                        "course_stream": "engineering",
+                        "course_year": 2,
+                        "category": "OPEN",
+                        "district": "Pune",
+                    },
+                ]
+            },
+        )
+        assert send_res.status_code == 200, send_res.text
+        data = send_res.json()
+        assert data["delivery_mode"] == "smtp"
+        assert data["sent"] == 1
+        assert data["failed"] == 1
+
+        # Verify actual SMTP message contents
+        assert len(received_messages) == 1
+        _, rcpts, body_raw = received_messages[0]
+        assert any("realstudent@example.test" in r for r in rcpts)
+        assert "VIT Pune SMTP" in body_raw
+        assert "/join/" in body_raw
+
+        listing = client.get("/api/institute/invites", headers=admin_headers).json()
+        assert listing["delivery_mode"] == "smtp"
+        assert listing["smtp_configured"] is True
+        assert listing["summary"]["smtp_accepted"] == 1
+        assert listing["summary"]["failed"] == 1
+    finally:
+        srv.close()
+        get_settings.cache_clear()
+
+
+def test_bulk_send_80_students_partial_failures_retry_and_isolation(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.notifications import notifier as notifier_mod
+
+    inst1 = Institution(name="VIT Bulk", code="VITB80", district="Pune")
+    inst2 = Institution(name="Other College", code="OTHER02", district="Pune")
+    db.add_all([inst1, inst2])
+    db.flush()
+    h1 = _inst_admin(client, db, inst1, email="bulk1@vit.test")
+    h2 = _inst_admin(client, db, inst2, email="other@college.test")
+
+    sent_emails: list[str] = []
+    fail_once = {"student003@example.test"}
+    perm_fail = {"student007@example.test"}
+
+    class FakeBulkSmtp:
+        name = "smtp"
+
+        def send(self, email: Any) -> None:
+            if email.to in perm_fail:
+                raise notifier_mod.SmtpDeliveryError("Recipient refused", retryable=False)
+            if email.to in fail_once:
+                fail_once.remove(email.to)
+                raise notifier_mod.SmtpDeliveryError("421 Temporary error", retryable=True)
+            sent_emails.append(email.to)
+
+    monkeypatch.setattr(notifier_mod, "get_notifier", lambda: FakeBulkSmtp())
+    import app.institutions.invites as inv_mod
+    monkeypatch.setattr(inv_mod, "get_notifier", lambda: FakeBulkSmtp())
+
+    # Build 80-student CSV
+    lines = ["email,course_stream,course_year,category,district"]
+    for i in range(1, 81):
+        lines.append(f"student{i:03d}@example.test,engineering,{(i % 4) + 1},OBC,Pune")
+    csv_bytes = "\n".join(lines).encode("utf-8")
+
+    prev = client.post(
+        "/api/institute/invites/preview",
+        headers=h1,
+        files={"file": ("batch80.csv", io.BytesIO(csv_bytes), "text/csv")},
+    )
+    assert prev.status_code == 200
+    assert prev.json()["ready"] == 80
+
+    ready_rows = [
+        {k: r[k] for k in ("email", "course_stream", "course_year", "category", "district")}
+        for r in prev.json()["rows"]
+    ]
+    send = client.post("/api/institute/invites/send", headers=h1, json={"rows": ready_rows})
+    assert send.status_code == 200, send.text
+    sdata = send.json()
+    assert sdata["batch_id"] is not None
+    # 79 succeeded (including student003 after automatic temporary-failure retry!), 1 perm failed
+    assert sdata["sent"] == 79
+    assert sdata["failed"] == 1
+    assert len(sent_emails) == 79
+
+    # Batch progress endpoint scoped to institution
+    batch_res = client.get(f"/api/institute/invites/batches/{sdata['batch_id']}", headers=h1)
+    assert batch_res.status_code == 200
+    assert batch_res.json()["status"] == "completed_with_errors"
+    assert batch_res.json()["smtp_accepted"] == 79
+    assert batch_res.json()["failed"] == 1
+
+    # Other institution cannot access batch
+    assert (
+        client.get(f"/api/institute/invites/batches/{sdata['batch_id']}", headers=h2).status_code
+        == 404
+    )
+
+    # Clear permanent failure and retry failed -> only 1 email sent, no duplicate rows!
+    perm_fail.clear()
+    retry_res = client.post("/api/institute/invites/retry-failed", headers=h1)
+    assert retry_res.status_code == 200
+    assert retry_res.json()["smtp_accepted"] == 1
+    assert len(sent_emails) == 80
+
+    listing = client.get("/api/institute/invites", headers=h1).json()
+    assert listing["summary"]["total_invited"] == 80
+    assert listing["summary"]["smtp_accepted"] == 80
+    assert listing["summary"]["failed"] == 0
+
+
+def test_join_idempotent_strictmode_and_error_states(client: TestClient, db: Session) -> None:
+    from app.models import InstitutionInvite
+
+    inst = Institution(name="VIT Join Test", code="VITJ01", district="Pune")
+    db.add(inst)
+    db.flush()
+    admin_headers = _inst_admin(client, db, inst, email="joinadmin@vit.test")
+
+    make_user(db, Role.STUDENT, "invited.student@example.test")
+    make_user(db, Role.STUDENT, "other.student@example.test")
+
+    send = client.post(
+        "/api/institute/invites/send",
+        headers=admin_headers,
+        json={"rows": [{"email": "invited.student@example.test", "course_year": 2}]},
+    )
+    assert send.status_code == 200
+    token = db.scalar(
+        select(InstitutionInvite.token).where(
+            InstitutionInvite.email == "invited.student@example.test"
+        )
+    )
+    assert token is not None
+
+    # Wrong email -> 403
+    other_headers = {"Authorization": f"Bearer {login(client, 'other.student@example.test')}"}
+    mismatch = client.post("/api/institutions/join", json={"token": token}, headers=other_headers)
+    assert mismatch.status_code == 403
+
+    # Invited student logs in and accepts -> 200
+    stud_headers = {"Authorization": f"Bearer {login(client, 'invited.student@example.test')}"}
+    first = client.post("/api/institutions/join", json={"token": token}, headers=stud_headers)
+    assert first.status_code == 200
+    assert first.json()["institution_id"] == inst.id
+
+    # Second call by the same student -> 409 (single-use token), 1 member row
+    second = client.post("/api/institutions/join", json={"token": token}, headers=stud_headers)
+    assert second.status_code == 409
+    members = db.scalars(
+        select(InstitutionMember).where(
+            InstitutionMember.institution_id == inst.id,
+            InstitutionMember.member_role == "student",
+        )
+    ).all()
+    assert len(members) == 1
+
+    # Different student cannot reuse accepted token -> 409
+    reused = client.post("/api/institutions/join", json={"token": token}, headers=other_headers)
+    assert reused.status_code == 409
+
+    # Student grants consent -> reflected on institute invites tracking
+    consent_res = client.post(
+        "/api/consents",
+        json={"purpose": "share_institute", "granted": True},
+        headers=stud_headers,
+    )
+    assert consent_res.status_code == 200
+    listing = client.get("/api/institute/invites", headers=admin_headers).json()
+    assert listing["summary"]["joined"] == 1
+    assert listing["summary"]["sharing_data"] == 1
+    assert listing["invitations"][0]["consent_status"] == "granted"

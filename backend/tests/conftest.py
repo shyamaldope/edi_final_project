@@ -23,6 +23,7 @@ os.environ["LLM_PROVIDER"] = "mock"
 os.environ["DOC_AI_PROVIDER"] = "local"
 os.environ["INCLUDE_SYNTHETIC_SCHEMES"] = "true"  # tests use the synthetic fixtures
 os.environ["EMBEDDING_PROVIDER"] = "mock"
+os.environ["NOTIFIER"] = "console"
 os.environ["LOGIN_RATE_LIMIT"] = "1000/minute"
 
 from collections.abc import Iterator  # noqa: E402

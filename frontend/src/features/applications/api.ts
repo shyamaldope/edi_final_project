@@ -107,6 +107,41 @@ export interface ApplicationSection {
   fields: ApplicationField[];
 }
 
+export interface DetailedDocumentItem {
+  key: string;
+  doc_type: string;
+  qualification_level: string | null;
+  title: string;
+  qualification_ref: string | null;
+  reason: string;
+  requirement: "mandatory" | "optional" | "conditional";
+  multiple: boolean;
+  instructions: string;
+  supported_formats: string[];
+  max_size_mb: number;
+  pack_max_kb: number;
+  upload_status: "missing" | "uploaded";
+  extraction_status: "not_started" | "processing" | "extracted" | "failed";
+  review_status: "pending" | "needs_review" | "confirmed";
+  reused: boolean;
+}
+
+export interface QualificationRecord {
+  document_id: number;
+  filename: string | null;
+  qualification_level: string;
+  board_or_university: string | null;
+  course: string | null;
+  passing_year: number | null;
+  percentage: number | null;
+  sgpa: number | null;
+  cgpa: number | null;
+  marks_obtained: number | null;
+  total_marks: number | null;
+  result_status: string | null;
+  confirmed: boolean;
+}
+
 export interface Workspace {
   scheme_id: string;
   scheme_version: number;
@@ -128,6 +163,8 @@ export interface Workspace {
     rule_result: "pass" | "fail" | "unknown" | null;
   }[];
   sections?: ApplicationSection[];
+  detailed_checklist?: DetailedDocumentItem[];
+  qualifications?: QualificationRecord[];
   /** Which form maps the form is built from (base map, researched additions, rules). */
   form_maps?: string[];
   portal_only?: PortalOnlyField[];

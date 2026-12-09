@@ -884,9 +884,64 @@
     "smallGroups": "Other (small groups)",
     "hidden": "hidden",
     "invitesTitle": "Invite students",
-    "invitesHelp": "Upload a CSV with columns: email, course_stream, course_year, category, district. Each student gets a personal link.",
+    "invitesHelp": "Upload a CSV with columns: email, course_stream, course_year, category, district. Preview and send individual invitation emails.",
     "invitesFile": "Student list (CSV)",
     "invitesDone": "{{count}} invite links created. Send each link to its student.",
+    "invites": {
+      "modeSmtp": "Real email delivery (SMTP)",
+      "modeConsole": "Simulated email delivery (Demo / Console)",
+      "previewSummary": "Preview: {{total}} rows · {{ready}} ready · {{invalid}} invalid · {{duplicate}} duplicate · {{existing}} already linked/invited",
+      "clearPreview": "Clear",
+      "sendButton": "Send Invitations ({{count}})",
+      "sendResult": "Sent: {{sent}} · Failed: {{failed}} · Skipped: {{skipped}}",
+      "simulatedNote": "Local/demo mode: emails are recorded in the server log/console outbox rather than sent over external SMTP.",
+      "listTitle": "Invitation tracking",
+      "resendPending": "Resend pending",
+      "resendResult": "Resent: {{sent}} · Failed: {{failed}}",
+      "empty": "No student invitations sent yet.",
+      "resend": "Resend",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke the invitation for {{email}}? The link will stop working.",
+      "stats": {
+        "total": "Total invited",
+        "pending": "Pending",
+        "joined": "Joined",
+        "consentPending": "Consent pending",
+        "sharing": "Sharing data",
+        "expiredOrFailed": "Expired / failed"
+      },
+      "cols": {
+        "email": "Email",
+        "inviteStatus": "Invitation",
+        "delivery": "Email delivery",
+        "consent": "Consent",
+        "actions": "Actions"
+      },
+      "previewStatus": {
+        "ready": "Ready",
+        "invalid": "Invalid email",
+        "duplicate": "Duplicate",
+        "already_member": "Already linked",
+        "already_invited": "Already invited"
+      },
+      "status": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "expired": "Expired",
+        "revoked": "Revoked",
+        "failed": "Failed"
+      },
+      "delivery": {
+        "pending": "Pending",
+        "sent": "Sent",
+        "failed": "Failed"
+      },
+      "consent": {
+        "not_joined": "Not joined",
+        "pending": "Consent pending",
+        "granted": "Sharing"
+      }
+    },
     "issues": {
       "wrong_financial_year": "Old financial year",
       "expired": "Expired",
@@ -906,26 +961,130 @@
     "rejectedDesc": "Your institute registration ({{name}}) was not approved. Please contact the platform administrator."
   },
   "operator": {
-    "title": "Operator mode",
-    "intro": "Check a walk-in citizen's documents. Everything is deleted when you end the session.",
+    "title": "New Citizen Assistance",
+    "intro": "Obtain citizen consent before starting an assisted eligibility pre-check. Temporary data is deleted when the session ends.",
     "readAloud": "Read this to the citizen:",
-    "consentText": "We will read your documents only to pre-check scheme eligibility. Nothing is kept after this visit. This is not a final decision; the government office decides.",
-    "consentBox": "The citizen heard this and agreed.",
-    "start": "Start session",
-    "sessionTitle": "Session {{id}}",
-    "expires": "Ends automatically at {{time}}",
-    "upload": "Add a document (photo or PDF)",
-    "results": "Pre-check results",
-    "todo": "What to fix",
-    "checklist": "Print checklist (PDF)",
-    "endHelp": "End the session when the citizen leaves. Their documents and data will be deleted.",
-    "end": "End session and delete data",
-    "endConfirm": "End the session and delete all of this citizen's data?",
-    "stepsLabel": "Session steps",
+    "consentText": "The helper sitting beside you will see your answers and documents on screen only to pre-check scheme eligibility. You own every answer, and nothing is kept after this visit. ClearElig provides eligibility and document pre-check only, not government approval.",
+    "consentBox": "The student heard this, understands the helper will see their data on screen, and agreed.",
+    "studentMustConfirm": "Important: The student—not the helper—must review and confirm every value and final portal submission.",
+    "sessionExpiredCleared": "The assistance session timed out. All temporary screen data and local cache were cleared.",
+    "citizenLanguage": "Citizen preferred language",
+    "start": "Start assistance session",
+    "assistanceIdLabel": "Citizen Assistance ID",
+    "workflowTitle": "Assisted Eligibility Checking",
+    "workflowSubtitle": "Step-by-step scheme eligibility and document pre-check.",
+    "backToDashboard": "Back to dashboard",
+    "endShort": "End session",
+    "expiryWarning": "This assistance session expires in {{minutes}} minutes. Extend the session or download the report before expiry.",
+    "expiryWarningShort": "Expires in {{minutes}}m",
+    "extendSession": "Extend (+30m)",
+    "upload": "Upload document (photo or PDF)",
+    "results": "Eligibility results",
+    "todo": "Action roadmap",
+    "checklist": "Download report (PDF)",
+    "endHelp": "End the session when the citizen leaves. All temporary documents and profile data will be deleted.",
+    "end": "End assistance & delete temporary data",
+    "endConfirm": "End this assistance session and permanently delete all temporary citizen data?",
+    "stepsLabel": "Assisted eligibility steps",
     "steps": {
       "consent": "Consent",
-      "documents": "Documents",
-      "results": "Results & end"
+      "profile": "Citizen Profile",
+      "eligibility": "Eligibility & Scheme",
+      "documents": "Documents & Extraction",
+      "autofill": "Autofill",
+      "review": "Review",
+      "portal": "Portal & Track",
+      "report": "Report",
+      "cleanup": "End & Cleanup"
+    },
+    "dashboard": {
+      "title": "CSC Operator Dashboard",
+      "subtitle": "Manage walk-in citizen eligibility & application assistance with temporary data isolation.",
+      "startNew": "Start New Citizen Assistance",
+      "todayTotal": "Today's Sessions",
+      "todayTotalHint": "Total assisted checks started today",
+      "todayActive": "Active Sessions",
+      "ttlHint": "Auto-purged after {{minutes}} min",
+      "todayCompleted": "Completed & Cleaned",
+      "cleanedHint": "Temporary data securely deleted",
+      "appsPrepared": "Applications Prepared",
+      "noAutoSubmitHint": "Draft / Prepared (no auto portal API)",
+      "activeSessions": "Active assistance sessions",
+      "noActive": "No active assistance sessions right now.",
+      "activeBadge": "Active",
+      "docsCount": "{{count}} documents",
+      "resume": "Resume"
+    },
+    "profile": {
+      "title": "Citizen basic profile",
+      "intro": "Enter the citizen's basic details so the ClearElig rule engine can check scheme eligibility.",
+      "skipToEligibility": "Skip to eligibility check",
+      "saveNextSection": "Save & next section",
+      "saveAndCheck": "Save & check eligibility"
+    },
+    "eligibility": {
+      "title": "Scheme selection & eligibility check",
+      "intro": "Select a specific scheme or check all suitable schemes using the ClearElig Rule Engine.",
+      "selectScheme": "Scheme filter",
+      "allSuitable": "Find all suitable schemes",
+      "rerun": "Re-run rule engine",
+      "noMatching": "No matching schemes found for the current filter.",
+      "groupEligible": "Eligible",
+      "groupNeedInfo": "Need more info",
+      "groupNotEligible": "Not eligible",
+      "showReasons": "Show eligibility reasons",
+      "hideReasons": "Hide eligibility reasons",
+      "applyForScheme": "Apply for Scheme",
+      "toDocuments": "View scheme document checklist"
+    },
+    "documents": {
+      "title": "Scheme-specific document pre-check",
+      "intro": "Upload citizen documents to verify completeness, validity, and consistency for the selected schemes.",
+      "checklistTitle": "Required & optional documents",
+      "noChecklist": "No document requirements found for the current selection.",
+      "uploadedFiles": "Uploaded files & extraction review",
+      "statusProcessing": "Processing",
+      "statusNeedsReview": "Needs Review",
+      "statusConfirmed": "Confirmed by student",
+      "statusInvalid": "Invalid / Failed",
+      "confirmValues": "Confirm extracted values",
+      "toAutofill": "Proceed to application autofill",
+      "toReport": "Generate pre-check summary report"
+    },
+    "autofill": {
+      "title": "Application autofill: {{name}}",
+      "intro": "Fields are automatically populated from the citizen's profile and confirmed documents. Complete any remaining manual fields.",
+      "missingAlert": "Missing required information: {{fields}}",
+      "manualDraft": "Manual draft",
+      "needsInput": "Needs manual input",
+      "saveAndReview": "Save draft & review"
+    },
+    "review": {
+      "title": "Application review: {{name}}",
+      "confirmGate": "The citizen reviewed every field above and confirmed that all information is accurate.",
+      "approveAndContinue": "Confirm & prepare application"
+    },
+    "portal": {
+      "title": "Official portal hand-off & tracking",
+      "honestLimit": "ClearElig does not automatically submit to MahaDBT or NSP (no authorized government submission API is available). Download the prepared sheet/pack, assist the citizen on the official portal (citizen enters OTP/CAPTCHA/declarations), and record the portal reference number below.",
+      "downloadSheet": "Application sheet (PDF)",
+      "downloadPack": "Application pack (ZIP)",
+      "openPortal": "Open official portal",
+      "referenceLabel": "Official application reference number",
+      "statusLabel": "Portal status (reported)",
+      "toReport": "Continue to assistance report"
+    },
+    "report": {
+      "title": "Pre-check summary report",
+      "deliveredBadge": "Report delivered",
+      "print": "Print report",
+      "toEnd": "Proceed to end session"
+    },
+    "cleanup": {
+      "title": "End assistance & secure cleanup",
+      "body": "Ending session {{id}} permanently deletes all uploaded documents, extracted fields, profile answers, and temporary citizen records.",
+      "notDeliveredWarning": "The pre-check report has not been downloaded or printed yet. Deliver the report to the citizen before deleting their temporary data.",
+      "backToReport": "Go back to download / print report"
     }
   },
   "join": {
@@ -933,8 +1092,36 @@
     "invalid": "This invite link is not valid or was already used.",
     "joined": "You joined {{name}}.",
     "sharing": "Your college can see your readiness summary.",
-    "notSharing": "Your college cannot see anything yet. To share your readiness summary, allow \"Share readiness with my college\" in your consent settings.",
-    "toDocuments": "Go to my documents"
+    "notSharing": "Your college cannot see anything yet. To share your readiness summary, grant permission below or in your consent settings.",
+    "toDocuments": "Go to my documents",
+    "invitedEmail": "Invited email",
+    "existingAccountHelp": "An account already exists for {{email}}. Log in with your existing password to accept this invitation.",
+    "loginToAccept": "Log in to accept invitation",
+    "newAccountHelp": "Verify ownership of {{email}} to create your student account and join.",
+    "sendCode": "Send verification code to email",
+    "resendCode": "Resend verification code",
+    "codeSentSmtp": "A 6-digit verification code was sent to {{email}}.",
+    "codeSentConsole": "Demo/console mode: verification code for {{email}} was written to the server log/outbox.",
+    "verificationCode": "Verification code",
+    "codeRequired": "Please enter the verification code.",
+    "verifyAndJoin": "Verify email & join college",
+    "emailMismatch": "You are signed in as {{current}}, but this invitation is for {{invited}}. Log out and sign in with the invited email.",
+    "consentPromptTitle": "Share readiness with your college?",
+    "consentPromptBody": "Choose whether {{name}} may see your scholarship readiness status and document issue codes (never your documents or personal values).",
+    "grantConsent": "Allow sharing with college",
+    "declineConsent": "Decline sharing",
+    "consentSavedGranted": "Sharing enabled. Your college can now see your readiness summary.",
+    "consentSavedDeclined": "Sharing declined. Your readiness remains private.",
+    "state": {
+      "used": "Already accepted",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "stateHelp": {
+      "used": "This invitation has already been used.",
+      "expired": "This invitation link has expired. Ask your college admin to resend it.",
+      "revoked": "This invitation was revoked by your college admin."
+    }
   },
   "admin": {
     "title": "Platform overview",

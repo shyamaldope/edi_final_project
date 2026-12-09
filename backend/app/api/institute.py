@@ -12,21 +12,24 @@ Student:
   GET  /api/institutions/mine         which institutes I belong to
 """
 
-import csv
-import io
 import secrets
+import threading
 import time
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.auth import _issue_tokens
+from app.api.schemas import Language, NameStr, TokenResponse
 from app.core.audit import record
 from app.core.config import get_settings
-from app.core.db import get_db
+from app.core.db import get_db, get_sessionmaker
 from app.core.deps import require_roles
+from app.core.security import hash_password, verify_password
 from app.institutions.dashboard import (
     Analytics,
     Dashboard,
@@ -37,8 +40,35 @@ from app.institutions.dashboard import (
     shared_user_ids,
     student_rows,
 )
+from app.institutions.invites import (
+    CSVValidationError,
+    InviteBatchOut,
+    InviteListOut,
+    InvitePreviewOut,
+    InviteRowInput,
+    _aware,
+    batch_to_out,
+    create_and_send_invites,
+    create_invite_batch,
+    invite_state,
+    list_invites,
+    preview_invite_csv,
+    process_invite_batch,
+    queue_retry_failed_invites,
+    resend_invite,
+    send_verification_code,
+)
 from app.institutions.readiness import refresh_snapshot
-from app.models import Institution, InstitutionInvite, InstitutionMember, Role, User
+from app.jobs.tasks import send_invite_batch_task
+from app.models import (
+    Institution,
+    InstitutionInvite,
+    InstitutionMember,
+    InviteBatch,
+    Role,
+    User,
+)
+from app.notifications.notifier import SmtpConfigError, get_notifier
 from app.notifications.service import notify
 
 router = APIRouter(prefix="/api", tags=["institute"])
@@ -167,6 +197,171 @@ def institute_analytics(
 class InviteOut(BaseModel):
     email: str
     link: str
+    delivery_status: str = "sent"
+    delivery_error: str | None = None
+
+
+class SendInvitesRequest(BaseModel):
+    rows: list[InviteRowInput]
+
+
+class SendInvitesResult(BaseModel):
+    batch_id: int | None = None
+    batch_status: str = "completed"
+    delivery_mode: str
+    queued: int = 0
+    sent: int
+    failed: int
+    skipped: int
+    invitations: list[InviteOut]
+
+
+class BulkResendResult(BaseModel):
+    delivery_mode: str
+    sent: int
+    failed: int
+
+
+def _dispatch_batch(db: Session, batch_id: int) -> None:
+    """Run batch via Celery when Redis is configured, in-process in tests, or background thread."""
+    settings = get_settings()
+    if settings.redis_url:
+        send_invite_batch_task.delay(batch_id)
+        return
+    if settings.app_env == "test":
+        process_invite_batch(db, batch_id, throttle_s=0.0)
+        return
+
+    def _runner() -> None:
+        with get_sessionmaker()() as worker_db:
+            process_invite_batch(worker_db, batch_id)
+
+    threading.Thread(target=_runner, daemon=True).start()
+
+
+@router.post("/institute/invites/preview", response_model=InvitePreviewOut)
+async def preview_invites(
+    file: UploadFile = File(...),
+    institution_id: int | None = None,
+    user: User = Depends(admins),
+    db: Session = Depends(get_db),
+) -> InvitePreviewOut:
+    """Validate a CSV of students without creating or sending invitations."""
+    inst = my_institution(db, user, institution_id)
+    text = (await file.read()).decode("utf-8-sig", errors="replace")
+    try:
+        return preview_invite_csv(db, inst.id, text)
+    except CSVValidationError as exc:
+        raise HTTPException(
+            status_code=400, detail={"code": exc.code, "message": exc.message}
+        ) from exc
+
+
+@router.post("/institute/invites/send", response_model=SendInvitesResult)
+def send_invites_endpoint(
+    body: SendInvitesRequest,
+    request: Request,
+    institution_id: int | None = None,
+    user: User = Depends(admins),
+    db: Session = Depends(get_db),
+) -> SendInvitesResult:
+    """Validate SMTP, queue invitations from validated rows, and dispatch background delivery."""
+    inst = my_institution(db, user, institution_id)
+    settings = get_settings()
+    try:
+        batch, created, skipped = create_invite_batch(
+            db,
+            inst,
+            body.rows,
+            created_by_user_id=user.id,
+            require_smtp=settings.app_env != "test",
+        )
+    except SmtpConfigError as exc:
+        raise HTTPException(
+            status_code=400, detail={"code": exc.code, "message": exc.message}
+        ) from exc
+
+    frontend_url = settings.frontend_url
+    record(
+        db,
+        "institute.invite",
+        actor_user_id=user.id,
+        target=f"institution:{inst.id}",
+        details={"batch_id": batch.id, "queued": len(created), "skipped": skipped},
+        request=request,
+    )
+    db.commit()
+    if created:
+        _dispatch_batch(db, batch.id)
+        db.refresh(batch)
+
+    out = [
+        InviteOut(
+            email=inv.email,
+            link=f"{frontend_url}/join/{inv.token}",
+            delivery_status=inv.delivery_status,
+            delivery_error=inv.delivery_error,
+        )
+        for inv in created
+    ]
+    return SendInvitesResult(
+        batch_id=batch.id,
+        batch_status=batch.status,
+        delivery_mode=batch.delivery_mode,
+        queued=batch.queued,
+        sent=batch.smtp_accepted,
+        failed=batch.failed,
+        skipped=skipped,
+        invitations=out,
+    )
+
+
+@router.get("/institute/invites/batches/{batch_id}", response_model=InviteBatchOut)
+def get_invite_batch(
+    batch_id: int,
+    institution_id: int | None = None,
+    user: User = Depends(admins),
+    db: Session = Depends(get_db),
+) -> InviteBatchOut:
+    """Live progress of an invitation batch, scoped to the admin's institution."""
+    inst = my_institution(db, user, institution_id)
+    batch = db.get(InviteBatch, batch_id)
+    if batch is None or batch.institution_id != inst.id:
+        raise HTTPException(404, "batch_not_found")
+    return batch_to_out(batch)
+
+
+@router.post("/institute/invites/retry-failed", response_model=InviteBatchOut)
+def retry_failed_invites_endpoint(
+    request: Request,
+    institution_id: int | None = None,
+    user: User = Depends(admins),
+    db: Session = Depends(get_db),
+) -> InviteBatchOut:
+    """Re-queue all failed invitations for this institution without creating duplicate rows."""
+    inst = my_institution(db, user, institution_id)
+    settings = get_settings()
+    try:
+        batch = queue_retry_failed_invites(
+            db, inst, created_by_user_id=user.id, require_smtp=settings.app_env != "test"
+        )
+    except SmtpConfigError as exc:
+        raise HTTPException(
+            status_code=400, detail={"code": exc.code, "message": exc.message}
+        ) from exc
+    record(
+        db,
+        "institute.invite_retry_failed",
+        actor_user_id=user.id,
+        target=f"institution:{inst.id}",
+        details={"batch_id": batch.id, "queued": batch.total},
+        request=request,
+    )
+    db.commit()
+    if batch.total > 0:
+        _dispatch_batch(db, batch.id)
+        db.refresh(batch)
+    return batch_to_out(batch)
 
 
 @router.post("/institute/invites", response_model=list[InviteOut])
@@ -180,29 +375,186 @@ async def create_invites(
     """CSV columns: email, course_stream, course_year, category, district."""
     inst = my_institution(db, user, institution_id)
     text = (await file.read()).decode("utf-8-sig", errors="replace")
-    out = []
-    for row in csv.DictReader(io.StringIO(text)):
-        email = (row.get("email") or "").strip().lower()
-        if "@" not in email:
-            continue
-        year = (row.get("course_year") or "").strip()
-        invite = InstitutionInvite(
-            institution_id=inst.id,
-            email=email,
-            token=secrets.token_urlsafe(24),
-            course_stream=(row.get("course_stream") or "").strip() or None,
-            course_year=int(year) if year.isdigit() else None,
-            category=(row.get("category") or "").strip().upper() or None,
-            district=(row.get("district") or "").strip() or None,
+    try:
+        preview = preview_invite_csv(db, inst.id, text)
+    except CSVValidationError as exc:
+        raise HTTPException(
+            status_code=400, detail={"code": exc.code, "message": exc.message}
+        ) from exc
+    ready_rows = [
+        InviteRowInput(
+            email=r.email,
+            course_stream=r.course_stream,
+            course_year=r.course_year,
+            category=r.category,
+            district=r.district,
         )
-        db.add(invite)
-        out.append(
-            InviteOut(email=email, link=f"{get_settings().frontend_url}/join/{invite.token}")
+        for r in preview.rows
+        if r.status == "ready"
+    ]
+    try:
+        result = create_and_send_invites(db, inst, ready_rows, created_by_user_id=user.id)
+    except SmtpConfigError as exc:
+        raise HTTPException(
+            status_code=400, detail={"code": exc.code, "message": exc.message}
+        ) from exc
+    frontend_url = get_settings().frontend_url
+    created: list[InstitutionInvite] = result["created"]  # type: ignore[assignment]
+    out = [
+        InviteOut(
+            email=inv.email,
+            link=f"{frontend_url}/join/{inv.token}",
+            delivery_status=inv.delivery_status,
+            delivery_error=inv.delivery_error,
         )
-    record(db, "institute.invite", actor_user_id=user.id, target=f"institution:{inst.id}",
-           details={"count": len(out)}, request=request)  # fmt: skip
+        for inv in created
+    ]
+    record(
+        db,
+        "institute.invite",
+        actor_user_id=user.id,
+        target=f"institution:{inst.id}",
+        details={"sent": result["sent"], "failed": result["failed"]},
+        request=request,
+    )
     db.commit()
     return out
+
+
+@router.get("/institute/invites", response_model=InviteListOut)
+def get_invites(
+    institution_id: int | None = None, user: User = Depends(admins), db: Session = Depends(get_db)
+) -> InviteListOut:
+    inst = my_institution(db, user, institution_id)
+    return list_invites(db, inst)
+
+
+@router.post("/institute/invites/{invite_id}/resend", response_model=BulkResendResult)
+def resend_one_invite(
+    invite_id: int,
+    request: Request,
+    institution_id: int | None = None,
+    user: User = Depends(admins),
+    db: Session = Depends(get_db),
+) -> BulkResendResult:
+    inst = my_institution(db, user, institution_id)
+    invite = db.get(InstitutionInvite, invite_id)
+    if invite is None or invite.institution_id != inst.id:
+        raise HTTPException(404, "invite_not_found")
+    if invite.used_at is not None:
+        raise HTTPException(409, "invite_already_used")
+    if invite.revoked_at is not None:
+        raise HTTPException(409, "invite_revoked")
+    try:
+        ok = resend_invite(inst, invite)
+    except SmtpConfigError as exc:
+        raise HTTPException(
+            status_code=400, detail={"code": exc.code, "message": exc.message}
+        ) from exc
+    record(
+        db,
+        "institute.invite_resend",
+        actor_user_id=user.id,
+        target=f"invite:{invite.id}",
+        details={"sent": ok},
+        request=request,
+    )
+    db.commit()
+    return BulkResendResult(
+        delivery_mode=get_notifier().name, sent=1 if ok else 0, failed=0 if ok else 1
+    )
+
+
+@router.post("/institute/invites/resend-pending", response_model=BulkResendResult)
+def resend_pending_invites(
+    request: Request,
+    institution_id: int | None = None,
+    user: User = Depends(admins),
+    db: Session = Depends(get_db),
+) -> BulkResendResult:
+    inst = my_institution(db, user, institution_id)
+    settings = get_settings()
+    now = datetime.now(UTC)
+    rows = list(
+        db.scalars(
+            select(InstitutionInvite).where(
+                InstitutionInvite.institution_id == inst.id,
+                InstitutionInvite.used_at.is_(None),
+                InstitutionInvite.revoked_at.is_(None),
+            )
+        )
+    )
+    if not rows:
+        return BulkResendResult(delivery_mode=get_notifier().name, sent=0, failed=0)
+    try:
+        batch = InviteBatch(
+            institution_id=inst.id,
+            created_by_user_id=user.id,
+            status="queued",
+            delivery_mode=get_notifier().name,
+            total=len(rows),
+            queued=len(rows),
+        )
+        db.add(batch)
+        db.flush()
+        if settings.app_env != "test":
+            from app.notifications.notifier import validate_smtp_config  # noqa: PLC0415
+
+            validate_smtp_config(require_smtp=True)
+        for inv in rows:
+            inv.batch_id = batch.id
+            inv.token = secrets.token_urlsafe(32)
+            inv.expires_at = now + timedelta(days=7)
+            inv.delivery_status = "queued"
+            inv.delivery_error = None
+    except SmtpConfigError as exc:
+        raise HTTPException(
+            status_code=400, detail={"code": exc.code, "message": exc.message}
+        ) from exc
+
+    record(
+        db,
+        "institute.invite_resend_bulk",
+        actor_user_id=user.id,
+        target=f"institution:{inst.id}",
+        details={"batch_id": batch.id, "queued": len(rows)},
+        request=request,
+    )
+    db.commit()
+    _dispatch_batch(db, batch.id)
+    db.refresh(batch)
+    return BulkResendResult(
+        delivery_mode=batch.delivery_mode,
+        sent=batch.smtp_accepted,
+        failed=batch.failed,
+    )
+
+
+@router.post("/institute/invites/{invite_id}/revoke", status_code=204)
+def revoke_one_invite(
+    invite_id: int,
+    request: Request,
+    institution_id: int | None = None,
+    user: User = Depends(admins),
+    db: Session = Depends(get_db),
+) -> Response:
+    inst = my_institution(db, user, institution_id)
+    invite = db.get(InstitutionInvite, invite_id)
+    if invite is None or invite.institution_id != inst.id:
+        raise HTTPException(404, "invite_not_found")
+    if invite.used_at is not None:
+        raise HTTPException(409, "invite_already_used")
+    if invite.revoked_at is None:
+        invite.revoked_at = datetime.now(UTC)
+        record(
+            db,
+            "institute.invite_revoke",
+            actor_user_id=user.id,
+            target=f"invite:{invite.id}",
+            request=request,
+        )
+        db.commit()
+    return Response(status_code=204)
 
 
 class ReminderRequest(BaseModel):
@@ -289,6 +641,178 @@ class Membership(BaseModel):
     sharing: bool  # the student's share_institute consent
 
 
+class InviteInfoOut(BaseModel):
+    status: str  # valid | used | expired | revoked
+    institution_name: str
+    email: str
+    course_stream: str | None
+    course_year: int | None
+    category: str | None
+    district: str | None
+    expires_at: datetime | None
+    account_exists: bool
+    delivery_mode: str
+
+
+class SendCodeOut(BaseModel):
+    delivery_mode: str
+    sent_to: str
+
+
+class InviteRegisterRequest(BaseModel):
+    full_name: NameStr
+    password: str = Field(min_length=8, max_length=128)
+    code: str = Field(min_length=4, max_length=12)
+    preferred_language: Language = "en"
+
+
+class InviteRegisterOut(BaseModel):
+    token: TokenResponse
+    membership: Membership
+
+
+def _active_invite_or_error(db: Session, token: str) -> tuple[InstitutionInvite, Institution]:
+    invite = db.scalar(select(InstitutionInvite).where(InstitutionInvite.token == token))
+    if invite is None:
+        raise HTTPException(404, "invite_not_found")
+    if invite.used_at is not None:
+        raise HTTPException(409, "invite_already_used")
+    if invite.revoked_at is not None:
+        raise HTTPException(410, "invite_revoked")
+    exp = _aware(invite.expires_at)
+    if exp is not None and exp <= datetime.now(UTC):
+        raise HTTPException(410, "invite_expired")
+    inst = db.get(Institution, invite.institution_id)
+    if inst is None:
+        raise HTTPException(404, "institution_not_found")
+    return invite, inst
+
+
+def _link_member(db: Session, inst: Institution, user: User, invite: InstitutionInvite) -> None:
+    exists = db.scalar(
+        select(InstitutionMember).where(
+            InstitutionMember.institution_id == inst.id, InstitutionMember.user_id == user.id
+        )
+    )
+    if exists is not None:
+        return
+    try:
+        with db.begin_nested():
+            db.add(
+                InstitutionMember(
+                    institution_id=inst.id,
+                    user_id=user.id,
+                    member_role="student",
+                    course_stream=invite.course_stream,
+                    course_year=invite.course_year,
+                    category=invite.category,
+                    district=invite.district,
+                )
+            )
+            db.flush()
+    except IntegrityError:
+        # Concurrent request already inserted the membership row (uq_member).
+        pass
+
+
+@router.get("/institutions/invite/{token}", response_model=InviteInfoOut)
+def get_invite_info(token: str, db: Session = Depends(get_db)) -> InviteInfoOut:
+    """Public inspection of an invitation token before login or registration."""
+    invite = db.scalar(select(InstitutionInvite).where(InstitutionInvite.token == token))
+    if invite is None:
+        raise HTTPException(404, "invite_not_found")
+    inst = db.get(Institution, invite.institution_id)
+    if inst is None:
+        raise HTTPException(404, "institution_not_found")
+    st = invite_state(invite)
+    mapped_status = (
+        "used"
+        if st == "accepted"
+        else st
+        if st in ("revoked", "expired")
+        else "valid"
+    )
+    existing_user = db.scalar(select(User.id).where(User.email == invite.email.lower()))
+    return InviteInfoOut(
+        status=mapped_status,
+        institution_name=inst.name,
+        email=invite.email,
+        course_stream=invite.course_stream,
+        course_year=invite.course_year,
+        category=invite.category,
+        district=invite.district,
+        expires_at=invite.expires_at,
+        account_exists=existing_user is not None,
+        delivery_mode=get_notifier().name,
+    )
+
+
+@router.post("/institutions/invite/{token}/send-code", response_model=SendCodeOut)
+def send_invite_verification_code(token: str, db: Session = Depends(get_db)) -> SendCodeOut:
+    """Send a 6-digit email ownership verification code for a new student registering."""
+    invite, inst = _active_invite_or_error(db, token)
+    if db.scalar(select(User.id).where(User.email == invite.email.lower())) is not None:
+        raise HTTPException(409, "account_exists")
+    try:
+        send_verification_code(invite, inst.name)
+    except Exception as exc:
+        raise HTTPException(502, "email_delivery_failed") from exc
+    db.commit()
+    return SendCodeOut(delivery_mode=get_notifier().name, sent_to=invite.email)
+
+
+@router.post("/institutions/invite/{token}/register", response_model=InviteRegisterOut)
+def register_and_accept_invite(
+    token: str,
+    body: InviteRegisterRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> InviteRegisterOut:
+    """Verify email ownership via code, create student account, log in, and accept invite."""
+    invite, inst = _active_invite_or_error(db, token)
+    email = invite.email.lower()
+    if db.scalar(select(User.id).where(User.email == email)) is not None:
+        raise HTTPException(409, "account_exists")
+    exp = _aware(invite.verification_expires_at)
+    if (
+        not invite.verification_code_hash
+        or exp is None
+        or exp <= datetime.now(UTC)
+        or not verify_password(body.code.strip(), invite.verification_code_hash)
+    ):
+        raise HTTPException(422, "invalid_verification_code")
+
+    user = User(
+        email=email,
+        full_name=body.full_name,
+        password_hash=hash_password(body.password),
+        role=Role.STUDENT,
+        preferred_language=body.preferred_language,
+    )
+    db.add(user)
+    db.flush()
+    _link_member(db, inst, user, invite)
+    invite.used_at = datetime.now(UTC)
+    invite.accepted_by_user_id = user.id
+    invite.verification_code_hash = None
+    invite.verification_expires_at = None
+    record(db, "auth.register", actor_user_id=user.id, details={"via": "invite"}, request=request)
+    record(
+        db,
+        "institution.join",
+        actor_user_id=user.id,
+        target=f"institution:{inst.id}",
+        request=request,
+    )
+    tokens = _issue_tokens(db, user, response)
+    db.commit()
+    return InviteRegisterOut(
+        token=tokens,
+        membership=Membership(institution_id=inst.id, name=inst.name, sharing=False),
+    )
+
+
 @router.post("/institutions/join", response_model=Membership)
 def join(
     body: JoinRequest,
@@ -296,32 +820,19 @@ def join(
     user: User = Depends(student),
     db: Session = Depends(get_db),
 ) -> Membership:
-    invite = db.scalar(select(InstitutionInvite).where(InstitutionInvite.token == body.token))
-    if invite is None or invite.used_at is not None:
-        raise HTTPException(404, "invite_not_found")
-    inst = db.get(Institution, invite.institution_id)
-    if inst is None:
-        raise HTTPException(404, "institution_not_found")
-    exists = db.scalar(
-        select(InstitutionMember).where(
-            InstitutionMember.institution_id == inst.id, InstitutionMember.user_id == user.id
-        )
-    )
-    if exists is None:
-        db.add(
-            InstitutionMember(
-                institution_id=inst.id,
-                user_id=user.id,
-                member_role="student",
-                course_stream=invite.course_stream,
-                course_year=invite.course_year,
-                category=invite.category,
-                district=invite.district,
-            )
-        )
+    invite, inst = _active_invite_or_error(db, body.token)
+    if user.email.lower() != invite.email.lower():
+        raise HTTPException(403, "email_mismatch")
+    _link_member(db, inst, user, invite)
     invite.used_at = datetime.now(UTC)
-    record(db, "institution.join", actor_user_id=user.id, target=f"institution:{inst.id}",
-           request=request)  # fmt: skip
+    invite.accepted_by_user_id = user.id
+    record(
+        db,
+        "institution.join",
+        actor_user_id=user.id,
+        target=f"institution:{inst.id}",
+        request=request,
+    )
     db.commit()
     return Membership(
         institution_id=inst.id, name=inst.name, sharing=bool(shared_user_ids(db, [user.id]))

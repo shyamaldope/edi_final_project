@@ -2937,3 +2937,30 @@ With your approval ("Yes, fix it"):
 - **Fix** (`backend/app/documents/extract.py`). The label must say "Institution Type" or "Type of Institution" again, as before that commit. The Marathi label "संस्थेचा प्रकार" is kept. The Gemini model and the rest of the extraction are unchanged.
 - **Test.** `tests/test_documents.py::test_institution_name_row_is_not_read_as_the_institution_type` covers both rows together, plus the "Type of Institution" and Marathi forms. It failed before the fix and passes after it.
 - **Result.** Document field accuracy is back from 94.3% to **98.1%**; `institution_type` is read right on 8/8 samples. All evaluations were re-run, and `EVALUATION.md` is updated.
+
+
+---
+
+## CSC Operator / Helper Flow Alignment (2026-12-09)
+
+### Step A: Gap table (target flow vs. existing code)
+| Flow step | Status | File(s) | Gap |
+|---|---|---|---|
+| 1. Student consent before anything starts (helper sees data on screen) | Exists | `OperatorPage.tsx`, `api/operator.py`, `operator/service.py` | Wording updated to explicitly state helper sees data on screen and student owns every answer. |
+| 2. Student tells situation -> candidate chips | Missing in Operator (Exists in Student) | `TellUsPanel.tsx`, `api/intake.py` | Operator mode lacks conversational/voice intake (`TellUsPanel` + `/api/intake/parse`). |
+| 3. Confirm/edit chips; only relevant missing questions | Partly | `OperatorSessionWorkflow.tsx`, `profile/onboarding.py` | Uses `profile_form`; lacks `/api/intake/confirm` chips and single-question ranking. |
+| 4. Eligibility results FIRST (before documents) | Exists | `OperatorSessionWorkflow.tsx`, `api/operator.py` | Grouped into Eligible / Need more info / Not eligible before Documents. |
+| 5. Documents only for schemes still possible, most useful first, a few at a time | Partly | `checklist.ts`, `DocumentChecklist.tsx`, `OperatorSessionWorkflow.tsx` | Reuses `buildChecklist`; shows full list instead of `NEXT_COUNT` batching. |
+| 6. Scan/photo -> extract -> STUDENT reviews & confirms each value | Missing in Operator (Exists in Student) | `DocumentCard.tsx`, `api/documents.py`, `OperatorSessionWorkflow.tsx` | No per-field value confirm/edit UI or conflict panel in Operator mode yet (unconfirmed values never enter results). |
+| 7. Re-check eligibility and show "What changed" | Missing in Operator (Exists in Student) | `WhatChangedNote.tsx`, `results/changes.py` | No "What changed" diff banner yet. |
+| 8. Prepare application + review gate ("I have checked every field") | Missing in Operator (Exists in Student) | `ApplyPage.tsx`, `api/applications.py` | No application workspace or review gate in Operator mode yet. |
+| 9. Print PDF pack and/or autofill; STUDENT does OTP/CAPTCHA/submit | Partly | `api/operator.py`, `AutofillStep.tsx` | Has PDF report (`checklist.pdf`) and print; no upload-pack ZIP or autofill hand-off yet. |
+| 10. End of session: screen & local data cleared | Exists | `api/operator.py`, `operator/service.py`, `OperatorSessionWorkflow.tsx` | Backend deletes files & temporary user; frontend clears React Query cache & state on end/timeout. |
+
+### Step B: Small gaps implemented
+- **Consent wording** (`en.json`, `mr.json`, `hi.json`): explicitly states the helper sitting beside the student sees their answers/documents on screen and the student owns every answer.
+- **Audit log `steps_done`** (`backend/app/api/operator.py`): `DELETE /api/operator/sessions/{id}` accepts allowlisted `steps_done` query params (no personal values) and records them in `audit_log` under `operator.session_end`.
+- **Client-side timeout & cache clear** (`OperatorSessionWorkflow.tsx`, `OperatorPage.tsx`, `features/operator/api.ts`): clears React Query cache (`removeQueries`) and resets local state on session expiry or manual end.
+- **Student-must-confirm reminder** (`OperatorSessionWorkflow.tsx`): banner on Documents and Summary Report screens reminding that the student—not the helper—must confirm every value and final submission.
+- **Clearer Eligible / Need more info / Not eligible grouping** (`OperatorSessionWorkflow.tsx`): 3-bucket summary counts and ordered results before Documents.
+- **Verified**: unconfirmed documents (`confirmed=False`) never enter `consistency/checker.py`'s `build_profile`, so unconfirmed extracted values never reach eligibility results or drafts. `jobs.purge_operator_sessions` runs every 600 s in Celery Beat (`jobs/celery_app.py`) and deletes expired sessions' files and temporary user records.

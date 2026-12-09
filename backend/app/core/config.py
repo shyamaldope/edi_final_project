@@ -5,10 +5,13 @@ environment variables only"). `.env.example` lists every variable with a dev val
 """
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_BACKEND_ENV = Path(__file__).resolve().parents[2] / ".env"
 
 # The dev secret shipped in .env.example. Production must override it.
 # Fernet key for encrypting uploaded documents at rest. Dev/test only; production must
@@ -19,7 +22,7 @@ DEV_JWT_SECRET = "dev-only-change-me-0123456789abcdef"  # noqa: S105 (known dev 
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=(".env", str(_BACKEND_ENV)), extra="ignore")
 
     # App
     app_env: Literal["development", "test", "production"] = "development"

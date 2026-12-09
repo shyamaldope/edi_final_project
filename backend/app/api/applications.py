@@ -174,6 +174,50 @@ class ActionResult(BaseModel):
     official_link: str | None = None  # only for hand_off
 
 
+def perform_application_action(
+    db: Session,
+    actor_user_id: int,
+    target_user_id: int,
+    scheme_id: str,
+    body: Action,
+    request: Request,
+) -> ActionResult:
+    """Shared application action handler for both Student and CSC Operator sessions."""
+    link = None
+    try:
+        if body.action == "start":
+            service.start(db, target_user_id, scheme_id)
+        elif body.action == "save_draft":
+            service.save_draft(db, target_user_id, scheme_id, body.draft or {})
+        elif body.action == "approve":
+            if not body.confirm:
+                raise HTTPException(422, {"code": "confirmation_required"})
+            service.approve(db, target_user_id, scheme_id)
+        elif body.action == "hand_off":
+            link = service.hand_off(db, target_user_id, scheme_id)
+        elif body.action == "reference":
+            service.set_reference(db, target_user_id, scheme_id, body.reference or "")
+        else:
+            service.set_government_status(
+                db, target_user_id, scheme_id, body.status or "", body.note
+            )
+    except WorkflowError as exc:
+        db.rollback()
+        raise _fail(exc) from exc
+    record(
+        db,
+        f"application.{body.action}",
+        actor_user_id=actor_user_id,
+        target=scheme_id,
+        details={"status": body.status} if body.status else None,
+        request=request,
+    )
+    db.commit()
+    return ActionResult(
+        workspace=service.workspace(db, target_user_id, scheme_id), official_link=link
+    )
+
+
 @router.post("/applications/{scheme_id}", response_model=ActionResult)
 def act(
     scheme_id: str,
@@ -182,32 +226,4 @@ def act(
     user: User = Depends(student),
     db: Session = Depends(get_db),
 ) -> ActionResult:
-    link = None
-    try:
-        if body.action == "start":
-            service.start(db, user.id, scheme_id)
-        elif body.action == "save_draft":
-            service.save_draft(db, user.id, scheme_id, body.draft or {})
-        elif body.action == "approve":
-            if not body.confirm:
-                raise HTTPException(422, {"code": "confirmation_required"})
-            service.approve(db, user.id, scheme_id)
-        elif body.action == "hand_off":
-            link = service.hand_off(db, user.id, scheme_id)
-        elif body.action == "reference":
-            service.set_reference(db, user.id, scheme_id, body.reference or "")
-        else:
-            service.set_government_status(db, user.id, scheme_id, body.status or "", body.note)
-    except WorkflowError as exc:
-        db.rollback()
-        raise _fail(exc) from exc
-    record(
-        db,
-        f"application.{body.action}",
-        actor_user_id=user.id,
-        target=scheme_id,
-        details={"status": body.status} if body.status else None,
-        request=request,
-    )
-    db.commit()
-    return ActionResult(workspace=service.workspace(db, user.id, scheme_id), official_link=link)
+    return perform_application_action(db, user.id, user.id, scheme_id, body, request)

@@ -13,13 +13,13 @@ files are removed first.
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.security import hash_password
 from app.documents.pipeline import delete_document
-from app.models import Consent, Document, OperatorSession, Role, User
+from app.models import ApplicationRecord, Consent, Document, OperatorSession, Role, User
 
 
 class SessionError(Exception):
@@ -38,7 +38,7 @@ def start_session(db: Session, operator: User, language: str = "mr") -> Operator
     db.add(citizen)
     db.flush()
     # The operator confirmed that the citizen agreed (asked in person) to the check.
-    db.add(Consent(user_id=citizen.id, purpose="check", granted=True, text_version="operator-v1"))
+    db.add(Consent(user_id=citizen.id, purpose="check", granted=True, text_version="operator-v2"))
     minutes = get_settings().operator_session_minutes
     session = OperatorSession(
         operator_id=operator.id,
@@ -48,6 +48,106 @@ def start_session(db: Session, operator: User, language: str = "mr") -> Operator
     db.add(session)
     db.flush()
     return session
+
+
+def assistance_id(session: OperatorSession) -> str:
+    """Human-readable Citizen Assistance ID derived deterministically from the session."""
+    created = _aware(session.created_at) if session.created_at else datetime.now(UTC)
+    return f"CSC-{created.strftime('%Y%m%d')}-{session.id:04d}"
+
+
+def minutes_remaining(session: OperatorSession, now: datetime | None = None) -> int:
+    now = now or datetime.now(UTC)
+    seconds = (_aware(session.expires_at) - now).total_seconds()
+    return max(0, int(seconds // 60))
+
+
+def session_summary(
+    db: Session, session: OperatorSession, now: datetime | None = None
+) -> dict[str, object]:
+    """Build API summary fields for an active operator session."""
+    docs_count = 0
+    lang = "mr"
+    if session.citizen_user_id is not None:
+        docs_count = int(
+            db.scalar(
+                select(func.count(Document.id)).where(Document.user_id == session.citizen_user_id)
+            )
+            or 0
+        )
+        citizen = db.get(User, session.citizen_user_id)
+        if citizen is not None:
+            lang = citizen.preferred_language
+    return {
+        "id": session.id,
+        "assistance_id": assistance_id(session),
+        "created_at": _aware(session.created_at) if session.created_at else datetime.now(UTC),
+        "expires_at": _aware(session.expires_at),
+        "minutes_remaining": minutes_remaining(session, now),
+        "language": lang,
+        "documents_count": docs_count,
+    }
+
+
+def operator_dashboard(
+    db: Session, operator: User, now: datetime | None = None
+) -> dict[str, object]:
+    """Today's assistance statistics and active open sessions for one operator."""
+    now = now or datetime.now(UTC)
+    rows = list(
+        db.scalars(
+            select(OperatorSession)
+            .where(OperatorSession.operator_id == operator.id)
+            .order_by(OperatorSession.id.desc())
+        )
+    )
+    cleaned = False
+    for s in rows:
+        if s.ended_at is None and _aware(s.expires_at) <= now:
+            end_session(db, s)
+            cleaned = True
+    if cleaned:
+        db.flush()
+
+    today = now.date()
+    today_rows = [
+        s for s in rows if (_aware(s.created_at) if s.created_at else now).date() == today
+    ]
+    active = [s for s in rows if s.ended_at is None]
+    active_citizen_ids = [s.citizen_user_id for s in active if s.citizen_user_id is not None]
+    apps_prepared = (
+        int(
+            db.scalar(
+                select(func.count(ApplicationRecord.id)).where(
+                    ApplicationRecord.user_id.in_(active_citizen_ids)
+                )
+            )
+            or 0
+        )
+        if active_citizen_ids
+        else 0
+    )
+    return {
+        "today_total": len(today_rows),
+        "today_active": len(active),
+        "today_completed": sum(1 for s in today_rows if s.ended_at is not None),
+        "applications_prepared": apps_prepared,
+        "submission_integration_available": False,
+        "session_ttl_minutes": get_settings().operator_session_minutes,
+        "active_sessions": [session_summary(db, s, now) for s in active],
+    }
+
+
+def extend_session(session: OperatorSession, now: datetime | None = None) -> bool:
+    """Extend an active session by 30 minutes, capped at 120 minutes from creation."""
+    now = now or datetime.now(UTC)
+    created = _aware(session.created_at) if session.created_at else now
+    max_expiry = created + timedelta(minutes=120)
+    current_exp = _aware(session.expires_at)
+    if current_exp >= max_expiry - timedelta(seconds=5):
+        return False
+    session.expires_at = min(current_exp + timedelta(minutes=30), max_expiry)
+    return True
 
 
 def _aware(moment: datetime) -> datetime:

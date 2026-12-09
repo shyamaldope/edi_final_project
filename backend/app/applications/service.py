@@ -23,8 +23,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.applications.form_maps import form_for, map_ids_for
+from app.consistency.checker import QualificationRecord
 from app.consistency.service import user_report
-from app.models import ApplicationRecord, ProfileAnswer, User
+from app.core.config import get_settings
+from app.models import ApplicationRecord, Document, ProfileAnswer, User
 from app.models.application import GOVERNMENT_STATUSES
 from app.models.base import utcnow
 from app.results.basis import value_status
@@ -63,6 +65,10 @@ APP_ONLY_SPECS: dict[str, dict[str, Any]] = {
         "values": ["govt_institute", "private_rented"],
     },
     "previous_mahadbt_application_id": {"type": "string", "section": "portal_readiness"},
+    "diploma_course": {"type": "string", "section": "academic"},
+    "diploma_board": {"type": "string", "section": "academic"},
+    "diploma_passing_year": {"type": "integer", "section": "academic"},
+    "diploma_percentage": {"type": "number", "section": "academic"},
 }
 
 # A full Aadhaar number typed into any text field is refused (CLAUDE.md rule 6).
@@ -111,6 +117,10 @@ FIELD_SECTION: dict[str, str] = {
     "is_hosteller": "academic",
     "is_professional_course": "academic",
     "gap_years": "academic",
+    "diploma_course": "academic",
+    "diploma_board": "academic",
+    "diploma_passing_year": "academic",
+    "diploma_percentage": "academic",
     "father_name": "family_special",
     "parent_listed_worker": "family_special",
     "ward_of_rpf_rpsf": "family_special",
@@ -173,6 +183,25 @@ class ApplicationSection(BaseModel):
     fields: list[ApplicationField]
 
 
+class DetailedDocumentItem(BaseModel):
+    key: str
+    doc_type: str
+    qualification_level: str | None = None
+    title: str
+    qualification_ref: str | None = None
+    reason: str
+    requirement: str  # mandatory | optional | conditional
+    multiple: bool = False
+    instructions: str
+    supported_formats: list[str] = ["JPG", "PNG", "PDF"]
+    max_size_mb: int = 5
+    pack_max_kb: int = 500
+    upload_status: str = "missing"  # missing | uploaded
+    extraction_status: str = "not_started"  # not_started | processing | extracted | failed
+    review_status: str = "pending"  # pending | needs_review | confirmed
+    reused: bool = False
+
+
 class Workspace(BaseModel):
     scheme_id: str
     scheme_version: int
@@ -193,6 +222,8 @@ class Workspace(BaseModel):
     draft_data: dict[str, Any] = {}
     missing_fields: list[str]
     documents: list[DocumentCheck]
+    detailed_checklist: list[DetailedDocumentItem] = []
+    qualifications: list[QualificationRecord] = []
     manual_checks: list[str]  # clauses the student must confirm on the official page
     blockers: list[str]  # why approval is not possible yet
     can_approve: bool
@@ -368,9 +399,14 @@ def _build_sections(
     rule_outcomes = {f.field: f.rule_result for f in fields}
     needed = set(result.missing_fields)
 
+    has_diploma = any(q.qualification_level == "diploma" for q in report.qualifications) or (
+        profile.get("course_level") == "diploma"
+    )
     grouped: dict[str, list[ApplicationField]] = {k: [] for k in SECTION_ORDER}
     portal_only: list[PortalOnlyField] = []
     for ff in form_for(scheme):
+        if ff.key.startswith("diploma_") and not has_diploma:
+            continue
         if ff.sensitive or ff.from_ is None:
             portal_only.append(
                 PortalOnlyField(form_key=ff.key, section=ff.section, sensitive=ff.sensitive)
@@ -405,6 +441,168 @@ def _build_sections(
         )
     sections = [ApplicationSection(key=k, fields=v) for k, v in grouped.items() if v]
     return sections, portal_only
+
+
+def _doc_statuses(
+    docs: list[Document],
+) -> tuple[str, str, str, bool]:
+    if not docs:
+        return "missing", "not_started", "pending", False
+    latest = docs[-1]
+    ext = (
+        "failed"
+        if latest.status == "failed"
+        else ("extracted" if latest.status == "ready" else "processing")
+    )
+    rev = (
+        "confirmed"
+        if any(d.confirmed for d in docs)
+        else ("needs_review" if latest.status == "ready" else "pending")
+    )
+    return "uploaded", ext, rev, any(d.confirmed for d in docs)
+
+
+def _detailed_checklist(
+    db: Session,
+    user_id: int,
+    scheme: SchemeDSL,
+    profile: Any,
+    qualifications: list[QualificationRecord],
+) -> list[DetailedDocumentItem]:
+    settings = get_settings()
+    all_docs = list(
+        db.scalars(select(Document).where(Document.user_id == user_id).order_by(Document.id))
+    )
+    by_type: dict[str, list[Document]] = {}
+    for d in all_docs:
+        if d.doc_type:
+            by_type.setdefault(d.doc_type, []).append(d)
+    qual_by_level: dict[str, list[QualificationRecord]] = {}
+    for q in qualifications:
+        qual_by_level.setdefault(q.qualification_level, []).append(q)
+
+    course_level = str(profile.get("course_level") or "")
+    course_year = profile.get("course_year")
+    has_diploma = "diploma" in qual_by_level or course_level == "diploma"
+    items: list[DetailedDocumentItem] = []
+
+    def add_marksheet(
+        level: str,
+        title: str,
+        ref: str,
+        req: str,
+        instructions: str,
+        reason: str,
+        multiple: bool = False,
+    ) -> None:
+        q_ids = {q.document_id for q in qual_by_level.get(level, [])}
+        matched_docs = [d for d in by_type.get("marksheet", []) if d.id in q_ids]
+        up, ext, rev, reused = _doc_statuses(matched_docs)
+        items.append(
+            DetailedDocumentItem(
+                key=f"marksheet:{level}",
+                doc_type="marksheet",
+                qualification_level=level,
+                title=title,
+                qualification_ref=ref,
+                reason=reason,
+                requirement=req,
+                multiple=multiple,
+                instructions=instructions,
+                max_size_mb=settings.doc_max_mb,
+                pack_max_kb=settings.pack_max_kb,
+                upload_status=up,
+                extraction_status=ext,
+                review_status=rev,
+                reused=reused,
+            )
+        )
+
+    for req_doc in scheme.required_documents:
+        if req_doc.type != "marksheet":
+            matched = by_type.get(req_doc.type, [])
+            up, ext, rev, reused = _doc_statuses(matched)
+            items.append(
+                DetailedDocumentItem(
+                    key=req_doc.type,
+                    doc_type=req_doc.type,
+                    title=req_doc.type.replace("_", " ").title(),
+                    reason=req_doc.note or f"Required by {scheme.name.en}",
+                    requirement="mandatory" if req_doc.mandatory else "optional",
+                    multiple=False,
+                    instructions=req_doc.note or f"Upload your {req_doc.type.replace('_', ' ')}.",
+                    max_size_mb=settings.doc_max_mb,
+                    pack_max_kb=settings.pack_max_kb,
+                    upload_status=up,
+                    extraction_status=ext,
+                    review_status=rev,
+                    reused=reused,
+                )
+            )
+            continue
+
+        note = req_doc.note or f"Required by {scheme.name.en}"
+        note_low = note.lower()
+        scheme_levels = set(scheme.catalogue.education_levels)
+        if (
+            "10th" in note_low
+            or "ssc" in note_low
+            or course_level in ("hsc", "iti", "diploma", "ug", "pg")
+        ):
+            add_marksheet(
+                "ssc",
+                "10th / SSC Marksheet",
+                "Class 10 (SSC)",
+                "mandatory" if req_doc.mandatory else "conditional",
+                "Upload your 10th SSC marksheet.",
+                note,
+            )
+        if (
+            "12th" in note_low
+            or "hsc" in note_low
+            or scheme.scheme_id == "in_nsp_csss"
+            or (course_level in ("ug", "pg") and not has_diploma)
+        ):
+            add_marksheet(
+                "hsc",
+                "12th / HSC Marksheet",
+                "Class 12 (HSC)",
+                "conditional"
+                if course_level == "ug"
+                else ("mandatory" if req_doc.mandatory else "conditional"),
+                "Upload your 12th HSC marksheet.",
+                note,
+            )
+        if has_diploma or "diploma" in scheme_levels:
+            add_marksheet(
+                "diploma",
+                "Diploma Marksheets",
+                "Diploma / Polytechnic",
+                "mandatory" if course_level == "diploma" else "conditional",
+                "Upload all required Diploma semester/year marksheets.",
+                note,
+                multiple=True,
+            )
+        if "graduation" in note_low or course_level == "pg" or "pg" in scheme_levels:
+            add_marksheet(
+                "ug",
+                "Graduation Marksheet",
+                "Undergraduate Degree",
+                "mandatory" if course_level == "pg" else "conditional",
+                "Upload your qualifying Graduation marksheet.",
+                note,
+                multiple=True,
+            )
+        if isinstance(course_year, int) and course_year > 1:
+            add_marksheet(
+                "latest",
+                "Latest Examination Marksheet",
+                f"Current Course (Year {course_year})",
+                "mandatory",
+                "Upload the latest examination marksheet for your current course.",
+                note,
+            )
+    return items
 
 
 def _build(db: Session, user_id: int, scheme_id: str, as_of: date | None = None) -> Workspace:
@@ -446,6 +644,9 @@ def _build(db: Session, user_id: int, scheme_id: str, as_of: date | None = None)
         and record.approved_snapshot
         and record.approved_snapshot != _snapshot(fields, result.document_checks, sections)
     )
+    report = user_report(db, user_id, today)
+    profile = complete_profile(report, answers_of(db, user_id))
+    detailed_checklist = _detailed_checklist(db, user_id, scheme, profile, report.qualifications)
     return Workspace(
         scheme_id=scheme.scheme_id,
         scheme_version=scheme.version,
@@ -469,6 +670,8 @@ def _build(db: Session, user_id: int, scheme_id: str, as_of: date | None = None)
         draft_data=draft_data,
         missing_fields=result.missing_fields,
         documents=result.document_checks,
+        detailed_checklist=detailed_checklist,
+        qualifications=report.qualifications,
         manual_checks=[u.text for u in scheme.unmapped_conditions],
         blockers=blockers,
         can_approve=not blockers,

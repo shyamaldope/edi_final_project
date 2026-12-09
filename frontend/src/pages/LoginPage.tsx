@@ -7,7 +7,7 @@
 import { CheckCircle2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { FormError } from "@/components/FormError";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { data: user } = useSession();
   const loginMutation = useLogin();
   const [email, setEmail] = useState("");
@@ -35,8 +36,10 @@ export function LoginPage() {
   const [touched, setTouched] = useState(false);
   const justRegistered = (location.state as { registered?: boolean } | null)
     ?.registered;
+  const rawNext = searchParams.get("next");
+  const safeNext = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : null;
 
-  if (user) return <Navigate to={homePath(user.role)} replace />;
+  if (user) return <Navigate to={safeNext ?? homePath(user.role)} replace />;
 
   const emailInvalid = touched && !/^\S+@\S+\.\S+$/.test(email);
   const passwordMissing = touched && password.length === 0;
@@ -47,7 +50,7 @@ export function LoginPage() {
     if (!/^\S+@\S+\.\S+$/.test(email) || password.length === 0) return;
     loginMutation.mutate(
       { email, password },
-      { onSuccess: (u) => navigate(homePath(u.role), { replace: true }) },
+      { onSuccess: (u) => navigate(safeNext ?? homePath(u.role), { replace: true }) },
     );
   }
 

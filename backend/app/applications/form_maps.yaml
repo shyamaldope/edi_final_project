@@ -49,6 +49,11 @@ base_maps:
       - {key: course_stream, section: academic, from: course_stream}
       - {key: course_year, section: academic, from: course_year}
       - {key: institution_name, section: academic, from: institution_name}
+      - {key: school_board, section: academic, from: school_board}
+      - {key: last_exam_passing_year, section: academic, from: last_exam_passing_year}
+      - {key: ssc_percentage, section: academic, from: ssc_percentage}
+      - {key: hsc_percentage, section: academic, from: hsc_percentage}
+      - {key: previous_marks_percentage, section: academic, from: previous_marks_percentage}
       - {key: bank_aadhaar_seeded, section: bank, from: bank_aadhaar_seeded}
       - {key: bank_account_number, section: bank, sensitive: true}
       - {key: ifsc_code, section: bank, from: null}
@@ -115,6 +120,13 @@ schemes:
       - {key: gap_years, section: academic, from: gap_years}
       - {key: failures_in_course, section: academic, from: failures_in_course}
       - {key: previous_marks_percentage, section: academic, from: previous_marks_percentage}
+      - {key: diploma_course, section: academic, from: diploma_course, verification: official_source, source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C", basis: "Technical Education Diploma / UG / PG course details"}
+      - {key: diploma_board, section: academic, from: diploma_board, verification: official_source, source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C", basis: "Diploma board / MSBTE"}
+      - {key: diploma_passing_year, section: academic, from: diploma_passing_year, verification: official_source, source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C", basis: "Diploma passing year"}
+      - {key: diploma_percentage, section: academic, from: diploma_percentage, verification: official_source, source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C", basis: "Diploma marksheet percentage"}
+      - {key: university, section: academic, from: university}
+      - {key: latest_sgpa, section: academic, from: latest_sgpa}
+      - {key: latest_cgpa, section: academic, from: latest_cgpa}
 
   mh_dhe_eklavya:
     base: mahadbt_base_profile
@@ -222,3 +234,17 @@ schemes:
       - {key: failures_in_course, section: academic, from: failures_in_course, verification: official_source, basis: "Failure and gap rules"}
       - {key: gap_years, section: academic, from: gap_years, verification: official_source, basis: "Failure and gap rules"}
       - {key: previous_mahadbt_application_id, section: portal_readiness, from: previous_mahadbt_application_id, verification: official_source, basis: "Previous application ID for renewals"}
+
+  in_nsp_aicte_pragati_diploma:
+    base: nsp_otr_base
+    research: "AICTE Pragati Diploma guidelines (NSP)"
+    source_url: "https://scholarships.gov.in/"
+    fields:
+      - {key: ssc_percentage, section: academic, from: ssc_percentage, verification: official_source, basis: "10th SSC qualifying exam for Diploma"}
+      - {key: diploma_course, section: academic, from: diploma_course, verification: official_source, basis: "AICTE-approved Diploma course"}
+      - {key: diploma_board, section: academic, from: diploma_board, verification: official_source, basis: "State Technical Board / MSBTE"}
+      - {key: diploma_passing_year, section: academic, from: diploma_passing_year, verification: official_source, basis: "Qualifying exam passing year"}
+      - {key: diploma_percentage, section: academic, from: diploma_percentage, verification: official_source, basis: "Qualifying exam marksheet"}
+      - {key: course_year, section: academic, from: course_year, verification: official_source, basis: "First year or lateral entry second year"}
+      - {key: institution_recognised, section: academic, from: institution_recognised, verification: official_source, basis: "AICTE-approved institution"}
+      - {key: availing_other_scholarship, section: family_special, from: availing_other_scholarship, verification: official_source, basis: "Not availing any other scholarship"}

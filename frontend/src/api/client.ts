@@ -89,16 +89,25 @@ export async function apiBlobUrl(path: string, retry = true): Promise<string> {
   return URL.createObjectURL(await response.blob());
 }
 
-/** Swap the refresh cookie for a new access token. Returns the user, or null if logged out. */
+let refreshPromise: Promise<User | null> | null = null;
+
+/** Swap the refresh cookie for a new access token. Deduplicated so concurrent 401s
+ *  never race and revoke each other's rotating refresh token. */
 export async function refreshSession(): Promise<User | null> {
-  try {
-    const data = await apiFetch<TokenResponse>("/api/auth/refresh", { method: "POST" }, false);
-    setAccessToken(data.access_token);
-    return data.user;
-  } catch {
-    setAccessToken(null);
-    return null;
-  }
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    try {
+      const data = await apiFetch<TokenResponse>("/api/auth/refresh", { method: "POST" }, false);
+      setAccessToken(data.access_token);
+      return data.user;
+    } catch {
+      setAccessToken(null);
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
 }
 
 export async function login(email: string, password: string): Promise<User> {

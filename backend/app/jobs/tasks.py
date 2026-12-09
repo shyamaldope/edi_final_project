@@ -89,3 +89,13 @@ def monitor_sources() -> dict[str, int]:
     for job_id in jobs:
         ingest_gr.delay(job_id)
     return summary
+
+
+@celery_app.task(name="jobs.send_invite_batch")  # type: ignore[misc]
+def send_invite_batch_task(batch_id: int) -> str:
+    """Send personalized institute invitation emails for one InviteBatch."""
+    from app.institutions.invites import process_invite_batch  # noqa: PLC0415
+
+    with get_sessionmaker()() as db:
+        batch = process_invite_batch(db, batch_id)
+        return batch.status if batch else "not_found"

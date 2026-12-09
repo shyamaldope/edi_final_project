@@ -135,14 +135,7 @@ export function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="join/:token"
-          element={
-            <ProtectedRoute roles={AREA_ROLES.student}>
-              <JoinPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="join/:token" element={<JoinPage />} />
         <Route
           path="reviewer/tasks/:taskId"
           element={

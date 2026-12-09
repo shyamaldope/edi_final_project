@@ -398,13 +398,8 @@ def _normalise_edited_field(name: str, raw: str) -> Any:
     return value
 
 
-@router.patch("/documents/{doc_id}/fields/{field_id}", response_model=DocumentOut)
-def edit_field(
-    doc_id: int,
-    field_id: int,
-    body: FieldEdit,
-    user: User = Depends(student),
-    db: Session = Depends(get_db),
+def edit_field_for_user(
+    db: Session, user: User, doc_id: int, field_id: int, body: FieldEdit
 ) -> DocumentOut:
     doc = own_document(db, user, doc_id)
     item = db.get(ExtractedField, field_id)
@@ -422,17 +417,25 @@ def edit_field(
     return document_out(doc)
 
 
+@router.patch("/documents/{doc_id}/fields/{field_id}", response_model=DocumentOut)
+def edit_field(
+    doc_id: int,
+    field_id: int,
+    body: FieldEdit,
+    user: User = Depends(student),
+    db: Session = Depends(get_db),
+) -> DocumentOut:
+    return edit_field_for_user(db, user, doc_id, field_id, body)
+
+
 class FieldAdd(BaseModel):
     name: str
     value: str  # typed by the student; normalised like OCR text
 
 
-@router.post("/documents/{doc_id}/fields", response_model=DocumentOut)
-def add_field(
-    doc_id: int, body: FieldAdd, user: User = Depends(student), db: Session = Depends(get_db)
+def add_field_for_user(
+    db: Session, user: User, doc_id: int, body: FieldAdd
 ) -> DocumentOut:
-    """The reader did not find a value the document type provides: the student types it,
-    looking at the document. It is marked as typed (method "user"), never as read."""
     doc = own_document(db, user, doc_id)
     if doc.status != "ready":
         raise HTTPException(http.HTTP_409_CONFLICT, {"code": "not_ready"})
@@ -465,16 +468,19 @@ def add_field(
     return document_out(doc)
 
 
-@router.post("/documents/{doc_id}/confirm", response_model=DocumentOut)
-def confirm_document(
-    doc_id: int, user: User = Depends(student), db: Session = Depends(get_db)
+@router.post("/documents/{doc_id}/fields", response_model=DocumentOut)
+def add_field(
+    doc_id: int, body: FieldAdd, user: User = Depends(student), db: Session = Depends(get_db)
 ) -> DocumentOut:
-    """The student checked the values (rule 3: nothing AI-read is used unreviewed)."""
+    """The reader did not find a value the document type provides: the student types it,
+    looking at the document. It is marked as typed (method "user"), never as read."""
+    return add_field_for_user(db, user, doc_id, body)
+
+
+def confirm_document_for_user(db: Session, user: User, doc_id: int) -> DocumentOut:
     doc = own_document(db, user, doc_id)
     if doc.status != "ready":
         raise HTTPException(http.HTTP_409_CONFLICT, {"code": "not_ready"})
-    # The engine before and after: only confirmed values feed it, so this confirmation is
-    # exactly the difference. The engine decides; we only compare its two answers.
     today = date.today()
     before = take_snapshot(db, user.id, today)
     doc.confirmed = True
@@ -483,6 +489,14 @@ def confirm_document(
     out = document_out(doc)
     out.what_changed = what_changed(before, take_snapshot(db, user.id, today))
     return out
+
+
+@router.post("/documents/{doc_id}/confirm", response_model=DocumentOut)
+def confirm_document(
+    doc_id: int, user: User = Depends(student), db: Session = Depends(get_db)
+) -> DocumentOut:
+    """The student checked the values (rule 3: nothing AI-read is used unreviewed)."""
+    return confirm_document_for_user(db, user, doc_id)
 
 
 @router.delete("/documents/{doc_id}", status_code=http.HTTP_204_NO_CONTENT)
