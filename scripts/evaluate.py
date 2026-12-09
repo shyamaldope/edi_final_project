@@ -11,12 +11,17 @@ Everything runs offline in mock mode with fixed seeds.
 import argparse
 import importlib
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+# Rule 7: evaluations run offline, even if backend/.env turns Gemini on for the app.
+os.environ["LLM_PROVIDER"] = "mock"
+os.environ["DOC_AI_PROVIDER"] = "local"
+os.environ["EMBEDDING_PROVIDER"] = "mock"
 
 from app.evaluation import EvalResult  # noqa: E402
 
@@ -32,6 +37,10 @@ EVALUATIONS: dict[str, str] = {
     "rag": "app.evaluation.rag_eval",
     "agent": "app.evaluation.agent_eval",
     "performance": "app.evaluation.performance_eval",  # after doc_extraction (reads its JSON)
+    # Journey v2, J6 (SPEC_VOICE_ASSISTANT.md section 9)
+    "understanding": "app.evaluation.understanding_eval",
+    "conversation": "app.evaluation.conversation_eval",
+    "journey_checks": "app.evaluation.journey_checks_eval",
 }
 
 DOC = ROOT / "docs" / "EVALUATION.md"

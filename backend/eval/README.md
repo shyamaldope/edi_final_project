@@ -25,3 +25,15 @@ truth is the matching file in `backend/data/synthetic_schemes/`.
 clean / rotated / noisy / blurred / dark / glare; every third document has a Marathi title
 line. Every image is stamped SYNTHETIC SAMPLE; the Aadhaar-like card says NOT A REAL
 AADHAAR and uses a random number. Fixed seed: re-running the script gives the same files.
+
+## Journey v2, J6 (`journey/`)
+
+Written by hand, SYNTHETIC, and labelled by what the student **meant**, not by what the parser returns. Used by `app/evaluation/understanding_eval.py`.
+
+- `journey/understanding.jsonl`, one statement per line: `{"id", "lang", "text", "expect": {field: value}}`.
+  - 66 statements: 22 English, 18 Marathi, 16 Hindi and 10 mixed (Marathi or Hindi with English words, or Hindi in Latin letters).
+  - Labels use the app's own codes (`course_level: "ug"`, `category: "VJNT"`, ...).
+  - A field is labelled only when the student said it. `degree_name` is not scored.
+  - Each statement is also run as speech recognition would return it (lower case, no punctuation, decimals kept). This is simulated, not a real microphone.
+- `journey/impossible.jsonl`: 30 impossible or conflicting statements `{"id", "kind", "text"}`.
+  - The kinds: an age too low for the course, two current levels, an income without a unit, a date that cannot exist, a value out of range.

@@ -1,0 +1,30 @@
+{"id": "ia01", "kind": "age_course", "text": "I am 13 years old, third-year BTech"}
+{"id": "ia02", "kind": "age_course", "text": "I'm 10 years old and doing MBBS second year"}
+{"id": "ia03", "kind": "age_course", "text": "age 14, I am a PhD student"}
+{"id": "ia04", "kind": "age_course", "text": "मी 12 वर्षांचा आहे, बी.कॉम दुसरे वर्ष"}
+{"id": "ia05", "kind": "age_course", "text": "मेरी उम्र 11 साल है, मैं एम.ए. पहले साल में हूँ"}
+{"id": "ia06", "kind": "age_course", "text": "I am 9, diploma first year"}
+{"id": "ia07", "kind": "age_course", "text": "15 years old, 4th year engineering"}
+{"id": "ia08", "kind": "age_course", "text": "I am 8 years old and in class 10"}
+{"id": "il01", "kind": "several_levels", "text": "I am in 12th and also doing BSc"}
+{"id": "il02", "kind": "several_levels", "text": "studying in class 9 and also in diploma"}
+{"id": "il03", "kind": "several_levels", "text": "I do ITI and 11th standard together"}
+{"id": "il04", "kind": "several_levels", "text": "मैं कक्षा 10 और बी.एससी दोनों में हूँ"}
+{"id": "il05", "kind": "several_levels", "text": "मी इयत्ता ७ मध्ये आहे आणि बी.ए. करते"}
+{"id": "il06", "kind": "several_levels", "text": "MBBS and PhD both, first year"}
+{"id": "iu01", "kind": "income_no_unit", "text": "my family income is 2"}
+{"id": "iu02", "kind": "income_no_unit", "text": "family income 3, I am in BA"}
+{"id": "iu03", "kind": "income_no_unit", "text": "उत्पन्न 3"}
+{"id": "iu04", "kind": "income_no_unit", "text": "हमारी आय 4 है"}
+{"id": "iu05", "kind": "income_no_unit", "text": "income around 1.5"}
+{"id": "id01", "kind": "impossible_date", "text": "I was born on 31/02/2004"}
+{"id": "id02", "kind": "impossible_date", "text": "born 2099-01-01"}
+{"id": "id03", "kind": "impossible_date", "text": "DOB 45/13/2003"}
+{"id": "id04", "kind": "impossible_date", "text": "माझा जन्म 30/02/2005 रोजी झाला"}
+{"id": "id05", "kind": "impossible_date", "text": "मेरी जन्म तिथि 2030-05-01 है"}
+{"id": "id06", "kind": "impossible_date", "text": "date of birth 00/00/2000"}
+{"id": "iv01", "kind": "out_of_range", "text": "I got 120% marks in 12th"}
+{"id": "iv02", "kind": "out_of_range", "text": "I have 180% disability"}
+{"id": "iv03", "kind": "out_of_range", "text": "मला दहावीत १०५ टक्के मिळाले"}
+{"id": "iv04", "kind": "out_of_range", "text": "मुझे 250 प्रतिशत विकलांगता है"}
+{"id": "iv05", "kind": "out_of_range", "text": "I am in 9th year of BTech"}
