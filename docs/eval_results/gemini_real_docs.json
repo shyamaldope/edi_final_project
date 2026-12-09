@@ -1,0 +1,1183 @@
+{
+  "summary": {
+    "model": "gemini-3.5-flash-lite",
+    "thinking": "low",
+    "files": 30,
+    "read": 30,
+    "gemini_answered": 30,
+    "type_accuracy": 1.0,
+    "field_accuracy": 0.989,
+    "synthetic_only": true
+  },
+  "results": [
+    {
+      "id": "income_mr",
+      "doc_type": "income_certificate",
+      "language": "mr",
+      "variant": "render_png",
+      "file": "income_mr.png",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "income_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "father_name": true,
+        "district": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.5,
+      "tokens": [
+        2735,
+        429
+      ]
+    },
+    {
+      "id": "income_mr",
+      "doc_type": "income_certificate",
+      "language": "mr",
+      "variant": "render_pdf",
+      "file": "income_mr.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "income_certificate",
+      "got_type": "income_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "father_name": true,
+        "district": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini",
+        "gemini_image"
+      ],
+      "seconds": 2.1,
+      "tokens": [
+        2890,
+        431
+      ]
+    },
+    {
+      "id": "income_mr",
+      "doc_type": "income_certificate",
+      "language": "mr",
+      "variant": "scan",
+      "file": "income_mr__scan.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "income_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "father_name": true,
+        "district": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.2,
+      "tokens": [
+        2713,
+        429
+      ]
+    },
+    {
+      "id": "income_mr",
+      "doc_type": "income_certificate",
+      "language": "mr",
+      "variant": "photo",
+      "file": "income_mr__photo.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "income_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "father_name": true,
+        "district": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.2,
+      "tokens": [
+        2687,
+        429
+      ]
+    },
+    {
+      "id": "income_mr",
+      "doc_type": "income_certificate",
+      "language": "mr",
+      "variant": "rotated",
+      "file": "income_mr__rotated.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "income_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "father_name": true,
+        "district": true,
+        "annual_family_income": false,
+        "financial_year": true,
+        "issue_date": true,
+        "certificate_number": false
+      },
+      "wrong": {
+        "annual_family_income": {
+          "want": 168000,
+          "got": 184000,
+          "printed": "१,८४,०००/-"
+        },
+        "certificate_number": {
+          "want": "HVL/उत्प/२०२६/०४८१७",
+          "got": "HVL/उत्प/२०२६/०४८९",
+          "printed": "HVL/उत्प/२०२६/०४८९"
+        }
+      },
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.5,
+      "tokens": [
+        2700,
+        428
+      ]
+    },
+    {
+      "id": "income_mr",
+      "doc_type": "income_certificate",
+      "language": "mr",
+      "variant": "lowlight",
+      "file": "income_mr__lowlight.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "income_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "father_name": true,
+        "district": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.1,
+      "tokens": [
+        2724,
+        429
+      ]
+    },
+    {
+      "id": "income_mr",
+      "doc_type": "income_certificate",
+      "language": "mr",
+      "variant": "scan_pdf",
+      "file": "income_mr__scan_pdf.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "income_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "father_name": true,
+        "district": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.9,
+      "tokens": [
+        2715,
+        429
+      ]
+    },
+    {
+      "id": "domicile_mr",
+      "doc_type": "domicile_certificate",
+      "language": "mr",
+      "variant": "render_png",
+      "file": "domicile_mr.png",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "domicile_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "date_of_birth": true,
+        "domicile_state": true,
+        "district": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.1,
+      "tokens": [
+        2691,
+        373
+      ]
+    },
+    {
+      "id": "domicile_mr",
+      "doc_type": "domicile_certificate",
+      "language": "mr",
+      "variant": "render_pdf",
+      "file": "domicile_mr.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "domicile_certificate",
+      "got_type": "domicile_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "date_of_birth": true,
+        "domicile_state": true,
+        "district": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 2.1,
+      "tokens": [
+        2777,
+        373
+      ]
+    },
+    {
+      "id": "domicile_mr",
+      "doc_type": "domicile_certificate",
+      "language": "mr",
+      "variant": "photo",
+      "file": "domicile_mr__photo.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "domicile_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "date_of_birth": true,
+        "domicile_state": true,
+        "district": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.3,
+      "tokens": [
+        2634,
+        373
+      ]
+    },
+    {
+      "id": "domicile_mr",
+      "doc_type": "domicile_certificate",
+      "language": "mr",
+      "variant": "scan_pdf",
+      "file": "domicile_mr__scan_pdf.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "domicile_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "date_of_birth": true,
+        "domicile_state": true,
+        "district": true,
+        "issue_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.7,
+      "tokens": [
+        2661,
+        373
+      ]
+    },
+    {
+      "id": "ncl_mr",
+      "doc_type": "non_creamy_layer_certificate",
+      "language": "mr",
+      "variant": "render_png",
+      "file": "ncl_mr.png",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "non_creamy_layer_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "caste": true,
+        "category": true,
+        "financial_year": true,
+        "issue_date": true,
+        "expiry_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.3,
+      "tokens": [
+        2728,
+        436
+      ]
+    },
+    {
+      "id": "ncl_mr",
+      "doc_type": "non_creamy_layer_certificate",
+      "language": "mr",
+      "variant": "render_pdf",
+      "file": "ncl_mr.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "non_creamy_layer_certificate",
+      "got_type": "non_creamy_layer_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "caste": true,
+        "category": true,
+        "financial_year": true,
+        "issue_date": true,
+        "expiry_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 2.2,
+      "tokens": [
+        2830,
+        431
+      ]
+    },
+    {
+      "id": "ncl_mr",
+      "doc_type": "non_creamy_layer_certificate",
+      "language": "mr",
+      "variant": "photo",
+      "file": "ncl_mr__photo.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "non_creamy_layer_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "caste": true,
+        "category": true,
+        "financial_year": true,
+        "issue_date": true,
+        "expiry_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 5.3,
+      "tokens": [
+        2601,
+        436
+      ]
+    },
+    {
+      "id": "ncl_mr",
+      "doc_type": "non_creamy_layer_certificate",
+      "language": "mr",
+      "variant": "scan_pdf",
+      "file": "ncl_mr__scan_pdf.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": null,
+      "got_type": "non_creamy_layer_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "mr",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "caste": true,
+        "category": true,
+        "financial_year": true,
+        "issue_date": true,
+        "expiry_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini_image"
+      ],
+      "seconds": 2.8,
+      "tokens": [
+        2673,
+        435
+      ]
+    },
+    {
+      "id": "ews_en",
+      "doc_type": "ews_certificate",
+      "language": "en",
+      "variant": "render_png",
+      "file": "ews_en.png",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "ews_certificate",
+      "got_type": "ews_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "category": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "expiry_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini",
+        "gemini_image"
+      ],
+      "seconds": 2.4,
+      "tokens": [
+        2843,
+        437
+      ]
+    },
+    {
+      "id": "ews_en",
+      "doc_type": "ews_certificate",
+      "language": "en",
+      "variant": "render_pdf",
+      "file": "ews_en.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "ews_certificate",
+      "got_type": "ews_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "category": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "expiry_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini",
+        "gemini_image"
+      ],
+      "seconds": 2.4,
+      "tokens": [
+        2863,
+        447
+      ]
+    },
+    {
+      "id": "ews_en",
+      "doc_type": "ews_certificate",
+      "language": "en",
+      "variant": "photo",
+      "file": "ews_en__photo.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "ews_certificate",
+      "got_type": "ews_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "category": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "expiry_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 2.2,
+      "tokens": [
+        2866,
+        444
+      ]
+    },
+    {
+      "id": "ews_en",
+      "doc_type": "ews_certificate",
+      "language": "en",
+      "variant": "scan_pdf",
+      "file": "ews_en__scan_pdf.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "ews_certificate",
+      "got_type": "ews_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "category": true,
+        "annual_family_income": true,
+        "financial_year": true,
+        "issue_date": true,
+        "expiry_date": true,
+        "certificate_number": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini",
+        "gemini_image"
+      ],
+      "seconds": 2.5,
+      "tokens": [
+        2842,
+        444
+      ]
+    },
+    {
+      "id": "bonafide_en",
+      "doc_type": "bonafide_certificate",
+      "language": "en",
+      "variant": "render_png",
+      "file": "bonafide_en.png",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "bonafide_certificate",
+      "got_type": "bonafide_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "course_level": true,
+        "course_stream": true,
+        "course_year": true,
+        "institution_type": true,
+        "issue_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 2.1,
+      "tokens": [
+        2816,
+        311
+      ]
+    },
+    {
+      "id": "bonafide_en",
+      "doc_type": "bonafide_certificate",
+      "language": "en",
+      "variant": "render_pdf",
+      "file": "bonafide_en.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "bonafide_certificate",
+      "got_type": "bonafide_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "course_level": true,
+        "course_stream": true,
+        "course_year": true,
+        "institution_type": true,
+        "issue_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 2.2,
+      "tokens": [
+        2791,
+        307
+      ]
+    },
+    {
+      "id": "bonafide_en",
+      "doc_type": "bonafide_certificate",
+      "language": "en",
+      "variant": "photo",
+      "file": "bonafide_en__photo.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "bonafide_certificate",
+      "got_type": "bonafide_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "course_level": true,
+        "course_stream": true,
+        "course_year": true,
+        "institution_type": true,
+        "issue_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 2.1,
+      "tokens": [
+        2768,
+        311
+      ]
+    },
+    {
+      "id": "bonafide_en",
+      "doc_type": "bonafide_certificate",
+      "language": "en",
+      "variant": "scan_pdf",
+      "file": "bonafide_en__scan_pdf.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "bonafide_certificate",
+      "got_type": "bonafide_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "course_level": true,
+        "course_stream": true,
+        "course_year": true,
+        "institution_type": true,
+        "issue_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 2.4,
+      "tokens": [
+        2820,
+        311
+      ]
+    },
+    {
+      "id": "admission_en",
+      "doc_type": "admission_letter",
+      "language": "en",
+      "variant": "render_png",
+      "file": "admission_en.png",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "admission_letter",
+      "got_type": "admission_letter",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "course_level": true,
+        "course_stream": true,
+        "course_year": true,
+        "admission_type": true,
+        "issue_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini",
+        "gemini_image"
+      ],
+      "seconds": 2.2,
+      "tokens": [
+        2744,
+        310
+      ]
+    },
+    {
+      "id": "admission_en",
+      "doc_type": "admission_letter",
+      "language": "en",
+      "variant": "render_pdf",
+      "file": "admission_en.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "admission_letter",
+      "got_type": "admission_letter",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "course_level": true,
+        "course_stream": true,
+        "course_year": true,
+        "admission_type": true,
+        "issue_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini",
+        "gemini_image"
+      ],
+      "seconds": 1.6,
+      "tokens": [
+        2774,
+        303
+      ]
+    },
+    {
+      "id": "admission_en",
+      "doc_type": "admission_letter",
+      "language": "en",
+      "variant": "photo",
+      "file": "admission_en__photo.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "admission_letter",
+      "got_type": "admission_letter",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "course_level": true,
+        "course_stream": true,
+        "course_year": true,
+        "admission_type": true,
+        "issue_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini",
+        "gemini_image"
+      ],
+      "seconds": 2.2,
+      "tokens": [
+        2765,
+        310
+      ]
+    },
+    {
+      "id": "admission_en",
+      "doc_type": "admission_letter",
+      "language": "en",
+      "variant": "scan_pdf",
+      "file": "admission_en__scan_pdf.pdf",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "admission_letter",
+      "got_type": "admission_letter",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "course_level": true,
+        "course_stream": true,
+        "course_year": true,
+        "admission_type": true,
+        "issue_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini",
+        "gemini_image"
+      ],
+      "seconds": 2.2,
+      "tokens": [
+        2740,
+        305
+      ]
+    },
+    {
+      "id": "d000_aadhaar",
+      "doc_type": "aadhaar",
+      "language": "en",
+      "variant": "clean",
+      "file": "d000_aadhaar.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "aadhaar",
+      "got_type": "aadhaar",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": false,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 0,
+      "checks": {
+        "name": true,
+        "date_of_birth": true,
+        "gender": true,
+        "aadhaar_last4": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 1.7,
+      "tokens": [
+        1604,
+        176
+      ]
+    },
+    {
+      "id": "d005_disability_certificate",
+      "doc_type": "disability_certificate",
+      "language": "en",
+      "variant": "glare",
+      "file": "d005_disability_certificate.jpg",
+      "quality_warnings": [
+        "glare"
+      ],
+      "outcome": "ok",
+      "keyword_type": "disability_certificate",
+      "got_type": "disability_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "disability_percentage": true,
+        "issue_date": true,
+        "expiry_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 2.5,
+      "tokens": [
+        2711,
+        257
+      ]
+    },
+    {
+      "id": "d016_hostel_certificate",
+      "doc_type": "hostel_certificate",
+      "language": "en",
+      "variant": "dark",
+      "file": "d016_hostel_certificate.jpg",
+      "quality_warnings": [],
+      "outcome": "ok",
+      "keyword_type": "hostel_certificate",
+      "got_type": "hostel_certificate",
+      "type_ok": true,
+      "info": {
+        "reader": "gemini",
+        "vision": true,
+        "fallback": null,
+        "language": "en",
+        "readable": true
+      },
+      "images_sent": 1,
+      "checks": {
+        "name": true,
+        "is_hosteller": true,
+        "issue_date": true
+      },
+      "wrong": {},
+      "extra": {},
+      "methods": [
+        "gemini"
+      ],
+      "seconds": 2.2,
+      "tokens": [
+        2707,
+        201
+      ]
+    }
+  ]
+}

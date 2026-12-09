@@ -40,7 +40,10 @@ back to a document field and/or a GR quote.
 | `ingestion/` | GR connectors (upload, allow-listed URL), parsing, chunking, rule extraction, pipeline jobs, change detection | extraction (mock: sentence patterns) |
 | `validation/` | the 7 layers + confidence (see `VALIDATION.md`) | no |
 | `review/` | review tasks, per-rule decisions, diff against the published version, publish | no |
-| `schemes/` | loading scheme JSON, versions, publish/rollback | no |
+| `schemes/` | loading scheme JSON, versions, publish/rollback; `real_catalogue.py` loads the verified real schemes (`data/real_schemes/`) as new versions, never overwriting; synthetic schemes are hidden from students unless `INCLUDE_SYNTHETIC_SCHEMES=true` | no |
+| `monitoring/` | official-source registry (from `data/scheme_inventory.yaml` + the GR links of real schemes), scheduled scan, SHA-256 change detection, new-scheme detection on list pages, manual-upload path for MahaDBT/myScheme/DigiLocker (never fetched), changes re-extracted into review tasks (never auto-published), admin alerts | no |
+| `profile/` | guided, progressive profile form: only fields a published rule uses, sections, show-if, document values locked | no |
+| `applications/` | application workspace: eligibility → documents → field mapping with sources → manual checks → explicit approval → hand-off to the official portal → student-entered reference and portal status (kept apart from local progress) | no |
 | `rag/` | GR passage corpus, hybrid BM25 + vector search with RRF, citations | embeddings only |
 | `agent/` | assistant: guardrails → planner → max 4 tool calls → answer with sources; 6 tools (`get_my_results`, `explain_rule`, `run_what_if`, `search_schemes`, `get_fix_steps`, `rag_search`) | planning + wording (mock: rule-based planner) |
 | `llm/` | one `LLMClient` (prompt files, injection wrapping, JSON-schema validation, retries, call log), providers (mock / Anthropic), embeddings | — |
@@ -68,7 +71,8 @@ deterministic Python with unit tests.
 source method, user_edited) · `profile_answers`, `roadmap_steps` · `schemes`, `scheme_versions`
 (DSL JSON, status) · `sources`, `source_chunks`, `ingestion_jobs` · `review_tasks` ·
 `institutions`, `institution_members`, `institution_invites`, `readiness_snapshots` ·
-`notifications`, `notification_prefs` · `operator_sessions` · `llm_calls` · `audit_log`.
+`notifications`, `notification_prefs` · `operator_sessions` · `llm_calls` · `audit_log` ·
+`monitored_sources`, `source_events`, `scan_runs` (0009) · `application_records` (0010).
 Migrations: Alembic (`backend/alembic/`), the same on PostgreSQL and SQLite.
 
 ## Two ways to run

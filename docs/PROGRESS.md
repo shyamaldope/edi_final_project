@@ -602,3 +602,1584 @@ storage path, no full Aadhaar number, X-Frame-Options DENY).
 - Security open items in `docs/SECURITY.md`: no dependency audit, no CSP, in-memory rate
   limit, no virus scan, no penetration test.
 - Timings vary with machine load (see the performance table).
+
+---
+
+## Phase 10: Multi-role entry, UI/UX redesign, workflow audit (2026-12-06)
+
+**Problems found and fixed**
+- **No public entry point.** `/` sent every visitor straight to the login page, so the app
+  looked student-only. Now `/` is a landing page (purpose, how it works, the 5 roles and how
+  each gets access, trust principles, a "not a government service" note). Signed-in users
+  still go straight to their own area.
+- **Login gave no sense of roles.** It is now one login for every role, with a panel saying
+  where each role lands. In development builds only (`import.meta.env.DEV`), demo-account
+  buttons fill in the email; the password is never shown. Client-side email/password
+  validation added. The register page says self-registration is for students only (the
+  backend already refuses other roles).
+- **Bug: the super admin's "College dashboard" failed with 404** (`institution_not_found`):
+  the API needs `institution_id` from a super admin and the UI never sent it. New endpoint
+  `GET /api/institute/institutions` (super admin: all; college admin: only their own; other
+  roles 403), an institution picker, and an empty state for a college admin with no
+  college. New test `test_institution_list_is_scoped_by_role`.
+- **Admin had no user or scheme management UI** (the APIs existed). The admin page now has
+  tabs: Overview (stat cards, problem bars, maintenance), Users & roles (search, role filter,
+  create-account form with validation; audited by the existing API), Schemes & versions
+  (published schemes, version history, re-publish an older version with confirmation,
+  open `TODO_VERIFY_FROM_GR` values).
+- **The student did not know which documents to upload.** New "Documents you need"
+  checklist built only from the rule engine's `document_checks` for each published scheme
+  (`GET /api/results`) plus the student's uploads:
+  - each row shows required/optional, which schemes need the document, issues, and the
+    next action;
+  - statuses: problem / expired / could not read / not uploaded / reading / confirm values
+    / please check / no problems found;
+  - progress counts the ready required documents; filters: All / To do / Done, plus
+    "include schemes I am not eligible for";
+  - it re-runs the rule engine whenever an upload changes;
+  - "No problems found" is labelled as a pre-check, not an official verification;
+  - there is no "verified by authority" or "under review" status, because the workflow
+    has none.
+- The documents page now has a two-column layout: checklist, upload, DigiLocker (mock) and
+  documents on the left; before-upload tips (formats, the 5 MB limit, Aadhaar masking, 24 h
+  retention), notifications and privacy on the right.
+- `local.ps1 demo/reset` showed a raw PowerShell error when the API held `local.db`; it now
+  says to stop the API first.
+- E2E race (from earlier in Phase 9) stays fixed.
+
+**Design system**
+- Tokens in `src/index.css`: navy primary, saffron accent, soft page background,
+  status colours (unchanged, WCAG AA).
+- Components: `PageHeader`, `StatCard`, `LinkButton` (no `<button>` inside `<a>`), button
+  variants `danger`/`accent`, `.data-table`, `.eyebrow`.
+- App shell (`Layout.tsx`): a sidebar with the links of the user's role (`features/auth/nav.ts`,
+  same role → area rules as the API), user card with role badge and logout, and a
+  drop-down menu on mobile.
+- Pages restyled:
+  - Student: stepper; results stat cards (ready / fix documents / need info / not eligible).
+  - Reviewer queue: stat cards, search, status filter.
+  - Operator: stepper (consent → documents → results & end).
+  - Institute: stat cards with share bars.
+- All new text is in en/mr/hi (the i18n test checks every key exists in all three).
+
+**Business flows verified (live local API + browser, 2026-12-06)**
+
+| Flow | Role | Pages → API | Result |
+|---|---|---|---|
+| Visit `/` signed out → landing → Sign in / Create student account | public | LandingPage → – | ✔ |
+| Login → own workspace by role; logout | all 5 | LoginPage → `/api/auth/*` | ✔ (student, admin in browser; others via API) |
+| Wrong role / no token | all | API `require_roles` | ✔ 403 / 401 checked with curl for 7 cross-role calls |
+| Documents checklist from published rules | student | StudentDocumentsPage → `/api/results`, `/api/documents` | ✔ 4/7 required ready for the demo student |
+| Upload → read → confirm → results → report | student | e2e test (Playwright) | ✔ |
+| Results, roadmap, what-if, assistant | student | unchanged pages, restyled | ✔ (tests + earlier browser checks) |
+| College dashboard as super admin and college admin | institute / admin | InstitutePage → `/api/institute/*` | ✔ (was broken for the super admin) |
+| Users: list, search, filter, validation | admin | Admin → `/api/admin/users` | ✔ (no account created in the demo DB) |
+| Scheme versions + TODO list | admin / reviewer | Admin → `/api/schemes`, `/api/admin/schemes/*/versions`, `/api/admin/todo-verify` | ✔ (re-publish not clicked, to keep the demo DB unchanged; covered by `test_review.py`) |
+| Review queue search/filter | reviewer | ReviewQueuePage → `/api/review/tasks` | ✔ |
+| Operator walk-in start screen | operator | OperatorPage | ✔ view; full flow covered by tests |
+| Mobile (375 px): menu, admin page | all | – | ✔ |
+
+**Test results (2026-12-06)**
+- Backend **326 passed**; ruff, format and mypy clean.
+- Frontend **48 passed** (new `checklist.test.ts`); tsc and eslint clean; `npm run build` OK
+  (the bundle-size warning only).
+- Playwright e2e **1 passed**.
+
+**Not done / known gaps**
+- No account was created and no rollback was clicked against the demo DB (on purpose).
+- Linking a college admin to a college has no UI; it is done by the seed/invite flow.
+- Students cannot browse scheme details outside their results (`GET /api/schemes` exists
+  but has no student page).
+- The bundle is one chunk of about 500 kB+; route-level code-splitting is not done.
+- Visual design was checked on desktop 1366 px and mobile 375 px; no tablet pass and no
+  formal accessibility audit (axe).
+- Docker still not used (unavailable on this machine).
+
+**Continuation checkpoint (next steps, in order)**
+1. Optional scheme browser for students (`GET /api/schemes` + `/api/schemes/{id}`:
+   criteria in plain words with GR quotes).
+2. Route-level `React.lazy` code-splitting for staff pages.
+3. Tablet pass and an axe accessibility scan of every page.
+4. Commit this phase (nothing committed yet; changed files are listed by `git status`).
+
+## Final completion audit (2026-12-06)
+
+Nothing was redesigned; the existing UI, data and code were kept. Nothing was committed, and
+the demo database was not reset. The only data the checks added is the throwaway account
+that the student e2e test registers (`e2e-<timestamp>@example.test`, as in earlier phases).
+
+**Completed in this audit**
+- **College-admin ↔ college linking (super admin).** API:
+  - `GET /api/admin/institutions` lists colleges with their linked admins and student counts.
+  - `POST /api/admin/institutions` creates a college. The code must match `^[A-Z0-9_-]{2,40}$`;
+    a duplicate gives 409 `code_taken`.
+  - `POST /api/admin/institutions/{id}/admins` links an account. Only an `institute_admin` can
+    be linked (else 422 `not_institute_admin`), and each one to a single college (else 409
+    `admin_of_other_institution`).
+  - `DELETE /api/admin/institutions/{id}/admins/{user_id}` unlinks.
+  - All of them are super-admin only and written to the audit log.
+  - UI: the new **Colleges** tab on the admin page, with college cards, linked admins
+    (unlink asks first), a picker of unlinked college-admin accounts, and a create form with
+    validation.
+  - Test: `test_admin_institutions.py`. It covers the full chain: an unlinked admin gets 404 on
+    the dashboard → create the college → link → dashboard 200 → unlink → 404 again.
+- **Student scheme browser.**
+  - `/student/schemes`: every *published* scheme, with search and a status filter. Each card
+    shows the student's own rule-engine status. The benefit amount appears only when it was
+    verified from the GR; otherwise the card says "Amount not verified".
+  - `/student/schemes/:id`:
+    - the benefit, the application window and the student's status with a link to "why";
+    - the published criteria in plain words, each with its GR quote and an "Open the GR at
+      page N" button;
+    - `TODO_VERIFY_FROM_GR` values are shown as "value not verified yet";
+    - conditions that need a manual check, the required documents with their
+      financial-year validity, a link to the checklist, and the source GRs.
+  - The data comes from `GET /api/schemes` and `/api/schemes/{id}`, which serve the published
+    version only. "Schemes" was added to the student sidebar.
+- **Tablet pass (768 px)** on the scheme list and details, the documents page, results,
+  assistant, the admin Colleges tab, the reviewer queue, the institute dashboard and operator
+  mode. None of them scrolls sideways (checked with `scrollWidth`) and the cards reflow to 2
+  columns. Nothing needed fixing.
+- **Accessibility audit.** It was a scripted DOM check on the same pages, not axe; axe would
+  need a new dependency.
+  - Found clean: every input, select and textarea has a label; every button and link has a
+    name; there are no images without alt; there is one `<main>`, a skip link and `lang`;
+    the mobile menu sets `aria-expanded`; `:focus-visible` styling exists.
+  - **Fixed:** `CardTitle` rendered an `<h1>`, so the results page had 4 `<h1>` and the
+    documents page had 2. It is now an `<h2>`. A `pageTitle` prop keeps the `<h1>` where the
+    card *is* the page (login, register, join, not found, home, review task). Now every page
+    has exactly one `<h1>`.
+
+**Security checks (evidence)**
+
+| Check | How verified |
+|---|---|
+| Role permissions, server side | New e2e `roles.spec.ts`: for each of the 5 demo accounts, allowed endpoints return 200, other roles' endpoints return 403 and calls without a token return 401. Backend `require_roles` tests. |
+| Role permissions, client side | `roles.spec.ts`: opening another role's page sends the user back to their own area. |
+| Student ↔ student isolation | `test_documents.py::test_other_users_cannot_see_documents` |
+| Student → college sharing only with consent | `test_institutions.py::test_dashboard_access_rules`, `test_bulk_reminders_respect_consent_and_run_once_a_day` |
+| College ↔ college isolation | `test_institution_list_is_scoped_by_role`, `test_admin_institutions.py` (one college per admin; an unlinked admin gets 404) |
+| Upload restrictions | `test_upload_refusals`: 415 for an unsupported type (magic bytes), 413 when too large, 422 from the quality gate; nothing is stored for refused uploads. `test_upload_needs_consent`. |
+| Aadhaar masking | `test_pii.py` (formats, logging filter), `test_llm.py`, `test_agent.py`, `test_ingestion.py`, `test_documents.py`, `test_institutions.py::test_emails_mask_aadhaar` |
+| Auth/session | `test_auth.py`: httpOnly refresh cookie, expired token rejected, refresh rotation, a refresh token is not usable as an access token, logout revokes, login rate limit |
+| Data deletion | `test_export_and_delete_my_data`, `test_delete_all_my_documents`, operator session end/purge tests |
+
+**End-to-end workflow per role**
+
+| Step | Status | Evidence |
+|---|---|---|
+| Registration (student only) / login (all 5) | ✔ verified | e2e `student-flow` + `roles` (live servers) |
+| Profile completion | ✔ as designed | The profile is built from confirmed document values plus typed answers ("A few questions"); there is no separate profile form. e2e saves an answer and the results recompute. |
+| Scheme discovery / eligibility | ✔ verified | New scheme browser (browser + tests); results from the rule engine (e2e) |
+| Document checklist / upload | ✔ verified | Checklist in the browser (4/7 for the demo student); upload of 3 documents in the e2e |
+| OCR pre-check | ✔ verified | e2e uses the real offline OCR: values with boxes, confirm, consistency check |
+| **Application submission** | ✘ **not built, by design** | The project never submits to MahaDBT (CLAUDE.md rule 8). The student gets the official link, the PDF report (e2e checks `%PDF`) and the upload pack, and applies on the portal themselves. |
+| Institute processing | ✔ verified | Dashboard, filters, CSV, analytics, reminders, invites: tests + browser. The college sees readiness, not applications, and only for students who shared. It does not approve anything. |
+| Operator processing | ✔ verified by tests | `test_operator_session_lifecycle` (start → documents → results → end deletes everything); in the browser only the start screen was opened, to avoid adding walk-in data to the demo DB |
+| Reviewer decision | ✔ verified (tests, browser queue) | The reviewer approves **AI-extracted scheme rules** before publishing, **not student applications**. Nothing in the system approves an application. |
+| Admin | ✔ verified | Users, colleges (linking, new), scheme versions/rollback, TODO list, jobs |
+| Final status / student visibility | ✔ verified | Results, trace, roadmap, what-if, PDF report (e2e). The status is a **pre-check** status, never an official sanction. |
+| Notifications / reports | ◐ partial | In-app + console e-mail notifier verified by tests; **real SMTP not tested** (Mailpit is in Docker only). PDF report verified by e2e. |
+
+**Real vs mock integrations**
+
+| Integration | Status |
+|---|---|
+| MahaDBT | **Not integrated.** An official link only; no login, submission or scraping. |
+| DigiLocker | **Mock only** (`/api/digilocker/status` reports `mode: mock`). Real mode is disabled; no partner credentials. |
+| myScheme | Not integrated. |
+| LLM (Anthropic) | Code path exists. Everything runs and is tested in **mock** mode; the real provider was not exercised in this audit (no API key). |
+| OCR | **Real**, offline (RapidOCR), used in the e2e. |
+| E-mail | Console notifier locally; SMTP code exists but is untested here. |
+| Secure QR | Real signature check, verified with test keys only (no official UIDAI key material). |
+| Scheme data | **Synthetic** demo schemes and GRs. Official values that are not verified stay `TODO_VERIFY_FROM_GR`. |
+
+**Tests executed (2026-12-06, local mode, no Docker)**
+- Backend: `pytest` → **327 passed** (2 min 19 s); `ruff check` clean; `ruff format --check` clean (152 files); `mypy app` clean (122 files).
+- Frontend: `vitest run` → **52 passed** (11 files; new `schemes.test.tsx`: scheme list,
+  scheme details, college linking, college form validation); `tsc --noEmit` clean;
+  `eslint .` clean; `npm run build` OK (only the bundle-size warning).
+- Playwright (Edge, live servers): `student-flow.spec.ts` **1 passed**;
+  new `roles.spec.ts` **5 passed** (one per role).
+- `docs/API.md` regenerated: 89 endpoints.
+
+**Remaining limitations**
+- No application submission or official decision tracking; this is out of scope by design.
+- DigiLocker is mock; MahaDBT is not integrated; SMTP is untested; the real LLM provider is
+  untested in this audit.
+- The scheme data is synthetic. `BUSINESS_FLOW.md` is still not checked against the current
+  MahaDBT 2.0 manual.
+- Docker is not used on this machine; PostgreSQL, Celery and Redis are not exercised (SQLite
+  and eager jobs instead).
+- The accessibility check was a script, not axe or a screen reader; colour contrast was not
+  re-measured in this audit.
+- The bundle is about 500 kB+ in one chunk (no code-splitting).
+- Every page was checked at 768 px; on 1024 px only the admin Colleges tab and the scheme
+  pages were looked at.
+
+**Workflows not verified live (and why)**
+- A full operator walk-in, college creation and linking, scheme re-publish and bulk reminders
+  were not clicked against the demo DB. That keeps the demo data unchanged; each one is
+  covered by a backend test on a test database.
+- Real e-mail delivery, real DigiLocker, the real LLM provider and Docker/PostgreSQL: not
+  available here.
+
+**Continuation checkpoint**
+1. Review and commit this work. Nothing is committed: Phase 10 and this audit are both in
+   the working tree (`git status`).
+2. Before the viva: run `.\scripts\local.ps1 demo` only if a fresh DB is wanted (it
+   **replaces** `local.db`); otherwise the current DB is ready.
+3. Optional: route-level code-splitting, an axe scan, and an SMTP test with Mailpit when
+   Docker is available.
+
+## Master prompt: real Maharashtra schemes, monitoring, onboarding, applications (2026-12-06)
+
+Nothing was committed or pushed. The database was **not** reset: two additive migrations
+(0009, 0010) were applied to `backend/data/local.db` after a copy was saved as
+`backend/data/local.db.bak-before-0009` (now git-ignored). All earlier users, documents and
+results are kept.
+
+### Completed implementation
+- **Real schemes only for students.** 20 Maharashtra student schemes were encoded from their
+  official MahaDBT scheme pages (`backend/data/real_schemes/*.json`, built by
+  `scripts/build_real_schemes.py`). Every rule carries the exact sentence it came from and the
+  page URL; clauses that cannot be automated are "check on the official page" items. Amounts
+  are left unverified (none invented). Synthetic schemes stay in the repo as test fixtures but
+  are hidden from students (`INCLUDE_SYNTHETIC_SCHEMES=false` by default; tests switch it on).
+  `publish()` refuses a non-synthetic scheme that is not `verification.status = verified`.
+  Loading is idempotent; a changed scheme becomes a new version and the old one is archived
+  (`app/schemes/real_catalogue.py`, `.\scripts\local.ps1 real`, also called by `seed`).
+- **Scheme inventory + coverage report**: `backend/data/scheme_inventory.yaml` (78 entries) →
+  `docs/research/SCHEME_INVENTORY.md`. Students see the 55 not-yet-verified real schemes in a
+  separate "rules not verified yet" list with the official link only (`GET /api/schemes-pending`).
+- **DSL/registry**: `verification` (status, last_verified, source_kind, gr_cross_checked) and
+  `catalogue` (state/central, portal, target groups, education levels) on every scheme;
+  registry v2 with 34 fields (SSC, professional course, course mode, minority community,
+  first-two-children, border area, admission category, failures, parent ex-serviceman / freedom
+  fighter, marital status …). Validation now reads "8.00 lakh" / "2.5 lac" amounts.
+- **Official-source monitoring** (`app/monitoring/`, `/api/admin/monitoring`, admin tab
+  "Source monitoring", daily Celery beat `monitor-sources`): 96 sources (2 list pages, 75
+  inventory pages/guidelines, 19 GR PDFs). A scan compares SHA-256; a list page diff raises
+  "new scheme listed"; a changed scheme page/GR is stored and re-extracted into a **review
+  task** (live rules untouched until a reviewer approves); fetch errors and overdue manual
+  checks are recorded once; admins are e-mailed. MahaDBT/myScheme/DigiLocker are never fetched
+  (rule 8): the admin saves the page and uploads it, and the same detection runs. With
+  `INGEST_ALLOWED_HOSTS` empty (default) nothing is fetched at all. Students see an "official
+  source changed, rules being re-checked" warning on the scheme page.
+- **Guided profile** (`/student/profile`, `GET /api/profile/form`): 5 sections, only fields a
+  published rule uses, follow-up questions appear only when relevant, document values locked,
+  typed answers labelled low-trust, progress bar, saved per section. The family/household part
+  is the "Family and income" section (income, first two children, parent ex-serviceman /
+  freedom fighter): only what rules need, no separate household-member model.
+- **Discovery**: search, filters (status, state/central, course level, saved only), save on this
+  device, compare up to 3 side by side, verification badge (date + source kind) on every card;
+  detail page shows source and verification, rule version and "GR not cross-checked".
+- **Application journey** (`/student/apply/:id`, `/student/applications`,
+  `GET/POST /api/applications/{id}`, table `application_records`): eligibility → documents →
+  every rule field with its value and source → manual checks → explicit approval (checkbox +
+  no blockers: not verified, not eligible, missing fields, document problems, window
+  closed/not open) → hand-off opens the official portal → the student types the application
+  ID → the student records the portal status. Local progress and the government-reported
+  status are separate fields and shown apart. If details change after approval the approval is
+  marked stale and the hand-off is refused. The app never submits, never stores portal
+  passwords, never invents a reference number or status; everything is audit-logged.
+- **i18n**: all new UI text in en/mr/hi, labels for the new fields, values and 10 new document
+  types.
+
+### Exact tests (all run in mock mode, no network)
+- Backend: 455 passed (`pytest`), ruff check + format check on `backend` and `scripts`
+  clean, `mypy app` clean. New: `test_real_schemes.py` (sources/quotes, validation, boundary
+  probes, 43 reference-persona expectations, empty profile never eligible, inventory ↔ JSON,
+  idempotent loading, publish refuses unverified, synthetic hidden), `test_monitoring.py`
+  (rule-8 policy, registry, mock mode fetches nothing, new-scheme detection, unchanged =
+  silent, change → review job with live rules untouched, errors once, manual upload, API roles,
+  pending list/alerts), `test_applications.py` (progressive form, full journey, re-approval,
+  missing documents block approval, student-only).
+- Frontend: 56/56 Vitest (new `applications.test.tsx`; `schemes.test.tsx` extended: save,
+  compare, pending list, alert, prepare link), `tsc` and ESLint clean.
+- E2E (Playwright, Edge): 6/6. `student-flow.spec.ts` was updated to the real schemes ("out of
+  20 schemes", DHE income rule with its official quote) and now also walks the guided profile
+  and the application workspace; `roles.spec.ts` unchanged.
+
+### Scheme source inventory and verification status
+| Source | Status |
+|---|---|
+| MahaDBT 1.0 scheme pages (55 student schemes) | 20 verified + published, 35 awaiting source |
+| MahaDBT 2.0 | not compared yet (named by MahaDBT 1.0 for AY 2026-27) |
+| National Scholarship Portal | 20 awaiting source (guideline PDFs not read), 3 out of scope |
+| myScheme | not used (rule 8) |
+Details: `docs/research/SCHEME_INVENTORY.md`.
+
+### Rule accuracy evidence
+`docs/research/ACCURACY_REPORT.md` (generated by running the engine): 23 personas, 43/43
+expectations met, all boundary probes pass, every scheme covered with pass/fail/unknown. This
+proves the engine applies the encoded rules exactly. It does **not** prove the rules match the
+government's intent: the reference set is `needs_human_review` and the GR PDFs are not
+cross-checked yet (`gr_cross_checked: false`, shown to students). No 100% claim is made.
+
+### Automatic monitoring status
+Implemented and tested with a fake fetcher. In local/mock mode every source is manual (no
+host allow-listed), so a scan only raises "manual check due" items; a real scan was run once
+from the admin tab (96 manual-check items now open in the local DB). Automatic fetching works
+only for hosts an admin adds to `INGEST_ALLOWED_HOSTS` (robots.txt respected) and never for
+MahaDBT/myScheme/DigiLocker.
+
+### Real versus mock
+Real: the 20 scheme rule sets and their official links; inventory names/URLs; rule engine,
+monitoring logic, application workspace. Mock/local: LLM (mock provider), DigiLocker (mock
+consent flow), OCR is real offline OCR on synthetic documents, e-mail goes to the console,
+no portal submission API exists (hand-off only), monitoring fetches nothing by default.
+
+### Remaining limitations
+- 35 MahaDBT and 20 NSP schemes are listed but not encoded; GR PDFs of the 20 encoded schemes
+  not cross-checked; MahaDBT 2.0 not compared; benefit amounts not verified.
+- One NSP guideline PDF link opened a browser download prompt during research; it was not
+  downloaded and not retried.
+- The 12 personas of the brief are covered by 23 engine-level reference personas plus the
+  browser e2e for one full student; there are not 12 separate browser e2e runs.
+- Saved schemes are per device (localStorage), not synced to the account.
+- Change notifications to students reuse the existing opt-in "scheme updates" e-mails; there
+  is no per-application push when a rule version changes.
+- `prettier` (not configured in this repo) was run once over `frontend/src/pages`, which
+  re-wrapped lines in pages that were not otherwise changed (formatting only; types, lint and
+  all tests pass).
+
+### Continuation checkpoint
+1. Human review of `backend/data/real_scheme_cases.yaml`, then set `review_status: reviewed`.
+2. Cross-check each scheme against its GR PDF (upload it in Source monitoring → review task),
+   then set `gr_cross_checked: true` and fill verified amounts.
+3. Encode the next `awaiting_source` schemes with `scripts/build_real_schemes.py`, update the
+   inventory, run `python scripts/build_research_reports.py` and the tests.
+4. Commit in small steps (nothing is committed yet).
+
+## Master prompt, round 2: more real schemes, supporting documents, onboarding first (2026-12-06)
+
+### Gap found when inspecting the existing work
+- Only 20 of the 55 MahaDBT schemes in the inventory had encoded rules.
+- Several real schemes ask for supporting documents (CAP allotment letter, fee receipt,
+  family declaration, etc.) that the app could not classify. A student could therefore never
+  upload them and could never reach "ready" for those schemes.
+- The document checklist appeared before the student had said who they are, so it was not
+  personalised.
+- DigiLocker labelling: checked. The UI, `/api/digilocker/status` (`mode: mock`) and this
+  file already say "mock". Nothing changed.
+
+### Completed
+1. **9 more real MahaDBT schemes, now 29 verified and published.** Each rule carries its
+   quote from the official MahaDBT scheme page (read manually, one page at a time; the app
+   fetches nothing). They are built by `scripts/build_real_schemes.py` (batch 2) and loaded
+   without a DB reset:
+   - `mh_vjnt_fee_freeship` and `mh_sbc_fee_freeship`;
+   - `mh_obc_girls_fee_professional`;
+   - `mh_dhe_ex_servicemen_concession` and `mh_dhe_freedom_fighter_concession`;
+   - `mh_dmer_open_sebc_ews_affected` and `mh_dmer_panjabrao_hostel`;
+   - `mh_doa_shahu_fee_ebc` and `mh_mcaer_shahu_fee_ebc`.
+
+   Clauses that cannot be checked automatically are kept as manual checks, never guessed.
+2. **Inventory fix.** Keys 48 and 50 in `backend/data/scheme_inventory.yaml` had their
+   department labels swapped. Key 48 is now DOA (Directorate of Art) and key 50 is MCAER, as
+   their official pages show.
+3. **13 new reference personas** (`backend/data/real_scheme_cases.yaml`, now 36), covering
+   every new scheme with pass, fail and unknown outcomes.
+4. **12 supporting document types** can now be classified and extracted (name and issue
+   date). The code is in `app/documents/classify.py` and `extract.py`, and the frontend type
+   list and en/mr/hi labels are updated. The types are: cap_allotment_letter,
+   family_declaration, attendance_certificate, fee_receipt, ration_card,
+   father_death_certificate, guardian_certificate, affidavit, pan_card,
+   non_creamy_layer_certificate, ex_serviceman_certificate and freedom_fighter_certificate.
+5. **Onboarding first.**
+   - The student menu is now "1. Your profile, 2. Documents, 3. Results, 4. Ask the
+     assistant".
+   - The Documents page shows the personalised checklist only once category and course level
+     are known, whether typed or read from a document. Until then it shows a "Start with your
+     profile" card. Uploading stays possible, because values read from documents fill the
+     profile.
+   - Finishing the profile goes to the documents page.
+
+### Test evidence (mock mode, no network)
+| Check | Result |
+|---|---|
+| Backend pytest (full) | 504 passed (503 in the full run; 1 monitoring test hard-coded ≥50 pending schemes, now counts from the inventory, re-run: 13/13 passed) |
+| ruff check / ruff format --check / mypy | all clean (133 source files type-checked) |
+| `test_real_schemes.py` (29 schemes, 36 personas, boundary probes) | 158 passed |
+| Research report (`scripts/build_research_reports.py`, engine run) | 64/64 persona expectations met; 0 boundary-probe failures |
+| Frontend tsc / eslint | clean |
+| Vitest | 58 passed (2 new: onboarding card shown / checklist shown once onboarded) |
+| Playwright e2e (msedge) | 6 passed (scheme count assertion updated 20 → 29) |
+
+### Remaining work (honest status)
+- **MahaDBT:** 26 schemes are still `awaiting_source`, listed with name and official link
+  only, never with an eligibility result.
+- **NSP:** 20 schemes are `awaiting_source`; 3 are out of scope.
+- **GR cross-check:** the GR PDFs have not been cross-checked for any of the 29 schemes
+  (`gr_cross_checked: false`), and benefit amounts are not verified.
+- **Persona review:** the personas are `review_status` pending until a human signs them off.
+- **MahaDBT 2.0:** not compared.
+- **Mock services:** DigiLocker is still a mock; the LLM provider is the mock one; there is
+  no portal submission API (hand-off only).
+- The NSP guideline PDF download prompt (see above) was not retried.
+- `prettier` churn in `frontend/src/pages` (formatting only) remains.
+
+### Continuation checkpoint (resume here)
+1. Encode the next `awaiting_source` MahaDBT keys:
+   - add them to batch 2 or 3 in `scripts/build_real_schemes.py` and run it;
+   - set `status: verified` and `scheme_id` in the inventory;
+   - add personas;
+   - run `python scripts/load_real_schemes.py`, `python scripts/build_research_reports.py`
+     and the tests.
+2. GR cross-check per scheme (Source monitoring → upload copy → review task).
+3. Human sign-off of the personas.
+4. Nothing is committed. Commit in small steps when asked.
+
+## GR cross-check of the 29 encoded real schemes (2026-12-06)
+
+**Goal:** make the 29 encoded schemes accurate and defensible against the Government
+Resolutions (GRs), not only the MahaDBT scheme pages. No new UI features except showing the
+review result.
+
+### What was done
+- **Sources.** The GR PDFs linked from each scheme's MahaDBT 1.0 page were downloaded once by
+  hand for research, not by the app: 21 files, plus PDF 90, which returns a 404. They were read
+  page by page. Scanned or legacy-font pages were rendered and read visually.
+  - The PDFs are not committed (they are kept only in the session scratch folder).
+  - `backend/data/gr_review.yaml` records each document's URL, SHA-256, page count and
+    readability, and the GRs inside it (number, date, department, PDF pages).
+- **Per-scheme evidence** in `gr_review.yaml`:
+  - review level (`portal_only` / `gr_partial` / `gr_checked` / `gr_unavailable`);
+  - lifecycle (`active` / `review_due` / `cohort_closed`);
+  - the GR pages read and their effective dates;
+  - what was confirmed, the corrections, what is NOT verifiable, and conflicts between the
+    portal page and the GR.
+- **Corrections in the deterministic rule engine.** 32 corrections were applied by
+  `scripts/build_real_schemes.py` (`apply_gr_review`). Each added or replaced rule cites the
+  GR document, the PDF page and the exact clause. Main ones:
+  - **Rajarshi Shahu EBC (DTE/DOA/MCAER/DHE):** added "failed completely 2 or more times =
+    permanently ineligible" (GR 07.10.2017, condition 26).
+    - DOA: added the CAP-only admission rule (management quota and institute-level admissions
+      excluded), plus a manual check for 50% attendance.
+  - **DMER Shahu fee:** the income limit is now `<= 8,00,000`. The GR says "within Rs 8.00
+    lakh"; the portal says "<". The conflict is recorded and the GR is applied. A CAP rule was
+    added.
+  - **DMER girls full fee:** the income limit is now `<= 8,00,000` (GR 08.07.2024) and a CAP
+    rule was added. It stays partial because PDF 90 is a 404.
+  - **DMER OPEN/SEBC/EWS affected:** this is a one-time measure for the 2019-20 cohort only.
+    - Lifecycle is now `cohort_closed`.
+    - Added the rule `dmer_2019_affected_list == true`, a new registry field.
+    - Added manual checks.
+  - **OBC/VJNT/SBC fee freeship:** professional courses now need CAP admission and income up
+    to Rs 8 lakh.
+  - **OBC girls professional fee:** added the income limit of Rs 8 lakh. It was missing on the
+    portal page.
+  - **OBC/VJNT/SBC post-matric:** now under the PM-YASASVI GR of 20.06.2025.
+    - Added the two-children limit, which does not apply to girls.
+    - Added the exclusion of management-quota admissions.
+    - The benefit wording was updated.
+    - Lifecycle is `review_due`.
+  - **SC freeship:** applied the corrigendum of 18.06.2025. Approved institute-level
+    admissions on vacant CAP seats are eligible.
+  - **GOI SC post-matric:** maintenance-allowance rates added from the GR annexure.
+    `review_due` because the guidelines end in 2025-26.
+  - **ITI stipend:** added the two-children rule. The benefit is paid quarterly with 80%
+    attendance.
+  - **Minority professional (DTE):** added a manual check for "SSC passed from Maharashtra".
+- **Result by review level:**
+
+  | Review level | Schemes |
+  |---|---|
+  | gr_checked | 14 |
+  | gr_partial | 11 |
+  | gr_unavailable | 4 |
+
+  The 4 `gr_unavailable` schemes are:
+  - DMER Panjabrao: hostel rates not found;
+  - OBC girls post-matric: PDF 91 scan illegible;
+  - ex-servicemen: the linked PDF is mostly an unrelated GR;
+  - freedom fighter.
+
+  Lifecycle: 23 active, 5 review_due, 1 cohort_closed.
+- **Nothing is "fully verified".** `human_reviewed` is false for all 29, and the UI says
+  "Human sign-off pending". Reading the web page alone never raises a scheme above
+  `portal_only`.
+- **The UI shows the review.** The scheme detail page now shows:
+  - the review level;
+  - a warning for `review_due` and `cohort_closed`;
+  - the GR pages read, with links;
+  - the open issues (en/mr/hi labels).
+- **Reports:**
+  - new `docs/research/GR_REVIEW.md`: a per-scheme human-review sheet with sign-off boxes;
+  - `ACCURACY_REPORT.md`: now has GR-review, lifecycle and open-issue columns;
+  - `SCHEME_INVENTORY.md`: now has the MahaDBT 2.0 note.
+- **Tests:**
+  - **Boundary and negative personas from GR clauses** (in `backend/data/real_scheme_cases.yaml`; now 48 personas and 76 expectations):
+    - EBC student who failed twice → fail;
+    - DOA management-quota admission → fail;
+    - OBC B.E. at 9 lakh → fail;
+    - third child: a girl passes the post-matric scheme, a boy fails;
+    - VJNT management-quota admission → fail;
+    - SC institute-level admission → pass;
+    - OBC girl at exactly 8 lakh → pass;
+    - ITI third child → fail;
+    - DMER girl at exactly 8 lakh → pass;
+    - MBBS student not on the 2019 list → fail.
+  - **Fixed a test gap.** Two personas shared the id `obc_girl_engineering`, so persona 27 was
+    never really checked.
+    - `test_persona_ids_are_unique` now guards against this.
+    - Persona 27's expectation now follows the GR income limit.
+  - **New `backend/tests/test_gr_review.py`** (105 tests). It checks that:
+    - every scheme has a review entry;
+    - documents have hashes;
+    - `verification` matches the review;
+    - every GR correction is in the criteria with a GR doc and page;
+    - replaced rules are gone;
+    - nobody is marked as human-reviewed.
+  - **New frontend test** for the GR review panel.
+
+### NOT done / cannot be verified (stated plainly)
+- **MahaDBT 2.0 was NOT compared.** AY 2026-27 applications go through MahaDBT 2.0, and it
+  requires a login. CLAUDE.md rule 8 forbids logging in to it or automating it, so it was not
+  opened. Rules or workflow there may differ from MahaDBT 1.0 and the GRs used here.
+- **Unavailable or illegible sources:**
+  - PDF 90: 404;
+  - PDF 91: illegible scan;
+  - PDF 3: annexure rates illegible;
+  - the MCAER course-list GR of 14.01.2019: not among the linked PDFs;
+  - the DMER Panjabrao hostel rates;
+  - the ex-servicemen and freedom-fighter GRs.
+- **Values the GR states but that are not encoded as numbers:** benefit amounts stay
+  `amount_verified: false` unless a GR table was read. Application windows are not
+  GR-verified.
+- **Remaining schemes not encoded in this round:** the 26 MahaDBT and 20 NSP schemes are
+  still `awaiting_source`. Students see only their names and official links.
+- **No human expert has signed off yet.** A reviewer should work through
+  `docs/research/GR_REVIEW.md`.
+
+### Evidence (this round)
+- Backend `pytest`: **622 passed**.
+- `ruff check` and `ruff format --check`: clean.
+- `mypy app`: no issues in 133 files.
+- Frontend: `tsc` clean, `eslint` clean, `vitest` **59 passed**, Playwright **6 passed**.
+- Reference personas: **76/76 expectations met**.
+- `scripts/load_real_schemes.py` published new versions of all 29 schemes. It is
+  non-destructive: older versions are kept.
+- Checked live at `/student/schemes/mh_dmer_open_sebc_ews_affected`: the closed-cohort
+  warning is shown.
+
+### Continuation checkpoint
+1. A human reviewer signs off `docs/research/GR_REVIEW.md` scheme by scheme. Then set
+   `human_review` and per-scheme `human_reviewed` in `gr_review.yaml` (the builder must be
+   taught to read it).
+2. Fill the gaps: find the replacement for PDF 90, a legible copy of PDF 91, the Panjabrao
+   rates, the MCAER course-list GR, and the ex-servicemen and freedom-fighter GRs. Upgrade
+   levels only with page evidence.
+3. Compare with MahaDBT 2.0 only from public notices or with the user doing the login (never
+   automated).
+4. Encode the next awaiting schemes from their official GR or guideline PDFs, using the same
+   `gr_review.yaml` method.
+5. After any YAML change, run in this order:
+   1. `python scripts/build_real_schemes.py`
+   2. `python scripts/build_research_reports.py`
+   3. `.\scripts\local.ps1 real`
+   4. restart the API
+   5. the tests
+
+Nothing was committed.
+
+## Batch 3: 7 more MahaDBT schemes encoded from official sources (2026-12-07)
+
+**What was done**
+- Read 7 MahaDBT 1.0 scheme pages one at a time in a browser. No automation; the same
+  method as before.
+- Downloaded their linked GR PDFs once for research: 48, 80, 82 and 86 (new), plus 25
+  (already read). They are kept in the session scratch folder only, with their SHA-256
+  recorded in `backend/data/gr_review.yaml`. PDF 86 is a scan and was read visually.
+- Encoded the 7 schemes in `scripts/build_real_schemes.py`:
+
+  | Scheme id | GR | Level |
+  |---|---|---|
+  | `mh_mafsu_shahu_fee_ebc` | 48 | gr_checked |
+  | `mh_mafsu_panjabrao_hostel` | 48, 25 | gr_partial |
+  | `mh_mcaer_panjabrao_hostel` | 48, 25 | gr_partial |
+  | `mh_doa_panjabrao_hostel` | 25 | gr_checked |
+  | `mh_tdd_vocational_iti_st` | 82 | gr_checked |
+  | `mh_obc_vocational_iti` | 86 | gr_partial |
+  | `mh_sdeed_vocational_iti_sebc_ews` | 80 | gr_checked |
+
+**Changes made from the GRs**
+- **SEBC added.** GR CBC-2019/108 (11.07.2019) extends both the Shahu fee scholarship and
+  the Panjabrao hostel allowance to SEBC students. The pages for MAFSU EBC, MAFSU Panjabrao
+  and DOA Panjabrao still say "general category" only. **The existing scheme
+  `mh_doa_shahu_fee_ebc` had the same gap and was corrected** (now OPEN + SEBC).
+- **DOA Panjabrao:** CAP-only admission added. Management-quota and institute-level seats
+  are excluded (GR 05.01.2024, p.3).
+- **ST vocational ITI:** SSC-passed ST trainees with income up to ₹2.50 lakh are NOT
+  eligible, because they get the GOI post-matric scholarship instead (GR 29.07.2019,
+  condition 7). A caste validity certificate is required (condition 1).
+- **MAFSU EBC:** added the rule "failed completely 2+ times = ineligible" (GR condition 26).
+
+**Flagged, not resolved**
+- **MAFSU Panjabrao income limit:** the eligibility text says 6 lakh, but the same page's
+  quota table says 8 lakh. 8 lakh is encoded, and the conflict is shown to students.
+- **Panjabrao allowance rates for MAFSU and MCAER:** the 2024 rates GR covers DTE, DHE and
+  DOA only. The 1–8 lakh band for the hostel allowance was not found in any GR read.
+- **OBC vocational:** the page includes SEBC, but the 2021 GR names only VJNT, OBC and SBC.
+
+**Tests and evidence**
+- 16 new reference personas: positive cases, boundaries at exactly ₹8,00,000, ₹8,00,001
+  and ₹2,50,001, and negatives (management quota, day scholar, no validity certificate,
+  wrong category).
+- The E2E test no longer hard-codes the scheme count.
+- Results:
+  - Backend `pytest`: **689 passed**.
+  - ruff, ruff format and mypy: clean.
+  - `tsc` and `eslint`: clean.
+  - `vitest`: **59 passed**.
+  - Playwright: **6 passed**.
+  - Reference personas: **96/96 expectations met** (64 personas).
+- Published: 7 new schemes plus a new version of `mh_doa_shahu_fee_ebc`. This is
+  non-destructive; the other 28 are unchanged.
+- Checked live on `/student/schemes/mh_mafsu_panjabrao_hostel`: the conflict is shown.
+
+**Coverage now**
+- 36 schemes encoded: 18 gr_checked, 14 gr_partial, 4 gr_unavailable.
+- Human sign-off is still pending for all of them.
+- Still awaiting: 19 MahaDBT and 20 NSP schemes (plus 3 out of scope).
+
+**Next checkpoint**
+- Remaining MahaDBT schemes:
+  - TDD vocational fee and maintenance (keys 9, 10);
+  - the DHE merit and fellowship family (13, 15–20, 22–24, 27, 28);
+  - OBC welfare (31, 32);
+  - minority DHE / DMER / MCAER (44, 46, 47).
+- NSP schemes need their guideline PDFs from scholarships.gov.in.
+
+Nothing was committed.
+
+## Batch 4: 7 more MahaDBT schemes encoded from official sources (2026-12-07)
+
+**What was encoded.** Each scheme was encoded from its MahaDBT 1.0 public page, read one
+page at a time by hand, and its linked GR PDF. The GRs are stored in scratch only and listed
+with their SHA-256 in `backend/data/gr_review.yaml`.
+
+| Key | Scheme | GR read | Level | Lifecycle |
+|---|---|---|---|---|
+| 9 | `mh_tdd_vocational_fee_st` (ST, unaided professional, fee) | व्यअप्र-2021/94, 17.01.2022 (p.1–5) | gr_checked | active |
+| 10 | `mh_tdd_vocational_maintenance_st` | आवगृ-1204/18, 24.08.2004 (p.1–5) | gr_partial | review_due |
+| 31 | `mh_vjnt_sbc_maintenance_professional` | इमाव-2003/203, 18.06.2003 (p.1–3) | gr_partial, with a conflict | review_due |
+| 32 | `mh_vjnt_sbc_shahu_merit` | इमाव-2003/204, 25.07.2003 (p.1–2) | gr_checked | active |
+| 44 | `mh_minority_dhe_part2` | अविवि-2020/50, 04.10.2022 + 03.11.2018 (₹8 lakh) | gr_checked | active |
+| 46 | `mh_minority_professional_dmer` | अविवि-2020/50, 04.10.2022 | gr_checked | active |
+| 47 | `mh_minority_professional_mcaer` | same GR (PDF 88 is byte-identical to PDF 35) | gr_checked | active |
+
+**Changes from the GRs.** These are recorded as GR corrections, each with its doc, page and
+verbatim quote.
+- **ST fee reimbursement:** added the following rules from GR p.3–4:
+  - unaided or private institution only;
+  - Maharashtra domicile;
+  - no other scholarship;
+  - caste validity required.
+- **ST and VJNT/SBC maintenance:** the student must *hold* the GOI post-matric scholarship
+  (GR annex A condition 2). Students living at home are not eligible; this is a manual check.
+- **Minority DHE, DMER and MCAER:** added the following rules from the 04.10.2022 GR:
+  - two or more complete failures make the student permanently ineligible (para 11);
+  - distance, correspondence and part-time courses are excluded (para 5(घ));
+  - for DHE and DMER: SSC passed from Maharashtra, and no other scholarship.
+- **Existing `mh_minority_professional_dte` raised to gr_checked.** The main 2022 GR had been
+  scanned in PDF 26 and not read; its text copy (PDF 35) has now been read, and the same two
+  rules were added.
+- **VJNT/SBC Shahu merit: "no education gap" is now a manual check, not a rule.** The page
+  gives no number of years, so a value of 0 would be invented. The validator flagged it.
+
+**Conflicts and gaps, reported rather than resolved.**
+- **VJNT/SBC maintenance income limit.**
+  - The page says ₹1 lakh.
+  - The 2003 GR ties the limit to the GOI post-matric limit, which was ₹65,290 then "as
+    revised". That scheme is now PM-YASASVI.
+  - Encoded: the page value. Marked `review_due` for a human to check.
+- **DMER minority.** The page allows students studying outside Maharashtra; the GR requires
+  SSC passed from Maharashtra. Both are shown.
+- **Minority DHE.** The page lists law and education courses; the GR names only arts,
+  commerce and science for the ₹5,000 band. This is an open issue.
+- **Two-children condition.** The 2022 GR says "two children of a family", while the 2023
+  corrigendum says "any two". It stays a manual check.
+- **Not read:**
+  - GR 9, pages 6–14;
+  - GR 14, pages 1–14 (scanned 2011 GRs);
+  - GR 8, pages 7–13.
+- **TDD maintenance:** rates have not changed since 2004.
+
+**Tests and evidence**
+- 19 new reference personas (ids 65–83), including these boundaries:
+  - income exactly ₹2,50,000 and ₹2,50,001 (ST fee and ST maintenance give opposite results);
+  - income ₹1,00,000 and ₹1,00,001 (VJNT maintenance);
+  - SSC marks 75% and 74.9% (merit);
+  - income ₹8,00,000 and ₹8,00,001 (minority).
+- Negative personas: aided institution, no caste validity, not a GOI scholarship holder,
+  studying outside Maharashtra, distance learning, non-minority student, failed twice, and
+  already holding another scholarship.
+- Results:
+  - Backend `pytest`: **771 passed**.
+  - ruff, ruff format and mypy: clean.
+  - `tsc` and `eslint`: clean.
+  - `vitest`: **59 passed**.
+  - Playwright: **6 passed**.
+  - Reference personas: **118/118 expectations met** (83 personas).
+- Published to SQLite without deleting anything: 7 new schemes, plus a new version of
+  `mh_minority_professional_dte`. The other 35 are unchanged.
+- Live API check: `/api/schemes` lists 43 real schemes. The VJNT maintenance scheme shows
+  gr_partial / review_due with 2 open issues.
+
+**Coverage now**
+- 43 schemes encoded: 24 gr_checked, 15 gr_partial, 4 gr_unavailable.
+- Lifecycle: 7 review_due, 1 cohort_closed.
+- Human sign-off is still pending for all of them.
+- Still awaiting: 12 MahaDBT schemes (the DHE merit and fellowship family, keys 13, 15–20,
+  22–24, 27, 28) and 20 NSP schemes. 3 schemes are out of scope.
+
+Nothing was committed.
+
+## Batch 5: DHE merit family and junior-college scholarships (2026-12-07)
+
+This batch covered 12 MahaDBT 1.0 pages, read one at a time by hand in the browser, and
+their linked GR PDFs (13, 16–21, 23, 27, 28). The PDFs are stored in scratch only, with
+SHA-256 values in `backend/data/gr_review.yaml`. Most of these GRs are scanned 1964–1996
+orders, which I read from rendered page images.
+
+### Encoded (7 schemes)
+
+| Key | Scheme | GR evidence | Level | Lifecycle |
+|---|---|---|---|---|
+| 15 | `mh_dhe_eklavya` | GR 07.02.1996 (p.6–7); income revised to ₹75,000 by GR 05.02.2004 (p.10–11) | gr_checked | active |
+| 16 | `mh_dhe_open_merit` | GR 16.11.1964 (payment); rate ₹100/month in GR 05.02.2004 | gr_partial | review_due |
+| 17 | `mh_dhe_maths_physics_merit` | GR 07.10.1985 (100 awards); rate in GR 05.02.2004 | gr_partial | review_due |
+| 18 | `mh_dhe_vidyaniketan` | GR 02.09.1986 (p.6–7) | gr_partial, with a conflict | review_due |
+| 24 | `mh_dhe_panjabrao_hostel` | SEBC extension GR 11.07.2019 (p.1–4) | gr_partial | active |
+| 27 | `mh_school_open_merit_junior` | Linked PDF is the wrong scheme's GR | gr_unavailable | active |
+| 28 | `mh_school_ebc_merit_junior` | GR 09.01.2019 (income ₹8 lakh) | gr_partial, with a conflict | active |
+
+### Read but not encoded (inventory status `incomplete`, reason recorded)
+
+These schemes have no eligibility rule a student profile can test, so encoding them would
+produce false "eligible" results.
+- **AMS junior and senior (keys 13, 23):** awarded to board-exam top rankers by DHE sanction.
+- **Dakshina Adhichatra (19):** limited to PG students of 10 named colleges and 5 universities.
+- **Government Research Adhichatra (20):** limited to Ph.D. scholars at named institutes,
+  chosen by committee.
+- **JNU scholarship (22):** one student, chosen by JNU.
+
+The rates for 19, 20 and 22 match the 2004 rates GR.
+
+### Changes from the GRs
+
+Each change is recorded with its doc, page and quote.
+- **Eklavya:**
+  - added a rule: no other central or state scholarship (condition 7);
+  - added a rule: part-time course students are not eligible (condition 4);
+  - added a manual check: B.Ed., M.Phil. and Ph.D. are excluded, and renewal needs 75%
+    attendance and 50% marks.
+- **Vidyaniketan:** the level rule now covers 11th–12th, degree *and* PG study. The page says
+  "only UG".
+- **EBC junior-college merit:** added an income limit of ₹8 lakh or less (GR 09.01.2019).
+  The page states no income limit.
+
+### New profile fields
+
+Each new field exists because an official page uses it.
+- `hsc_percentage` and `graduation_percentage`: added to the registry and the onboarding
+  "education" section.
+- `ssc_from_govt_vidyaniketan`: added to the registry and the "other" section.
+- New supporting document type `vidyaniketan_entitlement_card`: added to the classifier,
+  the extractor and the frontend document list.
+- Labels were added in en, mr and hi.
+
+### Conflicts and gaps (reported, not resolved)
+
+- **Eklavya:** the page forbids any part-time job; the GR allows part-time work such as
+  tuition if the earnings stay below the scholarship amount. A full-time job is encoded as a
+  rule; part-time work is a manual check.
+- **Vidyaniketan amount:** the page says ₹100 per month; the 1986 GR says ₹1,000 per year
+  (junior college) and ₹1,500 per year (college).
+- **EBC merit:** the page overview says "boys only", but the page lists girls' rates and the
+  1996 GR covers girls. No gender rule is encoded.
+- **Key 27:** the linked PDF 27 is the GR of the EBC scheme, so no GR exists for the open
+  merit junior-college scheme. Marked gr_unavailable.
+- **Panjabrao (DHE):** PDF 13 does not contain the base 2017 GR or the current rate GR. The
+  rates are the same ones confirmed for the DTE scheme (gr_25).
+- **Not read:** PDF 13 pages 12–28 and PDF 17 pages 7–10.
+- **"First attempt" in SSC** (open and EBC junior-college merit) is a manual check.
+
+### Tests and evidence
+
+- 21 new personas (ids 84–104), including these boundaries:
+  - Eklavya: graduation marks 60% (arts) and 69.9% (science); income ₹75,000 and ₹75,001;
+  - Open merit: HSC 60% and 59.9%;
+  - Vidyaniketan: SSC 59%;
+  - Panjabrao: income ₹8,00,000 for professional courses, and ₹1,00,000 / ₹1,00,001 for
+    non-professional courses;
+  - Junior college: SSC 60% / 59.9% and 50% / 49.9%; income ₹8,00,000 / ₹8,00,001.
+- Negative cases: engineering stream, another scholarship already held, part-time course,
+  not a Vidyaniketan alumnus, OBC admission (Panjabrao), and a day scholar.
+- Results:
+  - Backend `pytest`: **844 passed**.
+  - ruff, ruff format and mypy: clean.
+  - `tsc` and `eslint`: clean.
+  - `vitest`: **59 passed**.
+  - Playwright: **6 passed**.
+  - Reference personas: **145/145 expectations met** (104 personas).
+- Published to SQLite without deleting anything: 7 new schemes; the other 43 are unchanged.
+  `/api/schemes` lists 50 real schemes.
+
+### Coverage now
+
+- **MahaDBT: all 55 pages have been read.**
+  - 50 schemes encoded: 25 gr_checked, 20 gr_partial, 5 gr_unavailable.
+  - 5 are `incomplete` (selection-only schemes).
+  - Lifecycle: 10 review_due, 1 cohort_closed.
+- Human sign-off is still pending for every scheme.
+- **NSP:** 20 schemes still awaiting their guideline PDFs from scholarships.gov.in; 3 out of
+  scope.
+
+Nothing was committed.
+
+## NSP batch: 5 central schemes encoded from official guideline PDFs; hand-over (2026-12-07)
+
+**Sources.** I downloaded 18 guideline PDFs from the public `scholarships.gov.in/public/schemeGuidelines/`
+links recorded in the inventory, once each, by hand, into a scratch folder.
+- I extracted their text with PyMuPDF; 17 have a text layer.
+- The PMSS-CAPF guideline is scanned (18 image pages) and was **not read**.
+- The two Swanath PDFs are byte-identical.
+
+**Encoded: 5 schemes, using a new `nsp_scheme()` builder.** Every rule quotes the guideline
+**verbatim with its PDF page**. A script confirmed each quote appears on the cited page.
+
+| Inventory key | scheme_id | Guideline (pages read) | Rules |
+|---|---|---|---|
+| nsp_csss | `in_nsp_csss` | CSSS guidelines, updated 07.02.2024 (p.1–3) | ug/pg; regular mode; recognised institution; no other scholarship / fee waiver; income ≤ ₹4.5 lakh. 80th percentile in Class XII is a manual check |
+| nsp_aicte_pragati_degree | `in_nsp_aicte_pragati_degree` | AICTE_2010_G (p.2–4) | girl; ug; 1st year or lateral 2nd year; AICTE-approved institution; income ≤ ₹8 lakh; no other scholarship |
+| nsp_aicte_pragati_diploma | `in_nsp_aicte_pragati_diploma` | AICTE_2011_G (p.2–4) | same rules, diploma level |
+| nsp_aicte_saksham_degree | `in_nsp_aicte_saksham_degree` | AICTE_2012_G (p.2–3) | disability ≥ 40%; ug; 1st or lateral 2nd year; AICTE; income ≤ ₹8 lakh; no other scholarship |
+| nsp_aicte_saksham_diploma | `in_nsp_aicte_saksham_diploma` | AICTE_2013_G (p.2–3) | same rules, diploma level |
+
+**Structure.**
+- NSP schemes have `state: IN`, `catalogue.portal: NSP`, `level: central` and
+  `verification.source_kind: guidelines`.
+- The guideline is recorded as the source and `gr_ref`, with its SHA-256.
+- `gr_review.yaml` stays MahaDBT-only, and `apply_gr_review` skips NSP schemes.
+- `tests/test_gr_review.py` now covers MahaDBT schemes, plus a new NSP test: the guideline
+  URL and SHA-256 are present, every rule and manual check cites the guideline and a page,
+  and `human_reviewed` is false.
+
+**Honest limits.**
+- The AICTE guidelines hosted on NSP are dated **July 2020 (AY 2020-21)**; a newer version
+  may exist. This is recorded as an open issue on each AICTE scheme.
+- The AICTE "1st year or lateral 2nd year" rule describes a *fresh* application, so renewal
+  students in later years are not covered by the pre-check.
+- The "two girls per family" (Pragati) and "gap ≤ 2 years" conditions are manual checks.
+  The validator cannot ground the word "two" as a number, and no profile field matches
+  "girls per family".
+- All selection is merit- or slot-based; "pass" means only that the encoded conditions are
+  met.
+
+**Not encoded: 15 NSP schemes, all still `awaiting_source`.** Their guideline PDFs were
+downloaded and hashed but not encoded, because usage ran short. The next agent should
+continue in this order:
+1. NMMSS (`NMMSSGuidelines.pdf`, 8 pages, text);
+2. UGC PG scholarship (8 pages);
+3. PM YASASVI top-class college (7 pages) and school (3 pages);
+4. Top Class SC (44 pages) and ST top class (31 pages);
+5. DEPwD pre-matric, post-matric and top-class (`DEPDGuidelines_1.pdf`, 61 pages, one file
+   for 3 schemes);
+6. ICAR NTS-UG (3 pages);
+7. Labour wards post-matric (6 pages; 3 pages image-only);
+8. AICTE Swanath degree and diploma (one identical 8-page file);
+9. PMSS Railways (25 pages);
+10. PMSS CAPF (**scanned**: needs OCR or visual reading).
+
+SHA-256 values for re-checking the downloads:
+
+| PDF | SHA-256 |
+|---|---|
+| NMMSS | dd3f648c52bf7971dbab71953f4818a43fefb199fd2922bc0320ed185b10e61c |
+| UGC PG | f27d78ed021e88d910ae2aca039092aacf9e054769e8140f8e8a4b39ec206a47 |
+| YASASVI college | ebf728c2fffb0cf6dfd3a3548b7d0e86951d2491c74602976c484ee03cc9d196 |
+| YASASVI school | 5c87b27f37145d62e944157609e82d4dfc4c0422e57788dcf3e1b3132831869f |
+| Top Class SC | 8b547faa5e8978aeccf07759641d00d2c2214712c277bef95927417479fa9344 |
+| ST | 038496d08d76dafd333cb553449229b3c69e9a09aed45a36258c7cba0fb58856 |
+| DEPwD | 2f4a1e8a7d453cf049092960d0f5df950cccbc382f224db0a1503cf714ca6171 |
+| ICAR | b194bd76f0c9156b300922af888bec2d83b7455059c006c9119a16419d221726 |
+| Labour | fca84422cc4faf84e6227479d81f4a8e25ffe653552e8c29f146cc52500c0e52 |
+| Swanath | d9986d39167b660b814f871feca5b0accbc8ce08b6a7f95f7c5a07e4c8f6ee04 |
+| Railways | eadd826d8c734394ab2af4a161fb221b9f3594dde4017490e897c3b760e13f16 |
+| CAPF | 61d3a64cc4df73a33128233df8538e08bd855bfbef71385849ebd1a9c32d2320 |
+
+**Tests and evidence**
+- 10 new personas (ids 105–114), including these boundaries:
+  - income ₹4,50,000 and ₹4,50,001 (CSSS);
+  - income ₹8,00,000 and ₹8,00,001 (Pragati);
+  - disability 40% and 39% (Saksham).
+- Negative personas: distance mode, diploma with a fee reimbursement, a boy (Pragati), and
+  3rd-year fresh applicants.
+- Results:
+  - Backend `pytest`: **876 passed**.
+  - ruff, ruff format and mypy: clean.
+  - `tsc` and `eslint`: clean.
+  - `vitest`: **59 passed**.
+  - Playwright: **6 passed**.
+  - Reference personas: **157/157 expectations met** (114 personas).
+- Database: backed up to `backend/data/local.db.bak-20261207-nsp`, then published 5 new
+  schemes without deleting anything. The other 50 are unchanged. `/api/schemes` lists 55
+  real schemes.
+
+**Coverage now**
+- 55 real schemes published: 50 MahaDBT and 5 NSP.
+- MahaDBT: all 55 pages read; 50 encoded, 5 incomplete.
+- NSP: 5 encoded, 15 awaiting encoding, 3 out of scope.
+- No scheme is human-reviewed.
+
+**Hand-over.** `docs/ANTIGRAVITY_HANDOVER.md` covers the following:
+- architecture and stack;
+- folder structure;
+- database schema and current state;
+- Windows commands;
+- the engine, DSL, versioning and evidence structure;
+- the Gemini integration plan and key handling;
+- known bugs, mocks and limits;
+- next steps in priority order.
+
+Nothing was committed.
+
+---
+
+## NSP batch 2 + workflow / security audit (2026-12-07)
+
+**What was built**
+- **14 more NSP schemes encoded** from their official guideline PDFs (verbatim quotes, with
+  pages, in `scripts/build_real_schemes.py`, section "NSP batch 2"):
+  - NMMSS;
+  - UGC PG;
+  - PM YASASVI school and college;
+  - Top Class SC;
+  - ST Top Class;
+  - DEPwD pre-matric, post-matric and top class;
+  - ICAR NTS-UG;
+  - Labour wards;
+  - AICTE Swanath degree and diploma;
+  - PMSS Railways.
+- **PMSS CAPF is marked `incomplete`.** Its PDF is a scan with no text layer, so nothing
+  can be quoted verbatim. It needs OCR plus manual reading.
+- **All 148 NSP quotes were machine-checked** against the text of the page they cite: none
+  is missing. OCR noise is kept as printed (e.g. "Govemment"), and those schemes say so in
+  `open_issues`.
+- **Accuracy fix found in the audit: 3 new yes/no profile fields**, `parent_listed_worker`,
+  `ward_of_rpf_rpsf` and `swanath_hardship_category`.
+  - They are in the registry, the guided form ("family" section) and the en/mr/hi labels.
+  - Before, the Labour, Railways and Swanath schemes showed **eligible to every student**,
+    because their core condition was only a manual note.
+  - Now they are rules. An unanswered question gives CANNOT_DECIDE ("answer this"), and
+    "no" gives NOT_ELIGIBLE.
+- **29 new personas (ids 115–143)** cover:
+  - income boundaries: ₹3,50,000/₹3,50,001, ₹2,49,999/₹2,50,000 (YASASVI "less than"),
+    ₹6,00,000, ₹8,00,000/₹8,00,001 and ₹2,52,000;
+  - age 29/30 for UGC PG, and a missing date of birth giving unknown;
+  - disability 39%/45%;
+  - 60%/59.9% MEQ for Railways;
+  - home-state vs out-of-state for ICAR;
+  - unanswered family fields.
+- **`test_monitoring` updated.** It assumed some inventory entry is still
+  `awaiting_source`; none is now. It checks that every `awaiting_source` or `incomplete`
+  entry is listed.
+
+**Audit results (live API on localhost, all five roles)**
+- **Student:**
+  - home, results, guided form, applications, report PDF, upload pack, documents,
+    consistency, notifications, scheme detail, search, what-if and data export all return
+    200;
+  - the disclaimer is present;
+  - an empty profile gives CANNOT_DECIDE for all 69 schemes (never eligible);
+  - a full profile gives ELIGIBLE_BUT_DOCUMENT_ISSUES where documents are missing.
+- **Institute, operator, reviewer and admin:** every home page and list endpoint returns 200.
+  The super-admin institute dashboard returns 404 until an institution is chosen; this is by
+  design.
+- **Security (read-only probe):**
+  - anonymous requests get 401;
+  - a student gets 403 or 404 on admin, review, institute, operator, monitoring and
+    ingestion;
+  - a reviewer cannot open admin users, and an operator cannot open review tasks;
+  - a student cannot read another user's document or page image;
+  - no unmasked 12-digit Aadhaar-like number is stored in `extracted_fields`, `llm_calls`,
+    `audit_log` or `profile_answers`.
+- **Data integrity:**
+  - exactly one published version per scheme;
+  - all 69 real scheme files equal their published DSL (after Pydantic normalisation);
+  - no orphan documents.
+- **Scheme-version statuses:** the 10 `needs_review` versions are expected, and none is a
+  real scheme:
+  - 2 gold seed skeletons;
+  - 8 synthetic ingestion drafts waiting in the reviewer queue (8 open review tasks).
+
+**Found but NOT changed (needs a human decision)**
+- **Demo student shows no eligible scheme.** The seed stored only 4 typed answers, so most
+  schemes are CANNOT_DECIDE with the missing questions listed. That is correct behaviour;
+  for the viva, answer the guided form first (user data was not modified).
+- **Shahu Maharaj EBC fee schemes (`mh_*_shahu_fee_ebc`): GR checked on 2026-12-07.** An SC
+  student with no other scholarship passes the encoded rules.
+  - **Scheme GR (07.10.2017, gr_24 p.11-19):** defines the beneficiaries only as
+    "economically weaker" students. It has no caste clause.
+  - **SEBC extension GR (11.07.2019, gr_24 p.1-2):** extends the scheme to SEBC "without any
+    change" to the existing eligibility conditions.
+  - **Circular of 19.07.2024 (gr_24 / gr_48 p.75):** names EBC, EWS, SEBC and OBC students as
+    the categories whose fee is reimbursed. It is a fee-collection circular, not an
+    eligibility rule.
+  - **Result:** there is no verbatim SC/ST exclusion, so **no category rule was encoded**.
+    All five schemes now carry a cited manual check (p.75) and an open issue saying the
+    category needs reviewer confirmation. A reviewer with the department's instructions
+    should decide whether to add a hard rule.
+- **Notified-institution lists are manual checks.** This covers Top Class SC/ST, YASASVI,
+  DEPwD top class and NMMSS's selection exam. A student is shown "eligible + manual checks"
+  until the institution list is checked by hand.
+
+**Results**
+- Backend `pytest`: **971 passed**.
+- ruff, ruff format and mypy: clean.
+- `tsc` and `eslint`: clean.
+- `vitest`: **59 passed**.
+- Playwright: **6 passed**.
+- Reference personas: **196/196 expectations met** (143 personas).
+
+**Coverage now**
+- **69 real schemes published**: 50 MahaDBT and 19 NSP.
+- MahaDBT: 50 encoded, 5 incomplete.
+- NSP: 19 encoded, 1 incomplete (CAPF), 3 out of scope.
+- No scheme is human-reviewed.
+
+**Database.** Backed up to `backend/data/local.db.bak-20261207-nsp2`, then published
+non-destructively. Nothing was reset or deleted. One throwaway audit account was created and
+removed through `DELETE /api/me`.
+
+Nothing was committed.
+
+Update (Shahu EBC category check): 5 schemes republished (backup `local.db.bak-20261207-shahu`); backend `pytest` **971 passed**. Nothing was committed.
+
+## Gemini document reading (2026-12-07)
+
+**Request:** read the student's documents with Google Gemini through the backend
+(Marathi, Hindi and English; PDFs and images), show the values for the student to check
+and confirm, check them across documents, save them and recompute eligibility. Gemini only
+reads. The deterministic rule engine still decides every status.
+
+> **Status:** everything is tested with a **mocked** Gemini (no network, `make test`). After
+> the key was added to `backend/.env`, **3 REAL API tests passed** (see "Real API results"
+> below). Real tests use synthetic documents only.
+
+### Root cause of the "income certificate extraction issue"
+- The synthetic English income certificates already extracted 8/8 fields.
+- The real failures were:
+  1. The offline OCR (RapidOCR) is **Latin-only**: a Marathi certificate comes out as
+     garbage (shown by the smoke document: "वार्षिक उत्पन्न : रुपये १,८५,०००/-" was read
+     as `aR4f a- : 3 2,4,000/-`).
+  2. The money parser read "रुपये 1.5 लाख" as 1 and "2025-26 : Rs 2,40,000" as 2025.
+  3. Devanagari digits were not parsed for typed fields ("२०२५-२६" became None).
+  4. Marathi labels, category words and gender words were missing.
+  5. **Any certificate that prints the holder's Aadhaar number was classified as an
+     Aadhaar card.** "Aadhaar" was a strong keyword, so a tie went to Aadhaar. This also
+     affected the offline reader.
+- Fixes:
+  - (1) Gemini vision.
+  - (2) and (3) Rewritten `parse_money` (lakh/लाख, currency-first, financial years and
+    dates ignored); typed fields are parsed on ASCII digits.
+  - (4) Marathi/Hindi words added to `normalize.py` and `classify.py` (plus the
+    `ews_certificate` type).
+  - (5) A bare Aadhaar mention no longer wins against another document's title.
+- The document eval is unchanged: 44 documents, field accuracy 0.981, classification 1.0.
+
+### What was built
+| Part | Where |
+|---|---|
+| Gemini provider: REST over httpx, key in the `x-goog-api-key` header (never in the URL), JSON schema output, one retry for 5xx and timeouts, no retry for 429, error codes | `backend/app/llm/providers.py` (`GeminiProvider`, `ProviderUnavailableError`, `inline_refs`) |
+| Settings `GEMINI_API_KEY` (SecretStr, never printed), `GEMINI_MODEL`, `GEMINI_TIMEOUT_S`, `DOC_AI_PROVIDER` (default `local`), `DOC_AI_VISION` | `app/core/config.py`, `.env.example` |
+| Versioned prompt: copy values as printed, in their own script; OCR row or -1; Aadhaar last 4 only; `readable` / `language` | `app/llm/prompts/doc_read_gemini.v1.md` |
+| Privacy gate: server configured **and** the student's new `ai_cloud` consent. An Aadhaar card image is never sent. Lines with a masked Aadhaar number are blacked out on other pages. At most 3 pages; PDFs rendered at 150 dpi | `app/documents/ai_reader.py` |
+| Extraction: a value in its OCR row keeps the box. A value read from the image only becomes `gemini_image` (no box, confidence capped at 0.7, never above "ocr" trust). Every failure (quota, timeout, auth, network, server, blocked, invalid output, no fields) falls back to the offline reader, and `extract_info.fallback` says why | `app/documents/extract.py`, `pipeline.py`, `consistency/service.py` |
+| `documents.extract_info` (JSON) | migration `0011_doc_ai.py`, **applied to `local.db`** (backup `local.db.bak-20261207-gemini`; 1049 documents and 79 schemes intact) |
+| More fields: marksheet DOB; ration card, fee receipt and NCL fields; new `ews_certificate` | `DOC_FIELDS` in `extract.py` |
+| Student types a value the reader missed: `POST /api/documents/{id}/fields`, checked against the field registry, marked "typed" (low trust). Also `missing_fields` on every document and `GET /api/doc-ai` (available / vision / consented, never the key) | `app/api/documents.py`, `docs/API.md` (regenerated) |
+| **Rule 3 enforced:** only **confirmed** documents feed the profile and eligibility. Unconfirmed ones get a `not_confirmed` warning. Results are recomputed on every request, so confirming a document recalculates eligibility | `consistency/checker.py` |
+| Cross-document checks added: income, course level, stream and year (warn). District compared across scripts (पुणे = Pune) | `consistency/checker.py` |
+| UI: AI notice ("not an official verification"), AI consent (shown only if the server has Gemini), reader and fallback messages, "read by AI from the image, check carefully" marker, missing-field inputs, page buttons for multi-page PDFs, "values count only after you confirm"; results refresh after any document change. en/mr/hi texts | `frontend/src/features/documents/*`, `pages/StudentDocumentsPage.tsx`, `i18n/*.json` |
+
+**Statuses:** the engine's existing statuses are unchanged. Notably `CANNOT_DECIDE` is
+what the request calls "needs more information". No status was renamed and no rule was
+touched.
+
+### Tests: mocked vs real
+| Kind | Tests | Result |
+|---|---|---|
+| **Mocked** Gemini HTTP (`httpx.MockTransport`): success, key header, schema inlining, 429 not retried, 401/403/404, 5xx and timeout retried, network, schema-rejected retry, safety block, empty answer, thought parts skipped, token counts | `backend/tests/test_gemini.py` | pass |
+| **Mocked** extraction: Marathi image-only values (₹1.5 lakh → 150000, २०२५-२६ → 2025-26), grounding and dropping, garbled OCR row, Aadhaar masked in the answer, fallback on quota / invalid / unreadable, Aadhaar image never sent, redaction pixels, vision off | same | pass |
+| **Mocked** API journey: upload → fake Gemini → unconfirmed values ignored → student types the missing district and corrects the income → confirm → DB saved → results go from `CANNOT_DECIDE` to `ELIGIBLE_BUT_DOCUMENT_ISSUES` (caste documents missing); also no consent → offline reader; quota on upload → fallback shown | same | pass |
+| **REAL** Gemini API: synthetic Marathi income certificate, through the reader; and the full API journey (upload → real Gemini → confirm → profile) for a **PNG** and a **PDF** | `scripts/gemini_smoke.py`, `test_real_gemini_*` (skipped unless `RUN_REAL_GEMINI=1` and a key) | **3/3 passed** |
+| Backend suite (mocked) | 999 passed, 3 skipped (the real tests); ruff, format and mypy clean | |
+| Frontend | tsc and eslint clean; vitest 62 passed (4 new document tests) | |
+| Playwright e2e and a browser check of the new UI | **not run this round**: the e2e flow registers users, and logging in as the demo student was blocked by the session's safety classifier. The UI is covered by the vitest tests only | |
+
+To run the real test once a key exists (PowerShell, repo root):
+```powershell
+$env:GEMINI_API_KEY = "<your key>"; $env:DOC_AI_PROVIDER = "gemini"
+backend\.venv\Scripts\python.exe scripts\gemini_smoke.py
+```
+To use Gemini in the app: put `DOC_AI_PROVIDER=gemini` and `GEMINI_API_KEY=...` in
+`backend\.env` (git-ignored), restart the API, and grant the AI consent on the Documents
+page.
+
+### Real API results (2026-12-07, key in `backend/.env`)
+- `gemini-2.5-flash` (the first default) is **closed to new API keys**: HTTP 404. The app
+  fell back to the offline reader with `fallback: bad_request`, which showed that the
+  fallback works.
+- The models available to the key were listed and compared on the synthetic Marathi
+  certificate (one request each):
+
+  | Model | Thinking | Time | Values |
+  |---|---|---|---|
+  | gemini-3.5-flash | default | 115 s (a 60 s timeout, then a retry) | 5/5 correct |
+  | gemini-3.5-flash | low | 47 s | 5/5 |
+  | gemini-3.5-flash | minimal | 90 s | 5/5 |
+  | **gemini-3.5-flash-lite** | **low** | **2.5–4.5 s** | **5/5** |
+
+- New default: `GEMINI_MODEL=gemini-3.5-flash-lite`, plus a new setting
+  `GEMINI_THINKING=low`. It is sent as `thinkingConfig.thinkingLevel` and dropped
+  automatically if a model rejects it (mocked test added).
+- Values read: name प्रिया सुनील पाटील, district पुणे, financial year २०२५-२६ → 2025-26,
+  income "रुपये १,८५,०००/-" → 185000, issue date १५/०४/२०२६ → 2026-04-15. They were
+  copied in their original script, as the prompt asks. The garbled OCR rows did not match,
+  so all were marked image-only (70%, no box).
+- `make test` stays offline: `tests/conftest.py` now forces `DOC_AI_PROVIDER=local`, so
+  the key in `backend/.env` is never used by mocked tests.
+
+### Limitations (open)
+1. **Real API coverage is small:** one synthetic Marathi income certificate, as PNG and as
+   PDF, 2.5–5 s per page. Real scanned certificates (photos, stamps, tables, Hindi, other
+   document types), rate limits and cost are still unmeasured. Model names change: if
+   Google retires the model, set `GEMINI_MODEL` (the app falls back safely meanwhile).
+2. **Aadhaar numbers printed only in Devanagari digits** on a non-Aadhaar document are not
+   found by the Latin-only OCR, so they cannot be blacked out before the image is sent. The
+   prompt asks for the last 4 digits only, and every answer is masked again. This is
+   documented in `ai_reader.py`.
+3. Image-only values have **no highlight box** (no OCR row). The student checks them
+   against the preview; they are capped at 70% and marked.
+4. The original image is deleted after `DOC_RAW_TTL_HOURS`. After that, changing the type
+   re-reads only the stored OCR text (Gemini text-only).
+5. The smoke document is drawn with PIL without text shaping, so some Devanagari conjuncts
+   look unshaped. Real scans will differ.
+6. **AI reading is not official verification.** The UI says so. Only DigiLocker or the
+   issuing office can verify a certificate.
+7. 32 older documents in `local.db` are ready but **unconfirmed**. They now count only after
+   the student confirms them. The demo student's 5 documents are all confirmed, so the demo
+   is unaffected.
+8. Not committed (as instructed).
+
+## Real document and browser validation with Gemini (2026-12-07)
+
+**Every sample is SYNTHETIC.** No genuine certificate was available, and none may go in the repo
+(CLAUDE.md rule 5). Each sample was written as HTML that copies the layout of the real document
+(Maharashtra letterhead, stamp, QR placeholder, signature, Marathi, Devanagari digits or English),
+rendered by Chromium (which shapes Devanagari correctly, unlike PIL), and watermarked
+"नमुना / SYNTHETIC SAMPLE". OpenCV then made the degraded versions: scan, phone photo
+(perspective and glare), 90° rotated, low light and scanned PDF.
+- Generator: `scripts/generate_gemini_samples.py` plus `frontend/scripts/render_samples.mjs`.
+- Files: `backend/eval/docs_gemini/` (labels in `labels.json`).
+- REAL API test: `scripts/gemini_doc_eval.py [id prefixes]`. It takes the same path as an upload
+  and is not part of `make test`.
+
+### Results (model `gemini-3.5-flash-lite`, thinking low)
+| Run | Files | Gemini answered | Type | Fields |
+|---|---|---|---|---|
+| 1st full run, prompt v1, before the fixes below | 60 (21 income, 39 other) | 60/60 | income 100%, other 98.3% | other 93.8% |
+| Representative re-run after the fixes (prompt v2) | 27 | 27/27 | 100% | 98.9% (164/166) |
+
+The re-run covered income_mr (all 7 variants), domicile_mr, ncl_mr, ews_en, bonafide_en and
+admission_en (PNG, digital PDF, phone photo and scanned PDF each). Results are in
+`docs/eval_results/gemini_real_docs.json`, which now holds only this 27-file re-run; the full
+60-file v2 run was stopped to save time.
+- 100% fields in the 1st run (not re-run, untouched by the fixes): caste_mr, caste_validity_en,
+  ssc_mr, hsc_en, aadhaar, disability and hostel.
+- income_en and income_bi were 7/7 on every variant.
+- Each file took 2–5 s, about 2–9 s in the first run.
+
+### Extraction errors found and fixed
+1. `parse_money` read "3.25.000/-" (dotted lakh grouping) as 3. Fixed (`normalize.py`, tests added).
+2. "Government Aided" was parsed as government. Fixed: aided is checked first.
+3. A digital NCL PDF was classified as income by keywords. Fixed with new NCL keywords. A weak
+   keyword guess (≤ 0.7) now also yields to Gemini's type (`extract.py`).
+4. Gemini skipped category, caste, course_year, admission_type and institution_type. Fixed in
+   prompt `doc_read_gemini.v2.md`, which adds per-field hints.
+5. Certificate numbers were not read. `certificate_number` is now a document-only field: it is
+   shown for review but never fed to the profile or rules.
+6. Phone photos were refused (422) by a false glare warning on grey paper. Fixed in `quality.py`:
+   glare is measured against the paper brightness.
+7. Scorer fixes (not app fixes): names are compared with the app's own `compare_names`, so a
+   title like कु. is ignored. The bonafide label was corrected to `aided`.
+
+### Browser journey (real UI, real Gemini, http://localhost:5173, test account e2e-gemini)
+Register → login → consent (including AI) → profile answers → scheme list and Shahu EBC detail
+(rules with GR quotes) → checklist → upload `income_mr__photo.jpg` → Gemini read all 7 fields
+correctly ("AI read, 70%", with preview) → edited the name (shown as "Typed by you") → confirm →
+profile shows "Annual family income (₹) 168000, From your Income certificate" → results: Shahu
+EBC no longer lists Annual family income as missing (it did before confirming). The counts are
+unchanged (0 ready, 33 need information, 36 not eligible), because the scheme still needs answers
+the student has not given.
+- DB check: document 1050 has `confirmed=1`, `extract_method=gemini`, and
+  `extract_info = {reader: gemini, vision: true, fallback: null}`.
+- The built-in browser has no file picker, so the file was set on the input with a JS
+  DataTransfer. The staged copy in `frontend/public/` was deleted afterwards.
+
+### Checks
+pytest: all passed (exit 0); ruff, ruff format and mypy (134 files): clean; vitest: 62 passed.
+
+### Failures and limitations (open)
+1. **Rotated (90°) photo:** in the re-run Gemini misread the income (184000 instead of 168000)
+   and a certificate-number digit. In the 1st run only the digit was wrong. There is no
+   auto-rotation: a prototype based on OCR scores could not tell orientations apart and cost
+   about 15 s. The student review and confirm step (rule 3) is the safeguard.
+2. **No genuine documents were tested.** Real stamps, handwriting, faded prints and other
+   tahsil layouts are unmeasured.
+3. Hindi documents were not generated; the samples cover Marathi, English and bilingual.
+4. The full v2 run of all 60 files is pending. Caste, caste validity, SSC, HSC, the bilingual
+   and English income certificates, Aadhaar, disability and hostel were last measured with
+   prompt v1.
+5. The eval pauses 4.5 s per file for free-tier rate limits. Cost and quotas at scale are
+   unmeasured.
+6. Not committed (as instructed).
+
+## Student experience: personalised profile, guidance, validation, checklist (2026-12-07)
+
+### What was built
+1. **Profile by education level** (`backend/app/profile/onboarding.py`):
+   - `SHOW_FOR_LEVEL` decides which questions each `course_level` sees:
+     - School (Class 1–8, Class 9–10): class, board, percentage, passing year.
+     - Junior college (`hsc`): stream limited to arts / commerce / science / vocational / other; year shown as 11th / 12th; board.
+     - ITI / diploma / UG: degree, branch, university (UG), year, semester, grade system → CGPA scale, SGPA, CGPA.
+     - PG / PhD: PG course, previous degree, graduation and HSC percentage.
+   - College and admission questions are in their own section, shown only after 10th.
+   - A Class 5 student never sees stream, semester, CGPA, admission or institution questions.
+   - 13 new academic fields are in `field_registry.yaml`. **No scheme rule uses them**: they tailor the form and the checklist only.
+   - **Stale answers are removed:** when the level changes (for example UG → school), typed answers that no longer fit, such as stream or course year, are deleted on save, so a hidden question can never reach the rule engine.
+2. **Field guidance:** a short hint under 22 confusing questions (`hints.*` in en/mr/hi), covering:
+   - CGPA vs SGPA vs percentage ("do not convert it yourself");
+   - year vs semester;
+   - passing year;
+   - annual family income (Tahsildar certificate, no commas);
+   - CAP vs institute-level admission;
+   - institution type, professional course, gap years and failures.
+3. **Validation**, in the frontend `features/profile/validate.ts` and the backend `app/profile/validation.py`, with the same error codes and messages in 3 languages:
+   - **Range:** from the registry (percentage 0–100, income ≥ 0, ...).
+   - **Logic:** CGPA/SGPA must not exceed the chosen scale (10 / 7 / 4); the semester must belong to the course year (year 2 = semester 3 or 4); course year ≤ the maximum for the level; passing year not in the future.
+   - **Conditionally required:** passed SSC → SSC percentage; school → class; after 10th → course year; UG/diploma → degree; PG → PG course; grade points → scale and CGPA.
+     - Checked only for the form section being saved (`PUT /api/profile/answers?section=...`), and only for questions the student was shown. A question revealed by this save is asked next; the page stays on the section and says so.
+     - Other callers (what-if, scripts) may still send partial answers.
+4. **Smart checklist** (`DocumentChecklist.tsx`, `checklist.ts`):
+   - a scheme selector (also `?scheme=<id>`, linked from every result card as "Prepare documents for this scheme");
+   - per document, the **scheme's own official wording** (`required_documents[].note`, now passed through the engine's `DocumentCheck.note`) and the financial-year validity rule;
+   - a "For you" line from the student's answers (for example "your latest marksheet is the Semester 3 marksheet", 12th → 11th standard marksheet, PG year 1 → final-year degree marksheet, gap years);
+   - the accepted format (PDF/JPG/PNG, 5 MB, one certificate per file, all pages of one certificate in one PDF).
+   - No requirement is invented: the "For you" line only names which marksheet is the latest; the official wording stays the rule.
+5. **Three improvements:**
+   - (a) **Duplicate upload warning:** the same file (SHA-256) uploaded twice is marked `duplicate_of` on `GET /api/documents`, and the card links to the earlier upload.
+   - (b) **No lost answers:** drafts survive switching sections, sections show "unsaved", and the browser warns before leaving. Stale answers are pruned (item 1).
+   - (c) **New academic year reminder:** if course year, semester or class was typed before 1 June of the current academic year, the profile asks the student to update it. This is a reminder only; it decides nothing.
+
+### Unchanged
+- Eligibility is decided only by the rule engine.
+- Gemini only reads documents.
+- Unconfirmed values are not used, and confirmation is still required.
+- No scheme, rule, GR evidence or database row was changed.
+- The only rows removed are typed answers that a student's own level change made stale. During testing, that was the e2e test student only.
+
+### Tests
+- **Backend:** 1006 passed, 3 skipped (the opt-in real-Gemini tests).
+  - New: `tests/test_profile_personalised.py` (6 tests: school, junior college, UG/PG, validation, stale pruning, year reminder) and a duplicate-upload test.
+  - `test_applications` was updated: a form-section save must now include the required answers.
+  - ruff and mypy (135 files) are clean.
+- **Frontend:** vitest 66 passed (new `src/test/profile.test.ts`: validation, level hints, scheme filter with official notes). tsc and eslint are clean.
+- **Browser** (real UI, e2e test student):
+  - UG: required errors, semester/year mismatch and percentage over 100 caught in the UI; "grade points" revealed required CGPA questions; CGPA 8.4 on a 4-point scale refused.
+  - Switch to Class 5: only class (1–8), board, percentage and passing year shown; the College section disappeared; stale UG answers deleted in the database.
+  - Back to UG year 2, semester 4: the Shahu EBC checklist showed 5 documents with official wording and "latest marksheet = Semester 3".
+  - Results were recalculated by the engine (33 → 27 schemes need more information); "Prepare documents" links work.
+
+### Limitations
+- The duplicate warning and the year reminder are covered by API tests, not by a browser upload.
+- The "For you" marksheet line is generic: it names the latest marksheet; the scheme wording says which others (SSC, HSC) it wants.
+- CGPA scales offered are 10 / 7 / 4. A university with another scale needs a new option.
+- Official portal file-size limits are not shown (not in our sources). The format line describes this app's upload only.
+- Not committed (as instructed).
+
+---
+
+## Document extraction pipeline fix (2026-12-07)
+
+### Root causes found
+1. **Bare Aadhaar mention suppressed Gemini page images and locked `doc_type`:** On Marathi/Hindi certificates where Latin-only RapidOCR garbled the Devanagari title but read an English `"Aadhaar No."` line, `classify()` scored `aadhaar` with `confidence = 1.0`. `ai_reader.page_images()` then suppressed the page image (returning `[]`), and `extract_document()` refused Gemini's visual classification because `type_confidence > 0.7`, resulting in empty or wrong fields.
+2. **Single-keyword classification locked out Gemini's visual type:** A single strong keyword match (score 3, runner-up 0) gave `confidence = 1.0`, so `extract_document()` ignored Gemini's `read.doc_type` and dropped fields belonging to the actual document type.
+3. **Multilingual normalisation gaps (silent `value = None`):** Valid values extracted by Gemini or OCR became `None` ("Not read" in the review screen) for Marathi/Hindi `course_year` (`द्वितीय वर्ष`), `institution_type` (`शासकीय`, `विनाअनुदानित`), `admission_type` (`केंद्रीभूत`), `is_hosteller` (`Hostel Resident`, `हाँ`), `category` (`NT(B)`, `अराखीव`, `इ.मा.व.`), `course` (`बी.टेक अभियांत्रिकी`, `B.Arch`), `date` (`YYYY-MM-DD`, `dd Month yyyy`, Devanagari month names), and `previous_marks_percentage` (`512 / 600 (85.33%)`).
+4. **Missing Hindi classification & brittle local/fallback regexes:** `classify.py` lacked Hindi keywords, and `regex_find` in `extract.py` failed on numbered rows (`1. Student Name: ...`), Hindi labels, and common English label prefixes.
+5. **EXIF orientation & JSON fence handling:** `decode_image()` ignored EXIF orientation on phone photos, and `LLMClient.generate()` did not strip markdown code fences when a provider returned fenced JSON.
+
+### Fixes implemented
+- `backend/app/documents/classify.py`: Added Hindi keywords and English/Marathi variants across document types; capped `aadhaar` confidence at `0.6` when no Aadhaar-card-specific indicators (UIDAI, Govt of India, enrolment no, etc.) are present.
+- `backend/app/documents/pipeline.py`: Suppress page images for `aadhaar` only when user-selected or `classify().confidence > 0.7`.
+- `backend/app/documents/extract.py`: Allow Gemini's visual `doc_type` to override single-keyword (`best_keyword_score < 6`) classifications; broadened `LABELS` and `_LABEL_RES` for Hindi and numbered/prefixed English rows.
+- `backend/app/documents/normalize.py`: Added ISO/named-month/Devanagari date parsing, `%`-first percentage parsing, Marathi/Hindi `course_year`/`institution_type`/`admission_type`/`is_hosteller`/`category`/`course` mappings, and `NT(B)`-style bracketed category handling.
+- `backend/app/documents/quality.py`: Applied EXIF orientation transpose in `decode_image()`.
+- `backend/app/llm/client.py`: Added `_strip_json_fence()` before `json.loads()`.
+- `backend/app/llm/prompts/doc_read_gemini.v2.md`: Added `is_hosteller`, `previous_marks_percentage`, and Hindi examples.
+- `backend/tests/test_documents.py` & `backend/tests/test_gemini.py`: Added regression tests for Hindi/multilingual classification, normalisation, regex extraction, bare Aadhaar mention handling, and JSON fence stripping.
+
+### Verification (2026-12-07)
+- **Representative real Gemini API evaluation (17 documents, `gemini-3.5-flash-lite`):**
+  - 15 Chromium/synthetic samples across 12 types (`income_certificate` mr/en/bi, `caste_certificate`, `caste_validity_certificate`, `domicile_certificate`, `non_creamy_layer_certificate`, `ews_certificate`, `marksheet` SSC & HSC, `bonafide_certificate`, `admission_letter`, `aadhaar`, `disability_certificate`, `hostel_certificate`) covering digital PDFs, scanned PDFs, PNGs, JPGs, and phone photos: **15/15 type accuracy, 81/81 (100%) fields**.
+  - 2 PIL-rendered Hindi samples (`income_hi` PNG, `caste_hi` PDF): **2/2 type accuracy, 9/12 fields** (the 3 misses were PIL's unshaped Devanagari matras on synthetic names: `अमित`→`अमति`, `शर्मा`→`शर्मी`; all income/category/caste/district/date fields passed).
+- **Browser E2E journey (`http://localhost:5173`, real API + real Gemini):**
+  - Registered `e2e-extract-fix@example.test` → saved profile → opened Shahu EBC scheme → granted `check` + `ai_cloud` consent → uploaded `income_mr__photo.jpg` → DocumentCard showed `Read with AI (Google Gemini)` and all 7 extracted fields (`name`, `father_name`, `district`, `annual_family_income: ₹1,68,000`, `financial_year: 2025-26`, `issue_date: 18/05/2026`, `certificate_number`) → edited name (`Typed by you`) → confirmed (`1 / 21 required documents ready`) → Profile updated (`168000, From your Income certificate`) → Results recalculated (Shahu EBC and OBC Post-Matric no longer list `Annual family income` as missing).
+- **Automated suites:**
+  - Backend `pytest`: **1009 passed, 3 skipped** (opt-in real-Gemini tests).
+  - Backend `ruff check`, `ruff format --check`, `mypy` (135 files): clean.
+  - Frontend `tsc --noEmit`, `eslint --max-warnings=0`, `vitest`: **66 passed** (13 files).
+- **Note:** Genuine real-world student documents (handwriting, stamps, varied tahsil layouts) remain untested; if `ai_cloud` consent is not granted, the local Latin-only OCR + regex fallback still cannot read Devanagari images. Not committed (as instructed).
+
+---
+
+## Results Redesign, Official Links Audit & Application Preparation (2026-12-07)
+
+### What was built
+1. **Marksheet aggregate percentage fix:**
+   - Updated `doc_read_gemini.v2.md`, `normalize.py` (`parse_percent`), and `extract.py` (`LABELS`, `regex_find`, `build_fields`) to prioritize explicit aggregate/overall/final marks percentages over semester/credit percentages, fix 4-digit marks splitting (e.g. `1502 / 1600`), and flag ambiguous multi-percentage marksheets (`confidence < 0.8`) for student confirmation.
+2. **Official scheme links & metadata audit:**
+   - Verified all 19 NSP guideline PDF URLs (`scholarships.gov.in/public/schemeGuidelines/*.pdf`, all HTTP 200) and MahaDBT scheme pages (`SchemeData?str=...`, HTTP 200).
+   - Extended `SchemeResult` (`backend/app/rules/engine.py`) with `department`, `portal`, `application_window`, `guideline_urls`, and `official_link_is_general` so guidelines PDFs and general portal URLs (`scholarships.gov.in/`) are surfaced separately with clear portal navigation guidance.
+3. **Results page & Scheme detail redesign (`StudentResultsPage.tsx`, `SchemeCard.tsx`, `SchemeDetailPage.tsx`):**
+   - Moved eligible schemes to the top of `/student/results` above the roadmap, questions, and what-if panel.
+   - Added 4 clear clickable buckets (**Eligible**, **Eligible — manual check**, **Need more info**, **Not eligible**), search by name/department, and portal filter (`MahaDBT` / `NSP`).
+   - Added `View details` and `Prepare application` actions, verified benefit/window display, and separate guideline vs. portal links.
+   - Enhanced `SchemeDetailPage.tsx` with the student's inline `TraceTree` eligibility breakdown, per-document readiness badges, and separated guidelines/portal sections.
+4. **Prefilled, editable Application Preparation workflow (`backend/alembic/versions/0012_application_draft.py`, `backend/app/applications/service.py`, `backend/app/api/applications.py`, `ApplyPage.tsx`):**
+   - Added `application_records.draft_data` (migration `0012`, applied non-destructively to `local.db`).
+   - Built scheme-specific application sections (`personal`, `category_income`, `academic`, `family_special`, `portal_readiness`) prefilled from confirmed documents (locked, never using unconfirmed Gemini values), profile answers, draft data, and account name.
+   - Added `POST /api/applications/{scheme_id}` `save_draft` action (persisting drafts and syncing non-locked registry answers to `ProfileAnswer`), meaningful `preparation_status` tracking, and a client-side **Download prepared summary** (`.txt`) export.
+   - Preserved all deterministic engine rules, mandatory confirmation, and official-portal hand-off boundaries (never submits to MahaDBT or NSP).
+
+### Verification (2026-12-07)
+- **Backend:** `pytest` **1011 passed, 3 skipped**; `ruff check`, `ruff format --check` (194 files), and `mypy` (135 files) all clean.
+- **Frontend:** `tsc --noEmit`, `eslint --max-warnings=0`, and `vitest` (**66 passed**, 13 files) all clean.
+- **Browser E2E (`http://localhost:5173`, `e2e-extract-fix@example.test`):** Verified login, `/student/results` buckets/filters/search, NSP `in_nsp_csss` detail view with separate guideline PDF + general portal note, MahaDBT `mh_obc_post_matric` prefilled application form (`annual_family_income = 168000` locked from Income certificate, profile fields prefilled), `Save draft` persistence across `page.reload()`, and export/hand-off controls.
+- Not committed (as instructed).
+
+---
+
+## Student Experience Audit, 5-Persona Validation & Journey Features (2026-12-07)
+
+### Implementation Checklist
+- **Personalized student profile across School (Class 5 & 10), Junior College (Class 12), UG Engineering, and PG:** `COMPLETE`
+  - Added `institution_name` and `academic_year` (profile-only fields in `field_registry.yaml` and `onboarding.py`).
+  - Preserved `SHOW_FOR_LEVEL`, `SHOW_IF`, `STREAMS_FOR_LEVEL`, `YEARS_FOR_LEVEL`, `SCHOOL_CLASSES`, `REQUIRED_IF`, and `stale_answers` isolation.
+- **Clear 5-part field guidance (`en` / `mr` / `hi`):** `COMPLETE`
+  - Upgraded `hints.*` across `en.json`, `mr.json`, and `hi.json` for `institution_name`, `academic_year`, `previous_marks_percentage`, `latest_sgpa`, `latest_cgpa`, `course_year`, `current_semester`, `last_exam_passing_year`, `annual_family_income`, `admission_type`, `institution_type`, `ssc_percentage`, `hsc_percentage`, and `graduation_percentage`.
+- **Frontend & backend validation:** `COMPLETE`
+  - Fixed `above_scale` (`n > scale`) and added client-side `before_birth`, `invalid_dob`, and `invalid_academic_year` in `frontend/src/features/profile/validate.ts`.
+  - Added backend `invalid_dob`, `invalid_academic_year`, ISO date string parsing in `PUT /api/profile/answers` (`backend/app/api/results.py`), and non-restrictive `certificate_number` sanity validation in `backend/app/api/documents.py`.
+- **Personalized scheme-wise document checklist:** `COMPLETE`
+  - Expanded `levelHint` in `frontend/src/features/documents/checklist.ts` (`income_certificate`, `caste_certificate`, `caste_validity_certificate`, `non_creamy_layer_certificate`, `domicile_certificate`, `cap_allotment_letter`, `admission_letter`, `fee_receipt`, `bonafide_certificate`, `marksheet`, `gap_certificate`) and added `All pages / combined PDF` badge (`MULTI_PAGE_DOC_TYPES`) in `DocumentChecklist.tsx`.
+- **Three genuinely useful new features (non-duplicate):** `COMPLETE`
+  1. **Live Student Journey Progress Stepper (`StudentNav.tsx`):** Shows live completion badges across Profile, Documents, Results, and Assistant.
+  2. **Interactive SGPA/CGPA & Percentage Reference Guide (`GradeScaleHelper.tsx`):** Collapsible informational guide inside `ProfilePage.tsx` Education section (never auto-saves or overrides rule values).
+  3. **Pre-Upload Certificate Financial-Year & Validity Checker (`CertificateValidityHelper.tsx`):** Computes the current Indian Financial Year (`1 Apr – 31 Mar`) and surfaces actionable warnings on `StudentDocumentsPage.tsx` before upload/application.
+- **5-Persona automated & browser verification:** `COMPLETE`
+  - Added `test_five_personas_tailored_questions` in `backend/tests/test_profile_personalised.py` and validation/checklist tests in `frontend/src/test/profile.test.ts`.
+  - Verified all 5 personas (`pre_matric` Class 5, `ssc` Class 10, `hsc` Class 12, `ug` Engineering, `pg`), inline validation, live badges, `GradeScaleHelper`, `CertificateValidityHelper`, and `DocumentChecklist` in live browser (`http://localhost:5173`).
+- **Pending real-world extraction limitations (unchanged, pending validation):** `PARTIAL`
+  - Rotated-photo extraction, genuine tahsil/university certificate samples, Hindi real-sample coverage, and full 60-file evaluation remain pending real-world sample collection.
+- Not committed (as instructed).
+
+---
+
+## Roadmap: Conversational Voice-to-Application Auto-Fill (Planned Future Feature)
+
+### 1. Architecture Assessment (What Exists vs. What Is Needed)
+- **Existing reusable modules:**
+  - **Assistant & RAG (`backend/app/api/assistant.py`, `app/agent/orchestrator.py`, `app/agent/context.py`, `frontend/src/pages/StudentAssistantPage.tsx`):** Stateless `POST /api/assistant/chat` answering questions from the student's results and GR passages with citations and guardrails. Currently text-only and single-turn (no voice input/STT, no multi-turn slot-filling state, and does not write to `ProfileAnswer`).
+  - **Profile & Validation (`app/profile/onboarding.py`, `app/profile/validation.py`, `PUT /api/profile/answers`):** Level-aware field visibility (`SHOW_FOR_LEVEL`, `SHOW_IF`), `REQUIRED_IF`, range/logic validation, and `ProfileAnswer` persistence (LOW trust, never overriding confirmed document values).
+  - **Document Extraction & Consistency (`app/documents/extract.py`, `app/consistency/checker.py`, `app/consistency/service.py`):** Gemini-assisted extraction with mandatory student confirmation (`confirmed = True`) and cross-document conflict detection (`user_report`).
+  - **Application Preparation (`backend/app/applications/service.py`, `backend/app/api/applications.py`, `frontend/src/pages/ApplyPage.tsx`):** Scheme-specific prefilled sections (`FIELD_SECTION`, `APP_ONLY_SPECS`), `application_records.draft_data` (`0012_application_draft.py`), source attribution, missing-field listing, student approval, `.txt` summary export, and official portal hand-off.
+  - **Multilingual UI (`frontend/src/i18n/{en,mr,hi}.json`):** English, Marathi, and Hindi UI support.
+- **Missing components required for Voice-to-Application Auto-Fill:**
+  1. **Voice Input / Speech-to-Text (`en` / `mr` / `hi`)** on frontend (Web Speech API / audio capture) with transcript review before sending.
+  2. **Stateful Conversational Intake & Slot-Filling Session** (`conversation_sessions` / draft intake state) that asks missing profile + scheme-specific questions progressively and requires explicit student confirmation before writing to `ProfileAnswer`.
+  3. **Three-Way Reconciliation View** comparing (a) conversational answers, (b) confirmed profile answers, and (c) confirmed document-extracted fields — surfacing conflicts/gaps without silently overwriting document values.
+  4. **Reusable Scheme-Specific Form Mapping Registry** (`scheme_form_mappings` YAML/JSON per scheme or portal group) mapping ClearElig canonical fields + document attachments to the target portal's exact form sections, field labels, and upload slots.
+
+### 2. Official Form Structure & Integration Verification (Required Before Implementation)
+- **MahaDBT (`mahadbt.maharashtra.gov.in`) & National Scholarship Portal (`scholarships.gov.in`):**
+  - **No public write/submission API:** Neither portal exposes an authorized third-party API to create, auto-fill, or submit student applications.
+  - **Authenticated & protected:** Both portals require Aadhaar/OTR login, OTP verification, and CAPTCHA checks.
+  - **Required safe boundary (`applications/service.py`):** ClearElig must **never** automate external portal login/submission, bypass CAPTCHA/OTP, or claim an external portal was auto-filled or submitted. Instead, once official form field mappings for each supported scheme are verified against the live portal/guidelines, ClearElig should generate a **scheme-specific prefilled draft** + **guided field-by-field transfer view** (copy-ready values, exact portal section/label mapping, source badges, and missing/unverified flags) and hand off to the official portal for student-completed submission.
+- **Status:** `NOT DONE` (documented in roadmap; implementation gated on verifying official portal form schemas per supported scheme).
+
+---
+
+## Phase 2A: Official Scheme Application Form Research — Batch 1 (2026-12-07)
+- Created [FORM_MAPPING_PHASE2A.md](docs/research/FORM_MAPPING_PHASE2A.md) covering 4 representative published schemes across all education levels and both portals (69 published schemes verified in `local.db`):
+  1. School: `in_nsp_pwd_pre_matric` (NSP, DEPwD) — **Partially verified**
+  2. 11th/12th: `mh_school_open_merit_junior` (MahaDBT, School Education) — **Partially verified**
+  3. UG: `mh_dte_shahu_fee_ebc` (MahaDBT, DTE) — **Partially verified**
+  4. PG: `mh_dhe_eklavya` (MahaDBT, DHE) — **Partially verified**
+- **Integration finding:** Neither MahaDBT nor NSP offers a public write/auto-fill/submission API (both enforce Aadhaar/OTR, OTP, and CAPTCHA). Only a **prefilled draft + guided manual transfer** is feasible and permitted.
+- **Mapping finding:** Core academic/eligibility/document fields already map to `field_registry.yaml` and `APP_ONLY_SPECS`; small portal-only transfer gaps (`taluka`, `pincode`, `parent_occupation`, `udid_number`, `udise_code`) were identified for future `APP_ONLY_SPECS`, while full Aadhaar and bank account numbers should remain manual student entries on the official portal.
+- **Next batch recommended:** `mh_sjsa_goi_post_matric_sc`, `mh_obc_post_matric`, `in_nsp_csss`, `mh_dte_panjabrao_hostel`. Not implemented yet; nothing committed.
+
+## Phase 2A: Official Scheme Application Form Research — Batch 2 (2026-12-07)
+- Extended [FORM_MAPPING_PHASE2A.md](docs/research/FORM_MAPPING_PHASE2A.md) with 4 additional schemes:
+  1. `mh_sjsa_goi_post_matric_sc` (MahaDBT SJSA) — **Partially verified**
+  2. `mh_obc_post_matric` (MahaDBT OBC Welfare) — **Partially verified**
+  3. `in_nsp_csss` (NSP Ministry of Education, guideline PDF verified) — **Partially verified**
+  4. `mh_dte_panjabrao_hostel` (MahaDBT DTE) — **Partially verified**
+- **Distinction enforced:** Explicitly separated scheme-page/guideline-verified requirements from general MahaDBT/NSP base-profile fields and login-protected (`MahaDBT 2.0` / `NSP OTR`) screens.
+- **New conditional/portal-only gaps identified:** `hsc_roll_number` (`in_nsp_csss`), `father_deceased` (`mh_obc_post_matric`), `non_creamy_layer_certificate` guidance (`mh_obc_post_matric`), `parent_registered_labour`, `parent_marginal_landholder`, and `hostel_accommodation_type` (`mh_dte_panjabrao_hostel`), plus conditional `caste_validity_certificate` prompt when `is_professional_course = true`.
+- **Portal reuse confirmed:** `mahadbt_base_profile` + DTE/SJSA/OBC overrides and `nsp_otr_base` + scheme overrides cover all 8 researched schemes cleanly.
+- **Next batch recommended (Batch 3):** `mh_tdd_goi_post_matric_st`, `mh_vjnt_post_matric`, `mh_dhe_shahu_fee_ebc`, `in_nsp_merit_cum_means_minority`. Research/docs only; nothing committed.
+
+## Phase 2A: Official Scheme Application Form Research — Batch 3 (2026-12-07)
+- Extended [FORM_MAPPING_PHASE2A.md](docs/research/FORM_MAPPING_PHASE2A.md) with Batch 3 (`mh_tdd_goi_post_matric_st`, `mh_vjnt_post_matric`, `mh_dhe_shahu_fee_ebc`, `in_nsp_merit_cum_means_minority`). All 4 are **Partially verified** (official scheme pages, GR PDFs `6.pdf`/`29.pdf`/`24.pdf`, and MOMA/NSP guidelines verified on `2026-12-07`; live authenticated forms remain behind MahaDBT 2.0 / NSP OTR login).
+- Noted that `in_nsp_merit_cum_means_minority` is not currently among ClearElig's 69 published schemes (ClearElig currently publishes MahaDBT minority schemes such as `mh_minority_professional_dte` and `mh_minority_dhe_part2`).
+- Confirmed portal-base reuse (`mahadbt_base_profile` / `nsp_otr_base`), identified `previous_mahadbt_application_id` (DHE renewal) and `institution_verification_form` (NSP MCM) gaps, and documented conditional Caste Validity, NCL advisory (VJNT), and DHE CAP allotment logic.
+- **Next batch recommended (Batch 4):** `mh_minority_professional_dte`, `mh_dhe_panjabrao_hostel`, `mh_sjsa_freeship_sc`, `mh_tdd_freeship_st`. Research/docs only; nothing committed.
+
+---
+
+## Conversational Voice/Text-to-Application Auto-Fill (2026-12-07)
+
+### What was reused
+- **Profile & Validation:** `profile_form`, `stale_answers` (`app/profile/onboarding.py`), `check_answers` (`app/profile/validation.py`), `load_registry()` (`app/rules/registry.py`), `ProfileAnswer`.
+- **Document Extraction & Consistency:** `user_report()` (`app/consistency/service.py`), `complete_profile()` (`app/results/service.py`), `Document` / `ExtractedField` confirmation lock (`confirmed = True`).
+- **Application Preparation:** `workspace()`, `save_draft()`, `FIELD_SECTION`, `APP_ONLY_SPECS` (`app/applications/service.py`), `ApplyPage.tsx`, and `.txt` export / official portal hand-off workflow.
+
+### What was implemented
+- **Backend Intake & Reconciliation (`backend/app/intake/service.py`, `backend/app/api/intake.py`, registered in `backend/app/main.py`):**
+  - `GET /api/intake/next`: Computes only unanswered relevant profile + scheme-specific questions, surfaces `unconfirmed_documents` (never auto-saving AI values), and surfaces cross-document `conflicts`.
+  - `POST /api/intake/parse`: Parses English, Marathi, and Hindi voice/text answers (Indian units like lakhs/thousands, percentages, booleans, enums, dates, free text), validates candidates, and flags `conflicts_with_document` if a spoken/typed value disagrees with a confirmed document.
+  - `POST /api/intake/confirm`: Requires explicit student confirmation; validates via `check_answers`, skips locked document values, persists to `ProfileAnswer` (pruning `stale_answers`), syncs scheme fields to `ApplicationRecord.draft_data` via `save_draft()`, and logs `intake.confirm` in `audit_log`.
+- **Frontend Voice/Text Intake (`frontend/src/features/intake/api.ts`, `useSpeechInput.ts`, `ConversationalIntakePanel.tsx`):**
+  - Web Speech API (`en-IN`, `mr-IN`, `hi-IN`) with graceful text fallback, editable transcript, candidate review/edit form, conflict alerts, and direct confirmation.
+  - Mounted via collapsible toggles on `StudentAssistantPage.tsx` (`/student/assistant`) and `ApplyPage.tsx` (`/student/apply/:schemeId`), with full `en` / `mr` / `hi` translations.
+- **Database changes:** None (reuses existing `profile_answers`, `documents`, `extracted_fields`, `application_records.draft_data`, and `audit_log`; `local.db` preserved).
+- **Tests:** Added `backend/tests/test_intake.py` and `frontend/src/test/intake.test.tsx`. Nothing committed.
+
+---
+
+## Complete Authentication, Scholarship Coverage & Role-Wise Audit (2026-12-07)
+- Created [COMPLETE_SYSTEM_AUDIT_2026-12-07.md](docs/audits/COMPLETE_SYSTEM_AUDIT_2026-12-07.md).
+- **Workstream 1 (Coverage Audit):** Verified `79` `Scheme` rows (`77` published = `69` real [`50` MahaDBT + `19` NSP] + `8` synthetic; `2` unpublished `needs_review`; `0` duplicates; `0` MH schemes outside MahaDBT; `9` researched-not-encoded in `scheme_inventory.yaml`).
+- **Workstream 2 (Registration & Approval):**
+  - Added Alembic migration `0014_institution_registration.py` (`status`, `address`, `contact_email`, `contact_phone`, `registration_number`, `review_note` on `institutions`, applied non-destructively to `local.db`).
+  - Added `extra="forbid"` + `account_type` (`student` | `citizen`) on `RegisterRequest`, `POST /api/auth/register-institute` (creates `pending` institution), `GET /api/institute/status` + `403` enforcement in `my_institution()`, `POST /api/admin/institutions/{id}/review`, and frontend UI in `RegisterPage.tsx`, `InstitutePage.tsx`, and `CollegesPanel.tsx`.
+  - Added `backend/tests/test_registration_roles.py`.
+- **Workstream 3 (5-Role Live UI & Security Audit):** Verified Student, Pending/Approved Institute, Operator, Reviewer, and Admin login, dashboards, main workflows, and cross-role route/API blocks on `http://localhost:5173`.
+- **Final suites:** Backend `ruff`, `mypy` (138 files), `pytest` (**1021 passed, 3 skipped**); Frontend `tsc`, `eslint`, `vitest` (**69 passed**). Nothing committed.
+
+---
+
+## Student Experience Simplification (2026-12-09)
+- Report: [STUDENT_EXPERIENCE_SIMPLIFICATION.md](audits/STUDENT_EXPERIENCE_SIMPLIFICATION.md).
+- New relevance filter (`app/profile/relevance.py`) limits questions, documents and the default assistant answer to schemes for the student's level. Engine verdicts are unchanged.
+- Profile:
+  - Education is asked first.
+  - Gate questions (`passed_hsc`, `has_disability`).
+  - Implied `passed_ssc`.
+  - No counters.
+- Documents:
+  - 0/0 fixed.
+  - Scheme-sourced rows only, with a purpose line and folded details.
+- Intake:
+  - Duplicate speech fixed.
+  - Tap chips.
+  - mr/hi yes/no words and synonyms.
+- Assistant: at most 3 items per answer; prompt `assistant.v2.md`.
+- Suites:
+  - Backend: 1031 passed, 3 skipped; ruff and mypy clean.
+  - Frontend: vitest 74 passed; tsc and eslint clean.
+  - e2e: 6 passed.
+- Nothing committed.
+
+---
+
+## Phase J0: Safety baseline (2026-12-09)
+
+Scope: J0 only (SPEC_VOICE_ASSISTANT.md §8). No feature code. Nothing committed, pushed, reset or deleted.
+
+### 1. Database backup
+- Copy: `C:\Users\hp\Desktop\EDI_PROJECT_MY_backups\local.db.20261209-095003`. It is outside the repo, so it can never be committed.
+- Made with SQLite's online backup API. No server was running at the time.
+- Checks:
+  - `PRAGMA integrity_check` = `ok`.
+  - Size 2,764,800 bytes, the same as `backend/data/local.db`.
+  - Row counts match in all 27 tables (users 239, schemes 79, documents 1061, profile_answers 144, application_records 4).
+
+### 2. Test baseline (mock mode)
+`backend/.env` sets `DOC_AI_PROVIDER=gemini`, a real `GEMINI_API_KEY` and `NOTIFIER=smtp`. Every run therefore overrode them with environment variables: `DOC_AI_PROVIDER=local GEMINI_API_KEY= LLM_PROVIDER=mock NOTIFIER=console`. `.env` was not edited.
+
+For Playwright, the API ran on port 8000 through the new `api-mock` entry in `.claude/launch.json`, which sets the same overrides.
+- The documents uploaded in the run were read with `"reader": "local"`.
+- The newest Gemini-read document in the database is from 2026-12-07.
+- No real Gemini call was made.
+
+| Check | Result | Audit | Difference |
+|---|---|---|---|
+| Backend pytest | 1031 passed, 3 skipped | 1031 passed | none. The 3 skips are the opt-in real-Gemini tests (`RUN_REAL_GEMINI=1`) |
+| ruff check / ruff format --check | clean (184 files) | clean | none |
+| mypy app | clean (139 files) | clean | none |
+| tsc --noEmit / eslint src e2e --max-warnings=0 | clean | clean | none |
+| vitest | 74 passed (15 files) | 74 | none |
+| Playwright | 6 passed | 6 | none |
+| Reference personas (`test_real_schemes.py::test_reference_personas`) | 196 passed (143 personas, 196 expectations) | 196/196 | none |
+
+No failures, so there is nothing to list for J1.
+
+Environment notes:
+- Without `NOTIFIER=console`, the `NOTIFIER=smtp` value in `backend/.env` makes 5 `test_institutions` tests error.
+- `config.py` defaults to `gemini-3.5-flash-lite`, but the J0 prompt says "Gemini 3.5 Flash". This is left unchanged and noted for J1.
+
+### 3. Uncommitted work: 330 files (95 modified, 235 new, 0 deleted)
+Compiled-Python folders (`__pycache__`), `.env`, `local.db` and `local.db.bak*` are git-ignored and do not appear.
+
+Flags:
+- **`=` (root, 0 bytes, untracked):** accidental. Never commit it. It is waiting for the owner's decision on removal.
+- **Secrets: none found.** I scanned every changed text file for key, token and password patterns. `.env.example` has only empty placeholders (`GEMINI_API_KEY=`, `SMTP_PASSWORD=`).
+- **Aadhaar-like numbers:** only the synthetic `2345 6789 0123`, used in masking tests (`test_agent.py`, `test_documents.py`, `test_institutions.py`, `test_gemini.py`).
+- **Generated binaries:** `backend/eval/docs_gemini/` holds 70 files, about 7 MB of jpg, png, pdf and html. They are synthetic (`"synthetic": true`) and regenerable with `scripts/generate_gemini_samples.py` + `frontend/scripts/render_samples.mjs`. They follow the same pattern as the already-tracked `backend/eval/docs_synthetic/` (46 jpg). The largest file is 283 KB. The owner decides whether to commit them.
+- **`docs/eval_results/gemini_real_docs.json`:** results of the real-Gemini run on synthetic files (`"synthetic_only": true`). There is no real document data in it.
+- **Line endings:** git warns that CRLF will become LF in about 35 files when they are staged. This only normalises line endings, not content.
+- **`.claude/launch.json`:** local dev-server entries (`api-mock`, `api-dev`, `web-dev`) were added in this session.
+
+### 4. Proposed commit plan (awaiting owner approval; branch `journey-v2`)
+Each message ends with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+
+| # | Files | Count | Message |
+|---|---|---|---|
+| 1 | `.gitignore`, `.env.example`, `CLAUDE.md`, `.claude/launch.json` | 4 | `Config: ignore DB backups, document Gemini/SMTP settings, amend rule 8, add dev launch entries` |
+| 2 | `backend/alembic/**`, `backend/app/**`, `backend/tests/**` | 81 | `Backend: applications, intake, monitoring, Gemini doc reader, profile relevance, institution registration (migrations 0009-0014) with tests` |
+| 3 | `backend/data/**` (69 `real_schemes/*.json`, `gr_review.yaml`, `real_scheme_cases.yaml`, `scheme_inventory.yaml`) | 72 | `Data: 69 real MahaDBT/NSP schemes with GR quotes, reference personas and inventory` |
+| 4 | `backend/eval/docs_gemini/**` | 70 | `Eval: synthetic certificate samples for the Gemini document test` (optional; skip it if the owner prefers to regenerate the files) |
+| 5 | `frontend/**` (`src` 71, `e2e` 2, `public` 2, `scripts` 4, `tailwind.config.js`) | 80 | `Frontend: student journey UI (profile, documents, intake, applications), i18n, stale service-worker cleanup` |
+| 6 | `scripts/**` | 9 | `Scripts: real-scheme build/load, research reports, Gemini eval helpers, local.ps1 updates` |
+| 7 | `docs/**` | 13 | `Docs: journey v2 spec, handover, audits, research reports, PROGRESS (incl. J0)` |
+| — | `=` | 1 | not committed |
+
+Total: 4 + 81 + 72 + 70 + 80 + 9 + 13 = 329 files, plus `=` = 330.
+
+Note: commits 2 and 3 depend on each other, because backend tests load the real scheme data. Only the final state, after all of them, is tested. Each commit on its own is not guaranteed to pass.
+
+### Acceptance criteria
+- [x] The backup exists, opens (integrity ok) and its path is recorded.
+- [x] Test counts are recorded and all match the audit numbers.
+- [x] The commit plan covers all 330 files. No secrets found. `=` is excluded, and the generated samples are flagged.
+- [x] Branch `journey-v2` exists, with the uncommitted work carried over unchanged.
+- [x] Nothing was committed, pushed, reset or deleted.
+
+**Stopped for owner review.** J1 has not been started.

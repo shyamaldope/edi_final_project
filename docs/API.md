@@ -15,6 +15,10 @@ ever see their own data. Errors use `{"detail": "<code>"}`.
 
 | Method | Path | What it does |
 |---|---|---|
+| GET | `/api/admin/institutions` | List Institutions |
+| POST | `/api/admin/institutions` | Create Institution |
+| POST | `/api/admin/institutions/{institution_id}/admins` | Link Admin |
+| DELETE | `/api/admin/institutions/{institution_id}/admins/{user_id}` | Unlink Admin |
 | GET | `/api/admin/users` | List Users |
 | POST | `/api/admin/users` | Create User |
 
@@ -25,6 +29,15 @@ ever see their own data. Errors use `{"detail": "<code>"}`.
 | GET | `/api/admin/analytics` | Platform Analytics |
 | POST | `/api/admin/jobs/run` | Run Jobs |
 | POST | `/api/admin/sources/check-changes` | Check Changes |
+
+## applications
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/api/applications` | List Applications |
+| GET | `/api/applications/{scheme_id}` | Get Workspace |
+| POST | `/api/applications/{scheme_id}` | Act |
+| GET | `/api/profile/form` | The guided profile: only questions some published scheme needs, in sections. |
 
 ## areas
 
@@ -68,6 +81,7 @@ ever see their own data. Errors use `{"detail": "<code>"}`.
 | GET | `/api/consents` | List Consents |
 | POST | `/api/consents` | Give or withdraw consent for one purpose. History is kept (old rows revoked). |
 | GET | `/api/consistency` | Cross-document check (SPEC F4): mismatches, validity problems and the verified |
+| GET | `/api/doc-ai` | Doc Ai Status |
 | DELETE | `/api/documents` | 'Delete my data' for documents (SPEC §9): every file and extracted field. |
 | GET | `/api/documents` | List Documents |
 | POST | `/api/documents` | Upload Document |
@@ -75,6 +89,7 @@ ever see their own data. Errors use `{"detail": "<code>"}`.
 | GET | `/api/documents/{doc_id}` | Get Document |
 | PATCH | `/api/documents/{doc_id}` | The user corrects a wrong document type; fields are extracted again. |
 | POST | `/api/documents/{doc_id}/confirm` | The student checked the values (rule 3: nothing AI-read is used unreviewed). |
+| POST | `/api/documents/{doc_id}/fields` | The reader did not find a value the document type provides: the student types it, |
 | PATCH | `/api/documents/{doc_id}/fields/{field_id}` | Edit Field |
 | GET | `/api/documents/{doc_id}/pages/{page}` | Get Page Image |
 
@@ -102,6 +117,7 @@ ever see their own data. Errors use `{"detail": "<code>"}`.
 | GET | `/api/institute/analytics` | Institute Analytics |
 | GET | `/api/institute/dashboard` | Get Dashboard |
 | GET | `/api/institute/export.csv` | Export |
+| GET | `/api/institute/institutions` | Institutions this user may open: all of them for a super admin (who must pick |
 | POST | `/api/institute/invites` | CSV columns: email, course_stream, course_year, category, district. |
 | POST | `/api/institute/refresh` | Re-run the rule engine for consenting students (e.g. after a scheme update). |
 | POST | `/api/institute/reminders` | Bulk reminder: only students who share their readiness, have the chosen status, |
@@ -117,6 +133,18 @@ ever see their own data. Errors use `{"detail": "<code>"}`.
 | POST | `/api/mock-digilocker/public/oauth2/1/token` | Token |
 | GET | `/api/mock-digilocker/public/oauth2/1/xml/{uri}` | Xml |
 | GET | `/api/mock-digilocker/public/oauth2/2/files/issued` | Issued |
+
+## monitoring
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/api/admin/monitoring` | Dashboard |
+| GET | `/api/admin/monitoring/coverage` | The scheme inventory (official sources checked and what was found). |
+| GET | `/api/admin/monitoring/events` | Events |
+| POST | `/api/admin/monitoring/events/{event_id}/resolve` | Resolve |
+| POST | `/api/admin/monitoring/scan` | Scan Now |
+| GET | `/api/admin/monitoring/sources` | Sources |
+| POST | `/api/admin/monitoring/sources/{source_id}/upload` | Manual check: upload a saved copy of the official page or PDF. |
 
 ## notifications
 
@@ -177,5 +205,7 @@ ever see their own data. Errors use `{"detail": "<code>"}`.
 | GET | `/api/admin/todo-verify` | Every TODO_VERIFY_FROM_GR in the latest version of each scheme. |
 | POST | `/api/eligibility/preview` | Preview |
 | GET | `/api/schemes` | Published schemes only (SPEC §4: users only see published). |
+| GET | `/api/schemes-pending` | Official schemes we know about but have not verified yet (scheme inventory). |
 | GET | `/api/schemes/{scheme_id}` | Get Scheme |
+| GET | `/api/schemes/{scheme_id}/alerts` | Open 'official page changed' warnings: the rules are being re-checked. |
 | GET | `/api/sources/{doc_id}/pages/{page}` | PNG of a GR page cited by a PUBLISHED scheme, with the cited quotes |

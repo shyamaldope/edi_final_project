@@ -28,6 +28,9 @@ Keep `docs/EVALUATION.md` open in a second window.
 
 ## 1. Student: consent and capture (Priya, synthetic)
 
+0. Open http://localhost:5173: the public landing page explains the platform and the five
+   roles; "Sign in" goes to one login for every role (each lands in its own workspace).
+
 1. Log in as `student@demo.test`. The consent screen comes first: one box per purpose
    (check, vault, share with college, reminders); only "check" is required.
 2. Upload `d044_reject_too_blurry.jpg` → refused with "too blurry, retake" before anything
@@ -35,7 +38,9 @@ Keep `docs/EVALUATION.md` open in a second window.
 3. Upload the five documents. Each is read offline (≈4 s each): type detected, values shown
    with a box on the image and a confidence. Point out the Aadhaar shows only `XXXX XXXX 4658`.
 4. Open a document: click a value → the image highlights where it was read. Confirm each one.
-5. The consistency panel: "caste validity certificate missing" (warning) and "marksheet photo
+5. The "Documents you need" checklist at the top is built from the published scheme rules:
+   which documents are required, for which schemes, and what to do next.
+6. The consistency panel: "caste validity certificate missing" (warning) and "marksheet photo
    unclear" (warning). Mention that name variants like "Priya S. Patil" vs "Patil Priya Sunil"
    count as a minor difference, not a mismatch (name matcher, F1 1.00 in the evaluation).
 
@@ -97,8 +102,9 @@ Change detection of a GR fetched from a URL (new hash → new draft → diff suc
 
 ## 7. Admin and evaluation
 
-Log in as `admin@demo.test`: platform problems by document type, scheme/ingestion counts,
-"Run daily jobs now". Then show `docs/EVALUATION.md`, headline table:
+Log in as `admin@demo.test`: Overview (platform problems, counts, "Run daily jobs now"),
+Users & roles (search, create staff accounts), Schemes & versions (history, re-publish, open
+`TODO_VERIFY_FROM_GR` values). The admin can also open the college dashboard (pick the college). Then show `docs/EVALUATION.md`, headline table:
 
 - rule engine 100% on 800 profile × scheme pairs with **0 wrong "eligible"**, vs answering
   from GR text (RAG-only) with 31 wrong "eligible" — all students whose documents would be
