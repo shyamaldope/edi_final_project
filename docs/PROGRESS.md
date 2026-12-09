@@ -2829,3 +2829,104 @@ Browser check: the mock MahaDBT-like profile page renders with its MOCK banner. 
 - The packed extension itself is not loaded in automation (msedge does not allow it in Playwright). The page code it injects is tested in a real browser, and the popup is small and untested.
 - Changing the stricter approval snapshot makes approvals saved before J5 stale: those students must approve again.
 - No real portal fields are recorded yet (spec §11 item 5).
+
+## Phase J6: Field test and evaluation (2026-12-09)
+
+Scope: SPEC_VOICE_ASSISTANT.md §8 (J6) and §9.
+- **Engineering part:** the evaluation scripts. Done.
+- **Field part:** a user study with 10 to 15 real students. Prepared, **not run**. It needs you, the project guide's agreement, and the students.
+
+### What was built
+- **Three new evaluations** in `scripts/evaluate.py` (`make eval`). They are offline: the runner now forces mock providers, even if `backend/.env` turns Gemini on. Each runs on a throwaway in-memory database and never touches `local.db`.
+  - `understanding`: section 9 rows 1-2.
+    - 66 hand-labelled statements (22 English, 18 Marathi, 16 Hindi, 10 mixed), each typed and as speech recognition returns it.
+    - 30 impossible or conflicting statements.
+    - Results per language, per field, and every failure.
+  - `conversation`: rows 3-4. All 143 reference personas walk the conversation. It counts questions against the profile form for the same student, repeated and irrelevant questions, and whether every result shown equals the engine.
+  - `journey_checks`: rows 5-8.
+    - the audit, run twice (reproducible?), and the quotes on level rules;
+    - documents asked against schemes still possible;
+    - drafts for every published scheme;
+    - the autofill recordings.
+- **Datasets:** `backend/eval/journey/understanding.jsonl` and `impossible.jsonl`. They are SYNTHETIC, and labelled by what the student meant, not by what the parser returns.
+- **User study kit** (`docs/user_study/`):
+  - `PROTOCOL.md`: adults only, synthetic persona cards instead of real data, 4 timed tasks, voice on the participant's own phone, wording notes.
+  - `CONSENT.md` (en/mr/hi) and `SUS.md` (SUS + 3 trust items, en/mr/hi).
+  - `PERSONA_CARDS.md` (6 cards). I checked that the scheme each card's task 3 names is possible for that card.
+  - `record_sheet.csv`.
+  - `scripts/user_study_report.py`: SUS scoring, times, next step, voice by language, problems and wording → `RESULTS.md`.
+  - Raw sheets go in `docs/user_study/results/`, which git ignores.
+- `docs/EVALUATION.md`: a J6 table (hand-written) plus the generated tables. All evaluations were re-run.
+
+### Results (section 9), written up honestly
+| Question | Result | Verdict |
+|---|---|---|
+| Does it understand students? | Typed 301/312 said fields right (**96.5%**), spoken (simulated) 292/312 (**93.6%**). Per language typed: en 98.2%, mr 93.8%, hi 94.2%, mixed 100%. **0** values saved before confirmation, so wrong *saved* values = 0 | Meets "wrong saved values = 0". Gemini mode **NOT MEASURED** |
+| Does it catch impossible input? | **28/30** | **FAIL** against "every time" (see below) |
+| Does it ask less? | 0 repeated, 0 irrelevant; fewer questions than the form for 141/143 personas, but only by about 2 (mean 32.1 against 34.1, opening sentence included) | PASS, but the gain is small |
+| Is the decision correct? | 3200 scheme results through the conversation, **0** differ from the engine | PASS |
+| Is the audit useful? | 399 findings over 69 schemes, identical on a second run; 50 education-level rules, 0 without a quote | PASS |
+| Are documents asked sensibly? | 1518 requests over 143 personas, **0** for a scheme the student cannot get | PASS |
+| Is the draft right? | 68/69 schemes reach a draft on the reference personas (Pragati diploma needs the dedicated persona in the J4 test); 725 of 1431 fields filled, **0** unconfirmed, **0** verified without a source | PASS; field accuracy against hand-filled forms **NOT MEASURED** (0/11 sheets filled) |
+| Is autofill safe? | 13 MOCK pages, 0 real; 0 sensitive fields recorded; 0 outside the scheme's map; in-page exclusion tests (J5) pass | PASS (mock only) |
+| Does it help real students? | Not run | **NOT TESTED** |
+
+**Failures found (not fixed: improving the parser against the test set would only tune it to these sentences; decide which to fix):**
+- **Wrong values on a chip.** The student sees and can correct them; nothing is saved.
+  - "उत्पन्न दरमहा ८ हजार" (8,000 a month) → 8,000 a year. The Marathi "per month" is not recognised.
+  - "मी अपंग नाही" and "मैं विकलांग नहीं हूँ" ("I am not disabled") → disabled. A negation after the word is missed.
+  - A spoken "एम एससी" (M.Sc) → category SC.
+  - "M.A." gives course_stream arts.
+- **Missed** (the conversation asks these later):
+  - "डेढ़ लाख" (1.5 lakh);
+  - "बारावी" / "अकरावी" (12th / 11th in Marathi words) give no course year;
+  - "पदविका" (diploma in Marathi) and "agriculture degree" give no level;
+  - spoken "b a", "b e", "m a" (degree initials without dots).
+- **Impossible input not caught:**
+  - "मेरी उम्र 11 साल है, मैं एम.ए. पहले साल में हूँ": the Hindi age and "एम.ए." are not read, so nothing is checked;
+  - "9th year of BTech": no year above 5 is read, so no out-of-range check happens.
+
+**Other evaluations, re-run:** all headline numbers are unchanged **except document field accuracy: 98.1% → 94.3%**.
+- All of the drop is `institution_type` on bonafide certificates, now never read (0/8).
+- It came with commit `2cc406b` (before the journey work), after the last evaluation run, and no test caught it.
+- Not fixed: the document-reading code changes only with tests and your approval.
+
+### Test results (mock mode)
+| Check | J6 | J5 |
+|---|---|---|
+| Backend pytest | **1142 passed, 0 failed, 14 skipped** (11 min) | 1135 / 0 / 14 |
+| Reference personas | 196/196 | 196/196 |
+| ruff / ruff format / mypy | clean (154 files) | clean |
+| tsc / eslint | 0 / 0 errors, 0 warnings | clean |
+| vitest | 125 passed | 125 |
+| Playwright | 9 passed | 9 |
+
+New tests:
+- `test_evaluations.py`, 4 tests: floors at the J6 understanding numbers (nothing saved, ≥ 28/30 caught, ≥ 301/312 typed); spoken text keeps decimals; one persona's conversation walk; the audit is reproducible and the recordings are safe.
+- `test_user_study_report.py`, 3 tests: standard SUS scoring; the summary and failures on a synthetic sheet; the blank sheet has every column.
+
+### Acceptance criterion (§8, J6)
+| Criterion | Result |
+|---|---|
+| Section 9 results written up honestly, including failures | **PARTLY.** Rows 1 to 8 are measured and written up with their failures. Row 9 (real students) is **NOT TESTED**: the kit is ready. Gemini-mode understanding and the hand-filled comparison are **NOT MEASURED**. |
+
+**J6 status: the engineering part is complete; the field test waits for you.** Waiting for review.
+
+### Decisions I made (please confirm or change)
+1. **Study participants use synthetic persona cards, not their own details or documents.** No real Aadhaar, income or document enters the app, and Gemini stays off. It still measures real students' understanding, speed, trust and wording problems. Using their own data would need consent, DPDP handling and your guide's approval.
+2. **Adults (18+) only**, unless your guide approves a parental-consent path (§5 item 8).
+3. **"Spoken" is simulated** (lower case, no punctuation). Real-phone speech recognition is task 4 of the study.
+4. The parser failures above are **reported, not fixed**.
+5. The conversation saves only about 2 questions against the form. I report it as it is: its real gains are one question at a time, 0 irrelevant questions, and the plausibility checks, not fewer questions.
+
+### Known gaps
+- **The user study has not been run.** Needed from you:
+  - the guide's agreement;
+  - 10 to 15 students (some Marathi and Hindi speakers);
+  - a native speaker to check the Marathi and Hindi kit texts;
+  - real Android phones for voice.
+- **Gemini-mode understanding is not measured.** It needs real Gemini calls (paid tier, §11 item 2), which `make eval` never makes. Say if you want an opt-in script like `scripts/gemini_doc_eval.py`.
+- **"Read aloud" (§7) is not built.** No phase was assigned to it. It is small: browser speech for results and next steps.
+- **The axe accessibility scan (§7) is still pending.**
+- **The document-reading regression** (`institution_type`) and the parser failures need your decision.
+- **The J4 hand-fill sheets are still unfilled.**

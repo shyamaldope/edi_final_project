@@ -8,8 +8,8 @@
       "caught": 10,
       "blocked": 10,
       "grounding": 10,
-      "consistency": 10,
-      "sanity": 5
+      "sanity": 5,
+      "consistency": 10
     },
     "value_off_by_one": {
       "n": 10,
@@ -38,8 +38,8 @@
       "caught": 10,
       "blocked": 10,
       "grounding": 10,
-      "consistency": 10,
-      "sanity": 10
+      "sanity": 10,
+      "consistency": 10
     },
     "fabricated_quote": {
       "n": 29,
@@ -95,8 +95,8 @@
       "n": 1,
       "caught": 1,
       "blocked": 1,
-      "consistency": 1,
-      "sanity": 1
+      "sanity": 1,
+      "consistency": 1
     },
     "dropped_negation": {
       "n": 1,
@@ -107,8 +107,8 @@
   },
   "per_layer": {
     "grounding": 117,
-    "consistency": 168,
     "sanity": 16,
+    "consistency": 168,
     "registry": 46,
     "logic": 42,
     "schema": 9
@@ -125,5 +125,5 @@
   "clean_false_errors": 0,
   "clean_warnings": 4,
   "clean_rules": 29,
-  "seconds": 1.71
+  "seconds": 1.21
 }

@@ -1,0 +1,390 @@
+{
+  "statements": 66,
+  "by_mode_language": {
+    "typed/en": {
+      "statements": 22,
+      "correct": 112,
+      "all_right": 20,
+      "wrong": 1,
+      "missed": 2
+    },
+    "spoken/en": {
+      "statements": 22,
+      "correct": 106,
+      "all_right": 17,
+      "missed": 8
+    },
+    "typed/mr": {
+      "statements": 18,
+      "correct": 75,
+      "all_right": 12,
+      "wrong": 2,
+      "missed": 5
+    },
+    "spoken/mr": {
+      "statements": 18,
+      "correct": 75,
+      "all_right": 12,
+      "wrong": 2,
+      "missed": 5
+    },
+    "typed/hi": {
+      "statements": 16,
+      "correct": 65,
+      "all_right": 12,
+      "missed": 4,
+      "wrong": 2
+    },
+    "spoken/hi": {
+      "statements": 16,
+      "correct": 65,
+      "all_right": 12,
+      "missed": 4,
+      "wrong": 2
+    },
+    "typed/mixed": {
+      "statements": 10,
+      "correct": 49,
+      "all_right": 9,
+      "wrong": 1
+    },
+    "spoken/mixed": {
+      "statements": 10,
+      "correct": 46,
+      "all_right": 8,
+      "missed": 3
+    }
+  },
+  "per_field": {
+    "gender": {
+      "correct": 88
+    },
+    "course_level": {
+      "correct": 115,
+      "missed": 13
+    },
+    "course_stream": {
+      "correct": 72,
+      "wrong": 2,
+      "missed": 12
+    },
+    "course_year": {
+      "correct": 92,
+      "missed": 4
+    },
+    "category": {
+      "correct": 78,
+      "wrong": 2
+    },
+    "annual_family_income": {
+      "correct": 48,
+      "wrong": 2,
+      "missed": 2
+    },
+    "school_class": {
+      "correct": 20
+    },
+    "is_hosteller": {
+      "correct": 10
+    },
+    "minority_community": {
+      "correct": 16
+    },
+    "previous_marks_percentage": {
+      "correct": 4
+    },
+    "has_disability": {
+      "correct": 10,
+      "wrong": 4
+    },
+    "disability_percentage": {
+      "correct": 8
+    },
+    "domicile_state": {
+      "correct": 8
+    },
+    "parent_ex_serviceman": {
+      "correct": 6
+    },
+    "date_of_birth": {
+      "correct": 8
+    },
+    "marital_status": {
+      "correct": 6
+    },
+    "admission_type": {
+      "correct": 2
+    },
+    "parent_freedom_fighter": {
+      "correct": 2
+    }
+  },
+  "saved_by_understanding": 0,
+  "impossible": {
+    "age_course": {
+      "total": 8,
+      "caught": 7
+    },
+    "several_levels": {
+      "total": 6,
+      "caught": 6
+    },
+    "income_no_unit": {
+      "total": 5,
+      "caught": 5
+    },
+    "impossible_date": {
+      "total": 6,
+      "caught": 6
+    },
+    "out_of_range": {
+      "total": 5,
+      "caught": 4
+    }
+  },
+  "impossible_caught": 28,
+  "impossible_total": 30,
+  "impossible_missed": [
+    {
+      "id": "ia05",
+      "text": "\u092e\u0947\u0930\u0940 \u0909\u092e\u094d\u0930 11 \u0938\u093e\u0932 \u0939\u0948, \u092e\u0948\u0902 \u090f\u092e.\u090f. \u092a\u0939\u0932\u0947 \u0938\u093e\u0932 \u092e\u0947\u0902 \u0939\u0942\u0901",
+      "candidates": {
+        "course_year": 1
+      }
+    },
+    {
+      "id": "iv05",
+      "text": "I am in 9th year of BTech",
+      "candidates": {
+        "course_level": "ug",
+        "degree_name": "B.Tech",
+        "course_stream": "engineering"
+      }
+    }
+  ],
+  "saved_total": 0,
+  "failures": [
+    {
+      "id": "en08",
+      "as": "typed",
+      "problems": [
+        "course_stream: 'arts' (not said)"
+      ]
+    },
+    {
+      "id": "en08",
+      "as": "spoken",
+      "problems": [
+        "course_level: missed"
+      ]
+    },
+    {
+      "id": "en12",
+      "as": "spoken",
+      "problems": [
+        "course_level: missed",
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "en17",
+      "as": "spoken",
+      "problems": [
+        "course_level: missed",
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "en21",
+      "as": "typed",
+      "problems": [
+        "course_level: missed",
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "en21",
+      "as": "spoken",
+      "problems": [
+        "course_level: missed",
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "en22",
+      "as": "spoken",
+      "problems": [
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "mr10",
+      "as": "typed",
+      "problems": [
+        "annual_family_income: 8000 (said 96000)"
+      ]
+    },
+    {
+      "id": "mr10",
+      "as": "spoken",
+      "problems": [
+        "annual_family_income: 8000 (said 96000)"
+      ]
+    },
+    {
+      "id": "mr13",
+      "as": "typed",
+      "problems": [
+        "course_year: missed"
+      ]
+    },
+    {
+      "id": "mr13",
+      "as": "spoken",
+      "problems": [
+        "course_year: missed"
+      ]
+    },
+    {
+      "id": "mr15",
+      "as": "typed",
+      "problems": [
+        "course_level: missed",
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "mr15",
+      "as": "spoken",
+      "problems": [
+        "course_level: missed",
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "mr16",
+      "as": "typed",
+      "problems": [
+        "has_disability: True (said False)"
+      ]
+    },
+    {
+      "id": "mr16",
+      "as": "spoken",
+      "problems": [
+        "has_disability: True (said False)"
+      ]
+    },
+    {
+      "id": "mr17",
+      "as": "typed",
+      "problems": [
+        "course_level: missed"
+      ]
+    },
+    {
+      "id": "mr17",
+      "as": "spoken",
+      "problems": [
+        "course_level: missed"
+      ]
+    },
+    {
+      "id": "mr18",
+      "as": "typed",
+      "problems": [
+        "course_year: missed"
+      ]
+    },
+    {
+      "id": "mr18",
+      "as": "spoken",
+      "problems": [
+        "course_year: missed"
+      ]
+    },
+    {
+      "id": "hi04",
+      "as": "typed",
+      "problems": [
+        "annual_family_income: missed"
+      ]
+    },
+    {
+      "id": "hi04",
+      "as": "spoken",
+      "problems": [
+        "annual_family_income: missed"
+      ]
+    },
+    {
+      "id": "hi05",
+      "as": "typed",
+      "problems": [
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "hi05",
+      "as": "spoken",
+      "problems": [
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "hi12",
+      "as": "typed",
+      "problems": [
+        "course_level: missed",
+        "course_stream: missed",
+        "category: 'SC' (not said)"
+      ]
+    },
+    {
+      "id": "hi12",
+      "as": "spoken",
+      "problems": [
+        "course_level: missed",
+        "course_stream: missed",
+        "category: 'SC' (not said)"
+      ]
+    },
+    {
+      "id": "hi15",
+      "as": "typed",
+      "problems": [
+        "has_disability: True (said False)"
+      ]
+    },
+    {
+      "id": "hi15",
+      "as": "spoken",
+      "problems": [
+        "has_disability: True (said False)"
+      ]
+    },
+    {
+      "id": "mx06",
+      "as": "spoken",
+      "problems": [
+        "course_level: missed",
+        "course_stream: missed"
+      ]
+    },
+    {
+      "id": "mx10",
+      "as": "typed",
+      "problems": [
+        "course_stream: 'arts' (not said)"
+      ]
+    },
+    {
+      "id": "mx10",
+      "as": "spoken",
+      "problems": [
+        "course_level: missed"
+      ]
+    }
+  ],
+  "seconds": 0.74
+}

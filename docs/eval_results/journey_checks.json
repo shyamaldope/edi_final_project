@@ -1,0 +1,49 @@
+{
+  "audit": {
+    "schemes": 69,
+    "findings": 399,
+    "counts": {
+      "cohort_closed": 1,
+      "conflicts": 21,
+      "gr_partial": 20,
+      "gr_unavailable": 5,
+      "mahadbt_2_0_not_compared": 50,
+      "no_level_condition": 19,
+      "not_reviewed": 69,
+      "open_issues": 66,
+      "review_due": 10,
+      "source_text_missing": 69,
+      "unmapped_conditions": 68
+    },
+    "reproducible": true,
+    "level_rules": 50,
+    "level_rules_without_quote": 0
+  },
+  "documents": {
+    "requested": 1518,
+    "for_impossible_schemes": 0,
+    "examples": []
+  },
+  "draft": {
+    "published": 69,
+    "reached_a_draft": 68,
+    "never_reached": [
+      "in_nsp_aicte_pragati_diploma"
+    ],
+    "fields": 1431,
+    "filled_from_confirmed_values": 725,
+    "unconfirmed_values": 0,
+    "verified_without_source": 0,
+    "hand_fill_sheets": 11,
+    "hand_fill_sheets_filled": []
+  },
+  "autofill": {
+    "pages": 13,
+    "mock_pages": 13,
+    "real_pages": 0,
+    "recorded_fields": 109,
+    "sensitive_recorded": 0,
+    "outside_its_map": 0
+  },
+  "seconds": 29.6
+}

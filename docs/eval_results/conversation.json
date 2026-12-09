@@ -1,0 +1,1441 @@
+{
+  "personas": 143,
+  "fewer_than_form": 141,
+  "repeated": 0,
+  "irrelevant": 0,
+  "compared": 3200,
+  "differ": 0,
+  "rows": [
+    {
+      "id": "sc_engineering",
+      "questions": 36,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sc_engineering_hostel",
+      "questions": 36,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_pharmacy",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ews_engineering",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ews_engineering_hostel",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_arts",
+      "questions": 38,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 30,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vjnt_commerce",
+      "questions": 37,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sbc_science",
+      "questions": 37,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 30,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_girl_engineering",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "open_girl_mbbs",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 30,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "disability_45",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "minority_diploma",
+      "questions": 27,
+      "form": 27,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 14,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "missing_income",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sc_above_limit",
+      "questions": 36,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_at_limit",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_one_rupee_over",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "dmer_at_limit",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "distance_learner",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "private_iti",
+      "questions": 20,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "govt_iti",
+      "questions": 20,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sc_class_11_merit",
+      "questions": 20,
+      "form": 22,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 10,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sc_iti_cap",
+      "questions": 23,
+      "form": 25,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sc_iti_management",
+      "questions": 23,
+      "form": 25,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vjnt_bcom",
+      "questions": 37,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vjnt_engineering_management",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sbc_diploma_cap",
+      "questions": 28,
+      "form": 30,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 17,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_girl_engineering_9l",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_boy_engineering",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "exserviceman_child",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "exserviceman_child_unaided",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "freedom_fighter_child",
+      "questions": 37,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "open_mbbs_private",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "open_mbbs_gap",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sebc_bams_hostel",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "open_bfa",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sebc_bsc_agri_distance",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "open_mbbs_2024_not_on_list",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ebc_failed_twice",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "doa_management_quota",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_be_income_9l",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_ba_income_9l",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_girl_third_child",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 31,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_boy_third_child",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vjnt_management_quota",
+      "questions": 37,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 30,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sc_be_institute_level",
+      "questions": 36,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_girl_be_income_8l",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "iti_third_child",
+      "questions": 19,
+      "form": 21,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 5,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "dmer_girl_at_limit",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 30,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "mafsu_open_bvsc",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "mafsu_sebc_at_limit",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "mafsu_open_above_limit",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "mafsu_hosteller",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "mcaer_agri_hosteller",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "mcaer_agri_day_scholar",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "doa_bfa_hosteller",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "doa_bfa_management_hosteller",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_iti_ssc_fail",
+      "questions": 21,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_iti_ssc_pass_low_income",
+      "questions": 21,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_iti_ssc_pass_above_goi",
+      "questions": 21,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_iti_no_validity",
+      "questions": 21,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_iti_at_limit",
+      "questions": 20,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vjnt_iti_management",
+      "questions": 20,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 7,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sebc_iti",
+      "questions": 19,
+      "form": 21,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 6,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ews_iti_above_limit",
+      "questions": 19,
+      "form": 21,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 5,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_unaided_pro_at_limit",
+      "questions": 37,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_unaided_pro_above_limit",
+      "questions": 37,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_aided_pro_high_income",
+      "questions": 37,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_unaided_no_validity",
+      "questions": 37,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_pro_not_goi_holder",
+      "questions": 37,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vjnt_pro_at_limit",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sbc_pro_above_limit",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vjnt_hsc_merit_75",
+      "questions": 20,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 11,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sbc_hsc_merit_749",
+      "questions": 20,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 11,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vjnt_ug_merit",
+      "questions": 37,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "muslim_bsc",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "christian_bcom_outside_mh",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "jain_ba_above_limit",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sikh_ba_distance",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "muslim_mbbs",
+      "questions": 35,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "hindu_mbbs",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "buddhist_bsc_agri",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "parsi_agri_failed_twice",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "muslim_engg_other_scholarship",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ma_eklavya_at_limits",
+      "questions": 37,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "msc_eklavya_699",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "mcom_eklavya_income",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ma_eklavya_part_time",
+      "questions": 38,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "bsc_merit_60",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "bcom_merit_599",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "be_merit_stream",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "bsc_other_scholarship",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vidyaniketan_msc",
+      "questions": 39,
+      "form": 41,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "not_vidyaniketan_ug",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "vidyaniketan_59",
+      "questions": 17,
+      "form": 19,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 8,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "open_law_hostel_8l",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "open_ba_hostel_1l",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "open_ba_hostel_above_1l",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "sebc_bed_hostel",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "obc_law_hostel",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "open_law_day_scholar",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "jr_college_60_8l",
+      "questions": 17,
+      "form": 19,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 8,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "jr_college_599_above_8l",
+      "questions": 17,
+      "form": 19,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 8,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "jr_college_ebc_50",
+      "questions": 20,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 10,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "jr_college_ebc_499",
+      "questions": 20,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 10,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "csss_bsc_at_limit",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "csss_above_limit",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "csss_distance",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "csss_diploma_with_freeship",
+      "questions": 29,
+      "form": 30,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 18,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "pragati_be_girl_8l",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "pragati_be_boy",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "pragati_diploma_lateral_above_8l",
+      "questions": 27,
+      "form": 29,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 19,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "pragati_be_girl_third_year",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "saksham_diploma_40",
+      "questions": 30,
+      "form": 31,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 18,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "saksham_degree_39",
+      "questions": 36,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "nmmss_class9_aided",
+      "questions": 9,
+      "form": 11,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 3,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "nmmss_private_school",
+      "questions": 9,
+      "form": 10,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 2,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "nmmss_income_above",
+      "questions": 9,
+      "form": 11,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 3,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ugc_pg_first_year_29",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ugc_pg_age_30",
+      "questions": 37,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ugc_pg_second_year",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "ugc_pg_no_dob",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "yasasvi_school_obc",
+      "questions": 20,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 10,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "yasasvi_school_250k",
+      "questions": 9,
+      "form": 11,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 3,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "yasasvi_college_sc",
+      "questions": 36,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "yasasvi_college_obc",
+      "questions": 36,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "topclass_sc_above_8l",
+      "questions": 36,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_topclass_6l",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 31,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "st_topclass_other_scholarship",
+      "questions": 37,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "pwd_class9_45",
+      "questions": 10,
+      "form": 12,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 3,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "pwd_ug_39",
+      "questions": 38,
+      "form": 40,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "pwd_ug_income_3l",
+      "questions": 36,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "pwd_hsc_distance",
+      "questions": 21,
+      "form": 23,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 9,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "icar_mh_student_outside",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 25,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "icar_mh_student_home",
+      "questions": 35,
+      "form": 38,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 27,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "labour_ward_aided",
+      "questions": 36,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 28,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "labour_unaided_distance",
+      "questions": 37,
+      "form": 39,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 29,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "railways_be_60",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "railways_bsc_59",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "swanath_diploma_2nd_year",
+      "questions": 27,
+      "form": 27,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 14,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "swanath_degree_other_scholarship",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "swanath_degree_ok",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "family_fields_not_answered",
+      "questions": 35,
+      "form": 37,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 26,
+      "differ": [],
+      "problems": []
+    },
+    {
+      "id": "not_a_ward",
+      "questions": 35,
+      "form": 36,
+      "repeated": 0,
+      "irrelevant": [],
+      "shown": 24,
+      "differ": [],
+      "problems": []
+    }
+  ],
+  "seconds": 170.33
+}
