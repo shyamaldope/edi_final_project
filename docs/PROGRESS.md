@@ -2490,3 +2490,94 @@ The counts above, except the academic-detail and question-count figures, are now
 - The conversation tests (143 personas, then 100 synthetic profiles) take about 3.5 minutes. The whole backend suite takes about 5 to 6.5 minutes (J1: about 3).
 - Gemini understanding has not been tried against the real API. It needs the paid-tier decision (§11 item 2) and `GEMINI_TIER`. A real-API check is a manual, opt-in step.
 - The deterministic parser covers the common phrasings in the spec and the persona set, not every way a student might say something. Unrecognised text is shown as "could not understand", and the student answers the questions instead.
+
+---
+
+## Phase J3: Documents and re-check, Steps 4 to 6 (2026-12-09)
+
+Scope: J3 only (SPEC_VOICE_ASSISTANT.md §2 Steps 4 to 6, §3, §8). The rule engine, the Gemini model and the document extraction are unchanged. Nothing committed.
+
+### What the student sees now
+- **Documents, most useful first, a few at a time.** The checklist is ordered by how many schemes the student *may still get* need each document (relevant and not "not eligible").
+  - It starts with **"Start with these"**: the top 2 documents to upload, with the note "You can see your results without any document."
+  - The rest are behind **"Show N more documents"**.
+  - Each row has one line saying why: "Needed by 3 schemes you may still get".
+  - Uploaded documents that need the student's action (a problem, or confirming values) stay at the top. Done documents come after.
+- **Never a document for a scheme the student cannot get.**
+  - By default only still-possible schemes are counted.
+  - If the student ticks "Also show schemes I do not qualify for", documents needed only by those schemes are labelled **"Not needed: only for schemes you do not qualify for"**. They are listed last and never counted as required or in the progress bar.
+- **"What changed" after confirming a document.** The card shows:
+  - which schemes moved (e.g. "Scheme A: Information missing → Not eligible");
+  - which documents the schemes the student can still get still need ("2 schemes you may still get need your Caste certificate");
+  - how many questions are still open;
+  - a link to the results.
+  If nothing moved it says "No result changed yet."
+- **Section 3 wording everywhere.**
+  - A value's status is one of: **You told us** / **From your document** / **Signature checked** / **To confirm**. Before J3 the decision trace showed raw words like "ocr" or "pdf_text", and trust labels said "verified QR".
+  - Every result card and the PDF report now say what the result is **based on**: "Based on: your confirmed documents and what you told us", or "…what you told us (no confirmed document used yet)". This sits next to J1's "Rules reviewed / not yet reviewed".
+  - "Eligible (manual verification required)" became **"Eligible, one thing to check yourself"** (spec Step 3).
+  - "Verified benefit" became **"Benefit … (amounts from the GR)"**.
+  - The assistant says "your confirmed documents" instead of "your verified documents" (en/mr/hi).
+
+### How it works
+| Module | What it does |
+|---|---|
+| `backend/app/results/changes.py` (new) | `take_snapshot` runs the same profile and engine as the results page. `what_changed(before, after)` compares two runs and decides nothing.<br>`POST /api/documents/{id}/confirm` takes a snapshot before and after setting `confirmed`, and returns `what_changed` in its response; other document answers carry `null`. |
+| `backend/app/results/basis.py` (new) | `value_status(method)` maps every `SourceMethod` to the section 3 status; an unknown method becomes "candidate". `based_on(result)` gives "documents", "typed" or "none". Used by the PDF report. |
+| `frontend/src/features/results/valueStatus.ts` (new) | The same mapping for the UI. Used by the decision trace and the "Based on" line on each result card. |
+| `frontend/src/features/documents/checklist.ts` | Each row has `stillPossibleFor` and `onlyNotEligible`. `checklistGroup` sorts rows: action needed, then to upload (by still-possible count), then done, then not needed. `NEXT_COUNT = 2`. |
+| `DocumentChecklist.tsx`, `WhatChangedNote.tsx` (new), `DocumentCard.tsx` | The screens. |
+| i18n en/mr/hi | Reworded labels, plus new keys `valueStatus.*`, `results.basedOn.*`, `checklist.*`, `whatChanged.*`. |
+
+### Test results (mock mode)
+| Check | J3 | J2 |
+|---|---|---|
+| Backend pytest | **1089 passed, 0 failed, 3 skipped** (6 min 40 s) | 1081 / 0 / 3 |
+| Reference personas (engine) | **196/196** | 196/196 |
+| ruff / ruff format / mypy | clean (147 files) | clean |
+| tsc / eslint | 0 errors / 0 errors, 0 warnings | clean |
+| vitest | **100 passed** (18 files) | 85 |
+| Playwright | **6 passed** | 6 |
+
+New tests:
+- `backend/tests/test_documents_journey.py`, 8 tests:
+  - results with zero documents (the student has none, results and disclaimer are shown, and the summary counts every shown scheme);
+  - "What changed": each move equals the engine's own before and after, no move is missed, "still needs" names only still-possible schemes, and confirming twice changes nothing;
+  - the no-move case says so and counts open questions;
+  - only the confirm answer carries `what_changed`;
+  - **all 143 reference personas: every document the results request belongs to a relevant, not-not-eligible scheme**;
+  - every `SourceMethod` has a section 3 status;
+  - the PDF report has a "Based on" line for every scheme and none of the old wording;
+  - the assistant texts (en/mr/hi) never say "verified documents".
+- `frontend/src/test/documentsJourney.test.tsx`, 15 tests:
+  - the checklist never lists a document needed only by not-eligible schemes, ranks by still-possible count, marks "not needed" rows, and treats not-relevant schemes as not possible;
+  - the value-status mapping and "Based on";
+  - **an i18n audit for en/mr/hi**: no string says "verified" (verif / पडताळ / सत्यापि) unless it is on an explicit allow-list (disclaimers, and statements about scheme rules, amounts, offices or sources); every value-status label exists and never says "verified";
+  - the checklist screen (2 at a time, "Show 3 more documents", progress counts only still-possible schemes);
+  - the "What changed" note.
+- Updated on purpose: `consistency.test.tsx` now expects the new label, "Signature checked (DigiLocker or Secure QR)".
+
+Browser check (demo student, mock API, nothing confirmed or saved):
+- **Checklist:** "Start with these" shows 2 documents to upload, the domicile certificate ("Needed by 15 schemes you may still get") and the family declaration (10), then the 5 ready documents; the other 11 are behind "Show 11 more documents".
+- **Results:** all 52 cards show "Based on". The only "verified" words left on the page are the disclaimer and "(not verified by us)" about which office to visit.
+
+### Acceptance criteria (SPEC_VOICE_ASSISTANT.md §8, J3)
+| Criterion | Result | Evidence |
+|---|---|---|
+| No document is requested for a scheme the student cannot qualify for | **PASS** | Backend: `test_no_document_is_requested_for_a_scheme_the_student_cannot_get`, over all 143 personas, more than 100 document requests, each for a relevant scheme that is not "not eligible".<br>Frontend: `buildChecklist` tests. Even with "Also show schemes I do not qualify for" ticked, such documents are labelled "Not needed" and never counted as required. |
+| Results visible with zero documents | **PASS** | `test_results_are_visible_with_zero_documents`: a student with no document gets results, the disclaimer and the plain summary. The checklist says "You can see your results without any document." |
+| Every status label follows section 3 | **PASS** | One mapping per side (`basis.py`, `valueStatus.ts`), tested against every `SourceMethod`.<br>The i18n audit test fails on any new "verified" wording for a student value, in any of the three languages.<br>The report and assistant wording are tested too. |
+
+**J3 status: complete**, waiting for the owner's review.
+
+### Decisions I made (please confirm or change)
+1. **"Verified" stays only for scheme data.** Rules "not verified from an official source", "amount not verified", window or office "not verified" and the admin screens are about the scheme's sources, not the student's values. Section 3 governs values. Each such key is on the test's allow-list, so a new use has to be added there on purpose.
+2. **"Benefit you may get (amounts from the GR)"** replaces "Verified benefit". It is the same number; only the label changed.
+3. **2 documents at a time** (`NEXT_COUNT`), as the spec says ("the top one or two first"). Documents already uploaded that need action are always shown.
+4. **"What changed" lives on the document card** right after Confirm, rather than as a page-wide banner. It disappears when the page reloads; the results page has the full picture.
+5. **Confirming now runs the engine twice** (before and after) on the server. On the 69 real schemes this is fast enough that the tests take no visibly longer.
+
+### Known gaps
+- "What changed" was not clicked in the browser, so the demo account's data is unchanged. It is covered by 4 backend tests and 2 vitest tests.
+- The left sidebar menu still shows the older labels ("My documents", "My profile"…), and the results page still says "Step 2 of 3". Only the step navigation was renamed in J2. A wording tidy-up for J4 or J6.
+- While formatting one file I ran `npx prettier`. It is not a project dependency, so npx downloaded it from the npm registry. I reverted its whole-file reformat and reapplied only my edits; nothing from it remains.
