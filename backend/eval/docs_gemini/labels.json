@@ -1,0 +1,237 @@
+{
+  "income_mr": {
+    "doc_type": "income_certificate",
+    "language": "mr",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "scan",
+      "photo",
+      "rotated",
+      "lowlight",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "कु. सायली रमेश जाधव",
+      "father_name": "रमेश दत्तात्रय जाधव",
+      "district": "पुणे",
+      "annual_family_income": 168000,
+      "financial_year": "2025-26",
+      "issue_date": "2026-05-18",
+      "certificate_number": "HVL/उत्प/२०२६/०४८१७"
+    }
+  },
+  "income_en": {
+    "doc_type": "income_certificate",
+    "language": "en",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "scan",
+      "photo",
+      "rotated",
+      "lowlight",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "Mr. Aniket Sunil Pawar",
+      "father_name": "Sunil Baburao Pawar",
+      "district": "Nashik",
+      "annual_family_income": 325000,
+      "financial_year": "2025-26",
+      "issue_date": "2026-06-02",
+      "certificate_number": "NSK/INC/2026/112734"
+    }
+  },
+  "income_bi": {
+    "doc_type": "income_certificate",
+    "language": "mixed",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "scan",
+      "photo",
+      "rotated",
+      "lowlight",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "Pooja Vijay Shinde",
+      "father_name": "Vijay Maruti Shinde",
+      "district": "Satara",
+      "annual_family_income": 780000,
+      "financial_year": "2025-26",
+      "issue_date": "2026-04-11",
+      "certificate_number": "KRD-2026-INC-55301"
+    }
+  },
+  "caste_mr": {
+    "doc_type": "caste_certificate",
+    "language": "mr",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "photo",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "कु. सायली रमेश जाधव",
+      "father_name": "रमेश दत्तात्रय जाधव",
+      "caste": "कुणबी",
+      "category": "OBC",
+      "district": "पुणे",
+      "issue_date": "2024-08-09",
+      "certificate_number": "SDO/MVL/जात/२०२४/७७२१"
+    }
+  },
+  "caste_validity_en": {
+    "doc_type": "caste_validity_certificate",
+    "language": "en",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "photo",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "Kum. Sayali Ramesh Jadhav",
+      "caste": "Kunbi",
+      "category": "OBC",
+      "issue_date": "2025-01-21",
+      "certificate_number": "DCVC/PN/2025/OBC/19044"
+    }
+  },
+  "domicile_mr": {
+    "doc_type": "domicile_certificate",
+    "language": "mr",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "photo",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "कु. सायली रमेश जाधव",
+      "date_of_birth": "2006-11-23",
+      "domicile_state": "MH",
+      "district": "पुणे",
+      "issue_date": "2025-07-14",
+      "certificate_number": "HVL/अधि/२०२५/३३०९८"
+    }
+  },
+  "ncl_mr": {
+    "doc_type": "non_creamy_layer_certificate",
+    "language": "mr",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "photo",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "कु. सायली रमेश जाधव",
+      "caste": "कुणबी",
+      "category": "OBC",
+      "financial_year": "2025-26",
+      "issue_date": "2026-05-05",
+      "expiry_date": "2029-03-31",
+      "certificate_number": "SDO/PNC/NCL/२०२६/१२०८४"
+    }
+  },
+  "ews_en": {
+    "doc_type": "ews_certificate",
+    "language": "en",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "photo",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "Shri Rohan Anil Kulkarni",
+      "category": "EWS",
+      "annual_family_income": 610000,
+      "financial_year": "2025-26",
+      "issue_date": "2026-04-28",
+      "expiry_date": "2027-03-31",
+      "certificate_number": "KTH/EWS/2026/04412"
+    }
+  },
+  "ssc_mr": {
+    "doc_type": "marksheet",
+    "language": "mixed",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "photo",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "JADHAV SAYALI RAMESH",
+      "date_of_birth": "2006-11-23",
+      "previous_marks_percentage": 85.0
+    }
+  },
+  "hsc_en": {
+    "doc_type": "marksheet",
+    "language": "en",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "photo",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "PAWAR ANIKET SUNIL",
+      "previous_marks_percentage": 75.5
+    }
+  },
+  "bonafide_en": {
+    "doc_type": "bonafide_certificate",
+    "language": "en",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "photo",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "Miss Sayali Ramesh Jadhav",
+      "course_level": "ug",
+      "course_stream": "engineering",
+      "course_year": 2,
+      "institution_type": "aided",
+      "issue_date": "2026-07-15"
+    }
+  },
+  "admission_en": {
+    "doc_type": "admission_letter",
+    "language": "en",
+    "synthetic": true,
+    "variants": [
+      "render_png",
+      "render_pdf",
+      "photo",
+      "scan_pdf"
+    ],
+    "expected": {
+      "name": "Sayali Ramesh Jadhav",
+      "course_level": "ug",
+      "course_stream": "engineering",
+      "course_year": 1,
+      "admission_type": "cap",
+      "issue_date": "2025-08-08"
+    }
+  }
+}
