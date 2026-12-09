@@ -66,17 +66,17 @@
       "n": 16,
       "caught": 16,
       "blocked": 14,
-      "grounding": 16,
       "logic": 14,
+      "grounding": 16,
       "consistency": 16
     },
     "invalid_enum": {
       "n": 17,
       "caught": 17,
       "blocked": 17,
-      "grounding": 17,
       "registry": 17,
-      "consistency": 17
+      "consistency": 17,
+      "grounding": 17
     },
     "bad_shape": {
       "n": 9,
@@ -125,5 +125,5 @@
   "clean_false_errors": 0,
   "clean_warnings": 4,
   "clean_rules": 29,
-  "seconds": 1.21
+  "seconds": 1.09
 }

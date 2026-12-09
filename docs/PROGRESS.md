@@ -2930,3 +2930,10 @@ New tests:
 - **The axe accessibility scan (§7) is still pending.**
 - **The document-reading regression** (`institution_type`) and the parser failures need your decision.
 - **The J4 hand-fill sheets are still unfilled.**
+
+### Follow-up after the J6 review (2026-12-09): document-reading regression fixed
+With your approval ("Yes, fix it"):
+- **Cause.** Commit `2cc406b` loosened the bonafide `institution_type` label so the word "type" became optional. The certificate's "Institution: <college name>" row then matched first, and a college name is not a type, so the field came back empty on every bonafide certificate.
+- **Fix** (`backend/app/documents/extract.py`). The label must say "Institution Type" or "Type of Institution" again, as before that commit. The Marathi label "संस्थेचा प्रकार" is kept. The Gemini model and the rest of the extraction are unchanged.
+- **Test.** `tests/test_documents.py::test_institution_name_row_is_not_read_as_the_institution_type` covers both rows together, plus the "Type of Institution" and Marathi forms. It failed before the fix and passes after it.
+- **Result.** Document field accuracy is back from 94.3% to **98.1%**; `institution_type` is read right on 8/8 samples. All evaluations were re-run, and `EVALUATION.md` is updated.

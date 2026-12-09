@@ -1,32 +1,32 @@
 {
   "schemes": 8,
   "check": {
-    "mean_ms": 1.17,
-    "p95_ms": 1.78,
-    "max_ms": 2.04,
+    "mean_ms": 1.5,
+    "p95_ms": 2.15,
+    "max_ms": 2.25,
     "runs": 100
   },
   "what_if": {
-    "mean_ms": 2.82,
-    "p95_ms": 4.4,
-    "max_ms": 4.93,
+    "mean_ms": 2.91,
+    "p95_ms": 4.96,
+    "max_ms": 5.31,
     "runs": 100
   },
   "scale_schemes": 1000,
-  "scale_load_ms": 245.2,
+  "scale_load_ms": 243.2,
   "check_scale": {
-    "mean_ms": 168.64,
-    "p95_ms": 241.45,
-    "max_ms": 242.18,
+    "mean_ms": 199.9,
+    "p95_ms": 271.79,
+    "max_ms": 331.88,
     "runs": 20
   },
   "what_if_scale": {
-    "mean_ms": 324.86,
-    "p95_ms": 379.48,
-    "max_ms": 388.36,
+    "mean_ms": 379.2,
+    "p95_ms": 516.49,
+    "max_ms": 525.16,
     "runs": 20
   },
-  "seconds_per_document": 3.7275073363588573,
+  "seconds_per_document": 4.9943423977264585,
   "machine": "Windows-11-10.0.26300-SP0",
-  "seconds": 10.6
+  "seconds": 12.37
 }

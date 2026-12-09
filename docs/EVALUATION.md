@@ -20,7 +20,7 @@ The tables between the AUTO markers are rewritten by every run; the text outside
 | End-to-end eligibility, 800 profile x scheme pairs | **100% accuracy, 0 wrong "eligible"** | RAG-only answer from GR text: 95.6%, **31 wrong "eligible"** (31 of 32 document problems missed) |
 | Planted document errors (9 types, 62 sets, real offline OCR) | **54/54 detected**, 0/8 false alarms | – |
 | Name matching, 160 pairs | F1 **1.00** | exact string 0.00, best single fuzzy threshold 0.85 |
-| Document fields, 44 synthetic images (blur, dark, glare, noise, rotation) | **94.3%** field accuracy (was 98.1% on 2026-12-06; see note), 100% classification | – |
+| Document fields, 44 synthetic images (blur, dark, glare, noise, rotation) | **98.1%** field accuracy, 100% classification | – |
 | Rule extraction from 8 synthetic GR PDFs | F1 **96.4%** (scanned: 92.3%), 0 invented quotes | – |
 | Validation layers, 204 planted rule mistakes | **100% caught**, 77% blocked outright | without grounding: 86.8%, without consistency: 84.3% |
 | GR retrieval, 88 questions | Recall@5 **0.95**, MRR 0.68 (hybrid + rerank) | vector only 0.64 / 0.51, BM25 0.95 / 0.60 |
@@ -33,11 +33,11 @@ document checks never told a synthetic student they were eligible when they were
 while answering from the GR text alone did so in 31 cases, all of them students whose
 documents would have been rejected (wrong financial year, expired, missing caste validity).
 
-**Note (re-run 2026-12-09, J6):** document field accuracy fell from 98.1% to 94.3%.
-All of the drop is one field: the bonafide certificate's `institution_type` is now never
-read (0/8). The change came with commit 2cc406b (document reading and institution
-registration), after the last evaluation run. It is recorded here, not fixed: the
-document-reading code changes only with tests and the owner's approval.
+**Note (2026-12-09, J6):** the J6 re-run found document field accuracy down to 94.3%.
+The bonafide certificate's `institution_type` was never read (0/8): since commit 2cc406b
+the label pattern no longer required the word "type", so the "Institution: <college
+name>" row was taken as the type. Fixed with the owner's approval (the label needs
+"type" again; test in tests/test_documents.py); accuracy is back to 98.1%.
 
 ## Journey v2 (J6, 2026-12-09)
 
@@ -153,24 +153,24 @@ Layer 5 compares with a second extraction by the offline pattern extractor; with
 
 ### Document extraction (synthetic set, real offline OCR)
 
-Synthetic documents read: **44** (+2 that must be rejected). Field accuracy (exact, after normalisation): **94.3% (198/210)**. Mean CER on names/district/caste: **0.002**. Classification: **100.0% (44/44)**. Fields with a box on the image: **100.0% (210/210)**. Mean time per document (preprocess + OCR + extract, CPU): **5.0 s**.
+Synthetic documents read: **44** (+2 that must be rejected). Field accuracy (exact, after normalisation): **98.1% (206/210)**. Mean CER on names/district/caste: **0.002**. Classification: **100.0% (44/44)**. Fields with a box on the image: **100.0% (210/210)**. Mean time per document (preprocess + OCR + extract, CPU): **4.6 s**.
 
 Quality gate: bad photos rejected 2/2; good photos wrongly rejected 0/44; 11 accepted with a warning.
 
 | Image condition | Field accuracy | Classification |
 |---|---|---|
-| blurred | 93.1% (27/29) | 100.0% (7/7) |
+| blurred | 100.0% (29/29) | 100.0% (7/7) |
 | clean | 100.0% (36/36) | 100.0% (8/8) |
-| dark | 94.3% (33/35) | 100.0% (7/7) |
+| dark | 100.0% (35/35) | 100.0% (7/7) |
 | glare | 100.0% (36/36) | 100.0% (7/7) |
-| noisy | 94.1% (32/34) | 100.0% (7/7) |
-| rotated | 85.0% (34/40) | 100.0% (8/8) |
+| noisy | 100.0% (34/34) | 100.0% (7/7) |
+| rotated | 90.0% (36/40) | 100.0% (8/8) |
 
 | Document type | Field accuracy |
 |---|---|
 | aadhaar | 100.0% (32/32) |
 | admission_letter | 100.0% (6/6) |
-| bonafide_certificate | 81.2% (39/48) |
+| bonafide_certificate | 97.9% (47/48) |
 | caste_certificate | 97.9% (47/48) |
 | disability_certificate | 100.0% (4/4) |
 | domicile_certificate | 100.0% (5/5) |
@@ -196,7 +196,7 @@ Quality gate: bad photos rejected 2/2; good photos wrongly rejected 0/44; 11 acc
 | father_name | 93.8% (15/16) |
 | financial_year | 100.0% (8/8) |
 | gender | 100.0% (8/8) |
-| institution_type | 0.0% (0/8) |
+| institution_type | 100.0% (8/8) |
 | is_hosteller | 100.0% (1/1) |
 | issue_date | 96.4% (27/28) |
 | name | 95.5% (42/44) |
@@ -248,7 +248,7 @@ A single threshold cannot separate "Ramesh/Mahesh Sachin Bhosale" (brothers) fro
 
 ### Error detection (injected errors, real offline OCR)
 
-Sets: **62** (8 clean, 54 with one injected error), 433 document images, real offline OCR. Injected errors detected: **100.0% (54/54)**. Clean sets with a false alarm: **0/8**. Precision **1.000**, recall **1.000**, F1 **1.000** (micro, on issue codes). Run time 82 s (OCR from cache).
+Sets: **62** (8 clean, 54 with one injected error), 433 document images, real offline OCR. Injected errors detected: **100.0% (54/54)**. Clean sets with a false alarm: **0/8**. Precision **1.000**, recall **1.000**, F1 **1.000** (micro, on issue codes). Run time 78 s (OCR from cache).
 
 | Injected error | Detected | Detected on the right document |
 |---|---|---|
@@ -298,14 +298,14 @@ The mock planner was written alongside these questions, so tool accuracy here sh
 
 | Operation | Schemes | Runs | Mean (ms) | p95 (ms) | Max (ms) |
 |---|---|---|---|---|---|
-| Eligibility check (all schemes, one student) | 8 | 100 | 1.17 | 1.78 | 2.04 |
-| What-if (before + after) | 8 | 100 | 2.82 | 4.4 | 4.93 |
-| Eligibility check, scale test | 1000 | 20 | 168.64 | 241.45 | 242.18 |
-| What-if, scale test | 1000 | 20 | 324.86 | 379.48 | 388.36 |
+| Eligibility check (all schemes, one student) | 8 | 100 | 1.5 | 2.15 | 2.25 |
+| What-if (before + after) | 8 | 100 | 2.91 | 4.96 | 5.31 |
+| Eligibility check, scale test | 1000 | 20 | 199.9 | 271.79 | 331.88 |
+| What-if, scale test | 1000 | 20 | 379.2 | 516.49 | 525.16 |
 
-Loading + validating 1000 generated scheme DSLs: 245.2 ms. Adding schemes needed **no code change** (only data).
+Loading + validating 1000 generated scheme DSLs: 243.2 ms. Adding schemes needed **no code change** (only data).
 
-Document reading (quality check + offline OCR + classification + extraction): **3.7 s per document** on average (from the document-extraction run).
+Document reading (quality check + offline OCR + classification + extraction): **5.0 s per document** on average (from the document-extraction run).
 
 College dashboard with 200 synthetic students: under 2 s (test `test_dashboard_200_students_under_2_seconds`; about 10 ms in the API).
 

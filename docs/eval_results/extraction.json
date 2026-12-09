@@ -47,13 +47,13 @@
       0,
       2
     ],
-    "annual_family_income": [
-      5,
+    "institution_type": [
+      1,
       0,
       0
     ],
-    "institution_type": [
-      1,
+    "admission_type": [
+      3,
       0,
       0
     ],
@@ -62,8 +62,8 @@
       0,
       0
     ],
-    "admission_type": [
-      3,
+    "annual_family_income": [
+      5,
       0,
       0
     ],
@@ -77,13 +77,13 @@
       0,
       0
     ],
-    "gender": [
-      2,
+    "is_hosteller": [
+      1,
       0,
       0
     ],
-    "is_hosteller": [
-      1,
+    "gender": [
+      2,
       0,
       0
     ],
@@ -140,7 +140,7 @@
         1
       ],
       "missed": [
-        "('course_level', 'in', frozenset({'ssc', 'ug', 'diploma', 'phd', 'pg', 'hsc'}), False)"
+        "('course_level', 'in', frozenset({'ug', 'diploma', 'ssc', 'hsc', 'phd', 'pg'}), False)"
       ],
       "extra": [],
       "variant": "digital"
@@ -155,12 +155,12 @@
         0
       ],
       "per_field": {
-        "annual_family_income": [
+        "institution_type": [
           1,
           0,
           0
         ],
-        "institution_type": [
+        "admission_type": [
           1,
           0,
           0
@@ -170,7 +170,7 @@
           0,
           0
         ],
-        "admission_type": [
+        "annual_family_income": [
           1,
           0,
           0
@@ -209,12 +209,12 @@
           0,
           0
         ],
-        "previous_marks_percentage": [
+        "admission_type": [
           1,
           0,
           0
         ],
-        "admission_type": [
+        "previous_marks_percentage": [
           1,
           0,
           0
@@ -253,15 +253,15 @@
           0,
           0
         ],
-        "previous_marks_percentage": [
-          0,
-          0,
-          1
-        ],
         "admission_type": [
           1,
           0,
           0
+        ],
+        "previous_marks_percentage": [
+          0,
+          0,
+          1
         ]
       },
       "documents": [
@@ -294,7 +294,7 @@
         0
       ],
       "per_field": {
-        "gender": [
+        "category": [
           1,
           0,
           0
@@ -309,7 +309,7 @@
           0,
           0
         ],
-        "category": [
+        "gender": [
           1,
           0,
           0
@@ -343,7 +343,7 @@
         0
       ],
       "per_field": {
-        "gender": [
+        "category": [
           1,
           0,
           0
@@ -358,7 +358,7 @@
           0,
           0
         ],
-        "category": [
+        "gender": [
           1,
           0,
           0
@@ -392,12 +392,7 @@
         0
       ],
       "per_field": {
-        "course_level": [
-          1,
-          0,
-          0
-        ],
-        "annual_family_income": [
+        "admission_type": [
           1,
           0,
           0
@@ -407,7 +402,12 @@
           0,
           0
         ],
-        "admission_type": [
+        "course_level": [
+          1,
+          0,
+          0
+        ],
+        "annual_family_income": [
           1,
           0,
           0
@@ -441,12 +441,12 @@
         0
       ],
       "per_field": {
-        "course_level": [
+        "previous_marks_percentage": [
           1,
           0,
           0
         ],
-        "previous_marks_percentage": [
+        "course_level": [
           1,
           0,
           0
@@ -485,22 +485,22 @@
         1
       ],
       "per_field": {
-        "course_level": [
-          0,
-          0,
-          1
-        ],
         "domicile_state": [
           1,
           0,
           0
         ],
-        "annual_family_income": [
+        "category": [
           1,
           0,
           0
         ],
-        "category": [
+        "course_level": [
+          0,
+          0,
+          1
+        ],
+        "annual_family_income": [
           1,
           0,
           0
@@ -521,7 +521,7 @@
         3
       ],
       "missed": [
-        "('course_level', 'in', frozenset({'ug', 'diploma', 'phd', 'pg', 'hsc'}), False)"
+        "('course_level', 'in', frozenset({'ug', 'diploma', 'hsc', 'phd', 'pg'}), False)"
       ],
       "extra": [],
       "variant": "digital"
@@ -536,7 +536,7 @@
         0
       ],
       "per_field": {
-        "domicile_state": [
+        "annual_family_income": [
           1,
           0,
           0
@@ -546,7 +546,7 @@
           0,
           0
         ],
-        "annual_family_income": [
+        "previous_marks_percentage": [
           1,
           0,
           0
@@ -556,7 +556,7 @@
           0,
           0
         ],
-        "previous_marks_percentage": [
+        "domicile_state": [
           1,
           0,
           0
@@ -581,5 +581,5 @@
       "variant": "digital"
     }
   ],
-  "seconds": 38.88
+  "seconds": 35.98
 }

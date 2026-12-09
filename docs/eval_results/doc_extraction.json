@@ -1,15 +1,15 @@
 {
   "documents": 44,
-  "field_accuracy": 0.9428571428571428,
+  "field_accuracy": 0.9809523809523809,
   "mean_cer_text_fields": 0.0019491129785247432,
   "classification_accuracy": 1.0,
   "box_coverage": 1.0,
   "by_condition": {
     "clean": 1.0,
-    "rotated": 0.85,
-    "noisy": 0.9411764705882353,
-    "blurred": 0.9310344827586207,
-    "dark": 0.9428571428571428,
+    "rotated": 0.9,
+    "noisy": 1.0,
+    "blurred": 1.0,
+    "dark": 1.0,
     "glare": 1.0
   },
   "by_type": {
@@ -17,7 +17,7 @@
     "income_certificate": 0.9791666666666666,
     "caste_certificate": 0.9791666666666666,
     "marksheet": 0.9375,
-    "bonafide_certificate": 0.8125,
+    "bonafide_certificate": 0.9791666666666666,
     "disability_certificate": 1.0,
     "hostel_certificate": 1.0,
     "domicile_certificate": 1.0,
@@ -36,7 +36,7 @@
     "caste": 1.0,
     "category": 1.0,
     "previous_marks_percentage": 1.0,
-    "institution_type": 0.0,
+    "institution_type": 1.0,
     "course_level": 1.0,
     "course_stream": 1.0,
     "course_year": 1.0,
@@ -53,14 +53,8 @@
     "good_total": 44
   },
   "accepted_with_warning": 11,
-  "mean_seconds_per_doc": 4.9943423977264585,
+  "mean_seconds_per_doc": 4.645601788662713,
   "errors": [
-    {
-      "doc": "d004_bonafide_certificate",
-      "field": "institution_type",
-      "truth": "government",
-      "got": null
-    },
     {
       "doc": "d007_income_certificate",
       "field": "father_name",
@@ -68,33 +62,9 @@
       "got": "Dnyaneshwar Kambile"
     },
     {
-      "doc": "d010_bonafide_certificate",
-      "field": "institution_type",
-      "truth": "aided",
-      "got": null
-    },
-    {
       "doc": "d013_caste_certificate",
       "field": "issue_date",
       "truth": "2026-07-09",
-      "got": null
-    },
-    {
-      "doc": "d015_bonafide_certificate",
-      "field": "institution_type",
-      "truth": "unaided",
-      "got": null
-    },
-    {
-      "doc": "d021_bonafide_certificate",
-      "field": "institution_type",
-      "truth": "government",
-      "got": null
-    },
-    {
-      "doc": "d026_bonafide_certificate",
-      "field": "institution_type",
-      "truth": "aided",
       "got": null
     },
     {
@@ -104,29 +74,11 @@
       "got": "Sachin Baburao Pardni"
     },
     {
-      "doc": "d032_bonafide_certificate",
-      "field": "institution_type",
-      "truth": "unaided",
-      "got": null
-    },
-    {
       "doc": "d037_bonafide_certificate",
       "field": "name",
       "truth": "Pooja Anil Joshi",
       "got": "Pooja Anil Joshj"
-    },
-    {
-      "doc": "d037_bonafide_certificate",
-      "field": "institution_type",
-      "truth": "government",
-      "got": null
-    },
-    {
-      "doc": "d043_bonafide_certificate",
-      "field": "institution_type",
-      "truth": "aided",
-      "got": null
     }
   ],
-  "seconds": 224.77
+  "seconds": 208.57
 }
