@@ -1,18 +1,20 @@
-/** The student's steps: profile (onboarding first) -> documents -> results -> assistant.
- * Shown as a live progress stepper; each step is a real link with live completion status. */
+/** The student's steps (journey v2): About you -> Your schemes -> Your documents -> Your
+ * applications, each a real link with a live status. "Ask" (the assistant) is always
+ * available beside them, not a step. The old pages and routes are unchanged. */
 import { useTranslation } from "react-i18next";
-import { NavLink } from "react-router-dom";
+import { MessageCircleQuestion } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
 
-import { useProfileForm } from "@/features/applications/api";
+import { useApplications, useProfileForm } from "@/features/applications/api";
 import { useDocuments } from "@/features/documents/api";
 import { useResults } from "@/features/results/api";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { to: "/student/profile", id: "profile", key: "studentNav.profile", hint: "studentNav.profileHint", end: false },
-  { to: "/student", id: "documents", key: "studentNav.documents", hint: "studentNav.documentsHint", end: true },
-  { to: "/student/results", id: "results", key: "studentNav.results", hint: "studentNav.resultsHint", end: false },
-  { to: "/student/assistant", id: "assistant", key: "studentNav.assistant", hint: "studentNav.assistantHint", end: false },
+  { to: "/student/about", id: "profile", key: "studentNav.about", hint: "studentNav.aboutHint", end: false },
+  { to: "/student/results", id: "results", key: "studentNav.schemes", hint: "studentNav.schemesHint", end: false },
+  { to: "/student", id: "documents", key: "studentNav.yourDocuments", hint: "studentNav.documentsHint", end: true },
+  { to: "/student/applications", id: "applications", key: "studentNav.applications", hint: "studentNav.applicationsHint", end: false },
 ] as const;
 
 export function StudentNav() {
@@ -20,6 +22,7 @@ export function StudentNav() {
   const profile = useProfileForm();
   const docs = useDocuments(true);
   const results = useResults();
+  const applications = useApplications();
 
   function badgeFor(id: (typeof TABS)[number]["id"]): string | null {
     if (id === "profile" && profile.data && typeof profile.data.percent === "number") {
@@ -47,14 +50,24 @@ export function StudentNav() {
         ? t("studentNav.badges.resultsManual", { eligible, review })
         : t("studentNav.badges.resultsCount", { eligible });
     }
-    if (id === "assistant") {
-      return t("studentNav.badges.assistantReady");
+    if (id === "applications" && Array.isArray(applications.data)) {
+      return applications.data.length > 0 ? t("studentNav.badges.appsCount", { count: applications.data.length }) : null;
     }
     return null;
   }
 
   return (
-    <nav aria-label={t("studentNav.label")} className="mb-6">
+    <nav aria-label={t("studentNav.label")} className="mb-6 space-y-2">
+      <div className="flex justify-end">
+        <Link
+          to="/student/about?mode=ask"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/40 px-3 text-sm font-medium text-primary hover:bg-primary-soft/40"
+          data-testid="nav-ask"
+        >
+          <MessageCircleQuestion aria-hidden="true" className="h-4 w-4" />
+          {t("studentNav.ask")}
+        </Link>
+      </div>
       <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {TABS.map((tab) => {
           const badge = badgeFor(tab.id);

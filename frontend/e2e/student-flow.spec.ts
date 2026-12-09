@@ -1,6 +1,7 @@
 /**
  * The full student flow, end to end, on synthetic documents:
- * register -> log in -> consent -> upload 3 documents (real offline OCR) ->
+ * register -> log in -> "Tell us about yourself" (front door: chips, confirm, plain summary)
+ * -> consent -> upload 3 documents (real offline OCR) ->
  * fields with boxes -> confirm -> consistency check -> results with decision trace
  * with the official-source quote -> roadmap -> typed answer -> what-if -> PDF report
  * -> guided profile -> application workspace (approval blocked until ready, no fake
@@ -39,7 +40,19 @@ test("student goes from documents to a downloaded readiness report", async ({ pa
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
 
-  // Consent first.
+  // A new student lands on the front door: say something, check the chips, confirm.
+  await expect(page).toHaveURL(/\/student\/about$/);
+  await expect(page.getByRole("heading", { name: "Tell us about yourself" })).toBeVisible();
+  await page.getByLabel("About you").fill("I am a girl, my father is a farmer");
+  await page.getByTestId("tell-us-understand").click();
+  await expect(page.getByTestId("chip-gender")).toContainText("Female");
+  await expect(page.getByTestId("tell-us-notes")).toContainText("a farmer in the family");
+  await page.getByTestId("tell-us-confirm").click();
+  await expect(page.getByTestId("tell-us-saved")).toBeVisible();
+  await expect(page.getByTestId("plain-summary")).toContainText("Need more information");
+
+  // Documents: consent first.
+  await page.getByRole("link", { name: /3\. Your documents/ }).click();
   await page.getByLabel(/Check my documents/).check();
   await page.getByRole("button", { name: "Save my choices" }).click();
 
@@ -65,7 +78,7 @@ test("student goes from documents to a downloaded readiness report", async ({ pa
   await expect(page.getByText("Do your documents agree?")).toBeVisible();
 
   // Results.
-  await page.getByRole("link", { name: "3. Results" }).click();
+  await page.getByRole("link", { name: /2\. Your schemes/ }).click();
   await expect(page.getByTestId("summary")).toContainText(/out of \d+ schemes/);
   await expect(page.getByText("Pre-check only. Final verification by the government authority.").first()).toBeVisible();
 

@@ -6,6 +6,7 @@ import { Layout } from "@/components/Layout";
 import { useSession } from "@/features/auth/hooks";
 import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { type Area, homePath } from "@/features/auth/roles";
+import { AboutYouPage } from "@/pages/AboutYouPage";
 import { AdminPage } from "@/pages/AdminPage";
 import { ApplicationsPage } from "@/pages/ApplicationsPage";
 import { ApplyPage } from "@/pages/ApplyPage";
@@ -115,6 +116,14 @@ export function App() {
           element={
             <ProtectedRoute roles={AREA_ROLES.student}>
               <ApplyPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="student/about"
+          element={
+            <ProtectedRoute roles={AREA_ROLES.student}>
+              <AboutYouPage />
             </ProtectedRoute>
           }
         />

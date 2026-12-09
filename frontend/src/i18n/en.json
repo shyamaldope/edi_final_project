@@ -202,8 +202,8 @@
         "body": "Send me reminders about deadlines and documents that expire."
       },
       "ai_cloud": {
-        "title": "Read my documents with AI (Google Gemini) - only if I am 18 or older",
-        "body": "Your document image and the text we read from it are sent to Google's Gemini service, so Marathi and Hindi certificates can be read. Aadhaar numbers are hidden first and an Aadhaar card image is never sent. This is used only if you are 18 or older (your confirmed date of birth) and only when the service runs on Google's paid tier, where Google does not use your data to improve its products. The AI only reads values; you check and confirm every value, and it never decides eligibility. Without this, or if you withdraw it, documents are read on our server only."
+        "title": "Use AI (Google Gemini) to read my documents and understand what I type or say - only if I am 18 or older",
+        "body": "Your document image and the text we read from it, and the text you type or speak about yourself (never the audio), are sent to Google's Gemini service, so Marathi and Hindi can be understood. Aadhaar numbers are hidden first and an Aadhaar card image is never sent. This is used only if you are 18 or older (your confirmed date of birth) and only when the service runs on Google's paid tier, where Google does not use your data to improve its products. The AI only reads values; you check and confirm every value, and it never decides eligibility. Without this, or if you withdraw it, everything is read on our server only."
       }
     },
     "retention": "Original images are stored encrypted and deleted automatically after 24 hours. Aadhaar numbers are always masked (last 4 digits only).",
@@ -288,7 +288,7 @@
       "notOfficial": "AI reading is only a suggestion. It is not an official verification of your document. Check every value before you confirm.",
       "readByAi": "Read with AI (Google Gemini). Check every value.",
       "readLocal": "Read on our server (offline reader).",
-      "skippedNoConsent": "AI reading (Google Gemini) was skipped because AI consent is off. Turn on \"Read my documents with AI\" in Privacy / Consent, then click Re-read document.",
+      "skippedNoConsent": "AI reading (Google Gemini) was skipped because AI consent is off. Turn on \"Use AI (Google Gemini)\" in Privacy / Consent, then click Re-read document.",
       "reread": "Re-read document",
       "imageOnly": "Read by AI from the image. Check it carefully against the document.",
       "imageOnlyBadge": "AI read, {{value}}%",
@@ -573,8 +573,18 @@
       "resultsCount": "{{eligible}} eligible",
       "resultsManual": "{{eligible}} eligible · {{review}} review",
       "assistantReady": "Ask doubts",
-      "profileToDo": "In progress"
-    }
+      "profileToDo": "In progress",
+      "appsCount_one": "1 started",
+      "appsCount_other": "{{count}} started"
+    },
+    "about": "1. About you",
+    "aboutHint": "Talk, type or fill a form",
+    "schemes": "2. Your schemes",
+    "schemesHint": "Which schemes fit and why",
+    "yourDocuments": "3. Your documents",
+    "applications": "4. Your applications",
+    "applicationsHint": "Prepare and track applications",
+    "ask": "Ask a question"
   },
   "results": {
     "title": "Your results",
@@ -1573,6 +1583,69 @@
     "confirmSave": "Confirm & Save",
     "savedNotice": "Saved.",
     "allAnswered": "All questions answered.",
-    "listening": "Listening… speak now."
+    "listening": "Listening… speak now.",
+    "dontKnow": "I don't know / later",
+    "neededBy_one": "Used by 1 scheme you may still get",
+    "neededBy_other": "Used by {{count}} schemes you may still get",
+    "laterTitle": "Answer later",
+    "laterFromDoc": "will come from your {{doc}}",
+    "laterAskAgain": "you can answer it any time",
+    "answerNow": "Answer now",
+    "clarify": {
+      "title": "Please check this first",
+      "age_course_mismatch": "You said you are {{age}}, but this course and year usually start at {{min_age}} or older.",
+      "several_levels": "You mentioned more than one course level.",
+      "income_no_unit": "We could not tell if the income is in lakh or in rupees.",
+      "impossible_date": "That date does not exist or is in the future.",
+      "other": "Some of what you said does not fit together.",
+      "askNext": "Please tell us your {{field}} again.",
+      "nothingSaved": "Nothing from this sentence has been saved."
+    }
+  },
+  "about": {
+    "eyebrow": "Step 1",
+    "title": "Tell us about yourself",
+    "intro": "Say or type a few things about you and your studies. We find the schemes that fit and ask only what is still missing.",
+    "modeLabel": "What do you want to do?",
+    "modeTell": "Find my schemes",
+    "modeAsk": "Ask a question",
+    "formLink": "I would rather fill a form",
+    "tellUsLabel": "About you",
+    "tellUsExample": "For example: \"I am a girl, third year BTech, OBC, family income 1.5 lakh.\"",
+    "tellUsPlaceholder": "Type here, or press Speak",
+    "speak": "Speak",
+    "understand": "Show what you understood",
+    "voiceNote": "Voice uses your browser's speech recognition (run by the browser maker). We never store audio.",
+    "savedCount_one": "Saved 1 answer.",
+    "savedCount_other": "Saved {{count}} answers.",
+    "modeGemini": "Understood with Google Gemini (you allowed this). Check every value.",
+    "modeLocal": "Understood on our server. Check every value.",
+    "nothingUnderstood": "We could not understand that. Try shorter phrases, or answer the questions below.",
+    "checkChips": "Is this right? Tap a value to change it, or × to remove it:",
+    "editChip": "Change this value",
+    "removeChip": "Remove {{field}}",
+    "notes": {
+      "monthly_x12": "monthly × 12"
+    },
+    "notedNotUsed": "We heard: {{words}}. No scheme rule here uses this, so it is not saved.",
+    "noteWords": {
+      "farmer": "a farmer in the family",
+      "labourer": "a labourer in the family"
+    }
+  },
+  "summary": {
+    "title": "Your schemes so far",
+    "groups": {
+      "eligible": "Eligible",
+      "eligible_check": "Eligible, one thing to check yourself",
+      "need_info": "Need more information",
+      "not_eligible": "Not eligible"
+    },
+    "topTitle": "Best matches first",
+    "seeAll": "See all schemes and the reasons",
+    "needs": "Still needed: {{fields}}",
+    "checkYourself_one": "1 condition to check yourself",
+    "checkYourself_other": "{{count}} conditions to check yourself",
+    "failedOn": "Does not meet the rule on {{field}}:"
   }
 }

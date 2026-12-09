@@ -5,6 +5,10 @@
  * * Answer by tapping an option (saved at once: the tap is the student's own choice), or by
  *   typing / speaking (en, mr, hi). Typed or spoken text is parsed into a value the student
  *   checks and confirms before anything is saved.
+ * * "I don't know / later" skips a question and says which document will answer it; the
+ *   skip is remembered on this device (profile questions only) so it is not asked again.
+ * * Implausible answers ("13 years old" for a third-year degree) get a clarifying message
+ *   and are never saved (the server checks again).
  * * Flags documents whose values still need the student's confirmation, and conflicts.
  * * No counters: just the current question.
  */
@@ -19,12 +23,16 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
 import {
+  type Clarification,
   type IntakeQuestion,
   type ParsedCandidate,
+  loadSkipped,
+  saveSkipped,
   useConfirmIntake,
   useIntakePlan,
   useParseIntake,
 } from "./api";
+import { ClarificationNote } from "./ClarificationNote";
 import { type SpeechLang, useSpeechInput } from "./useSpeechInput";
 
 /** Turn the text of an option / edit box into the value type of the question. */
@@ -44,12 +52,14 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
     initialLang === "mr" || initialLang === "hi" ? initialLang : "en",
   );
   const [input, setInput] = useState("");
-  const [skippedFields, setSkippedFields] = useState<string[]>([]);
+  // Profile questions: "I don't know" survives a reload. Scheme questions: this visit only.
+  const [skippedFields, setSkippedFields] = useState<string[]>(() => (schemeId ? [] : loadSkipped()));
+  const [clarifications, setClarifications] = useState<Clarification[]>([]);
   const [draftEdits, setDraftEdits] = useState<Record<string, string>>({});
   const [candidates, setCandidates] = useState<ParsedCandidate[]>([]);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
-  const plan = useIntakePlan(schemeId);
+  const plan = useIntakePlan(schemeId, skippedFields);
   const parse = useParseIntake();
   const confirm = useConfirmIntake(schemeId);
   // The hook gives the whole answer text (typed text kept + final speech), never a
@@ -63,10 +73,24 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
 
   useEffect(() => {
     setCandidates([]);
-    setSkippedFields([]);
+    setSkippedFields(schemeId ? [] : loadSkipped());
     setSavedNotice(null);
     setInput("");
   }, [schemeId]);
+
+  function updateSkipped(next: string[]) {
+    setSkippedFields(next);
+    if (!schemeId) saveSkipped(next);
+  }
+
+  function skip(field: string) {
+    if (speech.listening) speech.stop();
+    updateSkipped([...skippedFields.filter((f) => f !== field), field]);
+    setCandidates([]);
+    setClarifications([]);
+    setInput("");
+    parse.reset();
+  }
 
   useEffect(() => {
     const nextEdits: Record<string, string> = {};
@@ -89,6 +113,11 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
       },
       {
         onSuccess: (res) => {
+          if (res.dont_know && currentQ) {
+            skip(currentQ.field);
+            return;
+          }
+          setClarifications(res.clarifications ?? []);
           setCandidates(res.candidates);
         },
       },
@@ -100,9 +129,10 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
   function save(payload: Record<string, unknown>) {
     if (Object.keys(payload).length === 0) return;
     if (speech.listening) speech.stop();
-    confirm.mutate(payload, {
+    confirm.mutate({ answers: payload, skipped: skippedFields }, {
       onSuccess: () => {
         setCandidates([]);
+        setClarifications([]);
         setInput("");
         parse.reset();
         setSavedNotice(t("intake.savedNotice"));
@@ -207,14 +237,20 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
               {i18n.exists(`hints.${currentQ.field}`) && (
                 <p className="mt-0.5 text-xs text-muted-foreground">{t(`hints.${currentQ.field}`)}</p>
               )}
+              {(currentQ.needed_by_count ?? 0) > 0 && (
+                <p className="mt-0.5 text-xs text-muted-foreground" data-testid="intake-needed-by">
+                  {t("intake.neededBy", { count: currentQ.needed_by_count })}
+                </p>
+              )}
             </div>
             <Button
               type="button"
               variant="outline"
               className="min-h-8 px-2.5 text-xs"
-              onClick={() => setSkippedFields((prev) => [...prev, currentQ.field])}
+              data-testid="intake-dont-know"
+              onClick={() => skip(currentQ.field)}
             >
-              {t("intake.skip")}
+              {t("intake.dontKnow")}
             </Button>
           </div>
 
@@ -281,6 +317,36 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
         </p>
       )}
 
+      {clarifications.length > 0 && <ClarificationNote items={clarifications} />}
+
+      {(plan.data.skipped ?? []).length > 0 && (
+        <div className="rounded-md border border-border bg-muted/30 p-3 text-xs" data-testid="intake-later">
+          <p className="font-semibold">{t("intake.laterTitle")}</p>
+          <ul className="mt-1 space-y-1">
+            {(plan.data.skipped ?? []).map((q) => (
+              <li key={q.field} className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {t(`fields.${q.field}`, q.field)}
+                  {" · "}
+                  {(q.from_documents ?? []).length > 0
+                    ? t("intake.laterFromDoc", {
+                        doc: (q.from_documents ?? []).map((d) => t(`docTypes.${d}`, d)).join(" / "),
+                      })
+                    : t("intake.laterAskAgain")}
+                </span>
+                <button
+                  type="button"
+                  className="text-primary underline"
+                  onClick={() => updateSkipped(skippedFields.filter((f) => f !== q.field))}
+                >
+                  {t("intake.answerNow")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {candidates.length > 0 && (
         <div className="space-y-3 rounded-lg border border-primary/40 bg-primary-soft/30 p-3.5" data-testid="intake-candidates">
           <p className="text-sm font-semibold">{t("intake.reviewTitle")}</p>
@@ -330,7 +396,7 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
             );
           })}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={handleConfirm} disabled={confirm.isPending}>
+            <Button type="button" onClick={handleConfirm} disabled={confirm.isPending || clarifications.length > 0}>
               {t("intake.confirmSave")}
             </Button>
             <Button type="button" variant="outline" onClick={() => setCandidates([])}>

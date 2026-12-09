@@ -80,6 +80,8 @@ let docAi = { available: false, vision: true, consented: false };
 let docs: StudentDocument[] = [doc];
 
 beforeEach(() => {
+  // A returning student: "About you" was already seen (a brand-new one is sent there).
+  window.sessionStorage.setItem("about.seen", "1");
   consentGranted = true;
   onboarded = true;
   docAi = { available: false, vision: true, consented: false };
@@ -155,7 +157,7 @@ describe("student documents page", () => {
     await user.click(screen.getByRole("button", { name: "Save my choices" }));
     await waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(4));
     // Gemini is not set up on this server: its consent is neither shown nor saved.
-    expect(screen.queryByText(/Read my documents with AI/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/to read my documents and understand what I type or say/)).not.toBeInTheDocument();
     expect(requests.find((r) => r.method === "POST")?.body).toEqual({ purpose: "check", granted: true });
     expect(requests.some((r) => r.url === "/api/documents")).toBe(false); // no documents before consent
   });
@@ -222,7 +224,7 @@ describe("student documents page", () => {
     const user = userEvent.setup();
     renderWithProviders(<StudentDocumentsPage />);
     await user.click(await screen.findByLabelText(/Check my documents/));
-    await user.click(await screen.findByLabelText(/Read my documents with AI/));
+    await user.click(await screen.findByLabelText(/to read my documents and understand what I type or say/));
     await user.click(screen.getByRole("button", { name: "Save my choices" }));
     await waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(5));
     expect(requests).toContainEqual({ url: "/api/consents", method: "POST", body: { purpose: "ai_cloud", granted: true } });

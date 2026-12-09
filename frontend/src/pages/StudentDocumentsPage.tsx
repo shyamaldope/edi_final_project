@@ -6,7 +6,7 @@
 import { Camera, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 import { FormError } from "@/components/FormError";
 import { PageHeader } from "@/components/PageHeader";
@@ -30,6 +30,15 @@ import { UploadCard } from "@/features/documents/UploadCard";
 import { DigiLockerCard } from "@/features/notifications/DigiLockerCard";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { download } from "@/features/results/api";
+import { ABOUT_SEEN } from "@/pages/AboutYouPage";
+
+function aboutSeen(): boolean {
+  try {
+    return window.sessionStorage.getItem(ABOUT_SEEN) === "1";
+  } catch {
+    return true; // storage unavailable: never trap the student in a redirect loop
+  }
+}
 
 export function StudentDocumentsPage() {
   const { t } = useTranslation();
@@ -48,9 +57,15 @@ export function StudentDocumentsPage() {
     ? Number(params.get("field"))
     : undefined;
 
-  if (consents.isLoading) return <p aria-busy="true">{t("common.loading")}</p>;
+  if (consents.isLoading || form.isLoading) return <p aria-busy="true">{t("common.loading")}</p>;
   if (consents.error || !consents.data)
     return <FormError error={consents.error} />;
+
+  // Journey v2: a brand-new student (no answers, no documents) starts at "Tell us about
+  // yourself". Once that page was seen in this browser session, no more redirects.
+  if (form.data && form.data.answered === 0 && (documents.data ?? []).length === 0 && !aboutSeen()) {
+    return <Navigate to="/student/about" replace />;
+  }
 
   if (!checkGranted || editingConsent) {
     return (
