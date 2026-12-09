@@ -127,9 +127,9 @@ DOC_NAMES: dict[str, dict[Lang, str]] = {
 }  # fmt: skip
 TEXT: dict[str, dict[Lang, str]] = {
     "results": {
-        "en": "Your results from the rule engine (based on your verified documents):",
-        "mr": "नियम-इंजिनचे तुमचे निकाल (तुमच्या पडताळलेल्या कागदपत्रांवरून):",
-        "hi": "नियम-इंजन से आपके परिणाम (आपके सत्यापित दस्तावेज़ों के आधार पर):",
+        "en": "Your results from the rule engine (based on your confirmed documents and answers):",
+        "mr": "नियम-इंजिनचे तुमचे निकाल (तुम्ही पुष्टी केलेली कागदपत्रे व उत्तरे यांवरून):",
+        "hi": "नियम-इंजन से आपके परिणाम (आपके पुष्टि किए गए दस्तावेज़ों और उत्तरों के आधार पर):",
     },
     "rule_failed": {"en": "rule not met", "mr": "अट पूर्ण होत नाही", "hi": "शर्त पूरी नहीं"},
     "doc_problem": {"en": "document problem", "mr": "कागदपत्र अडचण", "hi": "दस्तावेज़ समस्या"},

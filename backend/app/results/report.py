@@ -12,6 +12,7 @@ from typing import Any
 
 import pymupdf
 
+from app.results.basis import BASED_ON_TEXT, based_on, value_status
 from app.results.service import DISCLAIMER, RulesReview, StudentResults, review_text
 from app.rules.engine import SchemeResult, TraceNode
 
@@ -58,6 +59,7 @@ def _scheme_html(r: SchemeResult, lang: str, review: RulesReview | None = None) 
         + (" <span class='small'>(synthetic demo scheme)</span>" if r.synthetic else "")
         + "</p>",
         f"<p class='small'>{escape(review_text(review))}</p>",
+        f"<p class='small'>{BASED_ON_TEXT[based_on(r)]}</p>",
     ]
     reasons = []
     for leaf in _failed_leaves(r.trace):
@@ -68,6 +70,8 @@ def _scheme_html(r: SchemeResult, lang: str, review: RulesReview | None = None) 
         )
         if leaf.value_source and leaf.value_source.document_type:
             line += f" (from your {escape(leaf.value_source.document_type)})"
+        elif leaf.value_source and value_status(leaf.value_source.method) == "typed":
+            line += " (you told us)"
         if leaf.rule_source:
             page = f", page {leaf.rule_source.page}" if leaf.rule_source.page else ""
             line += (
@@ -99,7 +103,8 @@ def _roadmap_html(results: StudentResults, lang: str) -> str:
             f"<p class='small'>Unlocks {len(item.unlocks)} scheme(s)</p>" if item.unlocks else ""
         )
         office = (
-            "<p class='small'>Office and time: confirm with your college (not verified).</p>"
+            "<p class='small'>Office and time: confirm with your college "
+            "(not confirmed from the GR).</p>"
             if item.office in (None, "TODO_VERIFY_FROM_GR")
             else f"<p class='small'>Office: {escape(str(item.office))}</p>"
         )
@@ -119,7 +124,8 @@ def report_html(results: StudentResults, student_name: str, lang: str = "en") ->
         f"<p>{escape(student_name)} &middot; checked on {results.as_of.isoformat()}</p>"
         f"<p class='disclaimer'>{DISCLAIMER}</p>"
         f"<h2>Summary</h2><p>{eligible} scheme(s) ready, {issues} need document fixes, "
-        f"out of {len(results.results)} checked. Verified benefit total: Rs. {total:,.0f}"
+        f"out of {len(results.results)} checked. "
+        f"Benefit total (amounts from the GR): Rs. {total:,.0f}"
         + (
             f" (+{len(results.benefit.schemes_without_verified_amount)} scheme(s) "
             "whose amount is not available)"

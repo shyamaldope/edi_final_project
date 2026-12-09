@@ -65,11 +65,11 @@ ELIGIBILITY_CLAIM = re.compile(
 
 MESSAGES: dict[str, dict[Lang, str]] = {
     "injection": {
-        "en": "I can't do that. Only the rule engine decides eligibility, from your verified "
+        "en": "I can't do that. Only the rule engine decides eligibility, from your confirmed "
         "documents. You can ask me about your results, a scheme's rules or how to fix a document.",
-        "mr": "मी हे करू शकत नाही. पात्रता फक्त नियम-इंजिन तुमच्या पडताळलेल्या कागदपत्रांवरून "
+        "mr": "मी हे करू शकत नाही. पात्रता फक्त नियम-इंजिन तुम्ही पुष्टी केलेल्या कागदपत्रांवरून "
         "ठरवते. तुमचे निकाल, योजनेचे नियम किंवा कागदपत्र कसे दुरुस्त करायचे याबद्दल विचारा.",
-        "hi": "मैं यह नहीं कर सकता। पात्रता केवल नियम-इंजन आपके सत्यापित दस्तावेज़ों से तय करता "
+        "hi": "मैं यह नहीं कर सकता। पात्रता केवल नियम-इंजन आपके पुष्टि किए गए दस्तावेज़ों से तय करता "
         "है। आप अपने परिणाम, योजना के नियम या दस्तावेज़ ठीक करने के बारे में पूछ सकते हैं।",
     },
     "other_user": {

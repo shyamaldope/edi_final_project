@@ -158,7 +158,7 @@ def email_report(
         f"Eligible (manual check or document fix needed): {len(eligible_manual)}",
         f"Need more information: {len(need_info)}",
         f"Not eligible: {len(not_eligible)}",
-        f"Verified benefit total: Rs. {int(res.benefit.total_verified):,}",
+        f"Benefit total (amounts from the GR): Rs. {int(res.benefit.total_verified):,}",
     ]
 
     scheme_items: list[str] = []
@@ -166,10 +166,10 @@ def email_report(
         amt = (
             f"Rs. {int(r.benefit_amount):,}"
             if r.benefit_amount is not None
-            else "Amount not verified"
+            else "Amount not confirmed from the GR"
         )
         note = (
-            " [manual verification required]" if r.unmapped_conditions or r.unverified_rules else ""
+            " [one thing to check yourself]" if r.unmapped_conditions or r.unverified_rules else ""
         )
         scheme_items.append(f"{name_of(r)}: {STATUS_TEXT[r.status]} ({amt}){note}")
 

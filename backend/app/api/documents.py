@@ -36,6 +36,7 @@ from app.jobs.tasks import process_document_task
 from app.llm.gemini_gate import AI_CLOUD_TEXT_VERSION, ai_cloud_consent_ok, gemini_gate
 from app.models import CONSENT_PURPOSES, Consent, Document, ExtractedField, Role, User
 from app.models.base import utcnow
+from app.results.changes import WhatChanged, take_snapshot, what_changed
 from app.rules.registry import load_registry
 
 router = APIRouter(prefix="/api", tags=["documents"])
@@ -201,6 +202,8 @@ class DocumentOut(BaseModel):
     fields: list[FieldOut]
     # An older upload of this student with exactly the same file (same SHA-256), if any.
     duplicate_of: int | None = None
+    # Only in the answer to "confirm": what the re-run rule engine changed (Step 6).
+    what_changed: WhatChanged | None = None
 
 
 def expected_fields(doc_type: str | None) -> list[str]:
@@ -470,10 +473,16 @@ def confirm_document(
     doc = own_document(db, user, doc_id)
     if doc.status != "ready":
         raise HTTPException(http.HTTP_409_CONFLICT, {"code": "not_ready"})
+    # The engine before and after: only confirmed values feed it, so this confirmation is
+    # exactly the difference. The engine decides; we only compare its two answers.
+    today = date.today()
+    before = take_snapshot(db, user.id, today)
     doc.confirmed = True
     db.commit()
     db.refresh(doc)
-    return document_out(doc)
+    out = document_out(doc)
+    out.what_changed = what_changed(before, take_snapshot(db, user.id, today))
+    return out
 
 
 @router.delete("/documents/{doc_id}", status_code=http.HTTP_204_NO_CONTENT)
