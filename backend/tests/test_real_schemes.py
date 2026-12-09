@@ -173,3 +173,34 @@ def test_synthetic_schemes_are_hidden_unless_enabled(
     assert [s.scheme_id for s in published_schemes(db)] == [REAL[0].scheme_id]
     monkeypatch.setattr(get_settings(), "include_synthetic_schemes", True)
     assert {s.scheme_id for s in published_schemes(db)} == {REAL[0].scheme_id, synthetic.scheme_id}
+
+
+def test_catalogue_levels_cover_the_levels_each_rule_allows() -> None:
+    """A scheme's catalogue education levels decide which students are asked its questions
+    (relevance). If a rule allows a level the catalogue leaves out, an eligible student is
+    hidden as "for another level" (found 2026-12-09: Vidyaniketan, GR allows PG). When the
+    two official sources differ, the GR wins (owner decision) and the build script aligns
+    the catalogue with a GR correction."""
+    from app.rules.dsl import AllGroup, AnyGroup, Condition, NotGroup
+
+    def course_level_rules(node: object) -> list[Condition]:
+        if isinstance(node, Condition):
+            return [node] if node.field == "course_level" and node.op in ("in", "==") else []
+        if isinstance(node, AllGroup):
+            return [c for kid in node.all for c in course_level_rules(kid)]
+        if isinstance(node, AnyGroup):
+            return [c for kid in node.any for c in course_level_rules(kid)]
+        if isinstance(node, NotGroup):
+            return []  # a negated level rule excludes levels; it never widens them
+        return []
+
+    gaps = []
+    for scheme in load_scheme_files(REAL_DIR):
+        levels = set(scheme.catalogue.education_levels or [])
+        if not levels:  # empty = any level
+            continue
+        for rule in course_level_rules(scheme.criteria):
+            allowed = set(rule.value if isinstance(rule.value, list) else [rule.value])
+            if not allowed <= levels:
+                gaps.append((scheme.scheme_id, rule.id, sorted(allowed - levels)))
+    assert gaps == []

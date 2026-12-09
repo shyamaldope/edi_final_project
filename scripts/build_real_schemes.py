@@ -4783,6 +4783,12 @@ def apply_gr_review(schemes: list[dict[str, Any]], review: dict[str, Any]) -> No
                 new = _gr_rule(fix["rule"], doc_id, page, fix["quote"])
                 if not _replace(s["criteria"], fix["target"], new):
                     raise SystemExit(f"{s['scheme_id']}: rule {fix['target']} not found")
+                # The GR wins over the portal page (owner decision, 2026-12-09): when a GR
+                # correction changes which education levels the rule allows, the catalogue's
+                # levels (used to decide which questions to ask) follow it. Otherwise an
+                # eligible student is hidden as "for another level" (Vidyaniketan: PG).
+                if new.get("field") == "course_level" and new.get("op") == "in":
+                    s["catalogue"]["education_levels"] = list(new["value"])
             elif fix["action"] == "add_manual":
                 item = manual(
                     fix["text"], doc_id, "Stated in the GR; no profile field expresses it"
