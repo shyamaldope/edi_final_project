@@ -34,6 +34,7 @@ import {
   useWorkspace,
   useWorkspaceAction,
 } from "@/features/applications/api";
+import { AutofillStep } from "@/features/applications/AutofillStep";
 import { ApplicationSheet } from "@/features/applications/ApplicationSheet";
 import { ConversationalIntakePanel } from "@/features/intake/ConversationalIntakePanel";
 import { schemeName } from "@/features/results/api";
@@ -479,6 +480,10 @@ export function ApplyPage() {
             </Button>
           </form>
         )}
+      </Step>
+
+      <Step title={t("apply.autofill.title")}>
+        <AutofillStep w={w} />
       </Step>
 
       <Step title={t("apply.steps.handoff")}>

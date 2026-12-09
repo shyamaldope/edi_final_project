@@ -1364,11 +1364,14 @@
       "missing_fields": "Some details are missing. Add them in My profile or upload the document.",
       "documents": "A required document is missing or has a problem.",
       "window_not_open": "The application window has not opened yet.",
-      "window_closed": "The application window is closed."
+      "window_closed": "The application window is closed.",
+      "conflicts": "Two of your documents or answers disagree. Fix it on the Documents page first.",
+      "unconfirmed_documents": "A document this scheme needs has been read but not confirmed by you yet.",
+      "draft_missing": "A required field of the form is still empty. Fill it in above."
     },
     "manualIntro": "These conditions are not automatic rules. Check them yourself on the official page.",
     "none": "None",
-    "confirm": "I checked every detail above and it is correct.",
+    "confirm": "I have checked every field above and it is correct.",
     "approve": "Approve my details",
     "approved": "You approved these details on {{date}}.",
     "stale": "Your details changed after you approved. Check them and approve again.",
@@ -1476,6 +1479,22 @@
       "checkedOn": "Prepared on",
       "portal": "Portal",
       "link": "Official link"
+    },
+    "autofill": {
+      "title": "Autofill assistant (optional)",
+      "intro": "The browser extension can type your approved details into the portal page you have open, after showing you what it will fill. It never logs in, never submits, and never fills passwords, OTP, CAPTCHA, your Aadhaar number, bank account or declarations. You can always use the application sheet instead.",
+      "mockOnly": "For now it works only on the MOCK portal. No field of the real MahaDBT or NSP pages has been recorded yet, so on the real portal it fills nothing.",
+      "locked": "Approve your details first. If anything changes after approval, approve again.",
+      "getCode": "Get a one-time code",
+      "codeIntro": "Type this code into the extension:",
+      "expires": "Works once, until {{time}}.",
+      "codeError": "Could not get a code. Approve your details again and retry.",
+      "step1": "Log in to the portal yourself and open the page to fill.",
+      "step2": "Open the extension, type the code and press \"Check this page\". Read the list.",
+      "step3": "Press Fill, check every field, then do OTP, CAPTCHA, declarations and Submit yourself. Undo puts the old values back.",
+      "tryMock": "Try it on the MOCK portal:",
+      "mockProfile": "applicant profile page",
+      "mockScheme": "this scheme's page"
     }
   },
   "applications": {

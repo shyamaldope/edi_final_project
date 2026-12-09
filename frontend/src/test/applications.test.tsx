@@ -105,7 +105,7 @@ describe("application workspace", () => {
     const approve = screen.getByRole("button", { name: "Approve my details" });
     expect(approve).toBeDisabled();
     expect(screen.getByRole("button", { name: /Open the official portal/ })).toBeDisabled();
-    await userEvent.click(screen.getByLabelText("I checked every detail above and it is correct."));
+    await userEvent.click(screen.getByLabelText("I have checked every field above and it is correct."));
     await userEvent.click(approve);
     expect(calls.find((c) => c.method === "POST")?.body).toEqual({ action: "approve", confirm: true });
     await userEvent.click(await screen.findByRole("button", { name: /Open the official portal/ }));

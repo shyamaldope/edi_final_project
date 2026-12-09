@@ -141,6 +141,8 @@ export interface Workspace {
   stage: Stage;
   approved_at: string | null;
   approval_stale: boolean;
+  /** Approved and unchanged since: the autofill assistant may be used. */
+  fill_ready?: boolean;
   handed_off_at: string | null;
   official_reference: string | null;
   government_status: GovernmentStatus;
