@@ -1,0 +1,73 @@
+# Hand-filled correct form (J4). Fill in by hand, NOT from the app.
+# Use only student_facts (what this synthetic student told us; no document is confirmed).
+# For each field under expected: the value the correct application form should have,
+# or the word missing if the facts do not give it. Yes/no as true/false.
+# Then set filled_by (your name) and filled_on (date). The test compares the app's draft.
+scheme_id: mh_dhe_shahu_fee_ebc
+persona: ews_engineering
+student_name: Synthetic Student
+student_email: handfill3@example.test
+filled_by: null
+filled_on: null
+student_facts:
+  domicile_state: MH
+  passed_ssc: true
+  institution_in_maharashtra: true
+  institution_recognised: true
+  course_mode: regular
+  availing_other_scholarship: false
+  in_full_time_employment: false
+  among_first_two_children: true
+  gap_years: 0
+  failures_in_course: 0
+  karnataka_border_resident: false
+  is_hosteller: false
+  goi_post_matric_scholarship_holder: false
+  minority_community: none
+  disability_percentage: 0
+  gender: male
+  institution_type: aided
+  category: EWS
+  admission_category: OPEN
+  annual_family_income: 600000
+  course_level: ug
+  course_stream: engineering
+  is_professional_course: true
+  admission_type: cap
+  has_disability: false
+expected:
+  applicant_name: null
+  date_of_birth: null
+  gender: null
+  marital_status: null
+  email: null
+  district: null
+  taluka: null
+  pincode: null
+  category: null
+  domicile_state: null
+  annual_family_income: null
+  karnataka_border_resident: null
+  course_level: null
+  course_stream: null
+  course_year: null
+  institution_name: null
+  course_mode: null
+  institution_recognised: null
+  failures_in_course: null
+  gap_years: null
+  father_name: null
+  parent_occupation: null
+  among_first_two_children: null
+  admission_category: null
+  availing_other_scholarship: null
+  bank_aadhaar_seeded: null
+  mahadbt_username_ready: null
+  previous_mahadbt_application_id: null
+never_has_a_value:
+- mobile
+- aadhaar_number
+- bank_account_number
+- ifsc_code
+- password_otp_captcha
+- declaration

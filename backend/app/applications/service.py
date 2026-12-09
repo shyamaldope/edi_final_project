@@ -22,10 +22,12 @@ from pydantic import BaseModel
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.applications.form_maps import form_for, map_ids_for
 from app.consistency.service import user_report
 from app.models import ApplicationRecord, ProfileAnswer, User
 from app.models.application import GOVERNMENT_STATUSES
 from app.models.base import utcnow
+from app.results.basis import value_status
 from app.results.service import DISCLAIMER, answers_of, complete_profile, student_results
 from app.rules.dsl import LocalizedText, SchemeDSL, iter_conditions
 from app.rules.engine import DocumentCheck, EligibilityStatus, SchemeResult
@@ -36,12 +38,55 @@ REFERENCE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9/._-]{2,59}$")
 DOC_PROBLEMS = ("missing", "invalid", "not_provided")
 
 # Application-only fields (not eligibility rules) needed when filling official portal forms.
+# They come from the form maps (form_maps.yaml). None of them is sensitive: the full
+# Aadhaar number, bank account number, OTP, password, signature and declarations are
+# never stored (they are not in this list, so save_draft refuses them).
 APP_ONLY_SPECS: dict[str, dict[str, Any]] = {
     "institution_name": {"type": "string", "section": "academic"},
+    "father_name": {"type": "string", "section": "family_special"},
     "bank_aadhaar_seeded": {"type": "boolean", "section": "portal_readiness"},
     "otr_number": {"type": "string", "section": "portal_readiness"},
     "mahadbt_username_ready": {"type": "boolean", "section": "portal_readiness"},
+    "taluka": {"type": "string", "section": "address"},
+    "pincode": {"type": "string", "section": "address", "pattern": r"^[1-9]\d{5}$"},
+    "parent_occupation": {"type": "string", "section": "family_special"},
+    "udid_number": {"type": "string", "section": "category_income"},
+    "disability_type": {"type": "string", "section": "category_income"},
+    "udise_code": {"type": "string", "section": "academic", "pattern": r"^\d{11}$"},
+    "hsc_roll_number": {"type": "string", "section": "academic"},
+    "father_deceased": {"type": "boolean", "section": "family_special"},
+    "parent_registered_labour": {"type": "boolean", "section": "family_special"},
+    "parent_marginal_landholder": {"type": "boolean", "section": "family_special"},
+    "hostel_accommodation_type": {
+        "type": "enum",
+        "section": "academic",
+        "values": ["govt_institute", "private_rented"],
+    },
+    "previous_mahadbt_application_id": {"type": "string", "section": "portal_readiness"},
 }
+
+# A full Aadhaar number typed into any text field is refused (CLAUDE.md rule 6).
+AADHAAR_LIKE = re.compile(r"(?<!\d)\d{4}\s?\d{4}\s?\d{4}(?!\d)")
+
+
+def check_app_only(name: str, value: Any) -> str | None:
+    """None when the value is acceptable for this application-only field, else a code."""
+    spec = APP_ONLY_SPECS[name]
+    if value is None or value == "":
+        return None
+    if spec["type"] == "boolean":
+        return None if isinstance(value, bool) else "bad_draft_value"
+    if spec["type"] == "enum":
+        return None if value in spec["values"] else "bad_draft_value"
+    if not isinstance(value, str) or len(value) > 80:
+        return "bad_draft_value"
+    if AADHAAR_LIKE.search(value):
+        return "sensitive_value"
+    pattern = spec.get("pattern")
+    if pattern and not re.fullmatch(pattern, value.strip()):
+        return "bad_draft_value"
+    return None
+
 
 FIELD_SECTION: dict[str, str] = {
     "name": "personal",
@@ -91,7 +136,8 @@ class FieldRow(BaseModel):
 
 
 class ApplicationField(BaseModel):
-    field: str
+    field: str  # where the value comes from: a registry or application-only field
+    form_key: str | None = None  # the field on the official form (form map key)
     type: str = "string"
     values: list[str] | None = None
     unit: str | None = None
@@ -101,6 +147,25 @@ class ApplicationField(BaseModel):
     locked: bool = False
     required: bool = False
     rule_result: str | None = None
+    # Section 3 status of the value: typed | from_document | issuer_signed | derived.
+    # Never "candidate": an unconfirmed value is not put in the draft.
+    value_status: str | None = None
+    # How sure we are that the official form has this field (form map).
+    verification: str = "unknown"
+    source_url: str | None = None
+    basis: str | None = None
+    on_portal: bool = True  # listed under "You enter this on the portal"
+
+
+class PortalOnlyField(BaseModel):
+    """A field the student enters on the portal themselves; we never hold its value.
+
+    sensitive: never stored (Aadhaar number, bank account, OTP, declarations...);
+    otherwise a field we simply do not collect (mobile number, IFSC code)."""
+
+    form_key: str
+    section: str
+    sensitive: bool
 
 
 class ApplicationSection(BaseModel):
@@ -123,6 +188,8 @@ class Workspace(BaseModel):
     eligibility: EligibilityStatus
     fields: list[FieldRow]
     sections: list[ApplicationSection] = []
+    form_maps: list[str] = []  # which maps the form is built from
+    portal_only: list[PortalOnlyField] = []  # sensitive: entered by the student only
     draft_data: dict[str, Any] = {}
     missing_fields: list[str]
     documents: list[DocumentCheck]
@@ -230,6 +297,50 @@ def _preparation_status(
     return "not_started"
 
 
+SECTION_ORDER = (
+    "personal",
+    "address",
+    "category_income",
+    "academic",
+    "family_special",
+    "scheme",
+    "bank",
+    "portal_readiness",
+)
+
+
+def _value_for(
+    source: str | None,
+    profile_values: dict[str, Any],
+    draft_data: dict[str, Any],
+    user: User | None,
+) -> tuple[Any, str | None, str | None, str | None]:
+    """(value, source, value_status, document_type) for one form field.
+
+    Only confirmed values are used (journey v2 decision 2): the profile is built from
+    documents the student confirmed and answers they gave; the draft holds what they
+    typed on this page; the account holds what they typed when registering.
+    """
+    if source is None:
+        return None, None, None, None
+    if source == "account.full_name":
+        name = user.full_name if user else None
+        return (name, "account", "typed", None) if name else (None, None, None, None)
+    if source == "account.email":
+        email = user.email if user else None
+        return (email, "account", "typed", None) if email else (None, None, None, None)
+    pv = profile_values.get(source)
+    if pv is not None:
+        status = value_status(pv.source.method)
+        if status == "candidate":  # never put an unconfirmed value in a draft
+            return None, None, None, None
+        kind = {"typed": "typed", "derived": "derived"}.get(pv.source.method, "document")
+        return pv.value, kind, status, pv.source.document_type
+    if draft_data.get(source) is not None:
+        return draft_data[source], "draft", "typed", None
+    return None, None, None, None
+
+
 def _build_sections(
     db: Session,
     user_id: int,
@@ -238,82 +349,53 @@ def _build_sections(
     fields: list[FieldRow],
     draft_data: dict[str, Any],
     today: date,
-) -> list[ApplicationSection]:
+) -> tuple[list[ApplicationSection], list[PortalOnlyField]]:
+    """The draft: every field of the scheme's form map with its value and where it
+    came from. Sensitive fields are returned separately and never get a value."""
     registry = load_registry()
     report = user_report(db, user_id, today)
-    answers = answers_of(db, user_id)
-    profile = complete_profile(report, answers)
+    profile = complete_profile(report, answers_of(db, user_id))
     user = db.get(User, user_id)
     rule_outcomes = {f.field: f.rule_result for f in fields}
     needed = set(result.missing_fields)
-    rule_fields = {c.field for c in iter_conditions(scheme.criteria)}
 
-    # Always include core personal identity + academic + scheme-relevant fields.
-    wanted: list[str] = ["name", "date_of_birth", "gender", "domicile_state", "district"]
-    for f in sorted(rule_fields | needed):
-        if f not in wanted:
-            wanted.append(f)
-    for f in ("course_level", "course_stream", "degree_name", "institution_name"):
-        if f not in wanted:
-            wanted.append(f)
-    portal = scheme.catalogue.portal if scheme.catalogue else None
-    wanted.append("bank_aadhaar_seeded")
-    if portal == "NSP":
-        wanted.append("otr_number")
-    elif portal == "MahaDBT":
-        wanted.append("mahadbt_username_ready")
-
-    grouped: dict[str, list[ApplicationField]] = {
-        "personal": [],
-        "category_income": [],
-        "academic": [],
-        "family_special": [],
-        "portal_readiness": [],
-    }
-    for name in wanted:
-        spec = registry.fields.get(name)
-        app_spec = APP_ONLY_SPECS.get(name)
-        if spec is None and app_spec is None:
+    grouped: dict[str, list[ApplicationField]] = {k: [] for k in SECTION_ORDER}
+    portal_only: list[PortalOnlyField] = []
+    for ff in form_for(scheme):
+        if ff.sensitive or ff.from_ is None:
+            portal_only.append(
+                PortalOnlyField(form_key=ff.key, section=ff.section, sensitive=ff.sensitive)
+            )
             continue
-        section_key = str(app_spec["section"] if app_spec else FIELD_SECTION.get(name, "academic"))
-        pv = profile.values.get(name)
-        val: Any = None
-        src: str | None = None
-        doc_type: str | None = None
-        locked = False
-        if pv is not None:
-            val = pv.value
-            doc_type = pv.source.document_type
-            if pv.source.method == "typed":
-                src = "typed"
-            elif pv.source.method == "derived":
-                src = "derived"
-                locked = True
-            else:
-                src = "document"
-                locked = True
-        elif name in draft_data and draft_data[name] is not None:
-            val = draft_data[name]
-            src = "draft"
-        elif name == "name" and user and user.full_name:
-            val = user.full_name
-            src = "account"
-
-        grouped.setdefault(section_key, []).append(
+        name = ff.from_ or ff.key
+        spec = registry.get(name)
+        app_spec = APP_ONLY_SPECS.get(name, {})
+        val, src, status, doc_type = _value_for(ff.from_, profile.values, draft_data, user)
+        values = spec.values if spec and spec.values else app_spec.get("values")
+        grouped.setdefault(ff.section, []).append(
             ApplicationField(
                 field=name,
-                type=str(app_spec["type"]) if app_spec else spec.type,  # type: ignore[union-attr]
-                values=[str(v) for v in spec.values] if (spec and spec.values) else None,
+                form_key=ff.key,
+                type=spec.type if spec else str(app_spec.get("type", "string")),
+                values=[str(v) for v in values] if values else None,
                 unit=spec.unit if spec else None,
                 value=val,
                 source=src,
                 document_type=doc_type,
-                locked=locked,
-                required=name in needed or name in ("name", "bank_aadhaar_seeded"),
+                # values from a confirmed document are changed on the document, not here
+                # (the account name and email are changed in account settings)
+                locked=src in ("document", "derived") or name.startswith("account."),
+                required=name in needed or ff.key in ("applicant_name", "bank_aadhaar_seeded"),
                 rule_result=rule_outcomes.get(name),
+                value_status=status,
+                verification=ff.verification,
+                source_url=ff.source_url,
+                basis=ff.basis,
+                on_portal=ff.on_portal,
             )
         )
-    return [ApplicationSection(key=k, fields=v) for k, v in grouped.items() if v]
+    sections = [ApplicationSection(key=k, fields=v) for k, v in grouped.items() if v]
+    return sections, portal_only
 
 
 def _build(db: Session, user_id: int, scheme_id: str, as_of: date | None = None) -> Workspace:
@@ -336,7 +418,7 @@ def _build(db: Session, user_id: int, scheme_id: str, as_of: date | None = None)
         blockers.append(window)
     record = _record(db, user_id, scheme_id)
     draft_data = dict(record.draft_data or {}) if record else {}
-    sections = _build_sections(db, user_id, scheme, result, fields, draft_data, today)
+    sections, portal_only = _build_sections(db, user_id, scheme, result, fields, draft_data, today)
     stale = bool(
         record
         and record.approved_snapshot
@@ -360,6 +442,8 @@ def _build(db: Session, user_id: int, scheme_id: str, as_of: date | None = None)
         eligibility=result.status,
         fields=fields,
         sections=sections,
+        form_maps=map_ids_for(scheme),
+        portal_only=portal_only,
         draft_data=draft_data,
         missing_fields=result.missing_fields,
         documents=result.document_checks,
@@ -421,13 +505,18 @@ def save_draft(
 
     for name, value in draft_fields.items():
         if name in APP_ONLY_SPECS:
-            merged[name] = value
+            problem = check_app_only(name, value)
+            if problem:
+                raise WorkflowError(problem)
+            merged[name] = value.strip() if isinstance(value, str) else value
             continue
         spec = registry.fields.get(name)
         if spec is None or spec.derived_from:
             raise WorkflowError("bad_draft_field")
         if value is not None and value != "" and not spec.accepts(value):
             raise WorkflowError("bad_draft_value")
+        if isinstance(value, str) and AADHAAR_LIKE.search(value):
+            raise WorkflowError("sensitive_value")
         clean = None if value == "" else value
         merged[name] = clean
         if name not in doc_locked:

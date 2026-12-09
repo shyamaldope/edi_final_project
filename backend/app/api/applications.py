@@ -4,14 +4,16 @@ See app/applications/service.py for what the app does and, on purpose, does not 
 (no portal submission, no portal passwords, no invented reference numbers).
 """
 
+from datetime import date
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.applications import service
 from app.applications.service import ApplicationSummary, WorkflowError, Workspace
+from app.applications.sheet import SHEET_LANGS, build_application_pack, build_sheet
 from app.core.audit import record
 from app.core.db import get_db
 from app.core.deps import require_roles
@@ -24,7 +26,13 @@ student = require_roles(Role.STUDENT)
 
 def _fail(exc: WorkflowError) -> HTTPException:
     code = 404 if exc.code == "scheme_not_found" else 409
-    if exc.code in ("bad_reference", "bad_status", "bad_draft_field", "bad_draft_value"):
+    if exc.code in (
+        "bad_reference",
+        "bad_status",
+        "bad_draft_field",
+        "bad_draft_value",
+        "sensitive_value",
+    ):
         code = 422
     return HTTPException(code, {"code": exc.code})
 
@@ -50,6 +58,53 @@ def get_workspace(
         return service.workspace(db, user.id, scheme_id)
     except WorkflowError as exc:
         raise _fail(exc) from exc
+
+
+def _download(data: bytes, media_type: str, filename: str) -> Response:
+    return Response(
+        data,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get("/applications/{scheme_id}/sheet.pdf")
+def application_sheet(
+    scheme_id: str,
+    request: Request,
+    lang: str = "en",
+    user: User = Depends(student),
+    db: Session = Depends(get_db),
+) -> Response:
+    """The application sheet (journey v2 Step 7): every form field with the student's
+    confirmed value and where it came from. English or Marathi."""
+    try:
+        ws = service.workspace(db, user.id, scheme_id)
+    except WorkflowError as exc:
+        raise _fail(exc) from exc
+    lang = lang if lang in SHEET_LANGS else "en"
+    pdf = build_sheet(ws, user.full_name, lang, date.today())
+    record(db, "application.sheet", actor_user_id=user.id, target=scheme_id, request=request)
+    db.commit()
+    return _download(pdf, "application/pdf", f"application-sheet-{scheme_id}-{lang}.pdf")
+
+
+@router.get("/applications/{scheme_id}/pack.zip")
+def application_pack(
+    scheme_id: str, request: Request, user: User = Depends(student), db: Session = Depends(get_db)
+) -> Response:
+    """Both sheets, the scheme's confirmed documents resized, and a text summary."""
+    try:
+        ws = service.workspace(db, user.id, scheme_id)
+    except WorkflowError as exc:
+        raise _fail(exc) from exc
+    data = build_application_pack(db, user.id, ws, user.full_name, date.today())
+    record(db, "application.pack", actor_user_id=user.id, target=scheme_id, request=request)
+    db.commit()
+    return _download(data, "application/zip", f"application-pack-{scheme_id}.zip")
 
 
 class Action(BaseModel):

@@ -1,0 +1,224 @@
+# Application form maps (journey v2, SPEC_VOICE_ASSISTANT.md Step 7 and section 2A).
+#
+# A form map lists the fields an official application asks for, and where our value
+# comes from. Maps are layered: every scheme uses its portal's base map, plus a small
+# per-scheme addition where the scheme was researched
+# (docs/research/FORM_MAPPING_PHASE2A.md). Unresearched schemes use the base map plus
+# the fields of their own eligibility rules (added in code, verification unknown).
+#
+# verification (per field):
+#   official_source            read from an official scheme page or guideline: source_url
+#                              and basis are required
+#   owner_confirmed_on_portal  the owner checked it on their own logged-in account
+#                              (none yet: needed before J5, spec section 11 item 5)
+#   unknown                    never auto-filled; listed under "You enter this on the portal"
+#
+# from: a registry field, an application-only field (APP_ONLY_SPECS in
+#   app/applications/service.py), account.full_name / account.email, or null when we do
+#   not collect it.
+# sensitive: true  never stored, never filled, never asked (full Aadhaar number, bank
+#   account number, OTP, CAPTCHA, password, signature, declarations).
+#
+# The base maps are all "unknown": the live MahaDBT 2.0 and NSP OTR forms are behind
+# login and were never opened (owner decision 2026-12-09). The research only saw the
+# names of the MahaDBT profile tabs and the NSP OTR documentation.
+
+version: 1
+
+base_maps:
+  mahadbt_base_profile:
+    portal: MahaDBT
+    research: "FORM_MAPPING_PHASE2A.md section 3 point 1 (Applicant Profile tabs: Personal, Address, Other, Academic, Bank)"
+    fields:
+      - {key: applicant_name, section: personal, from: account.full_name}
+      - {key: date_of_birth, section: personal, from: date_of_birth}
+      - {key: gender, section: personal, from: gender}
+      - {key: marital_status, section: personal, from: marital_status}
+      - {key: email, section: personal, from: account.email}
+      - {key: mobile, section: personal, from: null}
+      - {key: aadhaar_number, section: personal, sensitive: true}
+      - {key: category, section: category_income, from: category}
+      - {key: domicile_state, section: category_income, from: domicile_state}
+      - {key: annual_family_income, section: category_income, from: annual_family_income}
+      - {key: district, section: address, from: district}
+      - {key: taluka, section: address, from: taluka}
+      - {key: pincode, section: address, from: pincode}
+      - {key: father_name, section: family_special, from: father_name}
+      - {key: parent_occupation, section: family_special, from: parent_occupation}
+      - {key: course_level, section: academic, from: course_level}
+      - {key: course_stream, section: academic, from: course_stream}
+      - {key: course_year, section: academic, from: course_year}
+      - {key: institution_name, section: academic, from: institution_name}
+      - {key: bank_aadhaar_seeded, section: bank, from: bank_aadhaar_seeded}
+      - {key: bank_account_number, section: bank, sensitive: true}
+      - {key: ifsc_code, section: bank, from: null}
+      - {key: mahadbt_username_ready, section: portal_readiness, from: mahadbt_username_ready}
+      - {key: password_otp_captcha, section: portal_readiness, sensitive: true}
+      - {key: declaration, section: portal_readiness, sensitive: true}
+
+  nsp_otr_base:
+    portal: NSP
+    research: "FORM_MAPPING_PHASE2A.md section 1 and scheme 7 (One Time Registration: OTR ID, Aadhaar/EID, face authentication, Aadhaar-seeded bank)"
+    fields:
+      - {key: otr_number, section: portal_readiness, from: otr_number}
+      - {key: applicant_name, section: personal, from: account.full_name}
+      - {key: date_of_birth, section: personal, from: date_of_birth}
+      - {key: gender, section: personal, from: gender}
+      - {key: mobile, section: personal, from: null}
+      - {key: aadhaar_number, section: personal, sensitive: true}
+      - {key: face_authentication, section: personal, sensitive: true}
+      - {key: category, section: category_income, from: category}
+      - {key: annual_family_income, section: category_income, from: annual_family_income}
+      - {key: domicile_state, section: category_income, from: domicile_state}
+      - {key: district, section: address, from: district}
+      - {key: father_name, section: family_special, from: father_name}
+      - {key: course_level, section: academic, from: course_level}
+      - {key: institution_name, section: academic, from: institution_name}
+      - {key: bank_aadhaar_seeded, section: bank, from: bank_aadhaar_seeded}
+      - {key: bank_account_number, section: bank, sensitive: true}
+      - {key: password_otp_captcha, section: portal_readiness, sensitive: true}
+      - {key: declaration, section: portal_readiness, sensitive: true}
+
+# Per-scheme additions. Batch 1 rows (schemes 1 to 4) have no per-row source basis in the
+# research, so they stay "unknown". Batch 2 and 3 rows labelled "Verified (Scheme Page)"
+# or "Verified (Guideline PDF)" are official_source with that page as source_url.
+schemes:
+  in_nsp_pwd_pre_matric:
+    base: nsp_otr_base
+    research: "FORM_MAPPING_PHASE2A.md scheme 1 (batch 1)"
+    fields:
+      - {key: udid_number, section: category_income, from: udid_number}
+      - {key: disability_type, section: category_income, from: disability_type}
+      - {key: disability_percentage, section: category_income, from: disability_percentage}
+      - {key: school_class, section: academic, from: school_class}
+      - {key: udise_code, section: academic, from: udise_code}
+      - {key: previous_marks_percentage, section: academic, from: previous_marks_percentage}
+
+  mh_school_open_merit_junior:
+    base: mahadbt_base_profile
+    research: "FORM_MAPPING_PHASE2A.md scheme 2 (batch 1)"
+    fields:
+      - {key: school_board, section: academic, from: school_board}
+      - {key: last_exam_passing_year, section: academic, from: last_exam_passing_year}
+      - {key: ssc_percentage, section: academic, from: ssc_percentage}
+
+  mh_dte_shahu_fee_ebc:
+    base: mahadbt_base_profile
+    research: "FORM_MAPPING_PHASE2A.md scheme 3 (batch 1)"
+    fields:
+      - {key: degree_name, section: academic, from: degree_name}
+      - {key: current_semester, section: academic, from: current_semester}
+      - {key: institution_type, section: academic, from: institution_type}
+      - {key: admission_type, section: academic, from: admission_type}
+      - {key: is_professional_course, section: academic, from: is_professional_course}
+      - {key: among_first_two_children, section: family_special, from: among_first_two_children}
+      - {key: gap_years, section: academic, from: gap_years}
+      - {key: failures_in_course, section: academic, from: failures_in_course}
+      - {key: previous_marks_percentage, section: academic, from: previous_marks_percentage}
+
+  mh_dhe_eklavya:
+    base: mahadbt_base_profile
+    research: "FORM_MAPPING_PHASE2A.md scheme 4 (batch 1)"
+    fields:
+      - {key: pg_course, section: academic, from: pg_course}
+      - {key: course_mode, section: academic, from: course_mode}
+      - {key: university, section: academic, from: university}
+      - {key: institution_in_maharashtra, section: academic, from: institution_in_maharashtra}
+      - {key: previous_degree, section: academic, from: previous_degree}
+      - {key: graduation_percentage, section: academic, from: graduation_percentage}
+      - {key: in_full_time_employment, section: family_special, from: in_full_time_employment}
+      - {key: availing_other_scholarship, section: family_special, from: availing_other_scholarship}
+
+  mh_sjsa_goi_post_matric_sc:
+    base: mahadbt_base_profile
+    research: "FORM_MAPPING_PHASE2A.md scheme 5 (batch 2)"
+    source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B"
+    fields:
+      - {key: category, section: category_income, from: category, verification: official_source, basis: "SC / Neo-Buddhist category with a Maharashtra caste certificate"}
+      - {key: annual_family_income, section: category_income, from: annual_family_income, verification: official_source, basis: "Tahsildar family income certificate (up to Rs 2.5 lakh)"}
+      - {key: passed_ssc, section: academic, from: passed_ssc, verification: official_source, basis: "Passed SSC, previous marksheet"}
+      - {key: is_professional_course, section: academic, from: is_professional_course, verification: official_source, basis: "Caste validity certificate mandatory only for professional courses"}
+      - {key: has_caste_validity, section: category_income, from: has_caste_validity, verification: official_source, basis: "Caste validity certificate mandatory only for professional courses"}
+      - {key: gap_years, section: academic, from: gap_years, verification: official_source, basis: "Gap certificate or self-declaration if there is a gap"}
+      - {key: is_hosteller, section: academic, from: is_hosteller, verification: official_source, basis: "Hostel certificate if hosteller"}
+
+  mh_obc_post_matric:
+    base: mahadbt_base_profile
+    research: "FORM_MAPPING_PHASE2A.md scheme 6 (batch 2)"
+    source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AB02E984835E89FEFDB316E301CE6A991F41C5D42B01A7D7E"
+    fields:
+      - {key: category, section: category_income, from: category, verification: official_source, basis: "OBC caste certificate and valid non-creamy layer certificate"}
+      - {key: is_professional_course, section: academic, from: is_professional_course, verification: official_source, basis: "Caste validity certificate mandatory for professional degree / PG courses"}
+      - {key: annual_family_income, section: category_income, from: annual_family_income, verification: official_source, basis: "Family income certificate"}
+      - {key: among_first_two_children, section: family_special, from: among_first_two_children, verification: official_source, basis: "Ration card (child count) and parents' declaration"}
+      - {key: admission_type, section: academic, from: admission_type, verification: official_source, basis: "CAP letter / fee receipt / bonafide"}
+      - {key: gap_years, section: academic, from: gap_years, verification: official_source, basis: "Gap certificate if there is a gap"}
+      - {key: father_deceased, section: family_special, from: father_deceased, verification: official_source, basis: "Father's death certificate if the father is deceased"}
+
+  in_nsp_csss:
+    base: nsp_otr_base
+    research: "FORM_MAPPING_PHASE2A.md scheme 7 (batch 2)"
+    source_url: "https://scholarships.gov.in/public/schemeGuidelines/CSSS_GUIDLINES_07022024_updated.pdf"
+    fields:
+      - {key: school_board, section: academic, from: school_board, verification: official_source, basis: "Class 12 board name"}
+      - {key: hsc_roll_number, section: academic, from: hsc_roll_number, verification: official_source, basis: "Class 12 board roll number"}
+      - {key: last_exam_passing_year, section: academic, from: last_exam_passing_year, verification: official_source, basis: "Class 12 passing year"}
+      - {key: course_stream, section: academic, from: course_stream, verification: official_source, basis: "Class 12 stream"}
+      - {key: hsc_percentage, section: academic, from: hsc_percentage, verification: official_source, basis: "80th percentile of the Class 12 board"}
+      - {key: course_mode, section: academic, from: course_mode, verification: official_source, basis: "Regular UG/PG course (no distance or diploma)"}
+      - {key: institution_recognised, section: academic, from: institution_recognised, verification: official_source, basis: "Recognised college"}
+      - {key: gap_years, section: academic, from: gap_years, verification: official_source, basis: "No gap or drop after Class 12"}
+      - {key: annual_family_income, section: category_income, from: annual_family_income, verification: official_source, basis: "Family income up to Rs 4.5 lakh, income certificate"}
+      - {key: availing_other_scholarship, section: family_special, from: availing_other_scholarship, verification: official_source, basis: "Not availing any other scholarship or fee waiver"}
+      - {key: disability_percentage, section: category_income, from: disability_percentage, verification: official_source, basis: "Disability certificate if PwD (40% or more)"}
+
+  mh_dte_panjabrao_hostel:
+    base: mahadbt_base_profile
+    research: "FORM_MAPPING_PHASE2A.md scheme 8 (batch 2)"
+    source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A3D30C2CB15631E4E31F4E2AFF5E4258B33E89887D583052E"
+    fields:
+      - {key: parent_registered_labour, section: family_special, from: parent_registered_labour, verification: official_source, basis: "Parent is a registered labourer"}
+      - {key: parent_marginal_landholder, section: family_special, from: parent_marginal_landholder, verification: official_source, basis: "Parent is a marginal landholder (alpabhudharak)"}
+      - {key: is_hosteller, section: academic, from: is_hosteller, verification: official_source, basis: "Government/institute hostel receipt or private hostel rent agreement"}
+      - {key: hostel_accommodation_type, section: academic, from: hostel_accommodation_type, verification: official_source, basis: "Government/institute hostel receipt or private hostel rent agreement"}
+      - {key: admission_type, section: academic, from: admission_type}
+      - {key: among_first_two_children, section: family_special, from: among_first_two_children}
+      - {key: gap_years, section: academic, from: gap_years}
+
+  mh_tdd_goi_post_matric_st:
+    base: mahadbt_base_profile
+    research: "FORM_MAPPING_PHASE2A.md scheme 9 (batch 3)"
+    source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A668ED132B54E2162E54C475F826D85C79DA948301E5F7772"
+    fields:
+      - {key: category, section: category_income, from: category, verification: official_source, basis: "ST category with a Maharashtra caste certificate"}
+      - {key: annual_family_income, section: category_income, from: annual_family_income, verification: official_source, basis: "Tahsildar income certificate (up to Rs 2,50,000)"}
+      - {key: passed_ssc, section: academic, from: passed_ssc, verification: official_source, basis: "Passed SSC, previous year's marksheet"}
+      - {key: is_professional_course, section: academic, from: is_professional_course, verification: official_source, basis: "Caste validity certificate mandatory only for professional courses"}
+      - {key: has_caste_validity, section: category_income, from: has_caste_validity, verification: official_source, basis: "Caste validity certificate mandatory only for professional courses"}
+
+  mh_vjnt_post_matric:
+    base: mahadbt_base_profile
+    research: "FORM_MAPPING_PHASE2A.md scheme 10 (batch 3)"
+    source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AFD83FFC8C5199983E26D3BE9645241F26E1947ED73B2823D"
+    fields:
+      - {key: category, section: category_income, from: category, verification: official_source, basis: "VJNT caste certificate"}
+      - {key: annual_family_income, section: category_income, from: annual_family_income, verification: official_source, basis: "Income certificate"}
+      - {key: among_first_two_children, section: family_special, from: among_first_two_children, verification: official_source, basis: "Ration card and parents' declaration"}
+      - {key: is_professional_course, section: academic, from: is_professional_course, verification: official_source, basis: "Caste validity certificate mandatory for professional degree / PG"}
+      - {key: gap_years, section: academic, from: gap_years, verification: official_source, basis: "Gap certificate if there is a gap"}
+      - {key: father_deceased, section: family_special, from: father_deceased, verification: official_source, basis: "Death certificate if father/guardian is deceased"}
+
+  mh_dhe_shahu_fee_ebc:
+    base: mahadbt_base_profile
+    research: "FORM_MAPPING_PHASE2A.md scheme 11 (batch 3)"
+    source_url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AA86467549C6E0CFFDFD61E992C8610ED352EC9DEF886C9CD"
+    fields:
+      - {key: domicile_state, section: category_income, from: domicile_state, verification: official_source, basis: "Maharashtra domicile (or Karnataka border resident)"}
+      - {key: karnataka_border_resident, section: category_income, from: karnataka_border_resident, verification: official_source, basis: "Maharashtra domicile (or Karnataka border resident)"}
+      - {key: annual_family_income, section: category_income, from: annual_family_income, verification: official_source, basis: "Income up to Rs 8 lakh"}
+      - {key: among_first_two_children, section: family_special, from: among_first_two_children, verification: official_source, basis: "Two-children family declaration"}
+      - {key: course_mode, section: academic, from: course_mode, verification: official_source, basis: "Regular, recognised course"}
+      - {key: institution_recognised, section: academic, from: institution_recognised, verification: official_source, basis: "Regular, recognised course"}
+      - {key: failures_in_course, section: academic, from: failures_in_course, verification: official_source, basis: "Failure and gap rules"}
+      - {key: gap_years, section: academic, from: gap_years, verification: official_source, basis: "Failure and gap rules"}
+      - {key: previous_mahadbt_application_id, section: portal_readiness, from: previous_mahadbt_application_id, verification: official_source, basis: "Previous application ID for renewals"}

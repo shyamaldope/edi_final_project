@@ -183,7 +183,7 @@ def intake_plan(
         ws = app_service.workspace(db, user_id, scheme_id)
         for sec_app in ws.sections:
             for af in sec_app.fields:
-                if af.field in ("name", "aadhaar_last4", "father_name", "caste"):
+                if af.field in ("name", "aadhaar_last4", "father_name", "caste") or af.locked:
                     continue
                 if af.value is None and not af.locked and af.field not in seen:
                     seen.add(af.field)
