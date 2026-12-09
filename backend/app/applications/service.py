@@ -201,6 +201,8 @@ class Workspace(BaseModel):
     stage: str
     approved_at: str | None
     approval_stale: bool  # the details changed after approval: approve again
+    # Approved and unchanged since: the autofill assistant may be used (Step 8).
+    fill_ready: bool = False
     handed_off_at: str | None
     official_reference: str | None
     government_status: str
@@ -268,10 +270,17 @@ def _window_blocker(scheme: SchemeDSL, today: date) -> str | None:
     return None
 
 
-def _snapshot(fields: list[FieldRow], documents: list[DocumentCheck]) -> dict[str, Any]:
+def _snapshot(
+    fields: list[FieldRow],
+    documents: list[DocumentCheck],
+    sections: list["ApplicationSection"],
+) -> dict[str, Any]:
+    """What the student approved: rule values, documents and every draft value. Any
+    change afterwards makes the approval stale (review gate, journey v2 Step 8)."""
     return {
         "fields": {f.field: f.value for f in fields},
         "documents": {d.type: d.document_id for d in documents},
+        "draft": {f.form_key or f.field: f.value for s in sections for f in s.fields},
     }
 
 
@@ -419,10 +428,23 @@ def _build(db: Session, user_id: int, scheme_id: str, as_of: date | None = None)
     record = _record(db, user_id, scheme_id)
     draft_data = dict(record.draft_data or {}) if record else {}
     sections, portal_only = _build_sections(db, user_id, scheme, result, fields, draft_data, today)
+    # Review gate (journey v2 Step 8): conflicts resolved, documents of this scheme
+    # confirmed, every required form field filled.
+    report = user_report(db, user_id, today)
+    wanted_docs = {d.type for d in result.document_checks}
+    if any(i.severity == "fail" and i.code != "missing_document" for i in report.issues):
+        blockers.append("conflicts")
+    if any(
+        i.code == "not_confirmed" and any(d.doc_type in wanted_docs for d in i.documents)
+        for i in report.issues
+    ):
+        blockers.append("unconfirmed_documents")
+    if any(f.required and f.value in (None, "") for s in sections for f in s.fields):
+        blockers.append("draft_missing")
     stale = bool(
         record
         and record.approved_snapshot
-        and record.approved_snapshot != _snapshot(fields, result.document_checks)
+        and record.approved_snapshot != _snapshot(fields, result.document_checks, sections)
     )
     return Workspace(
         scheme_id=scheme.scheme_id,
@@ -454,6 +476,7 @@ def _build(db: Session, user_id: int, scheme_id: str, as_of: date | None = None)
         stage=record.stage if record else "not_started",
         approved_at=record.approved_at.isoformat() if record and record.approved_at else None,
         approval_stale=stale,
+        fill_ready=bool(record and record.stage in ("approved", "handed_off") and not stale),
         handed_off_at=(
             record.handed_off_at.isoformat() if record and record.handed_off_at else None
         ),
@@ -543,7 +566,7 @@ def approve(db: Session, user_id: int, scheme_id: str, as_of: date | None = None
     record.stage = "approved"
     record.scheme_version = ws.scheme_version
     record.approved_at = utcnow()
-    record.approved_snapshot = _snapshot(ws.fields, ws.documents)
+    record.approved_snapshot = _snapshot(ws.fields, ws.documents, ws.sections)
     _log(record, "approved", f"scheme version {ws.scheme_version}")
     db.flush()
 

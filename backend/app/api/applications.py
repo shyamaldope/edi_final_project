@@ -12,11 +12,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.applications import service
+from app.applications.autofill import FillPlan, fill_plan, issue_code, redeem_code
 from app.applications.service import ApplicationSummary, WorkflowError, Workspace
 from app.applications.sheet import SHEET_LANGS, build_application_pack, build_sheet
 from app.core.audit import record
 from app.core.db import get_db
 from app.core.deps import require_roles
+from app.core.rate_limit import limiter, login_limit
 from app.models import Role, User
 from app.profile.onboarding import ProfileForm, profile_form
 
@@ -105,6 +107,56 @@ def application_pack(
     record(db, "application.pack", actor_user_id=user.id, target=scheme_id, request=request)
     db.commit()
     return _download(data, "application/zip", f"application-pack-{scheme_id}.zip")
+
+
+class FillCode(BaseModel):
+    code: str
+    expires_at: str
+
+
+@router.post("/applications/{scheme_id}/fill-code", response_model=FillCode)
+def fill_code(
+    scheme_id: str, request: Request, user: User = Depends(student), db: Session = Depends(get_db)
+) -> FillCode:
+    """A one-time code (5 minutes) the student types into the autofill extension.
+    Only after the review gate: approved, and nothing changed since."""
+    try:
+        ws = service.workspace(db, user.id, scheme_id)
+    except WorkflowError as exc:
+        raise _fail(exc) from exc
+    if not ws.fill_ready:
+        raise HTTPException(409, {"code": "review_needed"})
+    code, expires = issue_code(user.id, scheme_id)
+    record(db, "application.fill_code", actor_user_id=user.id, target=scheme_id, request=request)
+    db.commit()
+    return FillCode(code=code, expires_at=expires.isoformat())
+
+
+class FillRequest(BaseModel):
+    code: str = Field(min_length=4, max_length=16)
+    url: str = Field(max_length=500)  # the page the extension is on
+
+
+@router.post("/fill", response_model=FillPlan)
+@limiter.limit(login_limit)
+def fill(request: Request, body: FillRequest, db: Session = Depends(get_db)) -> FillPlan:
+    """Called by the extension (no login: the one-time code is the permission).
+    Returns what may be filled on that page; the code is used up."""
+    owner = redeem_code(body.code)
+    if owner is None:
+        raise HTTPException(404, {"code": "bad_code"})
+    user_id, scheme_id = owner
+    plan = fill_plan(service.workspace(db, user_id, scheme_id), body.url)
+    record(
+        db,
+        "application.fill_plan",
+        actor_user_id=user_id,
+        target=scheme_id,
+        details={"page": plan.page_id, "fields": len(plan.fill), "reason": plan.reason},
+        request=request,
+    )
+    db.commit()
+    return plan
 
 
 class Action(BaseModel):

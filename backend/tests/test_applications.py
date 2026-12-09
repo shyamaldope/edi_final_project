@@ -40,6 +40,13 @@ def _passing_persona(scheme_id: str) -> dict[str, Any]:
     return out
 
 
+def _fill_required(client: TestClient, url: str, headers: dict[str, str]) -> None:
+    """The application-only answer every form requires (review gate)."""
+    draft = {"bank_aadhaar_seeded": True}
+    r = client.post(url, json={"action": "save_draft", "draft": draft}, headers=headers)
+    assert r.status_code == 200, r.text
+
+
 def _student(client: TestClient, db: Session) -> dict[str, str]:
     make_user(db, Role.STUDENT, "stud@example.test")
     return auth_header(login(client, "stud@example.test"))
@@ -101,6 +108,10 @@ def test_application_journey_never_fakes_submission(client: TestClient, db: Sess
     client.put("/api/profile/answers", json=_passing_persona(scheme_id), headers=headers)
     ws = client.get(url, headers=headers).json()
     assert ws["eligibility"] == "ELIGIBLE", ws
+    # review gate (J5): every required form field filled
+    assert ws["blockers"] == ["draft_missing"]
+    _fill_required(client, url, headers)
+    ws = client.get(url, headers=headers).json()
     assert ws["can_approve"] and ws["blockers"] == []
     assert all(f["value"] is not None for f in ws["fields"])
     assert ws["manual_checks"] == [u.text for u in REAL[scheme_id].unmapped_conditions]
@@ -133,6 +144,7 @@ def test_application_journey_never_fakes_submission(client: TestClient, db: Sess
     events = [h["event"] for h in status["history"]]
     assert events == [
         "started",
+        "draft_saved",
         "approved",
         "handed_off",
         "reference_entered",
@@ -149,6 +161,7 @@ def test_changing_details_after_approval_needs_reapproval(client: TestClient, db
     url = f"/api/applications/{scheme_id}"
     answers = _passing_persona(scheme_id)
     client.put("/api/profile/answers", json=answers, headers=headers)
+    _fill_required(client, url, headers)
     client.post(url, json={"action": "approve", "confirm": True}, headers=headers)
     # change one value that this scheme's rules use
     ws = client.get(url, headers=headers).json()
