@@ -1,0 +1,298 @@
+{
+  "scheme_id": "mh_mafsu_panjabrao_hostel",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Dr. Panjabrao Deshmukh Vasatigruh Nirvah Bhatta Yojna (MAFSU)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Maharashtra Animal and Fishery Sciences University (MAFSU)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Hostel allowance per year (food + residence + subsistence): Rs 60,000 in Mumbai, Mumbai suburbs, Navi Mumbai, Thane, Pune, Pimpri Chinchwad and Nagpur; Rs 51,000 in other revenue divisional cities and remaining C class municipal areas; Rs 43,000 in other districts; Rs 38,000 in talukas. Children of registered labourers / marginal land holders and students with family income up to Rs 1 lakh: all eligible students; income Rs 1-8 lakh: 500 students per district (33% for girls, course-wise merit)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+          "page": null,
+          "quote": "Candidate should be Domicile of Maharashtra State."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+          "page": null,
+          "quote": "Applicant should be ”Bonafide Student of Institute” and admitted for Professional and Technical course (Graduation / Post Graduation Degree) as mentioned in GR."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+          "page": null,
+          "quote": "Candidate should be admitted through Centralized Admission Process (CAP)."
+        }
+      },
+      {
+        "id": "two_children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+          "page": null,
+          "quote": "For current Academic Year, Only 2 child from family are allowed for benefit of scheme."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+          "page": null,
+          "quote": "Economically Backward Class Student (Annual Family Income - More than 1 Lakh to 8 Lakhs): 500 Students for Each District"
+        }
+      },
+      {
+        "id": "gap",
+        "field": "gap_years",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+          "page": null,
+          "quote": "During course duration, candidate should not have a gap of 2 years."
+        }
+      },
+      {
+        "id": "hostel",
+        "field": "is_hosteller",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+          "page": null,
+          "quote": "Applicant should be Hosteller."
+        }
+      },
+      {
+        "id": "admission_category",
+        "field": "admission_category",
+        "op": "in",
+        "value": [
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_48",
+          "page": 2,
+          "quote": "सामाजिक व शैक्षणिकदृष्ट्या मागास प्रवर्गातील विद्यार्थ्यांना सन 2019-20 या शैक्षणिक वर्षापासून राजर्षी छत्रपती शाहू महाराज शिक्षण शुल्क शिष्यवृत्ती योजना तसेच डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता विस्तारीत योजना लागू करण्यास ... मान्यता (SEBC students are covered by both schemes from AY 2019-20, in addition to OPEN-category economically weaker students) - GR CBC-2019/प्र.क्र.108/मावक, 11.07.2019, para 1"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet of 10th (S.S.C) & onwards; previous year mark sheet"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Registered Labour / Alpabhudharak (marginal land holder) certificate; otherwise family annual income certificate"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Undertaking \"In current year, not more than 2 beneficiaries from family\""
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "CAP related document"
+    },
+    {
+      "type": "hostel_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Hosteller documents (private hostel or paying guest: agreement with owner)"
+    },
+    {
+      "type": "attendance_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Gap related documents (if gap is there)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Applicant should have Nationality of India.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+        "page": null,
+        "quote": "Applicant should have Nationality of India."
+      }
+    },
+    {
+      "text": "Deemed University and Private university is not applicable.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+        "page": null,
+        "quote": "Deemed University and Private university is not applicable."
+      }
+    },
+    {
+      "text": "Applicant should not avail any other Maintenance Allowance Scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+        "page": null,
+        "quote": "Applicant should not avail any other Maintenance Allowance Scheme."
+      }
+    },
+    {
+      "text": "Minimum 50 % attendance in previous semester (Exception for fresh admitted in College).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+        "page": null,
+        "quote": "Minimum 50 % attendance in previous semester (Exception for fresh admitted in College)."
+      }
+    },
+    {
+      "text": "Applicant should attempt every semester or annual exam.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+        "page": null,
+        "quote": "Applicant should attempt every semester or annual exam."
+      }
+    },
+    {
+      "text": "Applicant should be child of Registered Labour or Child of Alpabhudharak or Both / Total Annual Income of Family / Guardian should not be more than 6 Lakhs. (The page's quota table says up to 8 lakhs; see open issues.)",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+        "page": null,
+        "quote": "Applicant should be child of Registered Labour or Child of Alpabhudharak or Both / Total Annual Income of Family / Guardian should not be more than 6 Lakhs. (The page's quota table says up to 8 lakhs; see open issues.)"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_mafsu_panjabrao_hostel",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AEB31D461DD8183B67F07C60D4AAAA2026FB7F4DCFD673D35",
+      "title": "MahaDBT scheme page: Dr. Panjabrao Deshmukh Vasatigruh Nirvah Bhatta Yojna (MAFSU)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_25",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/25.pdf",
+      "title": "Government Resolution PDF 25 linked from the scheme page"
+    },
+    {
+      "doc_id": "mahadbt_pdf_48",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/48.pdf",
+      "title": "Government Resolution PDF 48 (MahaDBT)",
+      "sha256": "be8497c29b91eb338960c3bdb4772219f0e8daee23a28ab4fc5268d68b7cf824"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AEB31D461DD8183B67F07C60D4AAAA2026FB7F4DCFD673D35",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_48",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/48.pdf",
+        "pages": "1-3, 15-16, 24",
+        "effective_from": "AY 2017-18; AY 2019-20 (SEBC)",
+        "readability": "mostly_text"
+      },
+      {
+        "doc_id": "mahadbt_pdf_25",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/25.pdf",
+        "pages": "3-4",
+        "effective_from": "AY 2023-24 (rates, H&TE only)",
+        "readability": "mostly_text"
+      }
+    ],
+    "open_issues": [
+      "The Rs 1-8 lakh income band with 500 seats per district is on the page but its GR was not among the PDFs read.",
+      "The allowance rates (Rs 60,000 / 51,000 / 43,000 / 38,000) come from a 2024 Higher & Technical Education GR (gr_25) whose scope is DTE, DHE and DOA; no AHDF-department GR applying them to MAFSU was found.",
+      "The page's eligibility (h) says income 'not more than 6 Lakhs', but its own quota table and the MCAER/DTE pages say up to 8 lakh. Encoded: up to Rs 8 lakh. Students between Rs 6 and 8 lakh must confirm with MAFSU."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "hostel residents",
+      "open category",
+      "children of marginal farmers / registered labourers"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

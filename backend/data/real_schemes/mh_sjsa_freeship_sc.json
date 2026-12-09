@@ -1,0 +1,254 @@
+{
+  "scheme_id": "mh_sjsa_freeship_sc",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Post-Matric Tuition Fee and Examination Fee (Freeship)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Social Justice and Special Assistance Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition fees, exam fees and other fees which are mandatory or compulsorily payable by the student to the institution."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": ">",
+        "value": 250000,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_freeship_sc",
+          "page": null,
+          "quote": "The parents / Guardian annual income above Rs. 250000.to unlimited."
+        }
+      },
+      {
+        "id": "category",
+        "field": "category",
+        "op": "in",
+        "value": [
+          "SC",
+          "NB"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_freeship_sc",
+          "page": null,
+          "quote": "Student category should be Scheduled caste or Neo bouddhist"
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_freeship_sc",
+          "page": null,
+          "quote": "Student should be resident of Maharashtra"
+        }
+      },
+      {
+        "id": "ssc",
+        "field": "passed_ssc",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_freeship_sc",
+          "page": null,
+          "quote": "Student should be passes SSC/equivalent Matric."
+        }
+      },
+      {
+        "id": "inst_mh",
+        "field": "institution_in_maharashtra",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_freeship_sc",
+          "page": null,
+          "quote": "Institute should be located in Maharashtra & shall be government recognized."
+        }
+      },
+      {
+        "id": "inst_rec",
+        "field": "institution_recognised",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_freeship_sc",
+          "page": null,
+          "quote": "Institute should be located in Maharashtra & shall be government recognized."
+        }
+      },
+      {
+        "id": "cap_if_professional",
+        "any": [
+          {
+            "id": "not_prof",
+            "field": "is_professional_course",
+            "op": "==",
+            "value": false,
+            "source": {
+              "doc_id": "mahadbt_pdf_2",
+              "page": 1,
+              "quote": "कॅप कोणत्याही राऊंडद्वारे अलॉट झालेल्या, अथवा केंद्रीभूत प्रवेश प्रक्रियेनंतर रिक्त राहिलेल्या जागांवर प्रवेश नियंत्रण समितीने मान्यता दिलेल्या संस्थास्तरावर प्रवेश ... लागू राहील (allotted in any CAP round, OR institute-level admission on seats left vacant after CAP and approved by the Admission Regulating Authority) - corrigendum 18.06.2025, para 1"
+            }
+          },
+          {
+            "id": "cap_or_approved",
+            "field": "admission_type",
+            "op": "in",
+            "value": [
+              "cap",
+              "institute_level"
+            ],
+            "source": {
+              "doc_id": "mahadbt_pdf_2",
+              "page": 1,
+              "quote": "कॅप कोणत्याही राऊंडद्वारे अलॉट झालेल्या, अथवा केंद्रीभूत प्रवेश प्रक्रियेनंतर रिक्त राहिलेल्या जागांवर प्रवेश नियंत्रण समितीने मान्यता दिलेल्या संस्थास्तरावर प्रवेश ... लागू राहील (allotted in any CAP round, OR institute-level admission on seats left vacant after CAP and approved by the Admission Regulating Authority) - corrigendum 18.06.2025, para 1"
+            }
+          }
+        ]
+      },
+      {
+        "id": "failures",
+        "field": "failures_in_course",
+        "op": "<=",
+        "value": 1,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_freeship_sc",
+          "page": null,
+          "quote": "Only 1 Failure is allowed in whole curriculum."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income Certificate (Provided by Tahesildar)"
+    },
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet for last appeared examination; mark sheet for SSC or HSC"
+    },
+    {
+      "type": "hostel_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Hostel Certificate (if required)"
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "CAP round allotment letter"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "An institute-level admission counts only if it is on a seat left vacant after CAP and approved by the Admission Regulating Authority; the first-year / direct second-year entry must be through the centralised process (corrigendum 18.06.2025, para 1). An academic gap is accepted (para 3).",
+      "reason": "Stated in the GR; no profile field expresses it",
+      "source": {
+        "doc_id": "mahadbt_pdf_2",
+        "page": 1,
+        "quote": "An institute-level admission counts only if it is on a seat left vacant after CAP and approved by the Admission Regulating Authority; the first-year / direct second-year entry must be through the centralised process (corrigendum 18.06.2025, para 1). An academic gap is accepted (para 3)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_sjsa_freeship_sc",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AE0CB048159E784170A4F3BD768B3A64E4772B0EF7B9990B2",
+      "title": "MahaDBT scheme page: Post-Matric Tuition Fee and Examination Fee (Freeship)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_2",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/2.pdf",
+      "title": "Government Resolution PDF 2 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AE0CB048159E784170A4F3BD768B3A64E4772B0EF7B9990B2",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_2",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/2.pdf",
+        "pages": "1-2",
+        "effective_from": "corrigendum dated 18.06.2025",
+        "readability": "partly_scanned"
+      },
+      {
+        "doc_id": "mahadbt_pdf_2",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/2.pdf",
+        "pages": "4-9",
+        "effective_from": "AY 2015-16",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "Income above Rs 2.5 lakh (so that lower-income students use the GOI scholarship instead) comes from the portal page; this GR states no income condition for SC."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "SC",
+      "Neo-Buddhist"
+    ],
+    "education_levels": [
+      "hsc",
+      "iti",
+      "diploma",
+      "ug",
+      "pg",
+      "phd"
+    ]
+  }
+}

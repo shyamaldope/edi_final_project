@@ -1,0 +1,171 @@
+{
+  "scheme_id": "in_nsp_pmss_railways",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Prime Minister's Scholarship Scheme for the wards of RPF/RPSF (Ministry of Railways)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Ministry of Railways (Railway Board)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs. 2,500 per month for male and Rs. 3,000 per month for female students."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "ward",
+        "field": "ward_of_rpf_rpsf",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "nsp_pmss_railways",
+          "page": 2,
+          "quote": "It was introduced to encourage higher technical and professional education for the dependent wards of Ex/Serving RPF/RPSF personnel and widows"
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "nsp_pmss_railways",
+          "page": 3,
+          "quote": "Professional Degree Courses like BE, B.Tech, BDS, MBBS, BEd, BBS, BCA, MCA B. Pharma, etc. duly recognized by the respective Government Regulatory Bodies"
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "nsp_pmss_railways",
+          "page": 3,
+          "quote": "Professional Degree Courses like BE, B.Tech, BDS, MBBS, BEd, BBS, BCA, MCA B. Pharma, etc. duly recognized by the respective Government Regulatory Bodies"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "==",
+        "value": "regular",
+        "source": {
+          "doc_id": "nsp_pmss_railways",
+          "page": 3,
+          "quote": "No distance learning course is permitted under this scheme."
+        }
+      },
+      {
+        "id": "meq",
+        "field": "previous_marks_percentage",
+        "op": ">=",
+        "value": 60,
+        "source": {
+          "doc_id": "nsp_pmss_railways",
+          "page": 3,
+          "quote": "Students should have secured 60% and above in Minimum Entry Qualification (MEQ) i.e. 12th Std., Diploma/Graduation."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Minimum Entry Qualification (12th / diploma / graduation)"
+    },
+    {
+      "type": "admission_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "The scholarship is admissible for only two wards per family and should be ensured by the beneficiaries as well as by the concerned zonal Railways/RPSF.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pmss_railways",
+        "page": 3,
+        "quote": "The scholarship is admissible for only two wards per family and should be ensured by the beneficiaries as well as by the concerned zonal Railways/RPSF."
+      }
+    },
+    {
+      "text": "Master Degree Courses are not eligible for PMSS except MBA, MCA",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pmss_railways",
+        "page": 3,
+        "quote": "Master Degree Courses are not eligible for PMSS except MBA, MCA"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_pmss_railways",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/MORB_GL.pdf",
+      "title": "Official NSP guideline: Prime Minister's Scholarship Scheme for the wards of RPF/RPSF (Ministry of Railways)",
+      "sha256": "eadd826d8c734394ab2af4a161fb221b9f3594dde4017490e897c3b760e13f16"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_pmss_railways",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/MORB_GL.pdf",
+        "pages": "2-3",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "Ward/widow of serving or ex-RPF/RPSF personnel is a yes/no profile answer (ward_of_rpf_rpsf); the service record is checked by the Railways.",
+      "Only fresh admissions in the application year are eligible; the 2022-23 guideline is the latest on NSP."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "wards of RPF/RPSF"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

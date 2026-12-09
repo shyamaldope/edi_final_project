@@ -1,0 +1,219 @@
+{
+  "scheme_id": "mh_dmer_girls_full_fee",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Reimbursement of tuition fee and examination fee for girls under Rajarshri Chhatrapati Shahu Maharaj Tuition Fee Scholarship Scheme (100% Tuition Fee + Exam Fee)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Medical Education and Research (DMER)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "100% fee reimbursement (Tuition fee + Exam fee)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "girls",
+        "field": "gender",
+        "op": "==",
+        "value": "female",
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_girls_full_fee",
+          "page": null,
+          "quote": "Reimbursement of tuition fee and examination fee for girls under Rajarshri Chhatrapati Shahu Maharaj Tuition Fee Scholarship Scheme (100% Tuition Fee + Exam Fee)"
+        }
+      },
+      {
+        "id": "stream",
+        "field": "course_stream",
+        "op": "in",
+        "value": [
+          "medical",
+          "dental",
+          "nursing"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_girls_full_fee",
+          "page": null,
+          "quote": "Eligible Courses: MBBS, BDS, BAMS, BHMS, BPTH ,BOTH,B.SC Nursing, BUMS, BP & O, BASLP in government aided/Corporation/Private un-aided colleges."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "ug",
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_girls_full_fee",
+          "page": null,
+          "quote": "Eligible Courses: MBBS, BDS, BAMS, BHMS, BPTH ,BOTH,B.SC Nursing, BUMS, BP & O, BASLP in government aided/Corporation/Private un-aided colleges."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_pdf_30",
+          "page": 55,
+          "quote": "ज्या मुलींच्या कुटुंबाचे वार्षिक उत्पन्न रु.8.00 लाख किंवा त्यापेक्षा कमी आहे (girls whose family income is Rs 8.00 lakh or less) - GR शिष्यवृ-2024/105, 08.07.2024, para 1"
+        }
+      },
+      {
+        "id": "admission",
+        "field": "admission_category",
+        "op": "in",
+        "value": [
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_girls_full_fee",
+          "page": null,
+          "quote": "Candidates are eligible those who have taken an admission under General category and SEBC Category"
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "not_in",
+        "value": [
+          "management",
+          "institute_level"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_30",
+          "page": 55,
+          "quote": "केंद्रीभूत प्रवेश प्रक्रियेद्वारे (Centralised Admission Process-CAP) (व्यवस्थापन कोट्यातील व संस्थास्तरावरील प्रवेश वगळून) (admitted through CAP; management quota and institute-level admissions excluded)"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "New applicants: HSC and SSC marksheet; previous year's marksheet"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate of Parents"
+    },
+    {
+      "type": "affidavit",
+      "mandatory": true,
+      "validity": null,
+      "note": "Affidavit"
+    },
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "pan_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "Father's PAN card (student's and mother's PAN optional)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Only these courses: MBBS, BDS, BAMS, BHMS, BPTH, BOTH, B.Sc Nursing, BUMS, BP & O, BASLP (the profile's course stream is broader than this list).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dmer_girls_full_fee",
+        "page": null,
+        "quote": "Only these courses: MBBS, BDS, BAMS, BHMS, BPTH, BOTH, B.Sc Nursing, BUMS, BP & O, BASLP (the profile's course stream is broader than this list)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dmer_girls_full_fee",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A8813422C6527A70BC8F386DEBD6292C54D5D3E063C32F598",
+      "title": "MahaDBT scheme page: Reimbursement of tuition fee and examination fee for girls under Rajarshri Chhatrapati Shahu Maharaj Tuition Fee Scholarship Scheme (100% Tuition Fee + Exam Fee)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_90",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/90.pdf",
+      "title": "Government Resolution PDF 90 linked from the scheme page"
+    },
+    {
+      "doc_id": "mahadbt_pdf_30",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/30.pdf",
+      "title": "Government Resolution PDF 30 (MahaDBT)",
+      "sha256": "7441b145c7b3ace06f795d4aebd8a023a353311e2d85d9b13c7911e2f9d40dc3"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A8813422C6527A70BC8F386DEBD6292C54D5D3E063C32F598",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_30",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/30.pdf",
+        "pages": "54-56",
+        "effective_from": "AY 2024-25",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "The PDF linked from the scheme page (/PDF/90.pdf) returns HTTP 404; the 08.07.2024 GR was used instead.",
+      "Portal page says income '< Rs.8,00,000'; GR says 'Rs 8.00 lakh or less'. GR applied.",
+      "The 2024 GR names EWS, SEBC and OBC girls; the portal page names General and SEBC admissions. Encoded categories (OPEN, SEBC) kept from the portal; OBC girls are covered by the OBC department scheme."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "economically weaker (EBC)",
+      "open category",
+      "SEBC",
+      "medical & health sciences",
+      "girls"
+    ],
+    "education_levels": [
+      "ug"
+    ]
+  }
+}

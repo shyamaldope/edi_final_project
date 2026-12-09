@@ -1,0 +1,155 @@
+{
+  "scheme_id": "in_nsp_labour_post_matric",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Financial Assistance for Education to the Wards of Beedi/Cine/IOMC/LSDM Workers - Post Matric",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Ministry of Labour & Employment",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs. 1,000 to Rs. 25,000 per student per year depending on the class/course (DBT)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "worker",
+        "field": "parent_listed_worker",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "nsp_labour_post_matric",
+          "page": 4,
+          "quote": "माता-पिता में से कोई भी एक, कम से कम छह माह की सेवा के साथ बीड़ी, सिने, आईओएमसी, एलएसडीएम, या अभ्रक कामगार होना चाहिए।"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 252000,
+        "source": {
+          "doc_id": "nsp_labour_post_matric",
+          "page": 4,
+          "quote": "पारिवारिक आय की सीमा 21,000 रुपए प्रति माह या 2,52,000 रुपए प्रति वर्ष होगी।"
+        }
+      },
+      {
+        "id": "institution",
+        "field": "institution_type",
+        "op": "in",
+        "value": [
+          "government",
+          "aided"
+        ],
+        "source": {
+          "doc_id": "nsp_labour_post_matric",
+          "page": 4,
+          "quote": "छात्र ने भारत में किसी मान्यता प्राप्त सरकारी/सरकारी-सहायता प्राप्त संस्थान में नियमित प्रवेश लिया होना चाहिए।"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "!=",
+        "value": "distance",
+        "source": {
+          "doc_id": "nsp_labour_post_matric",
+          "page": 4,
+          "quote": "पत्राचार के माध्यम से अध्ययन करने वाले छात्र इसके पात्र नहीं हैं।"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Issued by the competent district / tehsil authority"
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Regular admission in a government / aided institution"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "आवेदक द्वारा पिछली अर्हता परीक्षा पहले ही प्रयास में उत्तीर्ण की होनी चाहिए।",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_labour_post_matric",
+        "page": 4,
+        "quote": "आवेदक द्वारा पिछली अर्हता परीक्षा पहले ही प्रयास में उत्तीर्ण की होनी चाहिए।"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_labour_post_matric",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/Labour_Ministry_Guidelines_of_scholarhsips%20schemes.pdf",
+      "title": "Official NSP guideline: Financial Assistance for Education to the Wards of Beedi/Cine/IOMC/LSDM Workers - Post Matric",
+      "sha256": "fca84422cc4faf84e6227479d81f4a8e25ffe653552e8c29f146cc52500c0e52"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_labour_post_matric",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/Labour_Ministry_Guidelines_of_scholarhsips%20schemes.pdf",
+        "pages": "4-6",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "The guideline text (pages 4-6) is in Hindi; pages 1-3 are images without a text layer and were not read.",
+      "The parent's occupation is a yes/no profile answer (parent_listed_worker); the worker identity card is checked with the documents.",
+      "One guideline covers pre- and post-matric; the class limits of the post-matric part were not found in the text pages, so course level is not checked."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "wards of workers"
+    ],
+    "education_levels": [
+      "hsc",
+      "iti",
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "scheme_id": "mh_dhe_maths_physics_merit",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Scholarship to Meritorious students possessing Mathematics / Physics",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Higher Education (DHE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs 100 per month (GR 05.02.2004); 100 awards (50 mathematics, 50 physics), selection on merit."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "ug",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+          "page": null,
+          "quote": "Students admited for science graduation and having maths or physics as a main subject are eligible to apply this schoalrship."
+        }
+      },
+      {
+        "id": "stream",
+        "field": "course_stream",
+        "op": "==",
+        "value": "science",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+          "page": null,
+          "quote": "Students admited for science graduation and having maths or physics as a main subject are eligible to apply this schoalrship."
+        }
+      },
+      {
+        "id": "hsc",
+        "field": "hsc_percentage",
+        "op": ">=",
+        "value": 60,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+          "page": null,
+          "quote": "Need to get in 12th std with atleast 60% in science exam and more than 60% in Maths & Physics."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+          "page": null,
+          "quote": "He is not awarded any other scholarshiop of State & Central Governement."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+          "page": null,
+          "quote": "The applicant must be a resident of the Maharashtra State."
+        }
+      },
+      {
+        "id": "in_mh",
+        "field": "institution_in_maharashtra",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+          "page": null,
+          "quote": "Maharashtrian Students studying Out of Maharashtra cannot apply for this scheme."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year mark sheet"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "College bonafide certificate"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Students admited for science graduation and having maths or physics as a main subject are eligible to apply this schoalrship.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+        "page": null,
+        "quote": "Students admited for science graduation and having maths or physics as a main subject are eligible to apply this schoalrship."
+      }
+    },
+    {
+      "text": "Need to get in 12th std with atleast 60% in science exam and more than 60% in Maths & Physics.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+        "page": null,
+        "quote": "Need to get in 12th std with atleast 60% in science exam and more than 60% in Maths & Physics."
+      }
+    },
+    {
+      "text": "Selection of Candidates Is on Merit basis",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+        "page": null,
+        "quote": "Selection of Candidates Is on Merit basis"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dhe_maths_physics_merit",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AE50D4D8851DF49C43E0ED43F316413C64DC359D08045E4DB",
+      "title": "MahaDBT scheme page: Scholarship to Meritorious students possessing Mathematics / Physics"
+    },
+    {
+      "doc_id": "mahadbt_pdf_18",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/18.pdf",
+      "title": "Government Resolution PDF 18 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AE50D4D8851DF49C43E0ED43F316413C64DC359D08045E4DB",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "review_due",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_18",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/18.pdf",
+        "pages": "6-8",
+        "effective_from": "GR 07.10.1985; rate GR 05.02.2004",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "60% in 12th, maths/physics as main subject and the no-other-scholarship condition: page only (the 1985 GR in the PDF only distributes the awards).",
+      "review_due: rates last revised in 2004."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "merit",
+      "science"
+    ],
+    "education_levels": [
+      "ug"
+    ]
+  }
+}

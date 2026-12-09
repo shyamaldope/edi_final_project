@@ -1,0 +1,241 @@
+{
+  "scheme_id": "mh_sdeed_vocational_iti_sebc_ews",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Vocational Training Fee reimbursement for SEBC and Open Category (EWS) students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Skill Development, Employment and Entrepreneurship Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Family income up to Rs 2,50,000: 100% of (private institute course fee minus government institute course fee). Income above Rs 2,50,000 up to Rs 8,00,000: 80% of that difference."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "in",
+        "value": [
+          "SEBC",
+          "OPEN",
+          "EWS"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+          "page": null,
+          "quote": "Vocational Training Fee reimbursement for the students belonging to Socially and Educationally backward class and Open Category (Economically Weaker Section) students"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+          "page": null,
+          "quote": "Family income above 2,50,000 to Less than or up to 8,00,000 Lakh then 80 % of (Private Institute Course Fee - Government Institute Course fee)."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+          "page": null,
+          "quote": "Domicile of Maharashtra."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "iti",
+        "source": {
+          "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+          "page": null,
+          "quote": "Admission taken through PPP scheme in Government Industrial Training Institute or Private Industrial Training Institute and admitted through central Online Admission Process."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+          "page": null,
+          "quote": "Admission taken through PPP scheme in Government Industrial Training Institute or Private Industrial Training Institute and admitted through central Online Admission Process."
+        }
+      },
+      {
+        "id": "two_children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+          "page": null,
+          "quote": "Benefit applicable to only 2 children."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "ration_card",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet SSC / HSC; previous year mark sheet for renewal"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate by competent authority"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Orphan candidate requires Recommendation Letter.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+        "page": null,
+        "quote": "Orphan candidate requires Recommendation Letter."
+      }
+    },
+    {
+      "text": "Candidate should not have taken any benefit for course previously from Government or Private ITI.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+        "page": null,
+        "quote": "Candidate should not have taken any benefit for course previously from Government or Private ITI."
+      }
+    },
+    {
+      "text": "Candidate should not have taken any benefit for training program sponsored by State / Central Government / Department / Local Body / Company or Corporation.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+        "page": null,
+        "quote": "Candidate should not have taken any benefit for training program sponsored by State / Central Government / Department / Local Body / Company or Corporation."
+      }
+    },
+    {
+      "text": "Admission taken for DGT, New Delhi or MSCVT approved courses.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+        "page": null,
+        "quote": "Admission taken for DGT, New Delhi or MSCVT approved courses."
+      }
+    },
+    {
+      "text": "Attendance criteria is mandatory.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+        "page": null,
+        "quote": "Attendance criteria is mandatory."
+      }
+    },
+    {
+      "text": "Candidate need to attend each semester /annual exam.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+        "page": null,
+        "quote": "Candidate need to attend each semester /annual exam."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_sdeed_vocational_iti_sebc_ews",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A6CA0A2358C3CEC1D64ECE777FC5CDB517A5E9878CFC6ACBD",
+      "title": "MahaDBT scheme page: Vocational Training Fee reimbursement for SEBC and Open Category (EWS) students"
+    },
+    {
+      "doc_id": "mahadbt_pdf_80",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/80.pdf",
+      "title": "Government Resolution PDF 80 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A6CA0A2358C3CEC1D64ECE777FC5CDB517A5E9878CFC6ACBD",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_80",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/80.pdf",
+        "pages": "3-6",
+        "effective_from": "ITI session 2019-20",
+        "readability": "text"
+      }
+    ],
+    "open_issues": []
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "SEBC",
+      "EWS",
+      "open category",
+      "ITI trainees"
+    ],
+    "education_levels": [
+      "iti"
+    ]
+  }
+}

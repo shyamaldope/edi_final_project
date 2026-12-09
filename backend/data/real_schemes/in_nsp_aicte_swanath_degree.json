@@ -1,0 +1,220 @@
+{
+  "scheme_id": "in_nsp_aicte_swanath_degree",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "AICTE - Swanath Scholarship Scheme (Technical Degree)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "All India Council for Technical Education (AICTE)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs. 50,000 per annum for every year of study (maximum 4 years for degree, 3 years for diploma; reduced for students already in a later year), lump sum towards college fee, computer, books, equipment etc."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "hardship",
+        "field": "swanath_hardship_category",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "nsp_aicte_swanath_degree",
+          "page": 2,
+          "quote": "The candidate should be from any one of the following categories:"
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "ug",
+        "source": {
+          "doc_id": "nsp_aicte_swanath_degree",
+          "page": 2,
+          "quote": "The candidate should be currently studying in the AICTE Approved institutions and courses at Degree/ Diploma level in regular mode (in 1st /2nd / 3rd /4th year)."
+        }
+      },
+      {
+        "id": "aicte",
+        "field": "institution_recognised",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "nsp_aicte_swanath_degree",
+          "page": 2,
+          "quote": "The candidate should be currently studying in the AICTE Approved institutions and courses at Degree/ Diploma level in regular mode (in 1st /2nd / 3rd /4th year)."
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "==",
+        "value": "regular",
+        "source": {
+          "doc_id": "nsp_aicte_swanath_degree",
+          "page": 2,
+          "quote": "The candidate should be currently studying in the AICTE Approved institutions and courses at Degree/ Diploma level in regular mode (in 1st /2nd / 3rd /4th year)."
+        }
+      },
+      {
+        "id": "year",
+        "field": "course_year",
+        "op": "in",
+        "value": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "source": {
+          "doc_id": "nsp_aicte_swanath_degree",
+          "page": 2,
+          "quote": "The candidate should be currently studying in the AICTE Approved institutions and courses at Degree/ Diploma level in regular mode (in 1st /2nd / 3rd /4th year)."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "nsp_aicte_swanath_degree",
+          "page": 2,
+          "quote": "Family income from all sources should not be more than Rs. 8 lakh per annum during the financial year of the application."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "nsp_aicte_swanath_degree",
+          "page": 2,
+          "quote": "The candidate should NOT be Recipient of any of the Central Govt. / State Govt. / AICTE Sponsored scholarships."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Valid income certificate issued by the State / UT Government"
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Studying in an AICTE-approved institution and course"
+    },
+    {
+      "type": "father_death_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Orphan / parent died due to Covid-19 (as applicable)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Orphan",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_aicte_swanath_degree",
+        "page": 2,
+        "quote": "Orphan"
+      }
+    },
+    {
+      "text": "Either or both parents died due to Covid 19",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_aicte_swanath_degree",
+        "page": 2,
+        "quote": "Either or both parents died due to Covid 19"
+      }
+    },
+    {
+      "text": "Wards of Armed Forces and Central Paramilitary Forces martyred in action (Shaheed)",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_aicte_swanath_degree",
+        "page": 2,
+        "quote": "Wards of Armed Forces and Central Paramilitary Forces martyred in action (Shaheed)"
+      }
+    },
+    {
+      "text": "Parent is suffering from critical life threatening disease (Like Cancer etc.)/ Died or severely disabled (above 80%) in accident (as per RPwD Act 2016)",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_aicte_swanath_degree",
+        "page": 2,
+        "quote": "Parent is suffering from critical life threatening disease (Like Cancer etc.)/ Died or severely disabled (above 80%) in accident (as per RPwD Act 2016)"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_aicte_swanath_degree",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/AICTE/AICTE_3039_G.pdf",
+      "title": "Official NSP guideline: AICTE - Swanath Scholarship Scheme (Technical Degree)",
+      "sha256": "d9986d39167b660b814f871feca5b0accbc8ce08b6a7f95f7c5a07e4c8f6ee04"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_aicte_swanath_degree",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/AICTE/AICTE_3039_G.pdf",
+        "pages": "2",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "The candidate must be in ONE of the four listed categories (orphan; parent died of Covid-19; ward of a martyred soldier; parent with a critical illness or severe disability). The profile asks one yes/no question (swanath_hardship_category); which category applies is checked with the documents.",
+      "The NSP lists degree and diploma separately, but both PDFs are the same combined guideline."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "orphans",
+      "wards of martyrs",
+      "technical"
+    ],
+    "education_levels": [
+      "ug"
+    ]
+  }
+}

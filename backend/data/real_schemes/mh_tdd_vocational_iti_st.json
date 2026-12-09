@@ -1,0 +1,300 @@
+{
+  "scheme_id": "mh_tdd_vocational_iti_st",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Vocational Training Fee reimbursement for the students belonging to Scheduled Tribe category",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Tribal Development Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "SSC pass and family income up to Rs 2,50,000: as per GOI scholarship (not this scheme). SSC pass and income above Rs 2,50,000 up to Rs 8,00,000: 100% reimbursement of course fee. SSC fail and income up to Rs 8,00,000: 100% reimbursement of course fee."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "ST",
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+          "page": null,
+          "quote": "Student should belong to ST Category and also provide Caste Validity Certificate."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+          "page": null,
+          "quote": "SSc Fail and Family income up to 8,00,000 Lakh then 100 % reimbursement of Course Fee."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+          "page": null,
+          "quote": "Domicile of Maharashtra"
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "iti",
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+          "page": null,
+          "quote": "Admission taken through PPP scheme in Government Skill Development Institute or Private Institute and admitted through central Online Admission Process."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+          "page": null,
+          "quote": "Admission taken through PPP scheme in Government Skill Development Institute or Private Institute and admitted through central Online Admission Process."
+        }
+      },
+      {
+        "id": "two_children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+          "page": null,
+          "quote": "Benefit applicable to only 2 children."
+        }
+      },
+      {
+        "id": "not_goi_route",
+        "any": [
+          {
+            "id": "ssc_not_passed",
+            "field": "passed_ssc",
+            "op": "==",
+            "value": false,
+            "source": {
+              "doc_id": "mahadbt_pdf_82",
+              "page": 3,
+              "quote": "इयत्ता 10 वी अनुत्तीर्ण विद्यार्थ्यांसाठी ... रू.8.00 लाखापर्यंत उत्पन्न असणाऱ्या व इयत्ता 10 वी उत्तीर्ण विद्यार्थ्यांसाठी ... रू.2.51 लाख ते 8.00 लाख ... परंतु इयत्ता 10 वी उत्तीर्ण ... रू.2.50 लाखापर्यंत उत्पन्न असणाऱ्या ST विद्यार्थ्यांना केंद्रशासनाच्या पोस्टमॅट्रिक योजनेचे लाभ अनुज्ञेय असल्यामुळे त्यांना या योजनेचे लाभ अनुज्ञेय होणार नाहीत (SSC-passed ST students with income up to Rs 250000 get the GOI post-matric scholarship instead and are NOT eligible for this scheme) - GR 29.07.2019, condition 7"
+            }
+          },
+          {
+            "id": "income_above_goi_limit",
+            "field": "annual_family_income",
+            "op": ">",
+            "value": 250000,
+            "source": {
+              "doc_id": "mahadbt_pdf_82",
+              "page": 3,
+              "quote": "इयत्ता 10 वी अनुत्तीर्ण विद्यार्थ्यांसाठी ... रू.8.00 लाखापर्यंत उत्पन्न असणाऱ्या व इयत्ता 10 वी उत्तीर्ण विद्यार्थ्यांसाठी ... रू.2.51 लाख ते 8.00 लाख ... परंतु इयत्ता 10 वी उत्तीर्ण ... रू.2.50 लाखापर्यंत उत्पन्न असणाऱ्या ST विद्यार्थ्यांना केंद्रशासनाच्या पोस्टमॅट्रिक योजनेचे लाभ अनुज्ञेय असल्यामुळे त्यांना या योजनेचे लाभ अनुज्ञेय होणार नाहीत (SSC-passed ST students with income up to Rs 250000 get the GOI post-matric scholarship instead and are NOT eligible for this scheme) - GR 29.07.2019, condition 7"
+            }
+          }
+        ]
+      },
+      {
+        "id": "caste_validity",
+        "field": "has_caste_validity",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_pdf_82",
+          "page": 3,
+          "quote": "विद्यार्थी अनुसूचित जमातीचा असावा. सदर विद्यार्थ्याने जात वैधता प्रमाणपत्र सादर करणे आवश्यक आहे (the student must be ST and must submit a caste validity certificate; has_caste_validity: true) - GR 29.07.2019, condition 1"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "ration_card",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet SSC / HSC; previous year mark sheet for renewal"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate by competent authority"
+    },
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "school_leaving_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Original Leaving Certificate / Transfer Certificate is Mandatory"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Student should provide Caste Validity Certificate.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+        "page": null,
+        "quote": "Student should provide Caste Validity Certificate."
+      }
+    },
+    {
+      "text": "Original Leaving Certificate / Transfer Certificate is Mandatory.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+        "page": null,
+        "quote": "Original Leaving Certificate / Transfer Certificate is Mandatory."
+      }
+    },
+    {
+      "text": "Candidate should not have taken any benefit for course previously from Government or Private ITI.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+        "page": null,
+        "quote": "Candidate should not have taken any benefit for course previously from Government or Private ITI."
+      }
+    },
+    {
+      "text": "Candidate should not have taken any benefit for training program sponsored by State / Central Government / Department / Local Body / Company or Corporation.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+        "page": null,
+        "quote": "Candidate should not have taken any benefit for training program sponsored by State / Central Government / Department / Local Body / Company or Corporation."
+      }
+    },
+    {
+      "text": "Admission taken for DGT, New Delhi or MSCVT approved courses.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+        "page": null,
+        "quote": "Admission taken for DGT, New Delhi or MSCVT approved courses."
+      }
+    },
+    {
+      "text": "Attendance criteria is mandatory.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+        "page": null,
+        "quote": "Attendance criteria is mandatory."
+      }
+    },
+    {
+      "text": "Candidate need to attend each semester /annual exam.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+        "page": null,
+        "quote": "Candidate need to attend each semester /annual exam."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_tdd_vocational_iti_st",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A1CE86EBA1BA63DA13D68304CE1D46C55A5B53B49580C2589",
+      "title": "MahaDBT scheme page: Vocational Training Fee reimbursement for the students belonging to Scheduled Tribe category"
+    },
+    {
+      "doc_id": "mahadbt_pdf_82",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/82.pdf",
+      "title": "Government Resolution PDF 82 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A1CE86EBA1BA63DA13D68304CE1D46C55A5B53B49580C2589",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_82",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/82.pdf",
+        "pages": "2-4",
+        "effective_from": "ITI session 2019-20",
+        "readability": "text"
+      }
+    ],
+    "open_issues": []
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "ST",
+      "ITI trainees"
+    ],
+    "education_levels": [
+      "iti"
+    ]
+  }
+}

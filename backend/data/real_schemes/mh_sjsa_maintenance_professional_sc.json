@@ -1,0 +1,169 @@
+{
+  "scheme_id": "mh_sjsa_maintenance_professional_sc",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Maintenance Allowance for student Studying in professional courses",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Social Justice and Special Assistance Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Maintenance allowance for professional-course students living in a hostel, from hostel joining to the exam (max 10 months): Rs 500-700 per month in Government hostels and Rs 500-1000 per month for students eligible for but not admitted to Government hostels, by course duration."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "SC",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_maintenance_professional_sc",
+          "page": null,
+          "quote": "Benefits of maintenance allowance are paid to SC Students studying in professional courses and living in hostel attached to professional colleges."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_maintenance_professional_sc",
+          "page": null,
+          "quote": "Student should be admitted in professional Course."
+        }
+      },
+      {
+        "id": "goi",
+        "field": "goi_post_matric_scholarship_holder",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_maintenance_professional_sc",
+          "page": null,
+          "quote": "Students should be the scholarship holder of Government of India"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_maintenance_professional_sc",
+          "page": null,
+          "quote": "The limit of income will be applicable as per the Government of India scholarship scheme i.e. annual income limit less than or equal to 2.5 lac"
+        }
+      },
+      {
+        "id": "hostel",
+        "field": "is_hosteller",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_maintenance_professional_sc",
+          "page": null,
+          "quote": "Students who are studying in the professional curriculum and residing in Hostel (Government. or Institutes Hostel or outside)."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Parents Income Cert."
+    },
+    {
+      "type": "fee_receipt",
+      "mandatory": true,
+      "validity": null,
+      "note": "College Admission Receipt"
+    },
+    {
+      "type": "hostel_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Warden Letter (If student not getting admission in hostel)"
+    }
+  ],
+  "unmapped_conditions": [],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_sjsa_maintenance_professional_sc",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A178A7905AEC2C82CFA6A7ADA9024B0C242EEB3AA7065D22A",
+      "title": "MahaDBT scheme page: Maintenance Allowance for student Studying in professional courses"
+    },
+    {
+      "doc_id": "mahadbt_pdf_3",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/3.pdf",
+      "title": "Government Resolution PDF 3 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A178A7905AEC2C82CFA6A7ADA9024B0C242EEB3AA7065D22A",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_3",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/3.pdf",
+        "pages": "1-6",
+        "effective_from": "AY 2003-04",
+        "readability": "scanned"
+      }
+    ],
+    "open_issues": [
+      "Annexure rates (Rs 500-700/month on the portal) not legible in the scan.",
+      "Part ब of the GR also covers students who did NOT get a hostel seat and live outside; the encoded rule requires 'hosteller'. Human check advised before changing."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "SC",
+      "professional courses",
+      "hostel residents"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

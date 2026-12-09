@@ -1,0 +1,194 @@
+{
+  "scheme_id": "in_nsp_aicte_saksham_degree",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "AICTE - Saksham Scholarship Scheme for Specially Abled Students (Technical Degree)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "All India Council for Technical Education (AICTE)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs. 50,000 per annum for every year of study (maximum 4 years for first-year admissions, one year less for lateral entry), lump sum towards college fee, computer, books, equipment etc."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "disability",
+        "field": "disability_percentage",
+        "op": ">=",
+        "value": 40,
+        "source": {
+          "doc_id": "nsp_aicte_saksham_degree",
+          "page": 2,
+          "quote": "Specially-abled student, having disability of not less than 40%."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "ug",
+        "source": {
+          "doc_id": "nsp_aicte_saksham_degree",
+          "page": 2,
+          "quote": "admitted to First year of Degree level course OR Second year of Degree level course through lateral entry in any of the AICTE approved Institution"
+        }
+      },
+      {
+        "id": "year",
+        "field": "course_year",
+        "op": "in",
+        "value": [
+          1,
+          2
+        ],
+        "source": {
+          "doc_id": "nsp_aicte_saksham_degree",
+          "page": 2,
+          "quote": "admitted to First year of Degree level course OR Second year of Degree level course through lateral entry in any of the AICTE approved Institution"
+        }
+      },
+      {
+        "id": "aicte",
+        "field": "institution_recognised",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "nsp_aicte_saksham_degree",
+          "page": 2,
+          "quote": "admitted to First year of Degree level course OR Second year of Degree level course through lateral entry in any of the AICTE approved Institution"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "nsp_aicte_saksham_degree",
+          "page": 2,
+          "quote": "Family income from all sources should not be more than Rs. 8 lakh per annum"
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "nsp_aicte_saksham_degree",
+          "page": 3,
+          "quote": "The grant of scholarship is subject to the condition that the student does not receive any financial assistance in shape of scholarship/any emoluments, salary, stipend etc."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Valid income certificate issued by the State / UT Government"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Qualifying examination mark sheet"
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Admission in an AICTE-approved institution"
+    },
+    {
+      "type": "disability_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Disability of not less than 40%"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "If a candidate failed/ drop out in subsequent year, she/ he will not be eligible for further scholarship.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_aicte_saksham_degree",
+        "page": 3,
+        "quote": "If a candidate failed/ drop out in subsequent year, she/ he will not be eligible for further scholarship."
+      }
+    },
+    {
+      "text": "The gap period between the year of passing the qualifying examination and the session of admission in degree course should not be more than two years.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_aicte_saksham_degree",
+        "page": 3,
+        "quote": "The gap period between the year of passing the qualifying examination and the session of admission in degree course should not be more than two years."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_aicte_saksham_degree",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/AICTE/AICTE_2012_G.pdf",
+      "title": "Official NSP guideline: AICTE - Saksham Scholarship Scheme for Specially Abled Students (Technical Degree)",
+      "sha256": "06ebed9e50a47ae76cba985ddde78cd65f19f2193b0e4c9c164fff529580474c"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_aicte_saksham_degree",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/AICTE/AICTE_2012_G.pdf",
+        "pages": "2-4",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "The guideline on NSP is dated July 2020 (AY 2020-21); a newer AICTE guideline may exist. Check before relying on it.",
+      "First-year (or lateral second-year) admission rule: renewal students in later years are not covered by this pre-check."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "persons with disability",
+      "technical"
+    ],
+    "education_levels": [
+      "ug"
+    ]
+  }
+}

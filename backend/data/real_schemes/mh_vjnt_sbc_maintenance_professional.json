@@ -1,0 +1,210 @@
+{
+  "scheme_id": "mh_vjnt_sbc_maintenance_professional",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Maintenance Allowance to VJNT and SBC Students in Professional Courses living in hostels attached to professional colleges",
+    "mr": null,
+    "hi": null
+  },
+  "department": "VJNT, OBC and SBC Welfare Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Maintenance allowance for 10 months: college-attached hostel Rs 700 / 500 / 500 per month (4-5 year / 2-3 year / 2 years or less courses); not staying in a government hostel Rs 1,000 / 700 / 500 per month."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "in",
+        "value": [
+          "VJNT",
+          "SBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_vjnt_sbc_maintenance_professional",
+          "page": null,
+          "quote": "Applicant must be belongs to VJNT and SBC category."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_vjnt_sbc_maintenance_professional",
+          "page": null,
+          "quote": "Applicant should be studying in professional course Engineering, Medical, Veterinary, Architecture, and Agriculture."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 100000,
+        "source": {
+          "doc_id": "mahadbt_mh_vjnt_sbc_maintenance_professional",
+          "page": null,
+          "quote": "Applicants parents annual income should be less than or equal to Rs. 1 Lac."
+        }
+      },
+      {
+        "id": "goi_holder",
+        "field": "goi_post_matric_scholarship_holder",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_pdf_31",
+          "page": 3,
+          "quote": "विद्यार्थी भारत सरकार शिष्यवृत्तीधारक असावा (the student must hold the Government of India post-matric scholarship) - GR 18.06.2003, annex A condition 2"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "fee_receipt",
+      "mandatory": true,
+      "validity": null,
+      "note": "College admission receipt"
+    },
+    {
+      "type": "hostel_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Warden letter / principal letter, or rent agreement and affidavit if staying outside the hostel"
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "For professional courses"
+    },
+    {
+      "type": "school_leaving_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Leaving certificate"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Applicant should be eligible for Post Matric Scholarship (registration / application ID with the post-matric scheme).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_vjnt_sbc_maintenance_professional",
+        "page": null,
+        "quote": "Applicant should be eligible for Post Matric Scholarship (registration / application ID with the post-matric scheme)."
+      }
+    },
+    {
+      "text": "Applicant should submit Application form for admission in Govt. Hostel; not eligible if admitted in a government hostel.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_vjnt_sbc_maintenance_professional",
+        "page": null,
+        "quote": "Applicant should submit Application form for admission in Govt. Hostel; not eligible if admitted in a government hostel."
+      }
+    },
+    {
+      "text": "Applicant should have admitted in the hostels attached to Professional Colleges or should produce the certificate of non-availability of the rooms.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_vjnt_sbc_maintenance_professional",
+        "page": null,
+        "quote": "Applicant should have admitted in the hostels attached to Professional Colleges or should produce the certificate of non-availability of the rooms."
+      }
+    },
+    {
+      "text": "Applicant cannot take scholarship for more than 2 professional courses.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_vjnt_sbc_maintenance_professional",
+        "page": null,
+        "quote": "Applicant cannot take scholarship for more than 2 professional courses."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_vjnt_sbc_maintenance_professional",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ADF6AE1F1FBCD6E5590683EDAFF0DF60958CB2C07261F364B",
+      "title": "MahaDBT scheme page: Maintenance Allowance to VJNT and SBC Students in Professional Courses living in hostels attached to professional colleges"
+    },
+    {
+      "doc_id": "mahadbt_pdf_31",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/31.pdf",
+      "title": "Government Resolution PDF 31 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ADF6AE1F1FBCD6E5590683EDAFF0DF60958CB2C07261F364B",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "review_due",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_31",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/31.pdf",
+        "pages": "1-3",
+        "effective_from": "AY 2003-04",
+        "readability": "scanned"
+      }
+    ],
+    "open_issues": [
+      "The higher 'not staying in government hostel' rates (Rs 1,000 / 700 / 500) on the page were not found in this 2003 GR.",
+      "Income: the page says up to Rs 1 lakh; the GR ties the limit to the GOI post-matric scholarship limit (Rs 65,290 in 2003, 'and as revised'). The post-matric scholarship for VJNT/SBC is now PM-YASASVI (GR 20.06.2025, limit Rs 2.50 lakh). Encoded: the page's Rs 1 lakh. Human check needed."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "VJNT",
+      "SBC",
+      "professional courses"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

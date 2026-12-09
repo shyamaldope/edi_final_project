@@ -1,0 +1,253 @@
+{
+  "scheme_id": "mh_obc_girls_fee_professional",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Payment of Tuition Fees and Examination Fees to OBC Girls Pursuing Professional Courses",
+    "mr": null,
+    "hi": null
+  },
+  "department": "OBC, SEBC, VJNT & SBC Welfare Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "As per the GR dated 8th July 2024, 100% Tuition and Examination Fees reimbursed to girl applicants in government/aided/non-government/unaided institutions offering professional courses."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "gender",
+        "field": "gender",
+        "op": "==",
+        "value": "female",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+          "page": null,
+          "quote": "Reimbursement of all compulsory fees, such as Tuition Fees and Examination Fees, to eligible OBC girls."
+        }
+      },
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "OBC",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+          "page": null,
+          "quote": "The applicant must belong to the OBC category."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+          "page": null,
+          "quote": "The applicant must be enrolled in a professional education course."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+          "page": null,
+          "quote": "The applicant must be a resident of Maharashtra."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+          "page": null,
+          "quote": "For professional courses, admission through the CAP round is mandatory."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_pdf_92",
+          "page": 55,
+          "quote": "ज्या मुलींच्या कुटुंबाचे वार्षिक उत्पन्न रु.8.00 लाख किंवा त्यापेक्षा कमी आहे (girls whose family income is Rs 8.00 lakh or less) - GR शिष्यवृ-2024/105, 08.07.2024"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income Certificate / Non-Creamy Layer Certificate"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "HSC or SSC Marksheet or the last examination marksheet"
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Required in case of an education gap"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Declaration by Parents/Guardians regarding the number of beneficiary children"
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "For professional course admissions"
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "As per GR dated 31st July 2008 (specific professional courses)"
+    },
+    {
+      "type": "school_leaving_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Leaving Certificate"
+    },
+    {
+      "type": "ration_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "To identify the number of children in the family"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "The professional course must be approved by the government.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+        "page": null,
+        "quote": "The professional course must be approved by the government."
+      }
+    },
+    {
+      "text": "Admission must be taken in Government/Government Aided/Private Non-Aided/Permanently Non-Aided institutions.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+        "page": null,
+        "quote": "Admission must be taken in Government/Government Aided/Private Non-Aided/Permanently Non-Aided institutions."
+      }
+    },
+    {
+      "text": "If the applicant fails in a particular academic year, she will receive the benefit for that year, but will not be eligible again until she is promoted to the next academic year.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+        "page": null,
+        "quote": "If the applicant fails in a particular academic year, she will receive the benefit for that year, but will not be eligible again until she is promoted to the next academic year."
+      }
+    },
+    {
+      "text": "If the applicant changes the course from professional to non-professional, she will become ineligible for the scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+        "page": null,
+        "quote": "If the applicant changes the course from professional to non-professional, she will become ineligible for the scheme."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_obc_girls_fee_professional",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A861D18FEEFAC4F5F6568CABC51F37B2D8E783259DE953673",
+      "title": "MahaDBT scheme page: Payment of Tuition Fees and Examination Fees to OBC Girls Pursuing Professional Courses"
+    },
+    {
+      "doc_id": "mahadbt_pdf_92",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/92.pdf",
+      "title": "Government Resolution PDF 92 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A861D18FEEFAC4F5F6568CABC51F37B2D8E783259DE953673",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_92",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/92.pdf",
+        "pages": "54-56",
+        "effective_from": "AY 2024-25",
+        "readability": "partly_scanned"
+      },
+      {
+        "doc_id": "mahadbt_pdf_92",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/92.pdf",
+        "pages": "24-28",
+        "effective_from": "AY 2015-16",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "Portal page lists no income limit; GR applied."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "OBC",
+      "girls",
+      "professional courses"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

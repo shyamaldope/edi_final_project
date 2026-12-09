@@ -1,0 +1,274 @@
+{
+  "scheme_id": "mh_minority_professional_mcaer",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Scholarship for students of minority communities pursuing Higher and Professional courses (MCAER)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Minority Development Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Total annual course fee or Rs. 50,000, whichever is less."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "minority",
+        "field": "minority_community",
+        "op": "in",
+        "value": [
+          "muslim",
+          "buddhist",
+          "christian",
+          "sikh",
+          "parsi",
+          "jain",
+          "jewish"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_mcaer",
+          "page": null,
+          "quote": "This scheme belongs to Muslim, Buddha, Christian, Jain, Sikh, Parsi, Jews religions."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_mcaer",
+          "page": null,
+          "quote": "Candidate should be Domicile of Maharashtra State."
+        }
+      },
+      {
+        "id": "ssc",
+        "field": "passed_ssc",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_mcaer",
+          "page": null,
+          "quote": "Candidates should have pass SSC from Maharashtra State."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_mcaer",
+          "page": null,
+          "quote": "Applicant should be ”Bonafide Student of Institute” and admitted for Professional and Technical course (Graduation / Post Graduation Degree) as mentioned in GR."
+        }
+      },
+      {
+        "id": "admission",
+        "field": "admission_type",
+        "op": "in",
+        "value": [
+          "cap",
+          "institute_level"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_mcaer",
+          "page": null,
+          "quote": "Candidate should be admitted through Centralized Admission Process (CAP) / Institute Level."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_mcaer",
+          "page": null,
+          "quote": "Applicant should not avail any other scholarship/stipend."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_mcaer",
+          "page": null,
+          "quote": "The Total Annual Income of Family / Guardian should not be more than 8 Lakhs."
+        }
+      },
+      {
+        "id": "failures",
+        "field": "failures_in_course",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_pdf_35",
+          "page": 6,
+          "quote": "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळा पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरूपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR अविवि-2020/50, 04.10.2022, para 11"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "not_in",
+        "value": [
+          "distance",
+          "part_time",
+          "virtual"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_35",
+          "page": 3,
+          "quote": "दूरस्थ माध्यम / पत्रव्यवहार माध्यम याद्वारे शिकत असलेले विद्यार्थी व अंशकालीन अभ्यासक्रमात शिकत असलेले विद्यार्थी या योजनेकरिता पात्र राहणार नाहीत (distance, correspondence and part-time students are not eligible) - GR 04.10.2022, para 5(घ)"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "S.S.C. (10th) / H.S.C. (12th) & onwards; previous year's marksheet"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate of parents / Form 16; it (or an affidavit) must state the minority community"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Proof of permanent residence: domicile certificate / election card"
+    },
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "fee_receipt",
+      "mandatory": true,
+      "validity": null,
+      "note": "Copy of FRA"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Applicant should have Nationality of India.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_minority_professional_mcaer",
+        "page": null,
+        "quote": "Applicant should have Nationality of India."
+      }
+    },
+    {
+      "text": "The SSC must be passed from Maharashtra State (the profile does not record the board's state).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_minority_professional_mcaer",
+        "page": null,
+        "quote": "The SSC must be passed from Maharashtra State (the profile does not record the board's state)."
+      }
+    },
+    {
+      "text": "Any two chilldrens from family will be alotted for a scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_minority_professional_mcaer",
+        "page": null,
+        "quote": "Any two chilldrens from family will be alotted for a scheme."
+      }
+    },
+    {
+      "text": "Courses: agriculture and allied degree / PG courses under MCAER (the profile cannot list them).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_minority_professional_mcaer",
+        "page": null,
+        "quote": "Courses: agriculture and allied degree / PG courses under MCAER (the profile cannot list them)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_minority_professional_mcaer",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A14D02B3B9D1B4C86EFDF20E447AB42D8B9E7FDA684F6DF59",
+      "title": "MahaDBT scheme page: Scholarship for students of minority communities pursuing Higher and Professional courses (MCAER)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_88",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/88.pdf",
+      "title": "Government Resolution PDF 88 linked from the scheme page"
+    },
+    {
+      "doc_id": "mahadbt_pdf_35",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/35.pdf",
+      "title": "Government Resolution PDF 35 (MahaDBT)",
+      "sha256": "6e4eca5306144b59a3ab04ef10f612ac9ab6183ea276eefdf9412ba38131c5ce"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A14D02B3B9D1B4C86EFDF20E447AB42D8B9E7FDA684F6DF59",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_35",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/35.pdf",
+        "pages": "1-3, 6",
+        "effective_from": "AY 2022-23",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "The page says 'any two children'; the 2022 GR says only two children of a family. Manual check."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "minority communities",
+      "agriculture courses"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

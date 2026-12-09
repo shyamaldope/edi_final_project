@@ -1,0 +1,240 @@
+{
+  "scheme_id": "mh_obc_girls_post_matric_professional",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Post Matric Scholarship to the Girls Belonging to Other Backward Classes taking admission in Professional Courses",
+    "mr": null,
+    "hi": null
+  },
+  "department": "OBC, SEBC, VJNT & SBC Welfare Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Maintenance allowance per month by course group A-E (hostellers Rs 150-425, day scholars Rs 90-190) and full reimbursement of tuition fees and exam fees in professional courses (100% per the GR dated 8 July 2024)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "gender",
+        "field": "gender",
+        "op": "==",
+        "value": "female",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+          "page": null,
+          "quote": "Scholarship benefits include Tuition Fees, Examination Fees, and Maintenance Allowance for eligible OBC girl students."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+          "page": null,
+          "quote": "The annual family income should be less than or equal to RS.2.5 lakh."
+        }
+      },
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "OBC",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+          "page": null,
+          "quote": "Applicant must belong to the OBC category."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+          "page": null,
+          "quote": "Applicant must be a resident of Maharashtra."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+          "page": null,
+          "quote": "Applicant must be pursuing a professional course approved by the government."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+          "page": null,
+          "quote": "Admission must be taken through the Centralized Admission Process (CAP) for professional courses."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+          "page": null,
+          "quote": "If the applicant accepts another scholarship or stipend, she will be ineligible under this scheme from that date."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Issued by a competent authority (Govt. of Maharashtra); also residence proof"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income Certificate / Declaration issued by a competent authority"
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mandatory for Professional Degree and Postgraduate courses"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "HSC/SSC or last examination marksheet"
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Mandatory only in case of academic gap"
+    },
+    {
+      "type": "father_death_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Father's/Guardian's Death Certificate, if applicable"
+    },
+    {
+      "type": "ration_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "To determine the number of children in the family"
+    },
+    {
+      "type": "school_leaving_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Leaving Certificate"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Parent/Guardian declaration stating the number of children availing the scholarship"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Minimum 75% attendance is mandatory for the current academic year.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+        "page": null,
+        "quote": "Minimum 75% attendance is mandatory for the current academic year."
+      }
+    },
+    {
+      "text": "If the applicant fails in any academic year, she will receive benefits only for that year, but not for the subsequent year until she is promoted to the next class.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+        "page": null,
+        "quote": "If the applicant fails in any academic year, she will receive benefits only for that year, but not for the subsequent year until she is promoted to the next class."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_obc_girls_post_matric_professional",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A20E2AADEC5FCAFCAA9EF15C9E7BE6DA49EFF8397D1CB5063",
+      "title": "MahaDBT scheme page: Post Matric Scholarship to the Girls Belonging to Other Backward Classes taking admission in Professional Courses"
+    },
+    {
+      "doc_id": "mahadbt_pdf_91",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/91.pdf",
+      "title": "Government Resolution PDF 91 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A20E2AADEC5FCAFCAA9EF15C9E7BE6DA49EFF8397D1CB5063",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_unavailable). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_unavailable",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_91",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/91.pdf",
+        "pages": "1-43",
+        "effective_from": null,
+        "readability": "scanned_illegible"
+      }
+    ],
+    "open_issues": [
+      "The linked GR (/PDF/91.pdf) is a very poor 1990s scan and could not be read. Rules rest on the portal page only.",
+      "The 2025 PM-YASASVI GR (gr_29) governs OBC post-matric scholarships; whether this separate girls' scheme still runs under it is not confirmed."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "OBC",
+      "girls",
+      "professional courses"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "scheme_id": "mh_obc_vocational_iti",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Vocational Training Fee reimbursement for the OBC, SEBC, VJNT & SBC Welfare Department students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "OBC, SEBC, VJNT & SBC Welfare Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "80% of (private institute course fee minus government institute course fee), for both SSC pass and SSC fail students."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "in",
+        "value": [
+          "OBC",
+          "SEBC",
+          "VJNT",
+          "SBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_obc_vocational_iti",
+          "page": null,
+          "quote": "Student should belong to OBC, SEBC, VJNT & SBC Category and should provide caste certificate."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_obc_vocational_iti",
+          "page": null,
+          "quote": "Overall Family Income should be Rs.8.00 lacs. Non Cremy layer certificate is required."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_vocational_iti",
+          "page": null,
+          "quote": "Domicile of Maharashtra."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "iti",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_vocational_iti",
+          "page": null,
+          "quote": "Admission taken through PPP scheme in Government Skill Development Institute or Private Institute and admitted through central Online Admission Process."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_vocational_iti",
+          "page": null,
+          "quote": "Admission taken through PPP scheme in Government Skill Development Institute or Private Institute and admitted through central Online Admission Process."
+        }
+      },
+      {
+        "id": "two_children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_obc_vocational_iti",
+          "page": null,
+          "quote": "Benefit applicable to only 2 children"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "ration_card",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet SSC / HSC; previous year mark sheet for renewal"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate / declaration for business person"
+    },
+    {
+      "type": "non_creamy_layer_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Orphan candidate requires Recommendation Letter.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_vocational_iti",
+        "page": null,
+        "quote": "Orphan candidate requires Recommendation Letter."
+      }
+    },
+    {
+      "text": "Candidate should not have taken any benefit for course previously from Government or Private ITI.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_vocational_iti",
+        "page": null,
+        "quote": "Candidate should not have taken any benefit for course previously from Government or Private ITI."
+      }
+    },
+    {
+      "text": "Candidate should not have taken any benefit for training program sponsored by State / Central Government / Department / Local Body / Company or Corporation.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_vocational_iti",
+        "page": null,
+        "quote": "Candidate should not have taken any benefit for training program sponsored by State / Central Government / Department / Local Body / Company or Corporation."
+      }
+    },
+    {
+      "text": "Admission taken for DGT, New Delhi or MSCVT approved courses.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_vocational_iti",
+        "page": null,
+        "quote": "Admission taken for DGT, New Delhi or MSCVT approved courses."
+      }
+    },
+    {
+      "text": "Attendance criteria is mandatory.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_vocational_iti",
+        "page": null,
+        "quote": "Attendance criteria is mandatory."
+      }
+    },
+    {
+      "text": "Candidate need to attend each semester /annual exam.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_vocational_iti",
+        "page": null,
+        "quote": "Candidate need to attend each semester /annual exam."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_obc_vocational_iti",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A6BF9C803E998CF7698D365C08C21682615495BBF3667A9D0",
+      "title": "MahaDBT scheme page: Vocational Training Fee reimbursement for the OBC, SEBC, VJNT & SBC Welfare Department students"
+    },
+    {
+      "doc_id": "mahadbt_pdf_86",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/86.pdf",
+      "title": "Government Resolution PDF 86 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A6BF9C803E998CF7698D365C08C21682615495BBF3667A9D0",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_86",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/86.pdf",
+        "pages": "1-4",
+        "effective_from": "ITI session 2021-22",
+        "readability": "scanned"
+      }
+    ],
+    "open_issues": [
+      "SEBC: the page includes SEBC students; the 2021 GR names only VJNT, OBC and SBC. The GR adding SEBC was not among the linked PDFs. SEBC students are also covered by the SDEED scheme (GR 29.05.2019)."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "OBC",
+      "SEBC",
+      "VJNT",
+      "SBC",
+      "ITI trainees"
+    ],
+    "education_levels": [
+      "iti"
+    ]
+  }
+}

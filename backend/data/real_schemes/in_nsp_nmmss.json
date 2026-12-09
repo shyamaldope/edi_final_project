@@ -1,0 +1,216 @@
+{
+  "scheme_id": "in_nsp_nmmss",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "National Means-cum-Merit Scholarship (NMMSS)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Ministry of Education, Department of School Education & Literacy",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs. 12,000 per annum (Rs. 1,000 per month) from class IX, continued up to class XII subject to the renewal conditions."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 350000,
+        "source": {
+          "doc_id": "nsp_nmmss",
+          "page": 4,
+          "quote": "meritorious students whose parental income is not more than { 3,50,000/- per annum from all sources"
+        }
+      },
+      {
+        "id": "school",
+        "field": "institution_type",
+        "op": "in",
+        "value": [
+          "government",
+          "aided"
+        ],
+        "source": {
+          "doc_id": "nsp_nmmss",
+          "page": 4,
+          "quote": "This scholarship will be provided on yearly basis to the students studying as regular students and entering in class IX in a Govemment, Govemment-aided, local body schools."
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "==",
+        "value": "regular",
+        "source": {
+          "doc_id": "nsp_nmmss",
+          "page": 4,
+          "quote": "This scholarship will be provided on yearly basis to the students studying as regular students and entering in class IX in a Govemment, Govemment-aided, local body schools."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "pre_matric",
+          "ssc",
+          "hsc"
+        ],
+        "source": {
+          "doc_id": "nsp_nmmss",
+          "page": 7,
+          "quote": "The scholarship at the Secondary and Higher Secondary stage or equivalent classes IX to XII is payable for a maximum period of four years for studies in India only."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Class VIII result (fresh); class X result for renewal at XI"
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Regular student of a government / aided / local body school"
+    },
+    {
+      "type": "caste_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Only for the SC/ST relaxation"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "A separate examination shall be conducted by the State GovemmentsAjT Administrations for selection of students for the award of the National Means-cum-Merit Scholarships in the States/UTs.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_nmmss",
+        "page": 4,
+        "quote": "A separate examination shall be conducted by the State GovemmentsAjT Administrations for selection of students for the award of the National Means-cum-Merit Scholarships in the States/UTs."
+      }
+    },
+    {
+      "text": "The students must pass both the tests i.e. MAT and sAT with at least 40 % marks in aqgregate taken together for these two tests. For the SC/ST students, this cut offw l be 32% marks.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_nmmss",
+        "page": 5,
+        "quote": "The students must pass both the tests i.e. MAT and sAT with at least 40 % marks in aqgregate taken together for these two tests. For the SC/ST students, this cut offw l be 32% marks."
+      }
+    },
+    {
+      "text": "At the time of selection for the award of scholarship the student must have scored at least 55% mark or equivalent grade in class vIII examination. There will be 5 oZ relaxation for SC/ST students.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_nmmss",
+        "page": 5,
+        "quote": "At the time of selection for the award of scholarship the student must have scored at least 55% mark or equivalent grade in class vIII examination. There will be 5 oZ relaxation for SC/ST students."
+      }
+    },
+    {
+      "text": "The students studying in \"Kendriya vidyalayas and Jawahar Navodaya vidyalayas,, are not entitled to get scholarship under this scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_nmmss",
+        "page": 4,
+        "quote": "The students studying in \"Kendriya vidyalayas and Jawahar Navodaya vidyalayas,, are not entitled to get scholarship under this scheme."
+      }
+    },
+    {
+      "text": "A student can avail only one Scholarship under any Central Govemment Scholarship scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_nmmss",
+        "page": 5,
+        "quote": "A student can avail only one Scholarship under any Central Govemment Scholarship scheme."
+      }
+    },
+    {
+      "text": "The awardees should get minimum of 60% marks in class X for continuation of scholarship (relaxable by 5% for SC/sr candidates) in next higher classes.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_nmmss",
+        "page": 6,
+        "quote": "The awardees should get minimum of 60% marks in class X for continuation of scholarship (relaxable by 5% for SC/sr candidates) in next higher classes."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_nmmss",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf",
+      "title": "Official NSP guideline: National Means-cum-Merit Scholarship (NMMSS)",
+      "sha256": "dd3f648c52bf7971dbab71953f4818a43fefb199fd2922bc0320ed185b10e61c"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_nmmss",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf",
+        "pages": "1, 4-7",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "Award depends on the state NMMSS selection exam (MAT + SAT) taken in class VIII; the result is not a profile field.",
+      "course_level 'pre_matric' also covers classes below IX; the guideline is for classes IX to XII only.",
+      "Local body schools are treated as 'government' in the institution_type field."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "merit",
+      "school students",
+      "all categories"
+    ],
+    "education_levels": [
+      "pre_matric",
+      "ssc",
+      "hsc"
+    ]
+  }
+}

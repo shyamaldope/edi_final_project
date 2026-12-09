@@ -1,0 +1,219 @@
+{
+  "scheme_id": "mh_dmer_panjabrao_hostel",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Dr. Panjabrao Deshmukh Hostel Maintenance Allowance (DMER)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Medical Education and Research (DMER)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Hostel maintenance allowance: Rs.3000 per year in Mumbai, Pune, Nagpur, Aurangabad and Rs.2000 elsewhere; Rs.30,000 / Rs.20,000 per year for children of Alpabhudharak shetkari / registered labourers (for 10 months in an academic year)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_panjabrao_hostel",
+          "page": null,
+          "quote": "Family's Annual income is less than equal to Rs.8,00,000 ."
+        }
+      },
+      {
+        "id": "stream",
+        "field": "course_stream",
+        "op": "in",
+        "value": [
+          "medical",
+          "dental",
+          "nursing"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_panjabrao_hostel",
+          "page": null,
+          "quote": "For Students who had taken admission for MBBS,BDS,BAMS,BHMS,BPTH,BOTH,B.SC Nursing ,BUMS, BP & O, BASLP in government aided/Corporation/Private un-aided colleges."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "ug",
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_panjabrao_hostel",
+          "page": null,
+          "quote": "For Students who had taken admission for MBBS,BDS,BAMS,BHMS,BPTH,BOTH,B.SC Nursing ,BUMS, BP & O, BASLP in government aided/Corporation/Private un-aided colleges."
+        }
+      },
+      {
+        "id": "admission",
+        "field": "admission_type",
+        "op": "not_in",
+        "value": [
+          "management",
+          "institute_level"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_panjabrao_hostel",
+          "page": null,
+          "quote": "Not applicable for students pursuing admission through management quota/Institute level."
+        }
+      },
+      {
+        "id": "admission_category",
+        "field": "admission_category",
+        "op": "in",
+        "value": [
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_panjabrao_hostel",
+          "page": null,
+          "quote": "Candidates are eligible those who have taken an admission under General category and SEBC Category"
+        }
+      },
+      {
+        "id": "hostel",
+        "field": "is_hosteller",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_panjabrao_hostel",
+          "page": null,
+          "quote": "Students who have taken hostel admission in Mumbai ,Pune ,Aurangabad ,Nagpur or other locations in Maharashtra."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "New applicants: HSC and SSC marksheet; previous year's marksheet"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate of Parents"
+    },
+    {
+      "type": "affidavit",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "pan_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "Father's PAN card (student's and mother's PAN optional)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "For students whose parents are Alpabhudharak Shetkari/registered labourers (higher allowance): proof letter approved from tahsildar.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dmer_panjabrao_hostel",
+        "page": null,
+        "quote": "For students whose parents are Alpabhudharak Shetkari/registered labourers (higher allowance): proof letter approved from tahsildar."
+      }
+    },
+    {
+      "text": "Students who have taken hostel admission in Mumbai ,Pune ,Aurangabad ,Nagpur or other locations in Maharashtra.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dmer_panjabrao_hostel",
+        "page": null,
+        "quote": "Students who have taken hostel admission in Mumbai ,Pune ,Aurangabad ,Nagpur or other locations in Maharashtra."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dmer_panjabrao_hostel",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A154AF155ACB2A8B2FDDAB7A49A24E2B13EFE22C60B340852",
+      "title": "MahaDBT scheme page: Dr. Panjabrao Deshmukh Hostel Maintenance Allowance (DMER)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_34",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/34.pdf",
+      "title": "Government Resolution PDF 34 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A154AF155ACB2A8B2FDDAB7A49A24E2B13EFE22C60B340852",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_unavailable). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_unavailable",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_34",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/34.pdf",
+        "pages": "1-21",
+        "effective_from": null,
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "gr_34 does not contain the Panjabrao hostel-allowance rules or rates for Medical Education. The amounts (Rs 3000/2000 and Rs 30,000/20,000) are from the portal page only and may be outdated: the Higher and Technical Education department raised its rates in 2024 (gr_25), and it is unknown whether Medical Education did the same.",
+      "Condition 'children of small landholders / registered labourers' for the higher rate: portal page only."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "open category",
+      "SEBC",
+      "hostel students"
+    ],
+    "education_levels": [
+      "ug"
+    ]
+  }
+}

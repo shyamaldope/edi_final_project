@@ -1,0 +1,253 @@
+{
+  "scheme_id": "mh_dmer_open_sebc_ews_affected",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Education Fee reimbursement for open category students affected due to SEBC and EWS reservation in medical and Dental colleges",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Medical Education and Research (DMER)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Benefit Amount = Institute FRA approved fee (Private) – Government Institute approved fee."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "OPEN",
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+          "page": null,
+          "quote": "Applicant should belong to Open category."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+          "page": null,
+          "quote": "Applicant should have taken admission through CAP."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+          "page": null,
+          "quote": "Applicant should be domicile of Maharashtra."
+        }
+      },
+      {
+        "id": "gap",
+        "field": "gap_years",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+          "page": null,
+          "quote": "Applicant should not have gap of 2 or more than 2 year in course duration."
+        }
+      },
+      {
+        "id": "stream",
+        "field": "course_stream",
+        "op": "in",
+        "value": [
+          "medical",
+          "dental"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+          "page": null,
+          "quote": "Eligible Courses: MBBS, BDS, Post Graduate Medical (MD/MS) in Private un-aided colleges."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+          "page": null,
+          "quote": "Eligible Courses: MBBS, BDS, Post Graduate Medical (MD/MS) in Private un-aided colleges."
+        }
+      },
+      {
+        "id": "institution",
+        "field": "institution_type",
+        "op": "in",
+        "value": [
+          "unaided",
+          "private"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+          "page": null,
+          "quote": "Eligible Courses: MBBS, BDS, Post Graduate Medical (MD/MS) in Private un-aided colleges."
+        }
+      },
+      {
+        "id": "affected_2019_list",
+        "field": "dmer_2019_affected_list",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_pdf_85",
+          "page": 2,
+          "quote": "सन 2019-20 या शैक्षणिक वर्षी ... बाधित झालेल्या ... खुल्या प्रवर्गातील गुणवत्ताप्राप्त विद्यार्थ्यांना ... 'एक विशेष बाब' व 'फक्त एकवेळेचीच बाब' (only merit students of the open category affected in AY 2019-20; a special, one-time measure). The eligible list is prepared by DMER from admission records (para 2(1)-(2))."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "New applicants: HSC and SSC marksheet; previous year's marksheet"
+    },
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "pan_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "Father's PAN card (student's and mother's PAN optional)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "No Income criteria check for this scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+        "page": null,
+        "quote": "No Income criteria check for this scheme."
+      }
+    },
+    {
+      "text": "Total 112 applicants are going to take benefit of this scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+        "page": null,
+        "quote": "Total 112 applicants are going to take benefit of this scheme."
+      }
+    },
+    {
+      "text": "Deemed university students are not applicable for this scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+        "page": null,
+        "quote": "Deemed university students are not applicable for this scheme."
+      }
+    },
+    {
+      "text": "Failure in academic year, misconduct, not fulfilling attendance criteria if found then candidate will not be eligible.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+        "page": null,
+        "quote": "Failure in academic year, misconduct, not fulfilling attendance criteria if found then candidate will not be eligible."
+      }
+    },
+    {
+      "text": "Not payable for a year in which the student failed; NRI, management, institutional-quota and institute-level admissions are excluded; payable only for the minimum course duration (MBBS 4.5 years, BDS 4 years, PG 3 years) (GR 09.10.2020, para 2(4), (5), (7)).",
+      "reason": "Stated in the GR; no profile field expresses it",
+      "source": {
+        "doc_id": "mahadbt_pdf_85",
+        "page": 3,
+        "quote": "Not payable for a year in which the student failed; NRI, management, institutional-quota and institute-level admissions are excluded; payable only for the minimum course duration (MBBS 4.5 years, BDS 4 years, PG 3 years) (GR 09.10.2020, para 2(4), (5), (7))."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dmer_open_sebc_ews_affected",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A4B35AA6BF0E14F175519B3FFB55DBFB0420845CFD04D6FA5",
+      "title": "MahaDBT scheme page: Education Fee reimbursement for open category students affected due to SEBC and EWS reservation in medical and Dental colleges"
+    },
+    {
+      "doc_id": "mahadbt_pdf_85",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/85.pdf",
+      "title": "Government Resolution PDF 85 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A4B35AA6BF0E14F175519B3FFB55DBFB0420845CFD04D6FA5",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "cohort_closed",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_85",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/85.pdf",
+        "pages": "1-3",
+        "effective_from": "AY 2019-20 cohort only",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "The portal page reads like an open scheme; the GR makes it a one-time measure for the 2019-20 admissions. The cohort's minimum course duration has ended for most students."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "open category"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

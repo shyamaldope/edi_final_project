@@ -1,0 +1,142 @@
+{
+  "scheme_id": "mh_school_ebc_merit_junior",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Merit Scholarships for Economically Backward Class Students (11th-12th)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "School Education and Sports Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Per month for 10 months: hosteller boys Rs 140, non-hosteller boys Rs 80, hosteller girls Rs 160, non-hosteller girls Rs 100."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "hsc",
+        "source": {
+          "doc_id": "mahadbt_mh_school_ebc_merit_junior",
+          "page": null,
+          "quote": "The School Education Department, Government of Maharashtra invites applications from students for boys - only students of Class 11 and 12 for Open Merit Scholarships for EBC students."
+        }
+      },
+      {
+        "id": "ssc",
+        "field": "ssc_percentage",
+        "op": ">=",
+        "value": 50,
+        "source": {
+          "doc_id": "mahadbt_mh_school_ebc_merit_junior",
+          "page": null,
+          "quote": "Applicant must secure a minimum of 50 % marks in SSC examination."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_pdf_28",
+          "page": 2,
+          "quote": "च्या ववद्यार्थ्यांच्या पालकाांची एकवत्रत वार्थिक उत्पन्न मयादा रु. ३०,०००/- वरुन रु.८ लाख करण्यास शासन मान्यता देण्यात येत आहे (parents' combined income limit raised from Rs 30,000 to Rs 8 lakh) - GR ईबीसी-2018/प्र.क्र.68/एसडी-5, 09.01.2019, para 1"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate (approved by Tahasildar)"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "SSC marksheet; previous year mark sheet for renewal"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Students who cleared examination in first attempt.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_school_ebc_merit_junior",
+        "page": null,
+        "quote": "Students who cleared examination in first attempt."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_school_ebc_merit_junior",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A28BFA30CC1E4590B8F718E4CDE619112BB546E172DF7EFEA",
+      "title": "MahaDBT scheme page: Merit Scholarships for Economically Backward Class Students (11th-12th)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_28",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/28.pdf",
+      "title": "Government Resolution PDF 28 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A28BFA30CC1E4590B8F718E4CDE619112BB546E172DF7EFEA",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_28",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/28.pdf",
+        "pages": "1-2",
+        "effective_from": "AY 2018-19",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "First attempt in SSC: page (and the 1996 GR in PDF 27, p.1); manual check.",
+      "Gender: the page overview says 'boys - only' but lists rates for girls; the 1996 GR (PDF 27, p.2) covers boys and girls (विद्यार्थी व विद्यार्थिनी). No gender rule encoded."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "EBC",
+      "merit"
+    ],
+    "education_levels": [
+      "hsc"
+    ]
+  }
+}

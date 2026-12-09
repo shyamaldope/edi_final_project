@@ -1,0 +1,210 @@
+{
+  "scheme_id": "in_nsp_pwd_topclass",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Top Class Education Scholarship for Students with Disabilities",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Department of Empowerment of Persons with Disabilities (DEPwD)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Reimbursement of admission and tuition fee up to Rs. 1.90 lakh per annum plus allowances as per the guideline."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "disability",
+        "field": "disability_percentage",
+        "op": ">=",
+        "value": 40,
+        "source": {
+          "doc_id": "nsp_pwd_topclass",
+          "page": 5,
+          "quote": "All the components of scholarships are open to students with benchmark disability i.e. 40% or more disability"
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "nsp_pwd_topclass",
+          "page": 6,
+          "quote": "Graduate and Post- graduate Degree/ Diploma in institutes notified by DEPwD"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "==",
+        "value": "regular",
+        "source": {
+          "doc_id": "nsp_pwd_topclass",
+          "page": 9,
+          "quote": "Scholarship under this scheme shall not be admissible for pursuing distance- learning/part-time/week-end courses under any stream."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "nsp_pwd_topclass",
+          "page": 6,
+          "quote": "300 (including renewal cases) Rs. 8 lakh"
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "nsp_pwd_topclass",
+          "page": 5,
+          "quote": "A scholarship holder under this scheme will not avail any other scholarship/stipend."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "disability_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Valid certificate of benchmark disability (40% or more)"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous class / qualifying examination"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Not more than two children with disabilities of the same parents will be entitled to receive benefits of the scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_topclass",
+        "page": 5,
+        "quote": "Not more than two children with disabilities of the same parents will be entitled to receive benefits of the scheme."
+      }
+    },
+    {
+      "text": "UDID/UDID enrollment",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_topclass",
+        "page": 5,
+        "quote": "UDID/UDID enrollment"
+      }
+    },
+    {
+      "text": "Scholarship for studying in any class will be available for only one year. If a student has to repeat a class, she/he would not get scholarship for that class for a second (or a subsequent) year.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_topclass",
+        "page": 5,
+        "quote": "Scholarship for studying in any class will be available for only one year. If a student has to repeat a class, she/he would not get scholarship for that class for a second (or a subsequent) year."
+      }
+    },
+    {
+      "text": "This is admissible only for pursuing Graduate and Post graduate Degree/Diploma courses in Institutes of Excellence in Education as notified by the Department.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_topclass",
+        "page": 9,
+        "quote": "This is admissible only for pursuing Graduate and Post graduate Degree/Diploma courses in Institutes of Excellence in Education as notified by the Department."
+      }
+    },
+    {
+      "text": "the individual can be awarded only once.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_topclass",
+        "page": 9,
+        "quote": "the individual can be awarded only once."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_pwd_topclass",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/DEPDGuidelines_1.pdf",
+      "title": "Official NSP guideline: Top Class Education Scholarship for Students with Disabilities",
+      "sha256": "2f4a1e8a7d453cf049092960d0f5df950cccbc382f224db0a1503cf714ca6171"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_pwd_topclass",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/DEPDGuidelines_1.pdf",
+        "pages": "5-6, 9",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "One guideline covers all DEPwD scholarship components; slots are fixed and selection is on merit.",
+      "Admission must be in a notified Institute of Excellence (Annexure-I): manual check."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "persons with disability"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

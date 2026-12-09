@@ -1,0 +1,310 @@
+{
+  "scheme_id": "mh_obc_post_matric",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Post Matric Scholarship to OBC Students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "VJNT, OBC and SBC Welfare Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition and other compulsory fees as fixed by the Fee Regulating Authority / competent authority for courses mapped on MahaDBT, under the PM-YASASVI post-matric scholarship (60% central, 40% state share) (GR dated 20.06.2025, annex B part ब). Maintenance-allowance amounts were not stated in this GR and are not shown."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "mahadbt_mh_obc_post_matric",
+          "page": null,
+          "quote": "The parents/Guardians annual Income should be less than or equal to Rs.2.50 Lac."
+        }
+      },
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "OBC",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_post_matric",
+          "page": null,
+          "quote": "Applicant should be belongs to OBC category."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_obc_post_matric",
+          "page": null,
+          "quote": "Applicants must be residents of Maharashtra."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "hsc",
+          "iti",
+          "diploma",
+          "ug",
+          "pg",
+          "phd"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_obc_post_matric",
+          "page": null,
+          "quote": "Applicants must be pursuing the education course approved by the government from class Post-Matric."
+        }
+      },
+      {
+        "id": "cap_if_professional",
+        "any": [
+          {
+            "id": "not_prof",
+            "field": "is_professional_course",
+            "op": "==",
+            "value": false,
+            "source": {
+              "doc_id": "mahadbt_mh_obc_post_matric",
+              "page": null,
+              "quote": "Applicant should be come through CAP round for only professional courses."
+            }
+          },
+          {
+            "id": "cap",
+            "field": "admission_type",
+            "op": "==",
+            "value": "cap",
+            "source": {
+              "doc_id": "mahadbt_mh_obc_post_matric",
+              "page": null,
+              "quote": "Applicant should be come through CAP round for only professional courses."
+            }
+          }
+        ]
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_obc_post_matric",
+          "page": null,
+          "quote": "No scholarship will be paid to the Applicants under this scheme from the date he /she accepts another Scholarship / stipend."
+        }
+      },
+      {
+        "id": "two_children",
+        "any": [
+          {
+            "id": "girl",
+            "field": "gender",
+            "op": "==",
+            "value": "female",
+            "source": {
+              "doc_id": "mahadbt_pdf_29",
+              "page": 8,
+              "quote": "एकाच पालकांच्या 2 मुलांपर्यंत शिष्यवृत्तीचा लाभ देय राहील. तथापि, मुलींच्या बाबतीत ही अट लागू राहणार नाही (only two children of the same parents; this condition does not apply to girls) - annex B condition 13"
+            }
+          },
+          {
+            "id": "first_two",
+            "field": "among_first_two_children",
+            "op": "==",
+            "value": true,
+            "source": {
+              "doc_id": "mahadbt_pdf_29",
+              "page": 8,
+              "quote": "एकाच पालकांच्या 2 मुलांपर्यंत शिष्यवृत्तीचा लाभ देय राहील. तथापि, मुलींच्या बाबतीत ही अट लागू राहणार नाही (only two children of the same parents; this condition does not apply to girls) - annex B condition 13"
+            }
+          }
+        ]
+      },
+      {
+        "id": "no_management_quota",
+        "field": "admission_type",
+        "op": "!=",
+        "value": "management",
+        "source": {
+          "doc_id": "mahadbt_pdf_29",
+          "page": 8,
+          "quote": "कोणत्याही अभ्यासक्रमास व्यवस्थापन कोटा, एनआरआय कोटा तसेच स्पॉट ॲडमिशन ... अंतर्गत प्रवेशित विद्यार्थ्यांना सदर योजनेचा लाभ देय राहणार नाही (no benefit for management-quota, NRI-quota or spot admissions in any course) - annex B condition 14"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Issued by Govt. of Maharashtra; considered as proof of residence"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate / Income Declaration issued by competent authority"
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Mandatory for Professional Degree courses, Professional Post Graduate"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "HSC or SSC marksheet or last examination marksheet"
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "In case of gap it is mandatory"
+    },
+    {
+      "type": "father_death_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "If applicable father/Guardians death certificate"
+    },
+    {
+      "type": "ration_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "To identify number of children in family"
+    },
+    {
+      "type": "school_leaving_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Leaving Certificate"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Declaration of parents/guardians about number of children beneficiaries"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Only two children (i)any number of girls applicants allowed. ii) boys applicants maximum 2 of the same parents will be eligible for the Scholarship.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_post_matric",
+        "page": null,
+        "quote": "Only two children (i)any number of girls applicants allowed. ii) boys applicants maximum 2 of the same parents will be eligible for the Scholarship."
+      }
+    },
+    {
+      "text": "75 % attendance is mandatory for current year.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_post_matric",
+        "page": null,
+        "quote": "75 % attendance is mandatory for current year."
+      }
+    },
+    {
+      "text": "If Applicant fails in particular year then he will get the Tuition Fees, Exam Fees and Maintenance allowance of that particular academic year but he/she will not get the benefit until he/she gets promoted to next higher class.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_post_matric",
+        "page": null,
+        "quote": "If Applicant fails in particular year then he will get the Tuition Fees, Exam Fees and Maintenance allowance of that particular academic year but he/she will not get the benefit until he/she gets promoted to next higher class."
+      }
+    },
+    {
+      "text": "Applicant will be eligible for scholarship if he / she changes the course Non – Professional to Professional but he will not be eligible if he / she changes the course from Professional to Non – Professional.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_obc_post_matric",
+        "page": null,
+        "quote": "Applicant will be eligible for scholarship if he / she changes the course Non – Professional to Professional but he will not be eligible if he / she changes the course from Professional to Non – Professional."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_obc_post_matric",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AB02E984835E89FEFDB316E301CE6A991F41C5D42B01A7D7E",
+      "title": "MahaDBT scheme page: Post Matric Scholarship to OBC Students"
+    },
+    {
+      "doc_id": "mahadbt_pdf_29",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/29.pdf",
+      "title": "Government Resolution PDF 29 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AB02E984835E89FEFDB316E301CE6A991F41C5D42B01A7D7E",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "review_due",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_29",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/29.pdf",
+        "pages": "1-10",
+        "effective_from": "GR dated 20.06.2025 (PM-YASASVI)",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "Minimum 75% attendance (condition 5) stays a manual check.",
+      "Deemed-university students: not yet covered by the State (condition 10).",
+      "The earlier encoded benefit (maintenance Rs 150-425/month by group) came from the portal page and predates the 2025 GR; replaced by the GR wording."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "OBC"
+    ],
+    "education_levels": [
+      "hsc",
+      "iti",
+      "diploma",
+      "ug",
+      "pg",
+      "phd"
+    ]
+  }
+}

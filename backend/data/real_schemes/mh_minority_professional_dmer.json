@@ -1,0 +1,257 @@
+{
+  "scheme_id": "mh_minority_professional_dmer",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Scholarship for students of minority communities pursuing Higher and Professional courses (DMER)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Minority Development Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Total annual course fee or Rs. 50,000, whichever is less."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "minority",
+        "field": "minority_community",
+        "op": "in",
+        "value": [
+          "muslim",
+          "buddhist",
+          "christian",
+          "sikh",
+          "parsi",
+          "jain",
+          "jewish"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dmer",
+          "page": null,
+          "quote": "This scheme is belongs to Muslim, Buddha, Christian, Jain ,Sikh , Parsi , Jews religion."
+        }
+      },
+      {
+        "id": "stream",
+        "field": "course_stream",
+        "op": "in",
+        "value": [
+          "medical",
+          "dental",
+          "nursing"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dmer",
+          "page": null,
+          "quote": "For students who had taken admission from MBBS ,BDS ,BAMS ,BHMS ,BUMS, BPTH ,BOTH ,BASLP ,BP&O ,BSc Nursing ,MSc Nursing ,BPMT,OPTHALMIC ASST.,OPTOMETRY,PB BSc Nursing and courses affiliated to Maharashtra university of health science, Nashik."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dmer",
+          "page": null,
+          "quote": "Family’s Annual Income less than equal to 8,00,000."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dmer",
+          "page": null,
+          "quote": "The person should be Domicile of Maharashtra."
+        }
+      },
+      {
+        "id": "ssc",
+        "field": "passed_ssc",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_pdf_35",
+          "page": 3,
+          "quote": "संबंधित अल्पसंख्याक विद्यार्थी महाराष्ट्र राज्याचा अधिवासी (Domicile) असावा व त्याने माध्यमिक शालांत परीक्षा महाराष्ट्र राज्यातून उत्तीर्ण केलेली असावी (Maharashtra domicile and SSC passed from Maharashtra) - GR 04.10.2022, para 5(ग)"
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_pdf_35",
+          "page": 3,
+          "quote": "या योजनेअंतर्गत शिष्यवृत्तीधारक विद्यार्थ्याला अन्य शिष्यवृत्ती अथवा विद्यावेतन याचा लाभ घेता येणार नाही (no other scholarship or stipend) - GR 04.10.2022, para 5(क)"
+        }
+      },
+      {
+        "id": "failures",
+        "field": "failures_in_course",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_pdf_35",
+          "page": 6,
+          "quote": "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळा पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरूपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR अविवि-2020/50, 04.10.2022, para 11"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "not_in",
+        "value": [
+          "distance",
+          "part_time",
+          "virtual"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_35",
+          "page": 3,
+          "quote": "दूरस्थ माध्यम / पत्रव्यवहार माध्यम याद्वारे शिकत असलेले विद्यार्थी व अंशकालीन अभ्यासक्रमात शिकत असलेले विद्यार्थी या योजनेकरिता पात्र राहणार नाहीत (distance, correspondence and part-time students are not eligible) - GR 04.10.2022, para 5(घ)"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "school_leaving_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "New applicants: HSC and SSC marksheet; previous year's marksheet"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate of parents / Form 16; it (or an affidavit) must state the minority community"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "pan_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "Father's PAN card (student's and mother's optional)"
+    },
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Admission to the course should be through CET/competitive exam/HSC marks obtained.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_minority_professional_dmer",
+        "page": null,
+        "quote": "Admission to the course should be through CET/competitive exam/HSC marks obtained."
+      }
+    },
+    {
+      "text": "30%scholarship is reserved for girls (selection list), and community-wise targets apply.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_minority_professional_dmer",
+        "page": null,
+        "quote": "30%scholarship is reserved for girls (selection list), and community-wise targets apply."
+      }
+    },
+    {
+      "text": "Also applicable for candidate studying outside Maharashtra, but he/she must be a domicile of Maharashtra/resident of Maharashtra since 15years (with council recognition letter, FRA copy and bonafide).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_minority_professional_dmer",
+        "page": null,
+        "quote": "Also applicable for candidate studying outside Maharashtra, but he/she must be a domicile of Maharashtra/resident of Maharashtra since 15years (with council recognition letter, FRA copy and bonafide)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_minority_professional_dmer",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A3DED9E25855FB26766A86AA048E5C167661433728284252E",
+      "title": "MahaDBT scheme page: Scholarship for students of minority communities pursuing Higher and Professional courses (DMER)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_35",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/35.pdf",
+      "title": "Government Resolution PDF 35 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A3DED9E25855FB26766A86AA048E5C167661433728284252E",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_35",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/35.pdf",
+        "pages": "1-3, 6",
+        "effective_from": "AY 2022-23",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "30% girls' reservation and community-wise targets: page only.",
+      "The page allows students studying outside Maharashtra (if domicile / 15 years' residence); the GR requires SSC passed from Maharashtra. Both kept: SSC rule encoded, study-outside rule as a manual check."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "minority communities",
+      "medical & health science courses"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "scheme_id": "in_nsp_topclass_sc",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Top Class Education Scholarship for SC Students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Department of Social Justice & Empowerment",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Full tuition fee and non-refundable charges (ceiling Rs. 2.00 lakh per annum for private institutions), plus living expenses and books/computer allowance as per the guideline."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "SC",
+        "source": {
+          "doc_id": "nsp_topclass_sc",
+          "page": 1,
+          "quote": "Those SC students having total annual family income from all sources up to Rs. 8.00 lakh"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "nsp_topclass_sc",
+          "page": 1,
+          "quote": "Those SC students having total annual family income from all sources up to Rs. 8.00 lakh"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "==",
+        "value": "regular",
+        "source": {
+          "doc_id": "nsp_topclass_sc",
+          "page": 1,
+          "quote": "having secured admission in a full-time prescribed course in any of the notified institutions"
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "not_in",
+        "value": [
+          "pre_matric",
+          "ssc",
+          "hsc"
+        ],
+        "source": {
+          "doc_id": "nsp_topclass_sc",
+          "page": 1,
+          "quote": "The Scheme will cover SC students for pursuing studies beyond 12th class."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Scheduled Caste"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Issued by a revenue officer not below the rank of Tehsildar"
+    },
+    {
+      "type": "admission_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "Admission in a notified institution"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "having secured admission in a full-time prescribed course in any of the notified institutions",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_topclass_sc",
+        "page": 1,
+        "quote": "having secured admission in a full-time prescribed course in any of the notified institutions"
+      }
+    },
+    {
+      "text": "Fresh scholarship will be awarded only to 1st year students. Students of 2nd/3rd/4th year will not be eligible for selection for fresh scholarship.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_topclass_sc",
+        "page": 1,
+        "quote": "Fresh scholarship will be awarded only to 1st year students. Students of 2nd/3rd/4th year will not be eligible for selection for fresh scholarship."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_topclass_sc",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/Top_Class_Education_Scheme_2018.pdf",
+      "title": "Official NSP guideline: Top Class Education Scholarship for SC Students",
+      "sha256": "8b547faa5e8978aeccf07759641d00d2c2214712c277bef95927417479fa9344"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_topclass_sc",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/Top_Class_Education_Scheme_2018.pdf",
+        "pages": "1",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "Admission must be in an institution on the notified list (Annexure-2): manual check.",
+      "The PDF file name says 2018 but the text is headed 'Applicable from 2025-26'."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "SC"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg",
+      "phd"
+    ]
+  }
+}

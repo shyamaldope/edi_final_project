@@ -1,0 +1,276 @@
+{
+  "scheme_id": "mh_minority_professional_dte",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Scholarship for students of minority communities pursuing Higher and Professional courses (DTE)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Minority Development Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Technical courses (Part-I of GR): maximum Rs. 50,000 per annum or actual tuition fees and exam fee, whichever is less (from AY 2022-23)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "minority",
+        "field": "minority_community",
+        "op": "in",
+        "value": [
+          "muslim",
+          "buddhist",
+          "christian",
+          "sikh",
+          "parsi",
+          "jain",
+          "jewish"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dte",
+          "page": null,
+          "quote": "The objective of the Scheme is to provide financial assistance to the meritorious students belonging to Minority Communities ( Muslim , Buddhist, Christian , Sikh , Parsi , Jain & Jews Community ) to enable them to pursue Professional and Technical Courses."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dte",
+          "page": null,
+          "quote": "Candidate should be Domicile of Maharashtra State."
+        }
+      },
+      {
+        "id": "ssc",
+        "field": "passed_ssc",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dte",
+          "page": null,
+          "quote": "Candidates should have pass SSC from Maharashtra State."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dte",
+          "page": null,
+          "quote": "Applicant should be ”Bonafide Student of Institute” and admitted for Professional and Technical course (Diploma / Graduation / Post Graduation Degree) as mentioned in GR"
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "diploma",
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dte",
+          "page": null,
+          "quote": "Applicant should be ”Bonafide Student of Institute” and admitted for Professional and Technical course (Diploma / Graduation / Post Graduation Degree) as mentioned in GR"
+        }
+      },
+      {
+        "id": "admission",
+        "field": "admission_type",
+        "op": "in",
+        "value": [
+          "cap",
+          "institute_level"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dte",
+          "page": null,
+          "quote": "Candidate should be admitted through Centralized Admission Process (CAP) / Institute Level."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dte",
+          "page": null,
+          "quote": "Applicant should not avail any other scholarship/stipend."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_minority_professional_dte",
+          "page": null,
+          "quote": "The Total Annual Income of Family / Guardian should not be more than 8 Lakhs."
+        }
+      },
+      {
+        "id": "failures",
+        "field": "failures_in_course",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_pdf_35",
+          "page": 6,
+          "quote": "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळा पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरूपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR अविवि-2020/50, 04.10.2022, para 11"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "not_in",
+        "value": [
+          "distance",
+          "part_time",
+          "virtual"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_35",
+          "page": 3,
+          "quote": "दूरस्थ माध्यम / पत्रव्यवहार माध्यम याद्वारे शिकत असलेले विद्यार्थी व अंशकालीन अभ्यासक्रमात शिकत असलेले विद्यार्थी या योजनेकरिता पात्र राहणार नाहीत (distance, correspondence and part-time students are not eligible) - GR 04.10.2022, para 5(घ)"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Educational Certificate - S.S.C.(10th) & onwards"
+    },
+    {
+      "type": "affidavit",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income and Minority declaration - affidavit on non-judicial stamp paper, or income certificate from employer, or self declaration; school leaving certificate can be proof of minority"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Proof of permanent residence: Domicile Certificate / Election Card etc."
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Applicant should have Nationality of India.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_minority_professional_dte",
+        "page": null,
+        "quote": "Applicant should have Nationality of India."
+      }
+    },
+    {
+      "text": "The SSC must be passed from Maharashtra State (the profile does not record the board's state).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_minority_professional_dte",
+        "page": null,
+        "quote": "The SSC must be passed from Maharashtra State (the profile does not record the board's state)."
+      }
+    },
+    {
+      "text": "The SSC (10th) examination must have been passed from Maharashtra; the benefit is for any two eligible children of a family (corrigendum 27.03.2023).",
+      "reason": "Stated in the GR; no profile field expresses it",
+      "source": {
+        "doc_id": "mahadbt_pdf_26",
+        "page": 2,
+        "quote": "The SSC (10th) examination must have been passed from Maharashtra; the benefit is for any two eligible children of a family (corrigendum 27.03.2023)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_minority_professional_dte",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A2C489D8FEE1DE79D3D179EC97AB141825125A9561892EF10",
+      "title": "MahaDBT scheme page: Scholarship for students of minority communities pursuing Higher and Professional courses (DTE)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_26",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/26.pdf",
+      "title": "Government Resolution PDF 26 linked from the scheme page"
+    },
+    {
+      "doc_id": "mahadbt_pdf_35",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/35.pdf",
+      "title": "Government Resolution PDF 35 (MahaDBT)",
+      "sha256": "6e4eca5306144b59a3ab04ef10f612ac9ab6183ea276eefdf9412ba38131c5ce"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A2C489D8FEE1DE79D3D179EC97AB141825125A9561892EF10",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_26",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/26.pdf",
+        "pages": "1-3, 26",
+        "effective_from": "AY 2022-23",
+        "readability": "partly_scanned"
+      },
+      {
+        "doc_id": "mahadbt_pdf_35",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/35.pdf",
+        "pages": "1-6",
+        "effective_from": "AY 2022-23",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "2026-12-07: the main 2022 GR (scanned in gr_26) was read in its text copy gr_35 (pages 1-6); level raised to gr_checked and two GR conditions added."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "minority communities",
+      "engineering & technical courses"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "scheme_id": "mh_tdd_vocational_fee_st",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Vocational Education Fee Reimbursement (Scheduled Tribe students)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Tribal Development Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition Fee and Exam Fees as per approved college fee structure (professional courses in private unaided and permanently unaided institutions)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "ST",
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_fee_st",
+          "page": null,
+          "quote": "Applicable for ST only"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": ">",
+        "value": 250000,
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_fee_st",
+          "page": null,
+          "quote": "Family annual income limit is RS. > 2,50,000"
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_fee_st",
+          "page": null,
+          "quote": "Under this scheme students who are enrolled for vocational education courses like, Engineering, Pharmacy , Animal Husbandry, Dairy Development, Vaastu Shastra, MBA, MCA can take benefit."
+        }
+      },
+      {
+        "id": "unaided",
+        "field": "institution_type",
+        "op": "in",
+        "value": [
+          "unaided",
+          "private"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_8",
+          "page": 3,
+          "quote": "राज्यातील शासन मान्यताप्राप्त खाजगी विनाअनुदानित व कायम विनाअनुदानित शिक्षण संस्थांमधील व्यावसायिक अभ्यासक्रमासाठी प्रवेश घेणाऱ्या अनुसूचित जमातीच्या विद्यार्थ्यांच्या शैक्षणिक शुल्काची प्रतिपूर्ती (fees of ST students in private UNAIDED and permanently unaided institutions) - GR 17.01.2022, para 1"
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_pdf_8",
+          "page": 4,
+          "quote": "सदर योजनेचा लाभ घेणारा विद्यार्थी महाराष्ट्र राज्याचा रहिवासी असावा (MH resident with own domicile certificate) - GR 17.01.2022, condition 2"
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_pdf_8",
+          "page": 4,
+          "quote": "या योजनेंतर्गत शैक्षणिक शुल्काच्या प्रतिपूर्तीचे लाभ घेणाऱ्या विद्यार्थ्याने इतर कोणत्याही शासकीय शिष्यवृत्तीचा / शुल्क प्रतिपूर्तीचा लाभ घेतलेला नसावा (no other government scholarship / fee reimbursement) - GR 17.01.2022, condition 4"
+        }
+      },
+      {
+        "id": "caste_validity",
+        "field": "has_caste_validity",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_pdf_8",
+          "page": 4,
+          "quote": "व्यावसायिक अभ्यासक्रमास प्रवेश घेते वेळेस जात वैधता प्रमाणपत्र बंधनकारक आहे (caste validity certificate is mandatory at admission; has_caste_validity: true) - GR 17.01.2022, condition 7"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Caste certificate issued by competent authority"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Domicile certificate of Maharashtra"
+    },
+    {
+      "type": "fee_receipt",
+      "mandatory": true,
+      "validity": null,
+      "note": "College admission receipt"
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Renewal: the student has to pass the previous year examination; if the student fails in any year, the scholarship is not paid for that year.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_vocational_fee_st",
+        "page": null,
+        "quote": "Renewal: the student has to pass the previous year examination; if the student fails in any year, the scholarship is not paid for that year."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_tdd_vocational_fee_st",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A903EC510F2DCBF009D17A0AB763F0C2343B13AF0AB323366",
+      "title": "MahaDBT scheme page: Vocational Education Fee Reimbursement (Scheduled Tribe students)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_8",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/8.pdf",
+      "title": "Government Resolution PDF 8 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A903EC510F2DCBF009D17A0AB763F0C2343B13AF0AB323366",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_8",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/8.pdf",
+        "pages": "1-5",
+        "effective_from": "consolidated rules 17.01.2022",
+        "readability": "scanned"
+      }
+    ],
+    "open_issues": [
+      "Health-science seats filled at institute level after CAP ('against CAP') are excluded (gr_8 p.3 para अ): manual check."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "ST",
+      "professional courses"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

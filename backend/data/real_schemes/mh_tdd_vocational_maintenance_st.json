@@ -1,0 +1,174 @@
+{
+  "scheme_id": "mh_tdd_vocational_maintenance_st",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Vocational Education Maintenance Allowance (Scheduled Tribe students)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Tribal Development Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Maintenance allowance per year (hostellers / day scholars): 4-5 year courses Rs 7,000 / 10,000; 2-3 year courses Rs 5,000 / 7,000; 2 years or less Rs 5,000 / 5,000. Paid in addition to the GOI post-matric maintenance allowance."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "ST",
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_maintenance_st",
+          "page": null,
+          "quote": "Applicable for ST caste only."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_maintenance_st",
+          "page": null,
+          "quote": "If Family Income <= 2,50,000, he will get the scholarship. If income is >2,50,000 then he will get a freeship"
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_vocational_maintenance_st",
+          "page": null,
+          "quote": "Applicant who are enrolled for vocational education courses can apply for this scholarship."
+        }
+      },
+      {
+        "id": "goi_holder",
+        "field": "goi_post_matric_scholarship_holder",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_pdf_9",
+          "page": 4,
+          "quote": "विद्यार्थी भारत सरकार शिष्यवृत्तीधारक असावा (the student must hold the Government of India post-matric scholarship) - GR 24.08.2004, annex A condition 2"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year's marksheet"
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "hostel_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Declaration of Rector/Superintendent of the college"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Renewal: the student has to pass the previous year examination; if the student fails in any year, the scholarship is not paid for that year.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_vocational_maintenance_st",
+        "page": null,
+        "quote": "Renewal: the student has to pass the previous year examination; if the student fails in any year, the scholarship is not paid for that year."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_tdd_vocational_maintenance_st",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A150D8D3BD5BBF9E579F0BA8D2D926043D82C17776CB73469",
+      "title": "MahaDBT scheme page: Vocational Education Maintenance Allowance (Scheduled Tribe students)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_9",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/9.pdf",
+      "title": "Government Resolution PDF 9 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A150D8D3BD5BBF9E579F0BA8D2D926043D82C17776CB73469",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "review_due",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_9",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/9.pdf",
+        "pages": "1-4",
+        "effective_from": "AY 2004-05",
+        "readability": "scanned"
+      }
+    ],
+    "open_issues": [
+      "Students living at their own home are not eligible (gr_9 p.4 condition 7); hostel or proof of staying away from home is a manual check.",
+      "Pages 6-14 of the scan were not read.",
+      "review_due: 2004 GR, rates unchanged since AY 2004-05 on the page; no later revision found in the linked PDF."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "ST",
+      "professional courses"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "scheme_id": "mh_iti_stipend_govt",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Stipend of Rs. 500 per month for trainees in Craftsman Training Scheme in Govt ITI",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Skill Development, Employment and Entrepreneurship Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Stipend of Rs 500 per month from AY 2023-24, paid every three months; 80% attendance needed for each quarter; the second year of a two-year trade needs the first year passed (GR 13.09.2023, paras 1 and 6)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_iti_stipend_govt",
+          "page": null,
+          "quote": "The trainee should be domicile in Maharashtra."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_iti_stipend_govt",
+          "page": null,
+          "quote": "The annual income should not exceed Rs. 8 lac. Future amendments made by the Government of Maharashtra (GoM) for non-creamy layer criteria will be applicable."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "iti",
+        "source": {
+          "doc_id": "mahadbt_mh_iti_stipend_govt",
+          "page": null,
+          "quote": "Training under the Craftsmen Training Scheme is provided in 419 GITI and 575 PITI in Maharashtra."
+        }
+      },
+      {
+        "id": "govt_iti",
+        "field": "institution_type",
+        "op": "==",
+        "value": "government",
+        "source": {
+          "doc_id": "mahadbt_mh_iti_stipend_govt",
+          "page": null,
+          "quote": "Trainees in PITI are ineligible for this scheme."
+        }
+      },
+      {
+        "id": "two_children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_pdf_89",
+          "page": 2,
+          "quote": "सदर योजनेचा लाभ हा कुटुंबातील केवळ दोन अपत्यांपर्यंत मर्यादित राहील (benefit limited to only two children of a family) - GR 13.09.2023, para 5"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet (as per course criteria)"
+    },
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "non_creamy_layer_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Only two siblings within a family are eligible for this benefit.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_iti_stipend_govt",
+        "page": null,
+        "quote": "Only two siblings within a family are eligible for this benefit."
+      }
+    },
+    {
+      "text": "Maintaining an average of 80% attendance is mandatory.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_iti_stipend_govt",
+        "page": null,
+        "quote": "Maintaining an average of 80% attendance is mandatory."
+      }
+    },
+    {
+      "text": "For trainees enrolled in a 2-year duration trade, passing the first year is necessary.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_iti_stipend_govt",
+        "page": null,
+        "quote": "For trainees enrolled in a 2-year duration trade, passing the first year is necessary."
+      }
+    },
+    {
+      "text": "Having an Aadhar-seeded savings bank account in a nationalized bank is mandatory.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_iti_stipend_govt",
+        "page": null,
+        "quote": "Having an Aadhar-seeded savings bank account in a nationalized bank is mandatory."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_iti_stipend_govt",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A8D6E1E4E8866EE600571B0A841AF768C93C24C5AEB049B3D",
+      "title": "MahaDBT scheme page: Stipend of Rs. 500 per month for trainees in Craftsman Training Scheme in Govt ITI"
+    },
+    {
+      "doc_id": "mahadbt_pdf_89",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/89.pdf",
+      "title": "Government Resolution PDF 89 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A8D6E1E4E8866EE600571B0A841AF768C93C24C5AEB049B3D",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_89",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/89.pdf",
+        "pages": "1-3",
+        "effective_from": "AY 2023-24",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "The portal page says 'two instalments'; the GR says every three months. GR applied."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "ITI trainees",
+      "all categories"
+    ],
+    "education_levels": [
+      "iti"
+    ]
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "scheme_id": "mh_dhe_shahu_fee_ebc",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Scheme (DHE)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Higher Education (DHE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition fee: 50% or 100% depending on family income (up to Rs 2.50 lakh / Rs 2.50-8 lakh), professional or non-professional course, girl or boy and college type; exam fee 50% or 100%. Exact table: see the official page."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "domicile",
+        "any": [
+          {
+            "id": "domicile_mh",
+            "field": "domicile_state",
+            "op": "==",
+            "value": "MH",
+            "source": {
+              "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+              "page": null,
+              "quote": "Applicant should be Domicile of Maharashtra and applicant belongs to Maharashtra State and Karnataka state border can apply for scheme."
+            }
+          },
+          {
+            "id": "border",
+            "field": "karnataka_border_resident",
+            "op": "==",
+            "value": true,
+            "source": {
+              "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+              "page": null,
+              "quote": "Applicant should be Domicile of Maharashtra and applicant belongs to Maharashtra State and Karnataka state border can apply for scheme."
+            }
+          }
+        ]
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+          "page": null,
+          "quote": "Family annual income limit is upto Rs. 8.00 lakh."
+        }
+      },
+      {
+        "id": "children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+          "page": null,
+          "quote": "As per Government Resolution first two children are eligible for scheme."
+        }
+      },
+      {
+        "id": "admission",
+        "field": "admission_category",
+        "op": "in",
+        "value": [
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+          "page": null,
+          "quote": "Candidates are eligible those who have taken an admission under general category and SEBC Category."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+          "page": null,
+          "quote": "Applicant should not avail any other scholarship or stipend."
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "not_in",
+        "value": [
+          "distance",
+          "virtual",
+          "part_time"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+          "page": null,
+          "quote": "Students are not eligible who has taken an admission in Distance Education, virtual learning and part time courses."
+        }
+      },
+      {
+        "id": "recognised",
+        "field": "institution_recognised",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+          "page": null,
+          "quote": "The Courses approved by (Government /University/AICTE,PCI/COA/MCI/NCTE/ etc ) are eligible."
+        }
+      },
+      {
+        "id": "gap",
+        "field": "gap_years",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+          "page": null,
+          "quote": "During course, candidate should not have a gap of 2 years."
+        }
+      },
+      {
+        "id": "failures",
+        "field": "failures_in_course",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_pdf_24",
+          "page": 19,
+          "quote": "दोन किंवा त्यापेक्षा अधिक वेळी पूर्णतः अनुत्तीर्ण ... कायमस्वरुपी अपात्र (failed completely 2 or more times during the course: permanently ineligible) - GR 07.10.2017, condition 26"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year Annual income certificate issued by Authorized official"
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": false,
+      "validity": null,
+      "note": "CAP Related document (only for B.ed, Law, BPed, MPed)"
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Gap Related Document (if Gap is there)"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Family Declaration Certificate about two children"
+    },
+    {
+      "type": "attendance_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year Mark sheet"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Courses from GR 07/10/17 (DHE courses) can apply.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+        "page": null,
+        "quote": "Courses from GR 07/10/17 (DHE courses) can apply."
+      }
+    },
+    {
+      "text": "Overview: colleges under DHE, Non-Agricultural Universities and Sub-Centers (Excluding Private Universities / Self-financed Private Universities).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+        "page": null,
+        "quote": "Overview: colleges under DHE, Non-Agricultural Universities and Sub-Centers (Excluding Private Universities / Self-financed Private Universities)."
+      }
+    },
+    {
+      "text": "Applicant should attempt every semester or annual exam.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+        "page": null,
+        "quote": "Applicant should attempt every semester or annual exam."
+      }
+    },
+    {
+      "text": "Minimum 50% attendance in the admitted course (GR 07.10.2017, condition 22).",
+      "reason": "Stated in the GR; no profile field expresses it",
+      "source": {
+        "doc_id": "mahadbt_pdf_24",
+        "page": 18,
+        "quote": "Minimum 50% attendance in the admitted course (GR 07.10.2017, condition 22)."
+      }
+    },
+    {
+      "text": "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207).",
+      "reason": "Stated in the GR; no profile field expresses it",
+      "source": {
+        "doc_id": "mahadbt_pdf_24",
+        "page": 75,
+        "quote": "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dhe_shahu_fee_ebc",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AA86467549C6E0CFFDFD61E992C8610ED352EC9DEF886C9CD",
+      "title": "MahaDBT scheme page: Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Scheme (DHE)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_24",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/24.pdf",
+      "title": "Government Resolution PDF 24 (MahaDBT)",
+      "sha256": "899aecb3e92033a302d99f192c67c298a7c4f225eb2a6f0a59fd98d75ca3915a"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AA86467549C6E0CFFDFD61E992C8610ED352EC9DEF886C9CD",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_24",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/24.pdf",
+        "pages": "12-19, 67-68",
+        "effective_from": "AY 2018-19",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "No GR is linked from this scheme's own page.",
+      "Category not encoded: no GR read states an SC/ST exclusion; the 19.07.2024 circular (p.75) lists EBC, EWS, SEBC and OBC only. Manual check until a reviewer confirms."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "economically weaker (EBC)",
+      "open category",
+      "SEBC"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

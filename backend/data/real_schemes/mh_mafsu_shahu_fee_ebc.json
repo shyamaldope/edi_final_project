@@ -1,0 +1,290 @@
+{
+  "scheme_id": "mh_mafsu_shahu_fee_ebc",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Yojna (EBC) - MAFSU",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Maharashtra Animal and Fishery Sciences University (MAFSU)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition fee and exam fee reimbursement for economically weaker students (share depends on income band, gender, course type and institution type; see the official page)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+          "page": null,
+          "quote": "The Total Annual Income of Family / Guardian should not be more than 8 Lakhs."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+          "page": null,
+          "quote": "Candidate should be Domicile of Maharashtra State."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+          "page": null,
+          "quote": "Applicant should be ”Bonafide Studentof Institute” and admitted for Professional and Technical course (Graduation / Post Graduation Degree) as mentioned in GR."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+          "page": null,
+          "quote": "Candidate should be admitted through Centralized Admission Process (CAP)."
+        }
+      },
+      {
+        "id": "no_other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+          "page": null,
+          "quote": "Applicant should not avail any other scholarship/stipend."
+        }
+      },
+      {
+        "id": "two_children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+          "page": null,
+          "quote": "For current Academic Year, Only 2 child from family are allowed for benefit of scheme."
+        }
+      },
+      {
+        "id": "gap",
+        "field": "gap_years",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+          "page": null,
+          "quote": "During course duration, candidate should not have a gap of 2 years."
+        }
+      },
+      {
+        "id": "admission_category",
+        "field": "admission_category",
+        "op": "in",
+        "value": [
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_48",
+          "page": 2,
+          "quote": "सामाजिक व शैक्षणिकदृष्ट्या मागास प्रवर्गातील विद्यार्थ्यांना सन 2019-20 या शैक्षणिक वर्षापासून राजर्षी छत्रपती शाहू महाराज शिक्षण शुल्क शिष्यवृत्ती योजना तसेच डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता विस्तारीत योजना लागू करण्यास ... मान्यता (SEBC students are covered by both schemes from AY 2019-20, in addition to OPEN-category economically weaker students) - GR CBC-2019/प्र.क्र.108/मावक, 11.07.2019, para 1"
+        }
+      },
+      {
+        "id": "failures",
+        "field": "failures_in_course",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_pdf_48",
+          "page": 19,
+          "quote": "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळी पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरुपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR 07.10.2017, condition 26"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet of 12th (H.S.C) & onwards; previous year mark sheet"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Family Annual Income certificate issued by authorized official"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Undertaking \"In current year, not more than 2 beneficiary from family\""
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "CAP related document"
+    },
+    {
+      "type": "attendance_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Gap related documents (if gap is there)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Applicant should have Nationality of India.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+        "page": null,
+        "quote": "Applicant should have Nationality of India."
+      }
+    },
+    {
+      "text": "Deemed University and Private university is not applicable.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+        "page": null,
+        "quote": "Deemed University and Private university is not applicable."
+      }
+    },
+    {
+      "text": "Minimum 50 % attendance in previous semester (Exception for fresh admitted in College).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+        "page": null,
+        "quote": "Minimum 50 % attendance in previous semester (Exception for fresh admitted in College)."
+      }
+    },
+    {
+      "text": "Applicant should attempt every semester or annual exam.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+        "page": null,
+        "quote": "Applicant should attempt every semester or annual exam."
+      }
+    },
+    {
+      "text": "Course must be one of the MAFSU courses listed in the GR (diploma: dairy / animal husbandry management; degree: veterinary science and animal husbandry, dairy technology, fishery science; PG: veterinary science).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+        "page": null,
+        "quote": "Course must be one of the MAFSU courses listed in the GR (diploma: dairy / animal husbandry management; degree: veterinary science and animal husbandry, dairy technology, fishery science; PG: veterinary science)."
+      }
+    },
+    {
+      "text": "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207).",
+      "reason": "Stated in the GR; no profile field expresses it",
+      "source": {
+        "doc_id": "mahadbt_pdf_48",
+        "page": 75,
+        "quote": "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_mafsu_shahu_fee_ebc",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AEA9BC48B6A7FC6028D83FB435163D2E3D6296333C81E963D",
+      "title": "MahaDBT scheme page: Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Yojna (EBC) - MAFSU"
+    },
+    {
+      "doc_id": "mahadbt_pdf_48",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/48.pdf",
+      "title": "Government Resolution PDF 48 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AEA9BC48B6A7FC6028D83FB435163D2E3D6296333C81E963D",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_48",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/48.pdf",
+        "pages": "1-3, 7, 13-19, 67-68",
+        "effective_from": "AY 2018-19 (8 lakh); AY 2019-20 (SEBC)",
+        "readability": "mostly_text"
+      }
+    ],
+    "open_issues": [
+      "Gap of less than 2 years: from the portal page only.",
+      "The MAFSU course list is a manual check (no profile field lists MAFSU courses).",
+      "Category not encoded: no GR read states an SC/ST exclusion; the 19.07.2024 circular (p.75) lists EBC, EWS, SEBC and OBC only. Manual check until a reviewer confirms."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "EBC",
+      "open category",
+      "SEBC"
+    ],
+    "education_levels": [
+      "ug",
+      "pg",
+      "diploma"
+    ]
+  }
+}

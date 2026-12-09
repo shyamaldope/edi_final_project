@@ -1,0 +1,269 @@
+{
+  "scheme_id": "mh_dte_panjabrao_hostel",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Dr Panjabrao Deshmukh Vastigruh Nirvah Bhatta Yojna (DTE)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Technical Education (DTE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Hostel allowance per year (food + residence + subsistence): Rs 60,000 in Mumbai, Mumbai suburbs, Navi Mumbai, Thane, Pune, Pimpri Chinchwad and Nagpur; Rs 51,000 in other revenue divisional cities and remaining C class municipal areas; Rs 43,000 in other districts; Rs 38,000 in talukas."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+          "page": null,
+          "quote": "Candidate should be Domicile of Maharashtra State."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+          "page": null,
+          "quote": "Applicant should be \"Bonafide Student of Institute\" and admitted for Professional and Technical courses (Diploma / Graduation / Post Graduation Degree) as mentioned in GR."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "diploma",
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+          "page": null,
+          "quote": "Applicant should be \"Bonafide Student of Institute\" and admitted for Professional and Technical courses (Diploma / Graduation / Post Graduation Degree) as mentioned in GR."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+          "page": null,
+          "quote": "Candidate should be admitted through Centralized Admission Process (CAP)."
+        }
+      },
+      {
+        "id": "children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+          "page": null,
+          "quote": "For current Academic Year, only 2 children from the family are allowed for the benefit of the scheme."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+          "page": null,
+          "quote": "The Total Annual Income of Family / Guardian should not be more than 8 Lakhs."
+        }
+      },
+      {
+        "id": "gap",
+        "field": "gap_years",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+          "page": null,
+          "quote": "During the course duration, the candidate should not have a gap of 2 or more years."
+        }
+      },
+      {
+        "id": "admission",
+        "field": "admission_category",
+        "op": "in",
+        "value": [
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+          "page": null,
+          "quote": "Candidates are eligible if they have taken admission under the General category and SEBC Category."
+        }
+      },
+      {
+        "id": "hostel",
+        "field": "is_hosteller",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+          "page": null,
+          "quote": "Hosteller documents (In case of private hostel or Paying Guest, an agreement with the owner will be required)."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet of 10th (S.S.C) & onwards"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Register Labor Certificate / Alpabhudharak (Marginal Land Holder) Certificate; otherwise a Family Annual Income Certificate"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Undertaking: \"In current year, not more than 2 beneficiaries from the family\""
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "CAP-related document"
+    },
+    {
+      "type": "hostel_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Hosteller documents (private hostel or PG: agreement with the owner)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Overview: for students whose parents are certified by the competent authority as marginal farmers or registered laborers (the page lists the labour / marginal land holder certificate as an alternative to the income certificate).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+        "page": null,
+        "quote": "Overview: for students whose parents are certified by the competent authority as marginal farmers or registered laborers (the page lists the labour / marginal land holder certificate as an alternative to the income certificate)."
+      }
+    },
+    {
+      "text": "Applicant should have Nationality of India.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+        "page": null,
+        "quote": "Applicant should have Nationality of India."
+      }
+    },
+    {
+      "text": "Deemed University and Private university are not applicable.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+        "page": null,
+        "quote": "Deemed University and Private university are not applicable."
+      }
+    },
+    {
+      "text": "Minimum 50% attendance in the previous semester (Exception for freshly admitted students in College).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+        "page": null,
+        "quote": "Minimum 50% attendance in the previous semester (Exception for freshly admitted students in College)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dte_panjabrao_hostel",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A3D30C2CB15631E4E31F4E2AFF5E4258B33E89887D583052E",
+      "title": "MahaDBT scheme page: Dr Panjabrao Deshmukh Vastigruh Nirvah Bhatta Yojna (DTE)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_25",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/25.pdf",
+      "title": "Government Resolution PDF 25 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A3D30C2CB15631E4E31F4E2AFF5E4258B33E89887D583052E",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_25",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/25.pdf",
+        "pages": "3-4",
+        "effective_from": "AY 2023-24",
+        "readability": "mostly_text"
+      }
+    ],
+    "open_issues": [
+      "The 2024 GR addresses students 'who did not get a hostel seat' (वसतिगृहात प्रवेश न मिळालेल्या); the encoded rule requires 'hosteller' (the portal accepts a private hostel or paying-guest agreement). Interpreted as 'living away from home in a private hostel/PG'. Human check advised."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "hostel residents",
+      "open category",
+      "SEBC",
+      "children of marginal farmers / registered labourers"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

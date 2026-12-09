@@ -1,0 +1,142 @@
+{
+  "scheme_id": "in_nsp_st_topclass",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "National Scholarship for Higher Education of ST Students (Top Class)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Ministry of Tribal Affairs",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition fee and other charges as per the guideline, for the full duration of the course subject to satisfactory performance."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "ST",
+        "source": {
+          "doc_id": "nsp_st_topclass",
+          "page": 4,
+          "quote": "ST students who have secured admission in the notified Institutions and courses approved by the Ministry will be eligible for the scholarship under the scheme."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 600000,
+        "source": {
+          "doc_id": "nsp_st_topclass",
+          "page": 4,
+          "quote": "The total family income of the student to be eligible for this scholarship from all sources should not exceed Rs.6.0 lakh per annum."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "nsp_st_topclass",
+          "page": 4,
+          "quote": "Students availing this scholarship are not eligible to claim benefit of any other scholarship scheme of the Centre/ State Govt. for the same study."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Scheduled Tribe"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "admission_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "Admission in a notified institution and course"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "ST students who have secured admission in the notified Institutions and courses approved by the Ministry will be eligible for the scholarship under the scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_st_topclass",
+        "page": 4,
+        "quote": "ST students who have secured admission in the notified Institutions and courses approved by the Ministry will be eligible for the scholarship under the scheme."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_st_topclass",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/tribalfellowshipguideline.pdf",
+      "title": "Official NSP guideline: National Scholarship for Higher Education of ST Students (Top Class)",
+      "sha256": "038496d08d76dafd333cb553449229b3c69e9a09aed45a36258c7cba0fb58856"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_st_topclass",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/tribalfellowshipguideline.pdf",
+        "pages": "4",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "Admission must be in a notified institution and course: manual check."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "ST"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

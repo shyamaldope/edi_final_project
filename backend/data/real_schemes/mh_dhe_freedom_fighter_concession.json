@@ -1,0 +1,176 @@
+{
+  "scheme_id": "mh_dhe_freedom_fighter_concession",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Education Concession to the Children of Freedom Fighters",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Higher Education (DHE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Scholarship for degree/PG Rs 50 per month and for Engineering students Rs 60 per month; books allowance for degree/PG Rs 200 per annum and for Engineering students Rs 400 per annum (as stated on the official page, GR dated 13.09.1994)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "freedom_fighter",
+        "field": "parent_freedom_fighter",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_freedom_fighter_concession",
+          "page": null,
+          "quote": "Students should be Son/Daughter/Wife/Widow of freedom fighter"
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_freedom_fighter_concession",
+          "page": null,
+          "quote": "Domicile of Maharashtra."
+        }
+      },
+      {
+        "id": "in_mh",
+        "field": "institution_in_maharashtra",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_freedom_fighter_concession",
+          "page": null,
+          "quote": "Maharashtrian Students studying Out of Maharashtra cannot apply for this scheme"
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_freedom_fighter_concession",
+          "page": null,
+          "quote": "Scholarship:- for degree/Pg- Rs 50 per month and for Engineering students, rs 60 per month"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "freedom_fighter_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Freedom fighter Certificate."
+    },
+    {
+      "type": "fee_receipt",
+      "mandatory": true,
+      "validity": null,
+      "note": "Current year fee receipt"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "The wife or widow of a freedom fighter can also apply; this app only asks whether a parent is a freedom fighter, so a wife/widow applicant must check the official page.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_freedom_fighter_concession",
+        "page": null,
+        "quote": "The wife or widow of a freedom fighter can also apply; this app only asks whether a parent is a freedom fighter, so a wife/widow applicant must check the official page."
+      }
+    },
+    {
+      "text": "Beneficiary Category: All categories can apply Benefit only after 12th courses.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_freedom_fighter_concession",
+        "page": null,
+        "quote": "Beneficiary Category: All categories can apply Benefit only after 12th courses."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dhe_freedom_fighter_concession",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A0C88CA9F14E2BAB30E38CD07F22F76EE9DCCA97D78964A4C",
+      "title": "MahaDBT scheme page: Education Concession to the Children of Freedom Fighters"
+    },
+    {
+      "doc_id": "mahadbt_pdf_22",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/22.pdf",
+      "title": "Government Resolution PDF 22 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A0C88CA9F14E2BAB30E38CD07F22F76EE9DCCA97D78964A4C",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_unavailable). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_unavailable",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_22",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/22.pdf",
+        "pages": "11-12",
+        "effective_from": "GR 13.09.1994",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "Legacy scan; amounts (Rs 50/60 per month etc.) not legible. Portal page only."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "children of freedom fighters"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

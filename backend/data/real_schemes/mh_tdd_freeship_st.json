@@ -1,0 +1,140 @@
+{
+  "scheme_id": "mh_tdd_freeship_st",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Tuition Fee & Exam Fee for Tribal Students (Freeship)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Tribal Development Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition fee and exam fees as per the approved college fee structure."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "ST",
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_freeship_st",
+          "page": null,
+          "quote": "Applicable for ST only"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": ">",
+        "value": 250000,
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_freeship_st",
+          "page": null,
+          "quote": "Family annual income limit is RS. > 2,50,000"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year's marksheet"
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "If student fails in any year then he is not paid the scholarship for that particular year",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_freeship_st",
+        "page": null,
+        "quote": "If student fails in any year then he is not paid the scholarship for that particular year"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_tdd_freeship_st",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AE7C10C1B9446574716EB93196C4CB29808753F77C61BEF29",
+      "title": "MahaDBT scheme page: Tuition Fee & Exam Fee for Tribal Students (Freeship)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_7",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/7.pdf",
+      "title": "Government Resolution PDF 7 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AE7C10C1B9446574716EB93196C4CB29808753F77C61BEF29",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_7",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/7.pdf",
+        "pages": "1",
+        "effective_from": "GR 17.01.2022",
+        "readability": "scanned"
+      }
+    ],
+    "open_issues": [
+      "GR: fees are paid 'regardless of age and income' (वय व उत्पन्न विचारात न घेता). Encoded rule (from the portal page): income above Rs 2.5 lakh, because students up to 2.5 lakh get fees through the GOI post-matric scheme. Kept, flagged for human review."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "ST"
+    ],
+    "education_levels": [
+      "hsc",
+      "iti",
+      "diploma",
+      "ug",
+      "pg",
+      "phd"
+    ]
+  }
+}

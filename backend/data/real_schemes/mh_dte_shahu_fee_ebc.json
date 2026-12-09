@@ -1,0 +1,260 @@
+{
+  "scheme_id": "mh_dte_shahu_fee_ebc",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Yojna (EBC) - Technical Education",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Technical Education (DTE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Income up to 8 lakhs, professional course: male students 50% of tuition fee and 50% of exam fee; female students 100% of tuition fee and 100% of exam fee. Paid in two instalments to the Aadhaar-seeded bank account."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+          "page": null,
+          "quote": "Candidate should be Domicile of Maharashtra State."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+          "page": null,
+          "quote": "Applicant should be ”Bonafide Student of Institute” and admitted for Professional and Technical course (Diploma / Graduation / Post Graduation Degree) as mentioned in GR."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "diploma",
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+          "page": null,
+          "quote": "Applicant should be ”Bonafide Student of Institute” and admitted for Professional and Technical course (Diploma / Graduation / Post Graduation Degree) as mentioned in GR."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+          "page": null,
+          "quote": "Candidate should be admitted through Centralized Admission Process (CAP)."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+          "page": null,
+          "quote": "Applicant should not avail any other scholarship/stipend."
+        }
+      },
+      {
+        "id": "children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+          "page": null,
+          "quote": "For current Academic Year, Only 2 child from family are allowed for benefit of scheme."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+          "page": null,
+          "quote": "The Total Annual Income of Family / Guardian should not be more than 8 Lakhs."
+        }
+      },
+      {
+        "id": "gap",
+        "field": "gap_years",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+          "page": null,
+          "quote": "During course duration, candidate should not have a gap of 2 or more than 2 years."
+        }
+      },
+      {
+        "id": "failures",
+        "field": "failures_in_course",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_pdf_24",
+          "page": 19,
+          "quote": "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळी पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरुपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR 07.10.2017, condition 26"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet of 10th (S.S.C) & Onwards"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous Year Family Annual Income certificate"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Undertaking: In current year, not more than 2 beneficiary from family"
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "CAP Related document"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Applicant should have Nationality of India.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+        "page": null,
+        "quote": "Applicant should have Nationality of India."
+      }
+    },
+    {
+      "text": "Deemed University and Private university is not applicable.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+        "page": null,
+        "quote": "Deemed University and Private university is not applicable."
+      }
+    },
+    {
+      "text": "Minimum 50 % attendance in previous semester (Exception for first semester fresh admitted Student ).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+        "page": null,
+        "quote": "Minimum 50 % attendance in previous semester (Exception for first semester fresh admitted Student )."
+      }
+    },
+    {
+      "text": "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207).",
+      "reason": "Stated in the GR; no profile field expresses it",
+      "source": {
+        "doc_id": "mahadbt_pdf_24",
+        "page": 75,
+        "quote": "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dte_shahu_fee_ebc",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C",
+      "title": "MahaDBT scheme page: Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Yojna (EBC) - Technical Education"
+    },
+    {
+      "doc_id": "mahadbt_pdf_24",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/24.pdf",
+      "title": "Government Resolution PDF 24 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_24",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/24.pdf",
+        "pages": "13-19, 67-68",
+        "effective_from": "AY 2018-19 (8 lakh limit)",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "Minimum 50% attendance (gr_24 p.18 condition 22): stays a manual check.",
+      "Gap of less than 2 years: from the portal page only, not found in the GR text read.",
+      "Category not encoded: no GR read states an SC/ST exclusion; the 19.07.2024 circular (p.75) lists EBC, EWS, SEBC and OBC only. Manual check until a reviewer confirms."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "economically weaker (EBC/EWS)",
+      "engineering & technical courses"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

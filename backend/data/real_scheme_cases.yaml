@@ -1,0 +1,953 @@
+# Reference test set for the REAL schemes (backend/data/real_schemes/).
+#
+# Each persona is a full student profile. `expect` lists, per scheme, what the RULES must
+# conclude: pass (all encoded conditions met), fail (an encoded condition is not met) or
+# unknown (a needed value is missing). Conditions the portal states but no field can
+# express are "check manually" and are not part of this outcome.
+#
+# How the expectations were made: by reading each scheme's official MahaDBT page clause by
+# clause (see the `quote` of every rule), NOT by running the engine. `why` says which clause
+# decides. Prepared by the developer on 2026-12-06; a second person should review it
+# (status: needs_human_review) before it is called a human-reviewed reference set.
+review_status: needs_human_review
+as_of: 2026-12-06
+
+# Values every persona has unless it overrides them.
+base:
+  domicile_state: MH
+  passed_ssc: true
+  institution_in_maharashtra: true
+  institution_recognised: true
+  course_mode: regular
+  availing_other_scholarship: false
+  in_full_time_employment: false
+  among_first_two_children: true
+  gap_years: 0
+  failures_in_course: 0
+  karnataka_border_resident: false
+  is_hosteller: false
+  goi_post_matric_scholarship_holder: false
+  minority_community: none
+  disability_percentage: 0
+  gender: male
+  institution_type: aided
+
+personas:
+  - id: sc_engineering
+    title: "1. SC student, B.E. through CAP, family income Rs 2,00,000"
+    profile: {category: SC, admission_category: SC, annual_family_income: 200000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_sjsa_goi_post_matric_sc: {outcome: pass, why: "SC, income <= 2,50,000, Maharashtra, SSC passed"}
+      mh_sjsa_freeship_sc: {outcome: fail, why: "Freeship needs income above Rs 2,50,000"}
+      mh_sjsa_shahu_merit_sc: {outcome: fail, why: "only for 11th/12th"}
+      mh_dhe_shahu_fee_ebc: {outcome: fail, why: "admission must be under general or SEBC category"}
+      mh_obc_post_matric: {outcome: fail, why: "OBC only"}
+      mh_tdd_goi_post_matric_st: {outcome: fail, why: "ST only"}
+      mh_sjsa_maintenance_professional_sc: {outcome: fail, why: "not a GOI scholarship holder yet / not in a hostel"}
+
+  - id: sc_engineering_hostel
+    title: "1b. Same SC student, now a GOI scholarship holder living in a hostel"
+    profile: {category: SC, admission_category: SC, annual_family_income: 200000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap, goi_post_matric_scholarship_holder: true, is_hosteller: true}
+    expect:
+      mh_sjsa_maintenance_professional_sc: {outcome: pass, why: "SC, professional course, GOI holder, income <= 2.5 lac, in hostel"}
+
+  - id: obc_pharmacy
+    title: "2. OBC student, B.Pharm (professional) through CAP, income Rs 4,00,000"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 400000, course_level: ug, course_stream: pharmacy, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_obc_post_matric: {outcome: fail, why: "income above Rs 2.50 Lac"}
+      mh_obc_fee_freeship: {outcome: pass, why: "OBC, Maharashtra, post-matric, professional course via CAP; the page states no income limit"}
+      mh_obc_girls_post_matric_professional: {outcome: fail, why: "girls only, and income above 2.5 lakh"}
+      mh_vjnt_post_matric: {outcome: fail, why: "VJNT only"}
+
+  - id: ews_engineering
+    title: "3. EWS student, B.E. through CAP (open admission), income Rs 6,00,000"
+    profile: {category: EWS, admission_category: OPEN, annual_family_income: 600000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_dte_shahu_fee_ebc: {outcome: pass, why: "Maharashtra, professional degree via CAP, first two children, income <= 8 lakhs, no 2-year gap"}
+      mh_dte_panjabrao_hostel: {outcome: fail, why: "not living in a hostel"}
+      mh_sjsa_goi_post_matric_sc: {outcome: fail, why: "SC / Navbouddha only"}
+
+  - id: ews_engineering_hostel
+    title: "3b. Same EWS student living in a hostel"
+    profile: {category: EWS, admission_category: OPEN, annual_family_income: 600000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_dte_panjabrao_hostel: {outcome: pass, why: "all encoded DTE conditions met and a hosteller"}
+
+  - id: st_arts
+    title: "4. ST student, B.A. (non-professional), income Rs 1,50,000"
+    profile: {category: ST, admission_category: ST, annual_family_income: 150000, course_level: ug, course_stream: arts, is_professional_course: false, admission_type: institute_level}
+    expect:
+      mh_tdd_goi_post_matric_st: {outcome: pass, why: "ST, income <= 2,50,000, 10th pass"}
+      mh_tdd_freeship_st: {outcome: fail, why: "Freeship needs income > 2,50,000"}
+
+  - id: vjnt_commerce
+    title: "5. VJNT student, B.Com, income Rs 2,40,000"
+    profile: {category: VJNT, admission_category: VJNT, annual_family_income: 240000, course_level: ug, course_stream: commerce, is_professional_course: false, admission_type: institute_level}
+    expect:
+      mh_vjnt_post_matric: {outcome: pass, why: "VJNT, income <= 2.50 Lac, post-matric; CAP only needed for professional courses"}
+      mh_sbc_post_matric: {outcome: fail, why: "SBC only"}
+
+  - id: sbc_science
+    title: "5b. SBC student, B.Sc, income Rs 1,00,000"
+    profile: {category: SBC, admission_category: SBC, annual_family_income: 100000, course_level: ug, course_stream: science, is_professional_course: false, admission_type: institute_level}
+    expect:
+      mh_sbc_post_matric: {outcome: pass, why: "SBC, income <= 2.50 Lac, post-matric"}
+
+  - id: obc_girl_engineering
+    title: "6. Female OBC student, B.E. through CAP, income Rs 2,00,000"
+    profile: {gender: female, category: OBC, admission_category: OBC, annual_family_income: 200000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_obc_girls_post_matric_professional: {outcome: pass, why: "girl, OBC, income <= 2.5 lakh, professional via CAP"}
+      mh_obc_post_matric: {outcome: pass, why: "OBC, income <= 2.50 Lac"}
+
+  - id: open_girl_mbbs
+    title: "6b. Female open-category student, MBBS (general admission), income Rs 5,00,000"
+    profile: {gender: female, category: OPEN, admission_category: OPEN, annual_family_income: 500000, course_level: ug, course_stream: medical, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_dmer_girls_full_fee: {outcome: pass, why: "girl, medical course, income < 8,00,000, general admission"}
+      mh_dmer_shahu_fee: {outcome: pass, why: "medical course, income < 8,00,000, general admission"}
+
+  - id: disability_45
+    title: "7. Student with 45% disability, open category, income Rs 9,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 900000, disability_percentage: 45, course_level: ug, course_stream: arts, is_professional_course: false, admission_type: institute_level}
+    expect:
+      mh_disability_post_matric: {outcome: pass, why: "disability >= 40%, Maharashtra, recognised institute, not employed; the page states no income limit"}
+      mh_dhe_shahu_fee_ebc: {outcome: fail, why: "income above Rs 8.00 lakh"}
+
+  - id: minority_diploma
+    title: "8. Muslim student, engineering diploma through CAP, income Rs 5,00,000"
+    profile: {minority_community: muslim, category: OPEN, admission_category: OPEN, annual_family_income: 500000, course_level: diploma, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_minority_professional_dte: {outcome: pass, why: "minority community, Maharashtra, SSC, professional diploma via CAP, no other scholarship, income <= 8 lakhs"}
+
+  - id: missing_income
+    title: "9. Student with missing documents: income not known yet"
+    profile: {category: OBC, admission_category: OBC, course_level: ug, course_stream: commerce, is_professional_course: false, admission_type: institute_level}
+    drop: [annual_family_income]
+    expect:
+      mh_obc_post_matric: {outcome: unknown, why: "income limit cannot be checked without an income value"}
+      mh_obc_fee_freeship: {outcome: pass, why: "no income rule on this page"}
+
+  - id: sc_above_limit
+    title: "10. SC student failing one condition: income Rs 3,00,000"
+    profile: {category: SC, admission_category: SC, annual_family_income: 300000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_sjsa_goi_post_matric_sc: {outcome: fail, why: "income above Rs 2,50,000"}
+      mh_sjsa_freeship_sc: {outcome: pass, why: "income above 2,50,000, recognised Maharashtra institute, CAP for professional course, <= 1 failure"}
+
+  - id: obc_at_limit
+    title: "11. OBC student with income exactly Rs 2,50,000"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 250000, course_level: ug, course_stream: commerce, is_professional_course: false, admission_type: institute_level}
+    expect:
+      mh_obc_post_matric: {outcome: pass, why: "'less than or equal to Rs.2.50 Lac' includes the limit"}
+
+  - id: obc_one_rupee_over
+    title: "11b. OBC student with income Rs 2,50,001"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 250001, course_level: ug, course_stream: commerce, is_professional_course: false, admission_type: institute_level}
+    expect:
+      mh_obc_post_matric: {outcome: fail, why: "one rupee above the limit"}
+
+  - id: dmer_at_limit
+    title: "11c. MBBS student with income exactly Rs 8,00,000 (portal says '< Rs.8,00,000', GR says 'within Rs 8.00 lakh')"
+    profile: {gender: male, category: OPEN, admission_category: OPEN, annual_family_income: 800000, course_level: ug, course_stream: medical, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_dmer_shahu_fee: {outcome: pass, why: "GR MED-1018/49 (28.06.2018) para 3: income 'within Rs 8.00 lakh' includes 8,00,000; the portal's '<' was corrected by the GR review"}
+      mh_dte_shahu_fee_ebc: {outcome: pass, why: "DTE says 'should not be more than 8 Lakhs' (8,00,000 is allowed)"}
+
+  - id: distance_learner
+    title: "12. Course not eligible: open-category B.A. by distance education"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: arts, is_professional_course: false, admission_type: institute_level, course_mode: distance}
+    expect:
+      mh_dhe_shahu_fee_ebc: {outcome: fail, why: "distance education is excluded"}
+
+  - id: private_iti
+    title: "12b. Institution not eligible: trainee at a private ITI"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 300000, course_level: iti, course_stream: vocational, is_professional_course: false, admission_type: cap, institution_type: private}
+    expect:
+      mh_iti_stipend_govt: {outcome: fail, why: "trainees in PITI (private ITIs) are ineligible"}
+
+  - id: govt_iti
+    title: "12c. Trainee at a Government ITI, income Rs 3,00,000"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 300000, course_level: iti, course_stream: vocational, is_professional_course: false, admission_type: cap, institution_type: government}
+    expect:
+      mh_iti_stipend_govt: {outcome: pass, why: "Maharashtra domicile, income <= 8 lac, Government ITI"}
+
+  - id: sc_class_11_merit
+    title: "13. SC student in 11th standard with 80% in SSC"
+    profile: {category: SC, admission_category: SC, annual_family_income: 400000, course_level: hsc, course_stream: science, is_professional_course: false, admission_type: institute_level, ssc_percentage: 80}
+    expect:
+      mh_sjsa_shahu_merit_sc: {outcome: pass, why: "SC, 11th/12th, 75% and above in 10th, Maharashtra; no income limit"}
+
+  - id: sc_iti_cap
+    title: "14. SC trainee at an ITI, admitted through the central online process, income Rs 5,00,000"
+    profile: {category: SC, admission_category: SC, annual_family_income: 500000, course_level: iti, course_stream: vocational, is_professional_course: false, admission_type: cap, institution_type: private}
+    expect:
+      mh_sjsa_vocational_iti_sc: {outcome: pass, why: "SC, income within Rs.8.00 lacs, Maharashtra, ITI via central admission (PPP seats in private ITIs are allowed)"}
+      mh_iti_stipend_govt: {outcome: fail, why: "private ITI"}
+
+  - id: sc_iti_management
+    title: "14b. Same SC trainee admitted under management quota"
+    profile: {category: SC, admission_category: SC, annual_family_income: 500000, course_level: iti, course_stream: vocational, is_professional_course: false, admission_type: management, institution_type: private}
+    expect:
+      mh_sjsa_vocational_iti_sc: {outcome: fail, why: "No scholarship for Management Quota Admission"}
+
+  # ---------------------------------------------------------------- batch 2 schemes
+  - id: vjnt_bcom
+    title: "24. VJNT student, B.Com (not professional), no CAP"
+    profile: {category: VJNT, admission_category: VJNT, annual_family_income: 300000, course_level: ug, course_stream: commerce, is_professional_course: false, admission_type: institute_level}
+    expect:
+      mh_vjnt_fee_freeship: {outcome: pass, why: "VJNT, Maharashtra, post-matric; CAP only needed for professional courses"}
+      mh_sbc_fee_freeship: {outcome: fail, why: "SBC only"}
+
+  - id: vjnt_engineering_management
+    title: "25. VJNT student, B.E. through management quota"
+    profile: {category: VJNT, admission_category: VJNT, annual_family_income: 300000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: management}
+    expect:
+      mh_vjnt_fee_freeship: {outcome: fail, why: "professional course without CAP"}
+
+  - id: sbc_diploma_cap
+    title: "26. SBC student, engineering diploma through CAP"
+    profile: {category: SBC, admission_category: SBC, annual_family_income: 500000, course_level: diploma, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_sbc_fee_freeship: {outcome: pass, why: "SBC, Maharashtra, post-matric, professional via CAP"}
+      mh_vjnt_fee_freeship: {outcome: fail, why: "VJNT only"}
+
+  - id: obc_girl_engineering_9l
+    title: "27. OBC girl, B.E. through CAP, income Rs 9,00,000"
+    profile: {category: OBC, admission_category: OBC, gender: female, annual_family_income: 900000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_obc_girls_fee_professional: {outcome: fail, why: "The portal page states no income limit, but GR 08.07.2024 (PDF 92 p.55) limits it to family income Rs 8.00 lakh or less"}
+
+  - id: obc_boy_engineering
+    title: "28. OBC boy, B.E. through CAP"
+    profile: {category: OBC, admission_category: OBC, gender: male, annual_family_income: 300000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_obc_girls_fee_professional: {outcome: fail, why: "girls only"}
+
+  - id: exserviceman_child
+    title: "29. Child of an ex-serviceman, B.Sc in an aided college in Maharashtra"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 600000, course_level: ug, course_stream: science, is_professional_course: false, admission_type: institute_level, parent_ex_serviceman: true, institution_type: aided}
+    expect:
+      mh_dhe_ex_servicemen_concession: {outcome: pass, why: "ex-serviceman's child, aided college, in Maharashtra"}
+      mh_dhe_freedom_fighter_concession: {outcome: unknown, why: "freedom-fighter parent not answered"}
+
+  - id: exserviceman_child_unaided
+    title: "30. Child of an ex-serviceman in an unaided college"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 600000, course_level: ug, course_stream: science, is_professional_course: false, admission_type: institute_level, parent_ex_serviceman: true, institution_type: unaided}
+    expect:
+      mh_dhe_ex_servicemen_concession: {outcome: fail, why: "only government and aided colleges"}
+
+  - id: freedom_fighter_child
+    title: "31. Child of a freedom fighter, M.A."
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 400000, course_level: pg, course_stream: arts, is_professional_course: false, admission_type: institute_level, parent_freedom_fighter: true, parent_ex_serviceman: false}
+    expect:
+      mh_dhe_freedom_fighter_concession: {outcome: pass, why: "freedom fighter's child, Maharashtra domicile, studying in Maharashtra, degree/PG"}
+      mh_dhe_ex_servicemen_concession: {outcome: fail, why: "parent is not an ex-serviceman"}
+
+  - id: open_mbbs_private
+    title: "32. Open-category MBBS student in a private unaided college through CAP, on the DMER 2019-20 affected list"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 1500000, course_level: ug, course_stream: medical, is_professional_course: true, admission_type: cap, institution_type: unaided, is_hosteller: true, dmer_2019_affected_list: true}
+    expect:
+      mh_dmer_open_sebc_ews_affected: {outcome: pass, why: "Open, CAP, MH, MBBS, private unaided, on the DMER 2019-20 list (GR 09.10.2020); no income criterion"}
+      mh_dmer_panjabrao_hostel: {outcome: fail, why: "income above Rs 8,00,000"}
+
+  - id: open_mbbs_gap
+    title: "33. Same MBBS student with a 2-year gap"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 1500000, course_level: ug, course_stream: medical, is_professional_course: true, admission_type: cap, institution_type: unaided, gap_years: 2, dmer_2019_affected_list: true}
+    expect:
+      mh_dmer_open_sebc_ews_affected: {outcome: fail, why: "gap of 2 or more years"}
+
+  - id: sebc_bams_hostel
+    title: "34. SEBC BAMS student in a hostel, income Rs 8,00,000, CAP"
+    profile: {category: SEBC, admission_category: SEBC, annual_family_income: 800000, course_level: ug, course_stream: medical, is_professional_course: true, admission_type: cap, institution_type: aided, is_hosteller: true}
+    expect:
+      mh_dmer_panjabrao_hostel: {outcome: pass, why: "income <= 8,00,000 (at the limit), medical UG, SEBC admission, CAP, hostel"}
+      mh_dmer_open_sebc_ews_affected: {outcome: fail, why: "Open category only"}
+
+  - id: open_bfa
+    title: "35. Open-category BFA student, income Rs 6,00,000, first child"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 600000, course_level: ug, course_stream: fine_arts, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_doa_shahu_fee_ebc: {outcome: pass, why: "income <= 8 lakh, MH, first two children, general admission, regular, no gap"}
+      mh_mcaer_shahu_fee_ebc: {outcome: pass, why: "the encoded MCAER conditions also hold; the course-list clause is a manual check"}
+
+  - id: sebc_bsc_agri_distance
+    title: "36. SEBC B.Sc Agriculture student in a distance course, third child"
+    profile: {category: SEBC, admission_category: SEBC, annual_family_income: 500000, course_level: ug, course_stream: agriculture, is_professional_course: true, admission_type: cap, course_mode: distance, among_first_two_children: false}
+    expect:
+      mh_doa_shahu_fee_ebc: {outcome: fail, why: "general category only, distance course, third child"}
+      mh_mcaer_shahu_fee_ebc: {outcome: fail, why: "only 2 children from a family"}
+
+  # ---- Added by the GR cross-check (backend/data/gr_review.yaml), 2026-12-06 ----
+  - id: open_mbbs_2024_not_on_list
+    title: "37. Open-category MBBS student admitted in 2024 (not on the DMER 2019-20 affected list)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 1500000, course_level: ug, course_stream: medical, is_professional_course: true, admission_type: cap, institution_type: unaided, dmer_2019_affected_list: false}
+    expect:
+      mh_dmer_open_sebc_ews_affected: {outcome: fail, why: "GR 09.10.2020: one-time measure only for the 2019-20 affected cohort on DMER's list"}
+
+  - id: ebc_failed_twice
+    title: "38. Open B.E. student through CAP, income Rs 5,00,000, failed completely twice"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 500000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap, failures_in_course: 2}
+    expect:
+      mh_dte_shahu_fee_ebc: {outcome: fail, why: "GR 07.10.2017 condition 26: 2 or more complete failures = permanently ineligible"}
+
+  - id: doa_management_quota
+    title: "39. Open B.F.A. student admitted on a management-quota seat, income Rs 3,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: arts, is_professional_course: true, admission_type: management}
+    expect:
+      mh_doa_shahu_fee_ebc: {outcome: fail, why: "GR 07.10.2017 para 4: Directorate of Art courses only through CAP, management quota excluded"}
+
+  - id: obc_be_income_9l
+    title: "40. OBC B.E. student through CAP, family income Rs 9,00,000"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 900000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_obc_fee_freeship: {outcome: fail, why: "Professional course: parents' income limit Rs 8 lakh (GR EBC-2016/221 condition 2(2) as raised by GR 01.01.2018)"}
+
+  - id: obc_ba_income_9l
+    title: "41. OBC B.A. student (non-professional), family income Rs 9,00,000"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 900000, course_level: ug, course_stream: arts, is_professional_course: false, admission_type: institute_level}
+    expect:
+      mh_obc_fee_freeship: {outcome: pass, why: "The income limit read in the GR applies to professional courses; non-professional limit not confirmed (manual)"}
+
+  - id: obc_girl_third_child
+    title: "42. OBC girl, B.Com, third child, income Rs 2,00,000"
+    profile: {gender: female, category: OBC, admission_category: OBC, annual_family_income: 200000, course_level: ug, course_stream: commerce, is_professional_course: false, admission_type: institute_level, among_first_two_children: false}
+    expect:
+      mh_obc_post_matric: {outcome: pass, why: "GR 20.06.2025 condition 13: the two-children limit does not apply to girls"}
+
+  - id: obc_boy_third_child
+    title: "43. OBC boy, B.Com, third child, income Rs 2,00,000"
+    profile: {gender: male, category: OBC, admission_category: OBC, annual_family_income: 200000, course_level: ug, course_stream: commerce, is_professional_course: false, admission_type: institute_level, among_first_two_children: false}
+    expect:
+      mh_obc_post_matric: {outcome: fail, why: "GR 20.06.2025 condition 13: only two children of the same parents"}
+
+  - id: vjnt_management_quota
+    title: "44. VJNT B.Sc student on a management-quota seat, income Rs 2,00,000"
+    profile: {category: VJNT, admission_category: VJNT, annual_family_income: 200000, course_level: ug, course_stream: science, is_professional_course: false, admission_type: management}
+    expect:
+      mh_vjnt_post_matric: {outcome: fail, why: "GR 20.06.2025 condition 14: no benefit for management-quota admissions"}
+
+  - id: sc_be_institute_level
+    title: "45. SC B.E. student, institute-level admission on a vacant post-CAP seat, income Rs 4,00,000"
+    profile: {category: SC, admission_category: SC, annual_family_income: 400000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: institute_level}
+    expect:
+      mh_sjsa_freeship_sc: {outcome: pass, why: "Corrigendum 18.06.2025 para 1: approved institute-level admissions on vacant CAP seats are eligible (manual check that the seat was approved)"}
+
+  - id: obc_girl_be_income_8l
+    title: "46. OBC girl, B.E. through CAP, family income exactly Rs 8,00,000 (boundary)"
+    profile: {gender: female, category: OBC, admission_category: OBC, annual_family_income: 800000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_obc_girls_fee_professional: {outcome: pass, why: "GR 08.07.2024: 'Rs 8.00 lakh or less' includes 8,00,000"}
+
+  - id: iti_third_child
+    title: "47. Government ITI trainee, third child, income Rs 3,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: iti, institution_type: government, among_first_two_children: false}
+    expect:
+      mh_iti_stipend_govt: {outcome: fail, why: "GR 13.09.2023 para 5: only two children of a family"}
+
+  - id: dmer_girl_at_limit
+    title: "48. Open girl, BDS through CAP, family income exactly Rs 8,00,000"
+    profile: {gender: female, category: OPEN, admission_category: OPEN, annual_family_income: 800000, course_level: ug, course_stream: dental, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_dmer_girls_full_fee: {outcome: pass, why: "GR 08.07.2024: 'Rs 8.00 lakh or less' includes 8,00,000"}
+
+  # ---- Batch 3 schemes (pages read 2026-12-07; GR evidence in backend/data/gr_review.yaml) ----
+  - id: mafsu_open_bvsc
+    title: "49. Open B.V.Sc. student (MAFSU) through CAP, income Rs 5,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 500000, course_level: ug, course_stream: veterinary, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_mafsu_shahu_fee_ebc: {outcome: pass, why: "general category, CAP, income <= 8 lakh, two children, Maharashtra"}
+      mh_mafsu_panjabrao_hostel: {outcome: fail, why: "not a hosteller (Applicant should be Hosteller)"}
+
+  - id: mafsu_sebc_at_limit
+    title: "50. SEBC B.V.Sc. student through CAP, income exactly Rs 8,00,000 (boundary)"
+    profile: {category: SEBC, admission_category: SEBC, annual_family_income: 800000, course_level: ug, course_stream: veterinary, is_professional_course: true, admission_type: cap}
+    expect:
+      mh_mafsu_shahu_fee_ebc: {outcome: pass, why: "'not more than 8 Lakhs' includes 8,00,000; SEBC added by GR 11.07.2019 (the page says general category only)"}
+
+  - id: mafsu_open_above_limit
+    title: "51. Open B.V.Sc. student through CAP, income Rs 8,00,001"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 800001, course_level: ug, course_stream: veterinary, is_professional_course: true, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_mafsu_shahu_fee_ebc: {outcome: fail, why: "income above Rs 8 lakh"}
+      mh_mafsu_panjabrao_hostel: {outcome: fail, why: "income above Rs 8 lakh (page quota table; eligibility text even says 6 lakh)"}
+
+  - id: mafsu_hosteller
+    title: "52. Open B.V.Sc. hosteller through CAP, income Rs 7,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 700000, course_level: ug, course_stream: veterinary, is_professional_course: true, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_mafsu_panjabrao_hostel: {outcome: pass, why: "encoded limit Rs 8 lakh from the page's quota table; the page's 6-lakh sentence is recorded as an open conflict (shown to the student)"}
+
+  - id: mcaer_agri_hosteller
+    title: "53. Open B.Sc. Agriculture hosteller through CAP, income Rs 4,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 400000, course_level: ug, course_stream: agriculture, is_professional_course: true, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_mcaer_panjabrao_hostel: {outcome: pass, why: "Maharashtra, professional, CAP, income <= 8 lakh, general category, hosteller"}
+
+  - id: mcaer_agri_day_scholar
+    title: "54. Same agriculture student living at home"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 400000, course_level: ug, course_stream: agriculture, is_professional_course: true, admission_type: cap, is_hosteller: false}
+    expect:
+      mh_mcaer_panjabrao_hostel: {outcome: fail, why: "hosteller documents are required: hostel allowance only"}
+
+  - id: doa_bfa_hosteller
+    title: "55. SEBC B.F.A. hosteller through CAP, income Rs 3,00,000"
+    profile: {category: SEBC, admission_category: SEBC, annual_family_income: 300000, course_level: ug, course_stream: fine_arts, is_professional_course: true, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_doa_panjabrao_hostel: {outcome: pass, why: "GR 05.01.2024: DOA professional course via CAP, income <= 8 lakh; SEBC added by GR 11.07.2019"}
+      mh_doa_shahu_fee_ebc: {outcome: pass, why: "SEBC added by GR 11.07.2019 (the DOA page says general category only)"}
+
+  - id: doa_bfa_management_hosteller
+    title: "56. Open B.F.A. hosteller on a management-quota seat, income Rs 3,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: fine_arts, is_professional_course: true, admission_type: management, is_hosteller: true}
+    expect:
+      mh_doa_panjabrao_hostel: {outcome: fail, why: "GR 05.01.2024 p.3: CAP only, management quota excluded"}
+
+  - id: st_iti_ssc_fail
+    title: "57. ST ITI trainee who did not pass SSC, central online admission, income Rs 3,00,000"
+    profile: {category: ST, admission_category: ST, annual_family_income: 300000, course_level: iti, admission_type: cap, passed_ssc: false, has_caste_validity: true}
+    expect:
+      mh_tdd_vocational_iti_st: {outcome: pass, why: "GR 29.07.2019 condition 7: SSC-fail trainees up to Rs 8 lakh"}
+
+  - id: st_iti_ssc_pass_low_income
+    title: "58. ST ITI trainee, SSC passed, income Rs 2,00,000"
+    profile: {category: ST, admission_category: ST, annual_family_income: 200000, course_level: iti, admission_type: cap, passed_ssc: true, has_caste_validity: true}
+    expect:
+      mh_tdd_vocational_iti_st: {outcome: fail, why: "GR 29.07.2019 condition 7: SSC-passed ST students up to Rs 2.50 lakh get the GOI post-matric scholarship instead"}
+
+  - id: st_iti_ssc_pass_above_goi
+    title: "59. ST ITI trainee, SSC passed, income Rs 2,50,001 (boundary)"
+    profile: {category: ST, admission_category: ST, annual_family_income: 250001, course_level: iti, admission_type: cap, passed_ssc: true, has_caste_validity: true}
+    expect:
+      mh_tdd_vocational_iti_st: {outcome: pass, why: "GR condition 7: SSC passed with income Rs 2.51-8.00 lakh"}
+
+  - id: st_iti_no_validity
+    title: "60. ST ITI trainee without a caste validity certificate"
+    profile: {category: ST, admission_category: ST, annual_family_income: 300000, course_level: iti, admission_type: cap, passed_ssc: false, has_caste_validity: false}
+    expect:
+      mh_tdd_vocational_iti_st: {outcome: fail, why: "GR condition 1: caste validity certificate is required"}
+
+  - id: obc_iti_at_limit
+    title: "61. OBC ITI trainee, central online admission, income exactly Rs 8,00,000"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 800000, course_level: iti, admission_type: cap}
+    expect:
+      mh_obc_vocational_iti: {outcome: pass, why: "GR 02.08.2021 condition 2: within Rs 8.00 lakh"}
+      mh_sdeed_vocational_iti_sebc_ews: {outcome: fail, why: "SEBC / OPEN (EWS) only"}
+
+  - id: vjnt_iti_management
+    title: "62. VJNT ITI trainee on a management-quota seat"
+    profile: {category: VJNT, admission_category: VJNT, annual_family_income: 300000, course_level: iti, admission_type: management}
+    expect:
+      mh_obc_vocational_iti: {outcome: fail, why: "No Fee reimbursement for Management Quota Admission"}
+
+  - id: sebc_iti
+    title: "63. SEBC ITI trainee, central online admission, income Rs 3,00,000"
+    profile: {category: SEBC, admission_category: SEBC, annual_family_income: 300000, course_level: iti, admission_type: cap}
+    expect:
+      mh_sdeed_vocational_iti_sebc_ews: {outcome: pass, why: "GR 29.05.2019: SEBC, income <= 8 lakh, central online admission"}
+
+  - id: ews_iti_above_limit
+    title: "64. EWS ITI trainee, income Rs 8,00,001"
+    profile: {category: EWS, admission_category: EWS, annual_family_income: 800001, course_level: iti, admission_type: cap}
+    expect:
+      mh_sdeed_vocational_iti_sebc_ews: {outcome: fail, why: "GR 29.05.2019 condition 2: within Rs 8.00 lakh"}
+
+  # ---------------- batch 4 (2026-12-07): ST vocational, VJNT/SBC, minority DHE / DMER / MCAER
+  - id: st_unaided_pro_at_limit
+    title: "65. ST student in an unaided engineering college, income exactly Rs 2,50,000 (boundary)"
+    profile: {category: ST, admission_category: ST, annual_family_income: 250000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap, institution_type: unaided, has_caste_validity: true, goi_post_matric_scholarship_holder: true}
+    expect:
+      mh_tdd_vocational_fee_st: {outcome: fail, why: "GR 17.01.2022 condition 5: only above Rs 2.50 lakh (up to it the GOI post-matric scholarship applies)"}
+      mh_tdd_vocational_maintenance_st: {outcome: pass, why: "GR 24.08.2004: professional course, GOI scholarship holder, within the GOI limit"}
+
+  - id: st_unaided_pro_above_limit
+    title: "66. ST student in an unaided engineering college, income Rs 2,50,001, caste validity (boundary)"
+    profile: {category: ST, admission_category: ST, annual_family_income: 250001, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap, institution_type: unaided, has_caste_validity: true}
+    expect:
+      mh_tdd_vocational_fee_st: {outcome: pass, why: "GR 17.01.2022: ST, unaided institution, income above Rs 2.50 lakh, domicile, caste validity"}
+      mh_tdd_vocational_maintenance_st: {outcome: fail, why: "Income above the Rs 2.50 lakh GOI limit"}
+
+  - id: st_aided_pro_high_income
+    title: "67. ST student in an aided engineering college, income Rs 4,00,000"
+    profile: {category: ST, admission_category: ST, annual_family_income: 400000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap, institution_type: aided, has_caste_validity: true}
+    expect:
+      mh_tdd_vocational_fee_st: {outcome: fail, why: "GR 17.01.2022 para 1: private unaided / permanently unaided institutions only"}
+
+  - id: st_unaided_no_validity
+    title: "68. ST student in an unaided college without a caste validity certificate"
+    profile: {category: ST, admission_category: ST, annual_family_income: 400000, course_level: ug, course_stream: pharmacy, is_professional_course: true, admission_type: cap, institution_type: unaided, has_caste_validity: false}
+    expect:
+      mh_tdd_vocational_fee_st: {outcome: fail, why: "GR 17.01.2022 condition 7: caste validity mandatory at admission"}
+
+  - id: st_pro_not_goi_holder
+    title: "69. ST professional-course student, income Rs 2,00,000, not holding the GOI scholarship"
+    profile: {category: ST, admission_category: ST, annual_family_income: 200000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap, goi_post_matric_scholarship_holder: false}
+    expect:
+      mh_tdd_vocational_maintenance_st: {outcome: fail, why: "GR 24.08.2004 annex A condition 2: must hold the GOI post-matric scholarship"}
+
+  - id: vjnt_pro_at_limit
+    title: "70. VJNT professional-course student, income exactly Rs 1,00,000, GOI scholarship holder (boundary)"
+    profile: {category: VJNT, admission_category: VJNT, annual_family_income: 100000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap, goi_post_matric_scholarship_holder: true, is_hosteller: true}
+    expect:
+      mh_vjnt_sbc_maintenance_professional: {outcome: pass, why: "Page: income up to Rs 1 lakh; GR 18.06.2003: professional course, GOI scholarship holder"}
+
+  - id: sbc_pro_above_limit
+    title: "71. SBC professional-course student, income Rs 1,00,001 (boundary)"
+    profile: {category: SBC, admission_category: SBC, annual_family_income: 100001, course_level: ug, course_stream: pharmacy, is_professional_course: true, admission_type: cap, goi_post_matric_scholarship_holder: true, is_hosteller: true}
+    expect:
+      mh_vjnt_sbc_maintenance_professional: {outcome: fail, why: "Page: income up to Rs 1 lakh"}
+
+  - id: vjnt_hsc_merit_75
+    title: "72. VJNT student in 11th/12th, 75% in SSC, no gap (boundary)"
+    profile: {category: VJNT, admission_category: VJNT, annual_family_income: 500000, course_level: hsc, ssc_percentage: 75}
+    expect:
+      mh_vjnt_sbc_shahu_merit: {outcome: pass, why: "GR 25.07.2003: VJNT/SBC, 75% or more in 10th, studying in 11th/12th"}
+
+  - id: sbc_hsc_merit_749
+    title: "73. SBC student in 11th/12th, 74.9% in SSC (boundary)"
+    profile: {category: SBC, admission_category: SBC, annual_family_income: 300000, course_level: hsc, ssc_percentage: 74.9}
+    expect:
+      mh_vjnt_sbc_shahu_merit: {outcome: fail, why: "GR 25.07.2003: 75% or more required"}
+
+  - id: vjnt_ug_merit
+    title: "74. VJNT student in B.A. (not 11th/12th), 85% in SSC"
+    profile: {category: VJNT, admission_category: VJNT, annual_family_income: 300000, course_level: ug, course_stream: arts, ssc_percentage: 85}
+    expect:
+      mh_vjnt_sbc_shahu_merit: {outcome: fail, why: "GR 25.07.2003: for students in 11th / 12th only"}
+
+  - id: muslim_bsc
+    title: "75. Muslim student, B.Sc. in Maharashtra, income Rs 8,00,000 (boundary)"
+    profile: {category: OBC, admission_category: OPEN, annual_family_income: 800000, course_level: ug, course_stream: science, admission_type: cap, minority_community: muslim}
+    expect:
+      mh_minority_dhe_part2: {outcome: pass, why: "GR 04.10.2022: minority, arts/commerce/science, income <= Rs 8 lakh, domicile, SSC passed"}
+
+  - id: christian_bcom_outside_mh
+    title: "76. Christian student, B.Com. at a college outside Maharashtra"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: commerce, admission_type: cap, minority_community: christian, institution_in_maharashtra: false}
+    expect:
+      mh_minority_dhe_part2: {outcome: fail, why: "Page: institution in Maharashtra"}
+
+  - id: jain_ba_above_limit
+    title: "77. Jain student, B.A., income Rs 8,00,001 (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 800001, course_level: ug, course_stream: arts, admission_type: cap, minority_community: jain}
+    expect:
+      mh_minority_dhe_part2: {outcome: fail, why: "GR 04.10.2022 para 4(इ) / GR 03.11.2018: income up to Rs 8.00 lakh"}
+
+  - id: sikh_ba_distance
+    title: "78. Sikh student, B.A. by distance learning"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: arts, admission_type: cap, minority_community: sikh, course_mode: distance}
+    expect:
+      mh_minority_dhe_part2: {outcome: fail, why: "GR 04.10.2022 para 5(घ): distance / correspondence / part-time not eligible"}
+
+  - id: muslim_mbbs
+    title: "79. Muslim student, MBBS through CAP, income Rs 5,00,000"
+    profile: {category: OBC, admission_category: OPEN, annual_family_income: 500000, course_level: ug, course_stream: medical, is_professional_course: true, admission_type: cap, minority_community: muslim}
+    expect:
+      mh_minority_professional_dmer: {outcome: pass, why: "GR 04.10.2022: minority, medical course, income <= Rs 8 lakh, domicile, SSC from Maharashtra"}
+
+  - id: hindu_mbbs
+    title: "80. Non-minority student, MBBS, income Rs 5,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 500000, course_level: ug, course_stream: medical, is_professional_course: true, admission_type: cap, minority_community: none}
+    expect:
+      mh_minority_professional_dmer: {outcome: fail, why: "Minority communities only"}
+
+  - id: buddhist_bsc_agri
+    title: "81. Buddhist student, B.Sc. Agriculture through CAP, income Rs 6,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 600000, course_level: ug, course_stream: agriculture, is_professional_course: true, admission_type: cap, minority_community: buddhist}
+    expect:
+      mh_minority_professional_mcaer: {outcome: pass, why: "GR 04.10.2022: minority, agricultural university professional course, income <= Rs 8 lakh"}
+
+  - id: parsi_agri_failed_twice
+    title: "82. Parsi student, B.Sc. Agriculture, failed completely twice in the course"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 600000, course_level: ug, course_stream: agriculture, is_professional_course: true, admission_type: cap, minority_community: parsi, failures_in_course: 2}
+    expect:
+      mh_minority_professional_mcaer: {outcome: fail, why: "GR 04.10.2022 para 11: two or more complete failures -> permanently ineligible"}
+
+  - id: muslim_engg_other_scholarship
+    title: "83. Muslim student, B.E. through CAP, already gets another scholarship"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 400000, course_level: ug, course_stream: engineering, is_professional_course: true, admission_type: cap, minority_community: muslim, availing_other_scholarship: true}
+    expect:
+      mh_minority_professional_dte: {outcome: fail, why: "GR 04.10.2022 para 5(क): no other scholarship or stipend"}
+      mh_minority_professional_mcaer: {outcome: fail, why: "GR 04.10.2022 para 5(क): no other scholarship or stipend"}
+
+  # ---------------- batch 5 (2026-12-07): DHE merit scholarships, Panjabrao (DHE), junior-college merit
+  - id: ma_eklavya_at_limits
+    title: "84. M.A. student, 60% in graduation, parents' income exactly Rs 75,000 (boundary)"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 75000, course_level: pg, course_stream: arts, graduation_percentage: 60, admission_type: cap}
+    expect:
+      mh_dhe_eklavya: {outcome: pass, why: "GR 07.02.1996 / page: arts PG with 60% graduation marks, income <= Rs 75,000, Maharashtra"}
+
+  - id: msc_eklavya_699
+    title: "85. M.Sc. student, 69.9% in graduation (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 50000, course_level: pg, course_stream: science, graduation_percentage: 69.9, admission_type: cap}
+    expect:
+      mh_dhe_eklavya: {outcome: fail, why: "Science graduates need 70%"}
+
+  - id: mcom_eklavya_income
+    title: "86. M.Com. student, 65% in graduation, income Rs 75,001 (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 75001, course_level: pg, course_stream: commerce, graduation_percentage: 65, admission_type: cap}
+    expect:
+      mh_dhe_eklavya: {outcome: fail, why: "Income must be <= Rs 75,000"}
+
+  - id: ma_eklavya_part_time
+    title: "87. M.A. student in a part-time course, 70% in graduation"
+    profile: {category: SC, admission_category: SC, annual_family_income: 60000, course_level: pg, course_stream: arts, graduation_percentage: 70, admission_type: cap, course_mode: part_time}
+    expect:
+      mh_dhe_eklavya: {outcome: fail, why: "GR 07.02.1996 condition 4: part-time course students not eligible"}
+
+  - id: bsc_merit_60
+    title: "88. B.Sc. student, 60% in 12th, no other scholarship (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 400000, course_level: ug, course_stream: science, hsc_percentage: 60, admission_type: cap}
+    expect:
+      mh_dhe_open_merit: {outcome: pass, why: "Page: science graduation, at least 60% in 12th, Maharashtra"}
+      mh_dhe_maths_physics_merit: {outcome: pass, why: "Page: science graduation, 60% in 12th, no other scholarship (maths/physics subject is a manual check)"}
+
+  - id: bcom_merit_599
+    title: "89. B.Com. student, 59.9% in 12th (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 400000, course_level: ug, course_stream: commerce, hsc_percentage: 59.9, admission_type: cap}
+    expect:
+      mh_dhe_open_merit: {outcome: fail, why: "At least 60% in 12th"}
+
+  - id: be_merit_stream
+    title: "90. B.E. student, 85% in 12th"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 400000, course_level: ug, course_stream: engineering, is_professional_course: true, hsc_percentage: 85, admission_type: cap}
+    expect:
+      mh_dhe_open_merit: {outcome: fail, why: "Only arts, commerce, science and law"}
+      mh_dhe_maths_physics_merit: {outcome: fail, why: "Science graduation only"}
+
+  - id: bsc_other_scholarship
+    title: "91. B.Sc. student, 80% in 12th, already gets another scholarship"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 400000, course_level: ug, course_stream: science, hsc_percentage: 80, admission_type: cap, availing_other_scholarship: true}
+    expect:
+      mh_dhe_maths_physics_merit: {outcome: fail, why: "Not awarded any other State / Central scholarship"}
+      mh_dhe_open_merit: {outcome: pass, why: "No such condition on the open merit page"}
+
+  - id: vidyaniketan_msc
+    title: "92. Government Vidyaniketan alumnus, 60% in SSC, now in M.Sc. (boundary)"
+    profile: {category: ST, admission_category: ST, annual_family_income: 200000, course_level: pg, course_stream: science, ssc_percentage: 60, ssc_from_govt_vidyaniketan: true, admission_type: cap}
+    expect:
+      mh_dhe_vidyaniketan: {outcome: pass, why: "GR 02.09.1986: further degree / post-graduate education; page: 60% in 10th from a Government Vidyaniketan"}
+
+  - id: not_vidyaniketan_ug
+    title: "93. B.A. student, 90% in SSC from an ordinary school"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 200000, course_level: ug, course_stream: arts, ssc_percentage: 90, ssc_from_govt_vidyaniketan: false, admission_type: cap}
+    expect:
+      mh_dhe_vidyaniketan: {outcome: fail, why: "SSC must be from a Government Vidyaniketan"}
+
+  - id: vidyaniketan_59
+    title: "94. Government Vidyaniketan alumnus in 11th, 59% in SSC (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 200000, course_level: hsc, ssc_percentage: 59, ssc_from_govt_vidyaniketan: true}
+    expect:
+      mh_dhe_vidyaniketan: {outcome: fail, why: "60% in 10th required"}
+
+  - id: open_law_hostel_8l
+    title: "95. OPEN-category LL.B. (professional) hosteller, income exactly Rs 8,00,000 (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 800000, course_level: ug, course_stream: law, is_professional_course: true, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_dhe_panjabrao_hostel: {outcome: pass, why: "Page: professional course, income up to Rs 8 lakh, general category, hosteller"}
+
+  - id: open_ba_hostel_1l
+    title: "96. OPEN-category B.A. (non-professional) hosteller, income exactly Rs 1,00,000 (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 100000, course_level: ug, course_stream: arts, is_professional_course: false, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_dhe_panjabrao_hostel: {outcome: pass, why: "Page condition 3: non-professional courses up to Rs 1 lakh"}
+
+  - id: open_ba_hostel_above_1l
+    title: "97. OPEN-category B.A. (non-professional) hosteller, income Rs 1,00,001 (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 100001, course_level: ug, course_stream: arts, is_professional_course: false, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_dhe_panjabrao_hostel: {outcome: fail, why: "Non-professional courses: income up to Rs 1 lakh only"}
+
+  - id: sebc_bed_hostel
+    title: "98. SEBC B.Ed. (professional) hosteller, income Rs 3,00,000"
+    profile: {category: SEBC, admission_category: SEBC, annual_family_income: 300000, course_level: ug, course_stream: education, is_professional_course: true, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_dhe_panjabrao_hostel: {outcome: pass, why: "Page condition 6 and GR 11.07.2019: SEBC admissions covered"}
+
+  - id: obc_law_hostel
+    title: "99. OBC-category LL.B. hosteller"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 300000, course_level: ug, course_stream: law, is_professional_course: true, admission_type: cap, is_hosteller: true}
+    expect:
+      mh_dhe_panjabrao_hostel: {outcome: fail, why: "General (OPEN) and SEBC admissions only"}
+
+  - id: open_law_day_scholar
+    title: "100. OPEN-category LL.B. student living at home"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: law, is_professional_course: true, admission_type: cap, is_hosteller: false}
+    expect:
+      mh_dhe_panjabrao_hostel: {outcome: fail, why: "Applicant should be hosteller"}
+
+  - id: jr_college_60_8l
+    title: "101. Student in 11th, 60% in SSC, income exactly Rs 8,00,000 (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 800000, course_level: hsc, ssc_percentage: 60}
+    expect:
+      mh_school_open_merit_junior: {outcome: pass, why: "Page: class 11/12 with at least 60% in SSC"}
+      mh_school_ebc_merit_junior: {outcome: pass, why: "Page: 50% in SSC; GR 09.01.2019: income up to Rs 8 lakh"}
+
+  - id: jr_college_599_above_8l
+    title: "102. Student in 12th, 59.9% in SSC, income Rs 8,00,001 (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 800001, course_level: hsc, ssc_percentage: 59.9}
+    expect:
+      mh_school_open_merit_junior: {outcome: fail, why: "At least 60% in SSC"}
+      mh_school_ebc_merit_junior: {outcome: fail, why: "GR 09.01.2019: income limit Rs 8 lakh"}
+
+  - id: jr_college_ebc_50
+    title: "103. Girl in 12th, 50% in SSC, income Rs 3,00,000 (boundary)"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 300000, course_level: hsc, ssc_percentage: 50, gender: female}
+    expect:
+      mh_school_ebc_merit_junior: {outcome: pass, why: "50% in SSC, income within Rs 8 lakh; girls covered by the GR"}
+      mh_school_open_merit_junior: {outcome: fail, why: "Needs 60% in SSC"}
+
+  - id: jr_college_ebc_499
+    title: "104. Student in 11th, 49.9% in SSC (boundary)"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 300000, course_level: hsc, ssc_percentage: 49.9}
+    expect:
+      mh_school_ebc_merit_junior: {outcome: fail, why: "At least 50% in SSC"}
+
+  # ---------------- NSP central schemes (2026-12-07): rules quoted from the official guideline PDFs
+  - id: csss_bsc_at_limit
+    title: "105. B.Sc. student (regular), income exactly Rs 4,50,000, no other scholarship (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 450000, course_level: ug, course_stream: science, admission_type: cap, hsc_percentage: 92}
+    expect:
+      in_nsp_csss: {outcome: pass, why: "CSSS guideline para 4: regular degree, recognised institution, no other scholarship, income up to Rs 4.5 lakh (80th percentile is a manual check)"}
+
+  - id: csss_above_limit
+    title: "106. B.A. student, income Rs 4,50,001 (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 450001, course_level: ug, course_stream: arts, admission_type: cap}
+    expect:
+      in_nsp_csss: {outcome: fail, why: "Income up to Rs 4.5 lakh"}
+
+  - id: csss_distance
+    title: "107. B.Com. by distance learning, income Rs 2,00,000"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 200000, course_level: ug, course_stream: commerce, admission_type: cap, course_mode: distance}
+    expect:
+      in_nsp_csss: {outcome: fail, why: "Regular degree courses only, not correspondence or distance mode"}
+
+  - id: csss_diploma_with_freeship
+    title: "108. Diploma student who already gets a fee reimbursement"
+    profile: {category: SC, admission_category: SC, annual_family_income: 200000, course_level: diploma, course_stream: engineering, is_professional_course: true, admission_type: cap, availing_other_scholarship: true}
+    expect:
+      in_nsp_csss: {outcome: fail, why: "Not for diploma courses; not with another scholarship / fee reimbursement"}
+
+  - id: pragati_be_girl_8l
+    title: "109. Girl in 1st year B.E. (AICTE institute), income exactly Rs 8,00,000 (boundary)"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 800000, course_level: ug, course_stream: engineering, course_year: 1, is_professional_course: true, admission_type: cap, gender: female}
+    expect:
+      in_nsp_aicte_pragati_degree: {outcome: pass, why: "Pragati (degree) para 2.0: girl, first-year degree in an AICTE approved institution, income up to Rs 8 lakh"}
+      in_nsp_aicte_pragati_diploma: {outcome: fail, why: "Diploma-level variant"}
+      in_nsp_aicte_saksham_degree: {outcome: fail, why: "No disability"}
+
+  - id: pragati_be_boy
+    title: "110. Boy in 1st year B.E., income Rs 3,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: engineering, course_year: 1, is_professional_course: true, admission_type: cap, gender: male}
+    expect:
+      in_nsp_aicte_pragati_degree: {outcome: fail, why: "Girl students only"}
+
+  - id: pragati_diploma_lateral_above_8l
+    title: "111. Girl in 2nd year diploma, income Rs 8,00,001 (boundary)"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 800001, course_level: diploma, course_stream: engineering, course_year: 2, is_professional_course: true, admission_type: cap, gender: female}
+    expect:
+      in_nsp_aicte_pragati_diploma: {outcome: fail, why: "Income up to Rs 8 lakh"}
+
+  - id: pragati_be_girl_third_year
+    title: "112. Girl in 3rd year B.E. (fresh application), income Rs 3,00,000"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: engineering, course_year: 3, is_professional_course: true, admission_type: cap, gender: female}
+    expect:
+      in_nsp_aicte_pragati_degree: {outcome: fail, why: "Fresh award only in first year or lateral-entry second year"}
+
+  - id: saksham_diploma_40
+    title: "113. Student with 40% disability, 1st year diploma, income Rs 2,00,000 (boundary)"
+    profile: {category: SC, admission_category: SC, annual_family_income: 200000, course_level: diploma, course_stream: engineering, course_year: 1, is_professional_course: true, admission_type: cap, disability_percentage: 40}
+    expect:
+      in_nsp_aicte_saksham_diploma: {outcome: pass, why: "Saksham (diploma) para 2.0: disability not less than 40%, first-year diploma, income up to Rs 8 lakh"}
+
+  - id: saksham_degree_39
+    title: "114. Student with 39% disability, 1st year B.Pharm"
+    profile: {category: OPEN, admission_category: OPEN, annual_family_income: 200000, course_level: ug, course_stream: pharmacy, course_year: 1, is_professional_course: true, admission_type: cap, disability_percentage: 39}
+    expect:
+      in_nsp_aicte_saksham_degree: {outcome: fail, why: "Disability of not less than 40%"}
+
+  # ---- NSP batch 2 (2026-12-07): expectations from the NSP guideline clauses (page cited).
+  - id: nmmss_class9_aided
+    title: "115. Class IX student in an aided school, income Rs 3,50,000 (boundary)"
+    profile: {category: OBC, annual_family_income: 350000, course_level: pre_matric, institution_type: aided}
+    expect:
+      in_nsp_nmmss: {outcome: pass, why: "NMMSS 1.1 (p.4): parental income not more than Rs 3,50,000; 1.2: government/aided/local body school"}
+
+  - id: nmmss_private_school
+    title: "116. Class IX student in a private school, income Rs 2,00,000"
+    profile: {category: SC, annual_family_income: 200000, course_level: pre_matric, institution_type: private}
+    expect:
+      in_nsp_nmmss: {outcome: fail, why: "NMMSS 1.2 (p.4): only government, government-aided and local body schools"}
+
+  - id: nmmss_income_above
+    title: "117. Class X student in a government school, income Rs 3,50,001 (boundary)"
+    profile: {category: OPEN, annual_family_income: 350001, course_level: ssc, institution_type: government}
+    expect:
+      in_nsp_nmmss: {outcome: fail, why: "NMMSS 1.1 (p.4): income not more than Rs 3,50,000"}
+
+  - id: ugc_pg_first_year_29
+    title: "118. First-year M.A. student, born 2000-01-01, regular mode"
+    profile: {category: OPEN, annual_family_income: 900000, course_level: pg, course_stream: arts, course_year: 1, date_of_birth: "2000-01-01"}
+    expect:
+      in_nsp_ugc_pg: {outcome: pass, why: "UGC PG 2(i) (p.2-3): first year of PG, below 30, regular/full time, no other scholarship"}
+
+  - id: ugc_pg_age_30
+    title: "119. First-year M.Sc. student aged 30 (born 1996-01-01)"
+    profile: {category: OBC, annual_family_income: 300000, course_level: pg, course_stream: science, course_year: 1, date_of_birth: "1996-01-01"}
+    expect:
+      in_nsp_ugc_pg: {outcome: fail, why: "UGC PG 2(i)4 (p.2): below the age of 30 years"}
+
+  - id: ugc_pg_second_year
+    title: "120. Second-year M.Com. student, born 2001-05-05"
+    profile: {category: OPEN, annual_family_income: 300000, course_level: pg, course_stream: commerce, course_year: 2, date_of_birth: "2001-05-05"}
+    expect:
+      in_nsp_ugc_pg: {outcome: fail, why: "UGC PG 2(i)2 (p.2): only students admitted in the first year of PG"}
+
+  - id: ugc_pg_no_dob
+    title: "121. First-year M.A. student, date of birth not given"
+    profile: {category: OPEN, annual_family_income: 300000, course_level: pg, course_stream: arts, course_year: 1}
+    expect:
+      in_nsp_ugc_pg: {outcome: unknown, why: "Age is needed (below 30) and is missing"}
+
+  - id: yasasvi_school_obc
+    title: "122. OBC student in class XI, income Rs 2,49,999 (boundary)"
+    profile: {category: OBC, annual_family_income: 249999, course_level: hsc}
+    expect:
+      in_nsp_yasasvi_school: {outcome: pass, why: "YASASVI schools para 2 (p.1): OBC/EBC/DNT, income less than Rs 2.5 lakh, classes 9-12"}
+
+  - id: yasasvi_school_250k
+    title: "123. VJNT student in class IX, income Rs 2,50,000 (boundary)"
+    profile: {category: VJNT, annual_family_income: 250000, course_level: pre_matric}
+    expect:
+      in_nsp_yasasvi_school: {outcome: fail, why: "YASASVI schools para 2 (p.1): income LESS than Rs 2.5 lakh"}
+
+  - id: yasasvi_college_sc
+    title: "124. SC student in 1st year B.Tech, income Rs 1,00,000"
+    profile: {category: SC, annual_family_income: 100000, course_level: ug, course_stream: engineering, course_year: 1, is_professional_course: true}
+    expect:
+      in_nsp_yasasvi_college: {outcome: fail, why: "YASASVI college para 3(i) (p.1): OBC/EBC/DNT only"}
+      in_nsp_topclass_sc: {outcome: pass, why: "Top Class SC para 2a (p.1): SC, income up to Rs 8 lakh, full-time course beyond 12th"}
+
+  - id: yasasvi_college_obc
+    title: "125. OBC student in 1st year MBA, income Rs 2,50,000 (boundary)"
+    profile: {category: OBC, annual_family_income: 250000, course_level: pg, course_stream: management, course_year: 1, is_professional_course: true}
+    expect:
+      in_nsp_yasasvi_college: {outcome: pass, why: "YASASVI college para 3(i) (p.1): income up to Rs 2.50 lakh, full-time course"}
+      in_nsp_topclass_sc: {outcome: fail, why: "Top Class SC: SC students only"}
+
+  - id: topclass_sc_above_8l
+    title: "126. SC student in 1st year B.Arch, income Rs 8,00,001 (boundary)"
+    profile: {category: SC, annual_family_income: 800001, course_level: ug, course_stream: architecture, course_year: 1, is_professional_course: true}
+    expect:
+      in_nsp_topclass_sc: {outcome: fail, why: "Top Class SC para 2a (p.1): income up to Rs 8.00 lakh"}
+
+  - id: st_topclass_6l
+    title: "127. ST student in 1st year MBBS, income Rs 6,00,000 (boundary)"
+    profile: {category: ST, annual_family_income: 600000, course_level: ug, course_stream: medical, course_year: 1, is_professional_course: true}
+    expect:
+      in_nsp_st_topclass: {outcome: pass, why: "ST Top Class 2.1-2.2 (p.4): ST, income not exceeding Rs 6.0 lakh"}
+
+  - id: st_topclass_other_scholarship
+    title: "128. ST student in 1st year B.Tech already holding another scholarship"
+    profile: {category: ST, annual_family_income: 300000, course_level: ug, course_stream: engineering, course_year: 1, is_professional_course: true, availing_other_scholarship: true}
+    expect:
+      in_nsp_st_topclass: {outcome: fail, why: "ST Top Class Note 1 (p.4): not eligible for any other scholarship for the same study"}
+
+  - id: pwd_class9_45
+    title: "129. Class IX student with 45% disability, income Rs 2,50,000 (boundary)"
+    profile: {category: OBC, annual_family_income: 250000, course_level: pre_matric, disability_percentage: 45}
+    expect:
+      in_nsp_pwd_pre_matric: {outcome: pass, why: "DEPwD 2(ii) (p.5): 40% or more; 4.1 (p.7): classes IX-X regular; table (p.6): income Rs 2.5 lakh"}
+      in_nsp_pwd_post_matric: {outcome: fail, why: "Post-matric is for class XI onwards"}
+
+  - id: pwd_ug_39
+    title: "130. B.A. student with 39% disability, income Rs 1,00,000"
+    profile: {category: SC, annual_family_income: 100000, course_level: ug, course_stream: arts, disability_percentage: 39}
+    expect:
+      in_nsp_pwd_post_matric: {outcome: fail, why: "DEPwD 2(ii) (p.5): benchmark disability is 40% or more"}
+      in_nsp_pwd_topclass: {outcome: fail, why: "DEPwD 2(ii) (p.5): benchmark disability is 40% or more"}
+
+  - id: pwd_ug_income_3l
+    title: "131. B.Tech student with 60% disability, income Rs 3,00,000"
+    profile: {category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: engineering, is_professional_course: true, disability_percentage: 60}
+    expect:
+      in_nsp_pwd_post_matric: {outcome: fail, why: "DEPwD table (p.6): post-matric income ceiling Rs 2.5 lakh"}
+      in_nsp_pwd_topclass: {outcome: pass, why: "DEPwD table (p.6): top class income ceiling Rs 8 lakh; regular UG course"}
+
+  - id: pwd_hsc_distance
+    title: "132. Class XI student with 50% disability, income Rs 2,00,000"
+    profile: {category: NB, annual_family_income: 200000, course_level: hsc, disability_percentage: 50}
+    expect:
+      in_nsp_pwd_post_matric: {outcome: pass, why: "DEPwD table (p.6): XI onwards, income up to Rs 2.5 lakh; recognised institution"}
+
+  - id: icar_mh_student_outside
+    title: "133. Maharashtra student in B.Sc. Agriculture at a university in Karnataka"
+    profile: {category: OPEN, annual_family_income: 500000, course_level: ug, course_stream: agriculture, institution_in_maharashtra: false}
+    expect:
+      in_nsp_icar_nts_ug: {outcome: pass, why: "ICAR NTS 1 and 3 (p.1): Bachelor's in agriculture at a university outside the state of domicile"}
+
+  - id: icar_mh_student_home
+    title: "134. Maharashtra student in B.Sc. Agriculture at a Maharashtra university"
+    profile: {category: OBC, annual_family_income: 200000, course_level: ug, course_stream: agriculture}
+    expect:
+      in_nsp_icar_nts_ug: {outcome: fail, why: "ICAR NTS 3 (p.1): university must be outside the state of domicile"}
+
+  - id: labour_ward_aided
+    title: "135. B.Com student in an aided college, income Rs 2,52,000 (boundary)"
+    profile: {category: OBC, annual_family_income: 252000, course_level: ug, course_stream: commerce, parent_listed_worker: true}
+    expect:
+      in_nsp_labour_post_matric: {outcome: pass, why: "Labour guideline 2.2 (p.4): income up to Rs 2,52,000; 2.3: government/aided institution"}
+
+  - id: labour_unaided_distance
+    title: "136. B.A. student by distance mode, income Rs 1,00,000"
+    profile: {category: SC, annual_family_income: 100000, course_level: ug, course_stream: arts, course_mode: distance, parent_listed_worker: true}
+    expect:
+      in_nsp_labour_post_matric: {outcome: fail, why: "Labour guideline 2.4 (p.4): correspondence students not eligible"}
+
+  - id: railways_be_60
+    title: "137. 1st year B.E. student with 60% in 12th (boundary)"
+    profile: {category: OPEN, annual_family_income: 900000, course_level: ug, course_stream: engineering, course_year: 1, is_professional_course: true, previous_marks_percentage: 60, ward_of_rpf_rpsf: true}
+    expect:
+      in_nsp_pmss_railways: {outcome: pass, why: "PMSS RPF 3 and 1 (p.3): professional degree, 60% in MEQ, no distance course"}
+
+  - id: railways_bsc_59
+    title: "138. 1st year B.E. student with 59.9% in 12th"
+    profile: {category: OBC, annual_family_income: 300000, course_level: ug, course_stream: engineering, course_year: 1, is_professional_course: true, previous_marks_percentage: 59.9, ward_of_rpf_rpsf: true}
+    expect:
+      in_nsp_pmss_railways: {outcome: fail, why: "PMSS RPF 1 (p.3): 60% and above in MEQ"}
+
+  - id: swanath_diploma_2nd_year
+    title: "139. 2nd year diploma student, income Rs 8,00,000 (boundary)"
+    profile: {category: OPEN, annual_family_income: 800000, course_level: diploma, course_stream: engineering, course_year: 2, is_professional_course: true, swanath_hardship_category: true}
+    expect:
+      in_nsp_aicte_swanath_diploma: {outcome: pass, why: "Swanath 2.0 (p.2): AICTE diploma in regular mode, 1st-4th year, income not more than Rs 8 lakh"}
+      in_nsp_aicte_swanath_degree: {outcome: fail, why: "Degree scheme is for degree students"}
+
+  - id: swanath_degree_other_scholarship
+    title: "140. 3rd year B.E. student already receiving a state scholarship"
+    profile: {category: OBC, annual_family_income: 300000, course_level: ug, course_stream: engineering, course_year: 3, is_professional_course: true, availing_other_scholarship: true, swanath_hardship_category: true}
+    expect:
+      in_nsp_aicte_swanath_degree: {outcome: fail, why: "Swanath 2.0(4) (p.2): should NOT be a recipient of any Central/State/AICTE scholarship"}
+
+  - id: swanath_degree_ok
+    title: "141. 4th year B.Pharm student, income Rs 5,00,000"
+    profile: {category: OPEN, annual_family_income: 500000, course_level: ug, course_stream: pharmacy, course_year: 4, is_professional_course: true, swanath_hardship_category: true}
+    expect:
+      in_nsp_aicte_swanath_degree: {outcome: pass, why: "Swanath 2.0 (p.2): degree, 1st-4th year, regular, income up to Rs 8 lakh"}
+
+  - id: family_fields_not_answered
+    title: "142. B.E. student, income Rs 2,00,000, family questions not answered"
+    profile: {category: OBC, annual_family_income: 200000, course_level: ug, course_stream: engineering, course_year: 1, is_professional_course: true, previous_marks_percentage: 75}
+    expect:
+      in_nsp_labour_post_matric: {outcome: unknown, why: "Labour 2.1 (p.4): a parent must be a listed worker; not answered"}
+      in_nsp_pmss_railways: {outcome: unknown, why: "PMSS RPF (p.2): for wards of RPF/RPSF; not answered"}
+      in_nsp_aicte_swanath_degree: {outcome: unknown, why: "Swanath 2.0(1) (p.2): one of the listed categories; not answered"}
+
+  - id: not_a_ward
+    title: "143. B.E. student, 80% in 12th, not a ward of RPF/RPSF, parent not a listed worker"
+    profile: {category: OPEN, annual_family_income: 200000, course_level: ug, course_stream: engineering, course_year: 1, is_professional_course: true, previous_marks_percentage: 80, ward_of_rpf_rpsf: false, parent_listed_worker: false, swanath_hardship_category: false}
+    expect:
+      in_nsp_pmss_railways: {outcome: fail, why: "PMSS RPF (p.2): only for wards of RPF/RPSF personnel"}
+      in_nsp_labour_post_matric: {outcome: fail, why: "Labour 2.1 (p.4): a parent must be a listed worker"}
+      in_nsp_aicte_swanath_degree: {outcome: fail, why: "Swanath 2.0(1) (p.2): must be in one of the listed categories"}

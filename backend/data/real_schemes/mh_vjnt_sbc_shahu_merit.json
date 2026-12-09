@@ -1,0 +1,171 @@
+{
+  "scheme_id": "mh_vjnt_sbc_shahu_merit",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Rajarshi Chhatrapati Shahu Maharaj Merit Scholarship for VJNT & SBC students in 11th & 12th",
+    "mr": null,
+    "hi": null
+  },
+  "department": "VJNT, OBC and SBC Welfare Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs. 300 per month for 10 months (Rs. 3,000 per year) in 11th and 12th; can be taken in addition to the post-matric scholarship / freeship."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "in",
+        "value": [
+          "VJNT",
+          "SBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_vjnt_sbc_shahu_merit",
+          "page": null,
+          "quote": "Only VJNT and SBC category students can avail this merit wise scholarship."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "hsc",
+        "source": {
+          "doc_id": "mahadbt_mh_vjnt_sbc_shahu_merit",
+          "page": null,
+          "quote": "Applicant must be studying in 11th and 12th standard in Jr. College."
+        }
+      },
+      {
+        "id": "marks",
+        "field": "ssc_percentage",
+        "op": ">=",
+        "value": 75,
+        "source": {
+          "doc_id": "mahadbt_mh_vjnt_sbc_shahu_merit",
+          "page": null,
+          "quote": "Applicant should have to secure 75% and above marks in 10th standard Examination."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_vjnt_sbc_shahu_merit",
+          "page": null,
+          "quote": "Applicant must be residents of Maharashtra."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Issued by a competent authority of the Government of Maharashtra"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "SSC marksheet or last examination marksheet"
+    },
+    {
+      "type": "school_leaving_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Leaving certificate"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "There will be no income limit for this Scholarship.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_vjnt_sbc_shahu_merit",
+        "page": null,
+        "quote": "There will be no income limit for this Scholarship."
+      }
+    },
+    {
+      "text": "Education gap is not allowed for this scholarship.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_vjnt_sbc_shahu_merit",
+        "page": null,
+        "quote": "Education gap is not allowed for this scholarship."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_vjnt_sbc_shahu_merit",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A91E82A5FCFBAAB0483ADB704B47ED161F43EE2545EC67678",
+      "title": "MahaDBT scheme page: Rajarshi Chhatrapati Shahu Maharaj Merit Scholarship for VJNT & SBC students in 11th & 12th"
+    },
+    {
+      "doc_id": "mahadbt_pdf_32",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/32.pdf",
+      "title": "Government Resolution PDF 32 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A91E82A5FCFBAAB0483ADB704B47ED161F43EE2545EC67678",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_32",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/32.pdf",
+        "pages": "1-2",
+        "effective_from": "AY 2003-04",
+        "readability": "legacy_font"
+      }
+    ],
+    "open_issues": [
+      "'No education gap' comes from the portal page only; the page gives no number of years, so it is a manual check, not a rule."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "VJNT",
+      "SBC",
+      "merit"
+    ],
+    "education_levels": [
+      "hsc"
+    ]
+  }
+}

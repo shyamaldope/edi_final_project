@@ -1,0 +1,163 @@
+{
+  "scheme_id": "in_nsp_yasasvi_school",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "PM YASASVI Top Class Education in Schools for OBC, EBC and DNT Students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Department of Social Justice & Empowerment (Backward Classes)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition fee, hostel fee and other school charges up to Rs. 75,000 per annum (classes 9-10) and Rs. 1,25,000 per annum (classes 11-12)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "not_in",
+        "value": [
+          "SC",
+          "ST",
+          "NB"
+        ],
+        "source": {
+          "doc_id": "nsp_yasasvi_school",
+          "page": 1,
+          "quote": "A1l the OBC, EBC and DNT students studying in the Top Class Schools identified as per the modalities of the scheme"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<",
+        "value": 250000,
+        "source": {
+          "doc_id": "nsp_yasasvi_school",
+          "page": 1,
+          "quote": "with household annual income of less than Rs. 2.5 lakhs would be eligible for the scheme."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "pre_matric",
+          "ssc",
+          "hsc"
+        ],
+        "source": {
+          "doc_id": "nsp_yasasvi_school",
+          "page": 1,
+          "quote": "by funding their education from Class 9 onwards till they complete Class 12."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "OBC / EBC / DNT"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Final exam of the previous class (merit list)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "A1l the OBC, EBC and DNT students studying in the Top Class Schools identified as per the modalities of the scheme",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_yasasvi_school",
+        "page": 1,
+        "quote": "A1l the OBC, EBC and DNT students studying in the Top Class Schools identified as per the modalities of the scheme"
+      }
+    },
+    {
+      "text": "There shall be a State-wise merit list for each class for boys and girls separately prepared on the basis of the marks obtained in the final exam of the previous class,",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_yasasvi_school",
+        "page": 1,
+        "quote": "There shall be a State-wise merit list for each class for boys and girls separately prepared on the basis of the marks obtained in the final exam of the previous class,"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_yasasvi_school",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/3061_G.pdf",
+      "title": "Official NSP guideline: PM YASASVI Top Class Education in Schools for OBC, EBC and DNT Students",
+      "sha256": "5c87b27f37145d62e944157609e82d4dfc4c0422e57788dcf3e1b3132831869f"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_yasasvi_school",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/3061_G.pdf",
+        "pages": "1-2",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "OBC/EBC/DNT is the central list; the profile's Maharashtra categories do not map one-to-one. The rule only excludes SC, ST and NB; the category itself is a manual check.",
+      "The student must already study in a notified 'Top Class School': manual check."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "OBC",
+      "EBC",
+      "DNT"
+    ],
+    "education_levels": [
+      "pre_matric",
+      "ssc",
+      "hsc"
+    ]
+  }
+}

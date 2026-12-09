@@ -1,0 +1,172 @@
+{
+  "scheme_id": "in_nsp_csss",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "PM-USP Central Sector Scheme of Scholarship for College and University Students (CSSS)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Ministry of Education, Department of Higher Education",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs 12,000 per annum at graduation level (first three years) and Rs 20,000 per annum at post-graduation level; 4th/5th year of professional courses Rs 20,000 (from FY 2022-23)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "nsp_csss",
+          "page": 2,
+          "quote": "Pursuing regular degree courses and not correspondence or distance mode or pursuing Diploma courses;"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "==",
+        "value": "regular",
+        "source": {
+          "doc_id": "nsp_csss",
+          "page": 2,
+          "quote": "Pursuing regular degree courses and not correspondence or distance mode or pursuing Diploma courses;"
+        }
+      },
+      {
+        "id": "recognised",
+        "field": "institution_recognised",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "nsp_csss",
+          "page": 2,
+          "quote": "Pursuing courses at colleges/institutions recognized by All India Council for Technical Education and respective Regulatory Bodies concerned;"
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "nsp_csss",
+          "page": 2,
+          "quote": "Not availing benefit of any other merit scholarship schemes, State run scholarship schemes, fee waiver, reimbursement scheme."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 450000,
+        "source": {
+          "doc_id": "nsp_csss",
+          "page": 2,
+          "quote": "Students with gross parental/family income upto ₹ 4.5 lakh per annum are eligible for scholarship under the scheme."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Required only for fresh applicants"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Class XII marksheet (fresh); annual exam marks for renewal"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Students who are above 80th percentile of successful candidates in the relevant stream from the respective Board of Examination in Class XII of 10+2 pattern or equivalent;",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_csss",
+        "page": 1,
+        "quote": "Students who are above 80th percentile of successful candidates in the relevant stream from the respective Board of Examination in Class XII of 10+2 pattern or equivalent;"
+      }
+    },
+    {
+      "text": "For renewal of scholarship in each year of study, besides getting at least 50% marks in the Annual Examination, maintenance of adequate attendance of at least 75%, will also be the criteria.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_csss",
+        "page": 2,
+        "quote": "For renewal of scholarship in each year of study, besides getting at least 50% marks in the Annual Examination, maintenance of adequate attendance of at least 75%, will also be the criteria."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_csss",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/CSSS_GUIDLINES_07022024_updated.pdf",
+      "title": "Official NSP guideline: PM-USP Central Sector Scheme of Scholarship for College and University Students (CSSS)",
+      "sha256": "0c9e2041dd1b66b4ae0104fdb963c477acae517f183775f0880749ce4812c31b"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_csss",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/CSSS_GUIDLINES_07022024_updated.pdf",
+        "pages": "1-3",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "The 80th-percentile condition (Class XII board result) cannot be checked from the profile: manual check.",
+      "Maharashtra slots: the state's share is fixed by the board-wise allocation (guideline para 3); not modelled."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "merit",
+      "all categories"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "scheme_id": "in_nsp_icar_nts_ug",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "ICAR National Talent Scholarship (NTS-UG)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Department of Agricultural Research and Education (ICAR)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs. 2,000 per month for Bachelor's and Rs. 3,000 per month for Master's degree students."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "ug",
+        "source": {
+          "doc_id": "nsp_icar_nts_ug",
+          "page": 1,
+          "quote": "Bachelor or Master degre-e programme admined through All India Ent~e Ex.amination (AlEE)"
+        }
+      },
+      {
+        "id": "stream",
+        "field": "course_stream",
+        "op": "==",
+        "value": "agriculture",
+        "source": {
+          "doc_id": "nsp_icar_nts_ug",
+          "page": 1,
+          "quote": "agricultUl't and rel.ted disciplines"
+        }
+      },
+      {
+        "id": "outside_home_state",
+        "any": [
+          {
+            "id": "domicile_other",
+            "field": "domicile_state",
+            "op": "==",
+            "value": "OTHER",
+            "source": {
+              "doc_id": "nsp_icar_nts_ug",
+              "page": 1,
+              "quote": "takes IIdmission in the Agricultural Univcnil) located outside their State of domicile."
+            }
+          },
+          {
+            "id": "college_outside_mh",
+            "field": "institution_in_maharashtra",
+            "op": "==",
+            "value": false,
+            "source": {
+              "doc_id": "nsp_icar_nts_ug",
+              "page": 1,
+              "quote": "takes IIdmission in the Agricultural Univcnil) located outside their State of domicile."
+            }
+          }
+        ]
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "nsp_icar_nts_ug",
+          "page": 1,
+          "quote": "Docs not accept any other scholarship during the course of undergraduate study."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "admission_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "Admission through the ICAR All India Entrance Examination"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Bachelor or Master degre-e programme admined through All India Ent~e Ex.amination (AlEE)",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_icar_nts_ug",
+        "page": 1,
+        "quote": "Bachelor or Master degre-e programme admined through All India Ent~e Ex.amination (AlEE)"
+      }
+    },
+    {
+      "text": "Takes up studies on a whole time basis and docs nO( lake up any job even on pan time basis.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_icar_nts_ug",
+        "page": 1,
+        "quote": "Takes up studies on a whole time basis and docs nO( lake up any job even on pan time basis."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_icar_nts_ug",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/GuidelinesforICAR_NTS_Scholarship_3103_3104.pdf",
+      "title": "Official NSP guideline: ICAR National Talent Scholarship (NTS-UG)",
+      "sha256": "b194bd76f0c9156b300922af888bec2d83b7455059c006c9119a16419d221726"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_icar_nts_ug",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/GuidelinesforICAR_NTS_Scholarship_3103_3104.pdf",
+        "pages": "1",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "The guideline PDF (2016) is a poor scan; quotes keep the OCR text as printed. Re-read the PDF before relying on it.",
+      "NTS-UG is the Bachelor's part of the scheme; the same guideline also covers Master's students.",
+      "'Agriculture and related disciplines' (horticulture, fisheries, forestry etc.) is recorded as course_stream 'agriculture'.",
+      "Outside-home-state check: a non-Maharashtra domicile passes this rule without checking the college's state."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "merit",
+      "agriculture"
+    ],
+    "education_levels": [
+      "ug"
+    ]
+  }
+}

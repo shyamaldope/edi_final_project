@@ -1,0 +1,162 @@
+{
+  "scheme_id": "mh_sjsa_shahu_merit_sc",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Rajarshri Chhatrapati Shahu Maharaj Merit Scholarship",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Social Justice and Special Assistance Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs. 300 per month for 10 months for two years (11th and 12th Std.), in addition to the GOI scholarship and Freeship."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "SC",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_shahu_merit_sc",
+          "page": null,
+          "quote": "Student should belong to SC."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "hsc",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_shahu_merit_sc",
+          "page": null,
+          "quote": "Students must be Studying in 11th or 12th."
+        }
+      },
+      {
+        "id": "marks",
+        "field": "ssc_percentage",
+        "op": ">=",
+        "value": 75,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_shahu_merit_sc",
+          "page": null,
+          "quote": "Students should secure 75% and above in 10th."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_shahu_merit_sc",
+          "page": null,
+          "quote": "Student should be resident of Maharashtra"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "10th Mark sheet"
+    },
+    {
+      "type": "school_leaving_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "TC/LC"
+    },
+    {
+      "type": "fee_receipt",
+      "mandatory": true,
+      "validity": null,
+      "note": "11th Admission Receipt"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "There is no income limit for the Scholarship.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sjsa_shahu_merit_sc",
+        "page": null,
+        "quote": "There is no income limit for the Scholarship."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_sjsa_shahu_merit_sc",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ADF0B5B3136AAAD4C06BEFD7079D45EBAADC7F5BA9DCAA1F3",
+      "title": "MahaDBT scheme page: Rajarshri Chhatrapati Shahu Maharaj Merit Scholarship"
+    },
+    {
+      "doc_id": "mahadbt_pdf_4",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/4.pdf",
+      "title": "Government Resolution PDF 4 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ADF0B5B3136AAAD4C06BEFD7079D45EBAADC7F5BA9DCAA1F3",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_4",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/4.pdf",
+        "pages": "1",
+        "effective_from": "AY 2003-04",
+        "readability": "legacy_font_read_as_image"
+      }
+    ],
+    "open_issues": []
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "SC",
+      "merit"
+    ],
+    "education_levels": [
+      "hsc"
+    ]
+  }
+}

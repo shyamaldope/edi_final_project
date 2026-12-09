@@ -1,0 +1,181 @@
+{
+  "scheme_id": "mh_dhe_vidyaniketan",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Government Vidyaniketan Scholarship",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Higher Education (DHE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "11th-12th: Rs 100 per month; after 12th: Rs 100 per month (page, GR 02.09.1986). 80 awards (20 from each Government Vidyaniketan), selection on merit."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "vidyaniketan",
+        "field": "ssc_from_govt_vidyaniketan",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_vidyaniketan",
+          "page": null,
+          "quote": "Need to passed by 10th standard exam from The State Government Vidyanikethan only."
+        }
+      },
+      {
+        "id": "ssc",
+        "field": "ssc_percentage",
+        "op": ">=",
+        "value": 60,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_vidyaniketan",
+          "page": null,
+          "quote": "Need to get 60% marks in 10th standard."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "hsc",
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_19",
+          "page": 6,
+          "quote": "शासकीय विद्यानिकेतनातून माध्यमिक शालांत परीक्षा उत्तीर्ण होणाऱ्या विद्यार्थ्यांना पुढील पदवी/पदव्युत्तर शिक्षणासाठी शिष्यवृत्ती देण्याची योजना (for SSC passers of Government Vidyaniketans: scholarship for further degree / post-graduate education; rates for junior college and college level) - GR 02.09.1986, para 1"
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_vidyaniketan",
+          "page": null,
+          "quote": "The applicant must be a resident of the Maharashtra State."
+        }
+      },
+      {
+        "id": "in_mh",
+        "field": "institution_in_maharashtra",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_vidyaniketan",
+          "page": null,
+          "quote": "Maharashtrian Students studying Out of Maharashtra cannot apply for this scheme."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year marksheet"
+    },
+    {
+      "type": "vidyaniketan_entitlement_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "Entitlement Card from Vidhyaniketan"
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Bonafide certificate of the admitted college"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Selection of Candidates Is on Merit basis",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_vidyaniketan",
+        "page": null,
+        "quote": "Selection of Candidates Is on Merit basis"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dhe_vidyaniketan",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A63C8EB5C6B8591A03ACAAA73B08A2E9A0140E826A54AE104",
+      "title": "MahaDBT scheme page: Government Vidyaniketan Scholarship"
+    },
+    {
+      "doc_id": "mahadbt_pdf_19",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/19.pdf",
+      "title": "Government Resolution PDF 19 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A63C8EB5C6B8591A03ACAAA73B08A2E9A0140E826A54AE104",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "review_due",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_19",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/19.pdf",
+        "pages": "6-7",
+        "effective_from": "GR 02.09.1986",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "60% in SSC: page only (not in the pages read).",
+      "Amount: the page says Rs 100 per month at both levels; the 1986 GR (p.7) revised the rates to Rs 1,000 per year (junior college) and Rs 1,500 per year (college level). No later revision found in the PDF."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "merit",
+      "Government Vidyaniketan alumni"
+    ],
+    "education_levels": [
+      "hsc",
+      "ug"
+    ]
+  }
+}

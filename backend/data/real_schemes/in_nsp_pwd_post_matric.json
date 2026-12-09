@@ -1,0 +1,206 @@
+{
+  "scheme_id": "in_nsp_pwd_post_matric",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Post-Matric Scholarship for Students with Disabilities",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Department of Empowerment of Persons with Disabilities (DEPwD)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Maintenance allowance, disability allowance, book allowance and reimbursement of fees as per the guideline rates."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "disability",
+        "field": "disability_percentage",
+        "op": ">=",
+        "value": 40,
+        "source": {
+          "doc_id": "nsp_pwd_post_matric",
+          "page": 5,
+          "quote": "All the components of scholarships are open to students with benchmark disability i.e. 40% or more disability"
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "hsc",
+          "iti",
+          "diploma",
+          "ug",
+          "pg"
+        ],
+        "source": {
+          "doc_id": "nsp_pwd_post_matric",
+          "page": 6,
+          "quote": "XI, XII, Post- matriculation Diploma/ Certificates, Bachelor’s Degree or Diploma in India, Master’s Degree/ Diploma from any University recognized by UGC/AICTE."
+        }
+      },
+      {
+        "id": "recognised",
+        "field": "institution_recognised",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "nsp_pwd_post_matric",
+          "page": 7,
+          "quote": "Post- Matric Scholarship will be given for study of all recognized post- matriculation or post-secondary courses (upto Master degree level) pursued in recognized institutions/Universities"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "nsp_pwd_post_matric",
+          "page": 6,
+          "quote": "17,000 (including renewal cases) Rs. 2.5 lakh"
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "nsp_pwd_post_matric",
+          "page": 5,
+          "quote": "A scholarship holder under this scheme will not avail any other scholarship/stipend."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "disability_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Valid certificate of benchmark disability (40% or more)"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous class / qualifying examination"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Not more than two children with disabilities of the same parents will be entitled to receive benefits of the scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_post_matric",
+        "page": 5,
+        "quote": "Not more than two children with disabilities of the same parents will be entitled to receive benefits of the scheme."
+      }
+    },
+    {
+      "text": "UDID/UDID enrollment",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_post_matric",
+        "page": 5,
+        "quote": "UDID/UDID enrollment"
+      }
+    },
+    {
+      "text": "Scholarship for studying in any class will be available for only one year. If a student has to repeat a class, she/he would not get scholarship for that class for a second (or a subsequent) year.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_post_matric",
+        "page": 5,
+        "quote": "Scholarship for studying in any class will be available for only one year. If a student has to repeat a class, she/he would not get scholarship for that class for a second (or a subsequent) year."
+      }
+    },
+    {
+      "text": "Candidates who after passing one stage of education are studying in the same stage of education in different subject (e.g. B.Com. after B.A. in other subject) will not be eligible.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_post_matric",
+        "page": 8,
+        "quote": "Candidates who after passing one stage of education are studying in the same stage of education in different subject (e.g. B.Com. after B.A. in other subject) will not be eligible."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_pwd_post_matric",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/DEPDGuidelines_1.pdf",
+      "title": "Official NSP guideline: Post-Matric Scholarship for Students with Disabilities",
+      "sha256": "2f4a1e8a7d453cf049092960d0f5df950cccbc382f224db0a1503cf714ca6171"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_pwd_post_matric",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/DEPDGuidelines_1.pdf",
+        "pages": "5-8",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "One guideline covers all DEPwD scholarship components; slots are fixed and selection is on merit."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "persons with disability"
+    ],
+    "education_levels": [
+      "hsc",
+      "iti",
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

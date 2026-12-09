@@ -1,0 +1,193 @@
+{
+  "scheme_id": "in_nsp_pwd_pre_matric",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Pre-Matric Scholarship for Students with Disabilities",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Department of Empowerment of Persons with Disabilities (DEPwD)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Maintenance allowance Rs. 800 per month (hostellers) / Rs. 500 per month (day scholars), disability allowance Rs. 2,000-4,000 per annum and book allowance Rs. 1,000 per annum."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "disability",
+        "field": "disability_percentage",
+        "op": ">=",
+        "value": 40,
+        "source": {
+          "doc_id": "nsp_pwd_pre_matric",
+          "page": 5,
+          "quote": "All the components of scholarships are open to students with benchmark disability i.e. 40% or more disability"
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "pre_matric",
+          "ssc"
+        ],
+        "source": {
+          "doc_id": "nsp_pwd_pre_matric",
+          "page": 7,
+          "quote": "The candidate should be a regular, full time student studying in classes IX or X"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "==",
+        "value": "regular",
+        "source": {
+          "doc_id": "nsp_pwd_pre_matric",
+          "page": 7,
+          "quote": "The candidate should be a regular, full time student studying in classes IX or X"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "nsp_pwd_pre_matric",
+          "page": 6,
+          "quote": "Pre-Matric IX and X 25,000 (including renewal cases) Rs. 2.5 lakh"
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "nsp_pwd_pre_matric",
+          "page": 5,
+          "quote": "A scholarship holder under this scheme will not avail any other scholarship/stipend."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "disability_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Valid certificate of benchmark disability (40% or more)"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous class / qualifying examination"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Not more than two children with disabilities of the same parents will be entitled to receive benefits of the scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_pre_matric",
+        "page": 5,
+        "quote": "Not more than two children with disabilities of the same parents will be entitled to receive benefits of the scheme."
+      }
+    },
+    {
+      "text": "UDID/UDID enrollment",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_pre_matric",
+        "page": 5,
+        "quote": "UDID/UDID enrollment"
+      }
+    },
+    {
+      "text": "Scholarship for studying in any class will be available for only one year. If a student has to repeat a class, she/he would not get scholarship for that class for a second (or a subsequent) year.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_pwd_pre_matric",
+        "page": 5,
+        "quote": "Scholarship for studying in any class will be available for only one year. If a student has to repeat a class, she/he would not get scholarship for that class for a second (or a subsequent) year."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_pwd_pre_matric",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/DEPDGuidelines_1.pdf",
+      "title": "Official NSP guideline: Pre-Matric Scholarship for Students with Disabilities",
+      "sha256": "2f4a1e8a7d453cf049092960d0f5df950cccbc382f224db0a1503cf714ca6171"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_pwd_pre_matric",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/DEPDGuidelines_1.pdf",
+        "pages": "5-7",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "One guideline covers all DEPwD scholarship components; slots are fixed and selection is on merit.",
+      "course_level 'pre_matric' also covers classes below IX; the scheme is for classes IX and X only."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "persons with disability",
+      "school students"
+    ],
+    "education_levels": [
+      "pre_matric",
+      "ssc"
+    ]
+  }
+}

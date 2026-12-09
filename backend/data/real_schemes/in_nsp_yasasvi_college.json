@@ -1,0 +1,158 @@
+{
+  "scheme_id": "in_nsp_yasasvi_college",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "PM YASASVI Top Class Education in College for OBC, EBC and DNT Students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Department of Social Justice & Empowerment (Backward Classes)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Full tuition fee and non-refundable charges (ceiling Rs. 2.00 lakh per annum for private institutions), plus living expenses and books/computer allowance as per the guideline."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "not_in",
+        "value": [
+          "SC",
+          "ST",
+          "NB"
+        ],
+        "source": {
+          "doc_id": "nsp_yasasvi_college",
+          "page": 1,
+          "quote": "Those OBC/EBC/DNT students having total annual family income from all sources up to Rs. 2.50 lakh"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "nsp_yasasvi_college",
+          "page": 1,
+          "quote": "Those OBC/EBC/DNT students having total annual family income from all sources up to Rs. 2.50 lakh"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "==",
+        "value": "regular",
+        "source": {
+          "doc_id": "nsp_yasasvi_college",
+          "page": 1,
+          "quote": "having secured admission in a full-time prescribed course in any of the notified institutions"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "OBC / EBC / DNT"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "admission_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "Admission in a notified 'Top Class' institution"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "having secured admission in a full-time prescribed course in any of the notified institutions",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_yasasvi_college",
+        "page": 1,
+        "quote": "having secured admission in a full-time prescribed course in any of the notified institutions"
+      }
+    },
+    {
+      "text": "The scholarship will be terminated if the student fails to get promoted to the next semester/class.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_yasasvi_college",
+        "page": 2,
+        "quote": "The scholarship will be terminated if the student fails to get promoted to the next semester/class."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_yasasvi_college",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/ApprovedmodifieddraftofTopClassCollege.pdf",
+      "title": "Official NSP guideline: PM YASASVI Top Class Education in College for OBC, EBC and DNT Students",
+      "sha256": "ebf728c2fffb0cf6dfd3a3548b7d0e86951d2491c74602976c484ee03cc9d196"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_yasasvi_college",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/ApprovedmodifieddraftofTopClassCollege.pdf",
+        "pages": "1-2",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "OBC/EBC/DNT is the central list; the rule only excludes SC, ST and NB; the category itself is a manual check.",
+      "Admission must be in an institution on the notified 'Top Class' list: manual check."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "OBC",
+      "EBC",
+      "DNT"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

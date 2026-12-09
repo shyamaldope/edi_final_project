@@ -1,0 +1,1262 @@
+# GR cross-check of the 29 encoded real schemes (Government Resolutions = the legal source).
+#
+# How this was done (2026-12-06):
+#   * Every GR PDF linked from a scheme's MahaDBT 1.0 page (https://mahadbt.maharashtra.gov.in/PDF/N.pdf)
+#     was downloaded ONCE, manually, for research (21 files; the app itself never fetches them).
+#     SHA-256 below lets anyone confirm they read the same file.
+#   * Unicode text was extracted with PyMuPDF. Scanned or legacy-font pages were rendered as images
+#     and read visually. Text was read in Marathi; quotes are given in Marathi with an English gloss.
+#   * Page numbers are PDF page numbers of the downloaded bundle (one PDF often contains several GRs).
+#   * Reviewer: AI-assisted (Claude) for the developer. NOT yet signed off by a human expert:
+#     `human_review: pending`. Nothing here is "100% verified".
+#
+# review level per scheme:
+#   gr_checked     - the decisive conditions (income, category, course, admission route) and the
+#                    benefit were found in, or corrected from, a readable GR. Minor conditions that
+#                    still come only from the portal page are listed under not_verifiable.
+#                    This is NOT "fully verified": a human sign-off is still pending.
+#   gr_partial     - some rules confirmed in a GR; others only on the portal page or unreadable.
+#   gr_unavailable - the linked GR is missing, unreadable, or does not contain the scheme's rules;
+#                    the rules rest on the official portal page only.
+# lifecycle: active | review_due (GR/guidelines have an end date or were superseded recently)
+#            | cohort_closed (only a fixed past group of students can benefit)
+#
+# corrections are applied by scripts/build_real_schemes.py (apply_gr_review); every added or
+# replaced rule cites the GR page and the exact clause.
+
+reviewed_on: 2026-12-06
+human_review: pending
+mahadbt_2_0: >-
+  MahaDBT 1.0 scheme pages say AY 2026-27 applications are accepted only on MahaDBT 2.0
+  (https://mahadbt2.maharashtra.gov.in/). MahaDBT 2.0 requires a login to see scheme rules and
+  the application form; under the project rule "never log in to or automate MahaDBT" it was NOT
+  opened. Its scheme list, rules and workflow are therefore NOT compared (see report).
+
+documents:
+  gr_1:
+    url: https://mahadbt.maharashtra.gov.in/PDF/1.pdf
+    sha256: 5803869540f1ae9c4ba9ded952c6c1542f8493383eddc653c66f89b46070f439
+    pages: 57
+    readability: partly_scanned
+    contains:
+      - {gr: "भासशि-2021/प्र.क्र.156/शिक्षण-1", date: 2023-07-07, department: Social Justice and Special Assistance, pages: "1-7", note: "Adopts the Government of India Post-Matric Scholarship (SC) guidelines for 2020-21 to 2025-26"}
+      - {gr: "GOI Post-Matric Scholarship guidelines (English)", date: null, department: Ministry of Social Justice and Empowerment, pages: "8-50"}
+  gr_2:
+    url: https://mahadbt.maharashtra.gov.in/PDF/2.pdf
+    sha256: 6b05903b94c7a7c8a40476b7c6792ef5467b51ef08ce7b973ab3f49091dab436
+    pages: 24
+    readability: partly_scanned
+    contains:
+      - {gr: "देशियो-2025/प्र.क्र.81/शिक्षण-1 (corrigendum)", date: 2025-06-18, department: Social Justice and Special Assistance, pages: "1-3"}
+      - {gr: "इबीसी-2016/प्र.क्र.221/शिक्षण-1", date: 2016-03-31, department: Social Justice and Special Assistance, pages: "4-11"}
+  gr_3:
+    url: https://mahadbt.maharashtra.gov.in/PDF/3.pdf
+    sha256: 8db5fc7bd4b98f7b7af27635737402a42e0af585594f2b118a6d69f3d5915f3e
+    pages: 6
+    readability: scanned
+    contains:
+      - {gr: "Social Welfare GR (number not legible)", date: 2003-06-09, department: Social Welfare (now SJSA), pages: "1-6", note: "Extra maintenance allowance for SC professional students in hostels attached to professional colleges (part अ) and for those who did not get a hostel seat (part ब). Low-quality scan; the annexure rates were not legible."}
+  gr_4:
+    url: https://mahadbt.maharashtra.gov.in/PDF/4.pdf
+    sha256: 39ec11d487603a568af8c330f5da5d6da46550be72e73fc778669578fa09ff05
+    pages: 4
+    readability: legacy_font_read_as_image
+    contains:
+      - {gr: "इबीसी-2003/प्र.क्र.115/मावक 2", date: 2003-06-11, department: Social Welfare (now SJSA), pages: "1-4"}
+  gr_5:
+    url: https://mahadbt.maharashtra.gov.in/PDF/5.pdf
+    sha256: 0ef9981e803314c376564a6b36a217a6bf581752c9c379f456cb996e67afe397
+    pages: 10
+    readability: scanned
+    contains:
+      - {gr: "अपंग-2013/प्र.क्र.99/अ.क्र.2", date: 2014-08-30, department: Social Justice and Special Assistance, pages: "1-10", note: "Revises scholarship RATES for students with disabilities; eligibility clauses were not found on the pages read."}
+  gr_6:
+    url: https://mahadbt.maharashtra.gov.in/PDF/6.pdf
+    sha256: f350a9eff404a88f15a68f8018b1b800292ea0e8e8a7304711c67c5153c90ca5
+    pages: 12
+    readability: scanned
+    contains:
+      - {gr: "शिष्यवृ-2021/प्र.क्र.90/का-12", date: 2022-01-17, department: Tribal Development, pages: "1-12"}
+  gr_7:
+    url: https://mahadbt.maharashtra.gov.in/PDF/7.pdf
+    sha256: ebe0a3c370f72c1d25f5ae75a7acdf483c5c663ceba13b54c0e6e00c1e13f89b
+    pages: 10
+    readability: scanned
+    contains:
+      - {gr: "शिष्यवृ-2021/प्र.क्र.75/का-12", date: 2022-01-17, department: Tribal Development, pages: "1-10"}
+  gr_15:
+    url: https://mahadbt.maharashtra.gov.in/PDF/15.pdf
+    sha256: f39e43db1c411e30f60074ad1190e5c7df2774f74e26c1d96e35d6d73fc225b6
+    pages: 40
+    readability: mostly_scanned
+    contains:
+      - {gr: "अविवि-2011/प्र.क्र.44/11/का.6", date: 2011-10-14, department: Minority Development, pages: "1-14", note: "Minority scholarship GR - unrelated to the ex-servicemen scheme that links this PDF"}
+      - {gr: "स्कॉलर-4917/प्र.क्र.146/मशि-2", date: null, department: Higher and Technical Education, pages: "15-19", note: "Direct benefit transfer of DHE scholarships"}
+      - {gr: "School Education circular (concessions to children of freedom fighters and ex-servicemen)", date: 1995-06-13, department: School Education, pages: "20", note: "Low-quality scan; eligibility conditions not legible"}
+  gr_22:
+    url: https://mahadbt.maharashtra.gov.in/PDF/22.pdf
+    sha256: 8545d840877d2f583b3b1abbd21bf026d0fb05d3f47d147eb7107d1283b88999
+    pages: 18
+    readability: partly_scanned
+    contains:
+      - {gr: "स्कॉलर-4917/प्र.क्र.146/मशि-2", date: null, department: Higher and Technical Education, pages: "1-5", note: "DBT of DHE scholarships"}
+      - {gr: "Education Department GR on concessions to children of freedom fighters", date: 1994-09-13, department: School Education, pages: "11-18", note: "Legacy font / poor scan; amounts not legible"}
+  gr_24:
+    url: https://mahadbt.maharashtra.gov.in/PDF/24.pdf
+    sha256: 899aecb3e92033a302d99f192c67c298a7c4f225eb2a6f0a59fd98d75ca3915a
+    pages: 77
+    readability: text
+    contains:
+      - {gr: "सीबीसी-2019/प्र.क्र.108/मावक", date: 2019-07-11, department: VJNT OBC SBC Welfare, pages: "1-4", note: "Extends Shahu fee scholarship and Panjabrao allowance to SEBC students from AY 2019-20"}
+      - {gr: "संकीर्ण-2017/प्र.क्र.332/तांशि-4", date: 2017-10-07, department: Higher and Technical Education, pages: "6-66", note: "Main EBC (Rajarshi Shahu) GR: benefit table, conditions 11-31, course annexures"}
+      - {gr: "टीईएम-2018/प्र.क्र.35/तांशि-4", date: 2018-03-31, department: Higher and Technical Education, pages: "67-70", note: "EBC income limit 6 -> 8 lakh from AY 2018-19 (HTE, Medical Education, Agriculture/AHDF)"}
+  gr_25:
+    url: https://mahadbt.maharashtra.gov.in/PDF/25.pdf
+    sha256: a4edf00e92a51f84fa0245ac1501a327ef6e680ccffee51c1ccdba5b144144ad
+    pages: 89
+    readability: mostly_text
+    contains:
+      - {gr: "पनियो-2022/प्र.क्र.186/तांशि-4", date: 2024-01-05, department: Higher and Technical Education, pages: "3-5", note: "Panjabrao hostel allowance rates from AY 2023-24"}
+      - {gr: "सीबीसी-2019/प्र.क्र.108/मावक", date: 2019-07-11, department: VJNT OBC SBC Welfare, pages: "9-12"}
+      - {gr: "संकीर्ण-2017/प्र.क्र.332/तांशि-4", date: 2017-10-07, department: Higher and Technical Education, pages: "29-89"}
+  gr_26:
+    url: https://mahadbt.maharashtra.gov.in/PDF/26.pdf
+    sha256: 0028819547354153068084082a68b9a1da987721fb8e0a80a8c3774aa0cf5d55
+    pages: 27
+    readability: partly_scanned
+    contains:
+      - {gr: "अविवि-2020/प्र.क्र.50/का-6 (corrigendum)", date: 2023-03-27, department: Minority Development, pages: "1-4"}
+      - {gr: "Minority Development GR raising income limit 6 -> 8 lakh", date: null, department: Minority Development, pages: "26-27"}
+  gr_29:
+    url: https://mahadbt.maharashtra.gov.in/PDF/29.pdf
+    sha256: 5179fc8a570e2d79a7a1ef022e54bb572ff321a7fec69ba9752ad8ce787668bd
+    pages: 53
+    readability: partly_scanned
+    contains:
+      - {gr: "शिवृत्ती-2023/प्र.क्र.83/शिक्षण", date: 2025-06-20, department: OBC Bahujan Welfare, pages: "1-10", note: "Adopts the revised central PM-YASASVI pre-matric and post-matric scholarship rules for OBC/VJNT/SBC (annex B = post-matric)"}
+      - {gr: "older scanned GRs", date: null, department: null, pages: "11-53", note: "Not read (scanned); the 2025 GR is the current one"}
+  gr_30:
+    url: https://mahadbt.maharashtra.gov.in/PDF/30.pdf
+    sha256: 7441b145c7b3ace06f795d4aebd8a023a353311e2d85d9b13c7911e2f9d40dc3
+    pages: 57
+    readability: partly_scanned
+    contains:
+      - {gr: "ईबीसी-2009/प्र.क्र.122/मावक-3", date: 2010-07-20, department: Social Justice and Special Assistance, pages: "1-23", note: "Payment through banks (procedure only)"}
+      - {gr: "इबीसी-2016/प्र.क्र.221/शिक्षण-1", date: 2016-03-31, department: Social Justice and Special Assistance, pages: "24-31", note: "Fee reimbursement for SC/VJNT/SBC/OBC in private unaided professional courses"}
+      - {gr: "ईबीसी-2011/प्र.क्र.184/शिक्षण-1", date: 2012-02-03, department: Social Justice and Special Assistance, pages: "32-53", note: "Earlier version, superseded"}
+      - {gr: "शिष्यवृ-2024/प्र.क्र.105/तांशि-4", date: 2024-07-08, department: Higher and Technical Education, pages: "54-57", note: "100% instead of 50% fees for EWS/SEBC/OBC girls in professional courses from AY 2024-25"}
+  gr_92:
+    url: https://mahadbt.maharashtra.gov.in/PDF/92.pdf
+    sha256: 7441b145c7b3ace06f795d4aebd8a023a353311e2d85d9b13c7911e2f9d40dc3
+    pages: 57
+    readability: partly_scanned
+    contains:
+      - {gr: "identical file to gr_30 (same SHA-256)", date: null, department: null, pages: "1-57"}
+  gr_33:
+    url: https://mahadbt.maharashtra.gov.in/PDF/33.pdf
+    sha256: e46fcb5a81a8acba8f67008046600e067e78a1b7cdfefbaddd86a422a789208f
+    pages: 7
+    readability: partly_legacy_font
+    contains:
+      - {gr: "सीबीसी-2019/प्र.क्र.108/मावक", date: 2019-07-11, department: VJNT OBC SBC Welfare, pages: "1-4"}
+      - {gr: "एमईडी-1018/प्र.क्र.49/18/शिक्षण-2", date: 2018-06-28, department: Medical Education and Drugs, pages: "5-7", note: "MBBS/BDS and health-science EBC income limit 6 -> 8 lakh, 50% fee scholarship from AY 2018-19"}
+  gr_34:
+    url: https://mahadbt.maharashtra.gov.in/PDF/34.pdf
+    sha256: 8edadd82ddc98fb89636b542f73c8ec6eeb2f748883342e37534cca6eb5eedfd
+    pages: 21
+    readability: partly_scanned
+    contains:
+      - {gr: "सीबीसी-2019/प्र.क्र.108/मावक", date: 2019-07-11, department: VJNT OBC SBC Welfare, pages: "1-4"}
+      - {gr: "एमईडी-1016/प्र.क्र.473/16/शिक्षण-2", date: 2016-12-09, department: Medical Education and Drugs, pages: "5-21", note: "State fee reimbursement for health-science EBC students, income limit 6 lakh (later raised to 8 lakh by gr_33). Does NOT state Panjabrao hostel allowance rates."}
+  gr_81:
+    url: https://mahadbt.maharashtra.gov.in/PDF/81.pdf
+    sha256: d01f712aec78af1e1aa98a8c0d63cdadc4f45a503aa3ba3ca39a4f969f28cb68
+    pages: 7
+    readability: text
+    contains:
+      - {gr: "व्यप्रशु-2019/प्र.क्र.173/शिक्षण-1", date: 2019-08-01, department: Social Justice and Special Assistance, pages: "1-7"}
+  gr_85:
+    url: https://mahadbt.maharashtra.gov.in/PDF/85.pdf
+    sha256: d3772f9af5e4c424a843db14a1f2c3fbd027b3332170a7822d93aa5329c51e31
+    pages: 4
+    readability: text
+    contains:
+      - {gr: "एमईडी-1019/प्र.क्र.291/19/शिक्षण-2", date: 2020-10-09, department: Medical Education and Drugs, pages: "1-4"}
+  gr_89:
+    url: https://mahadbt.maharashtra.gov.in/PDF/89.pdf
+    sha256: 9485f3344c60faff91f3b800c0291c870b5056a40cc98895d2eaf44ed54516fd
+    pages: 8
+    readability: text
+    contains:
+      - {gr: "आयटीआय-2012/प्र.क्र.79/व्यशि-3", date: 2023-09-13, department: Skills Employment Entrepreneurship and Innovation, pages: "1-8"}
+  gr_90:
+    url: https://mahadbt.maharashtra.gov.in/PDF/90.pdf
+    sha256: null
+    pages: 0
+    readability: unavailable
+    contains: []
+    note: "HTTP 404 Not Found on 2026-12-06. The 8 July 2024 GR in gr_30 covers the same benefit."
+  gr_91:
+    url: https://mahadbt.maharashtra.gov.in/PDF/91.pdf
+    sha256: 8fbe8f5170aae3027960d25c5768b6985cb2a200627b0ae180bd6facce61ea50
+    pages: 43
+    readability: scanned_illegible
+    contains:
+      - {gr: "Social Welfare GR (1990s; number and date not legible)", date: null, department: Social Welfare, pages: "1-43", note: "Very poor scan; could not be read reliably"}
+
+  # ---- added 2026-12-07 for the batch-3 schemes ----
+  gr_48:
+    url: https://mahadbt.maharashtra.gov.in/PDF/48.pdf
+    sha256: be8497c29b91eb338960c3bdb4772219f0e8daee23a28ab4fc5268d68b7cf824
+    pages: 80
+    readability: mostly_text
+    contains:
+      - {gr: "सीबीसी-2019/प्र.क्र.108/मावक", date: 2019-07-11, department: VJNT OBC SBC Welfare, pages: "1-3", note: "Shahu fee scholarship and Panjabrao hostel allowance extended to SEBC students from AY 2019-20"}
+      - {gr: "संकीर्ण-2017/प्र.क्र.332/तांशि-4", date: 2017-10-07, department: Higher and Technical Education, pages: "6-66", note: "Main Shahu EBC / Panjabrao GR; course list incl. MAFSU courses p.7; conditions p.16-19 (two children p.17, failures p.19); Panjabrao for children of marginal farmers / registered labourers p.15-16"}
+      - {gr: "टीईएम-2018/प्र.क्र.35/तांशि-4", date: 2018-03-31, department: Higher and Technical Education, pages: "67-69", note: "Income limit 6 -> 8 lakh for H&TE, Medical Education and Agriculture / Animal Husbandry, Dairy and Fisheries department courses from AY 2018-19"}
+      - {gr: "शिष्यवृ-2024/प्र.क्र.207/तांशि-4 (circular)", date: 2024-07-19, department: Higher and Technical Education, pages: "75-76", note: "Institutes must not collect the reimbursable fee at admission (H&TE courses)"}
+  gr_80:
+    url: https://mahadbt.maharashtra.gov.in/PDF/80.pdf
+    sha256: f341a5a89e09a09547ee7bb92b9bde14a5e3baa3e61cba06f43d58d95796bbde
+    pages: 8
+    readability: text
+    contains:
+      - {gr: "आयटीसी-2217/प्र.क्र.99/व्यशि-3", date: 2019-05-29, department: Skill Development and Entrepreneurship, pages: "1-8", note: "Vocational training fee reimbursement for SEBC and OPEN (EWS) ITI trainees from session 2019-20"}
+  gr_82:
+    url: https://mahadbt.maharashtra.gov.in/PDF/82.pdf
+    sha256: 529af653871149b1872f622b385c75aab95797db0296fefb3424b9c84d746159
+    pages: 6
+    readability: text
+    contains:
+      - {gr: "आविवि-2019/प्र.क्र.74/का-12", date: 2019-07-29, department: Tribal Development, pages: "1-5", note: "Vocational training fee reimbursement (100%) for ST ITI trainees from session 2019-20"}
+  gr_86:
+    url: https://mahadbt.maharashtra.gov.in/PDF/86.pdf
+    sha256: 1447449680b5eb3f2d59461b855ee2fcf006f07bed3072bee843d7121b700c76
+    pages: 5
+    readability: scanned
+    contains:
+      - {gr: "आयटीआय-2019/प्र.क्र.68(भाग-1)/शिक्षण", date: 2021-08-02, department: OBC Bahujan Welfare, pages: "1-4", note: "Vocational training fee reimbursement (80%) for VJNT, OBC and SBC ITI trainees from session 2021-22 (scan, read visually)"}
+
+  # ---- added 2026-12-07 for the batch-4 schemes ----
+  gr_8:
+    url: https://mahadbt.maharashtra.gov.in/PDF/8.pdf
+    sha256: 162eaf9b00193139b99b8b415032dea1f304e81e200d19d875b770bf68dbce37
+    pages: 13
+    readability: scanned
+    contains:
+      - {gr: "व्यअप्र-2021/प्र.क्र.94/का-12", date: 2022-01-17, department: Tribal Development, pages: "1-13", note: "Fee reimbursement for ST students in professional courses of private unaided / permanently unaided institutions (consolidated rules). Pages 1-6 read visually."}
+  gr_9:
+    url: https://mahadbt.maharashtra.gov.in/PDF/9.pdf
+    sha256: 50563c476fd177b039218199008a75f8ec77d361f003efe157d299dd3bfcfd36
+    pages: 14
+    readability: scanned
+    contains:
+      - {gr: "आवगृ-1204/प्र.क्र.18/का.12", date: 2004-08-24, department: Tribal Development, pages: "1-5", note: "Revised maintenance allowance for ST professional-course students (in addition to GOI post-matric); conditions in annex A p.4. Pages 1-5 read visually; pages 6-14 not read."}
+  gr_14:
+    url: https://mahadbt.maharashtra.gov.in/PDF/14.pdf
+    sha256: e7ab1d7ee3131510f50e804cc8b20eb3e2f123ce87a3286288328dc3c814fe99
+    pages: 16
+    readability: partly_scanned
+    contains:
+      - {gr: "scanned minority scholarship GR(s) (2011, per the portal page)", date: null, department: Minority Development, pages: "1-14", note: "Not read (scanned)."}
+      - {gr: "अविवि-2018/प्र.क्र.183/का-6", date: 2018-11-03, department: Minority Development, pages: "15-16", note: "Income limit 6 -> 8 lakh for minority higher-education scholarships"}
+  gr_31:
+    url: https://mahadbt.maharashtra.gov.in/PDF/31.pdf
+    sha256: 05f129a8c5b4abf764a5a30432cda684ce1a69cf62564f7ed0690c598aacf3a4
+    pages: 6
+    readability: scanned
+    contains:
+      - {gr: "इमाव-2003/प्र.क्र.203/मावक-3", date: 2003-06-18, department: Social Justice (VJNT/SBC, now OBC Bahujan Welfare), pages: "1-3", note: "Maintenance allowance for VJNT/SBC professional-course students in college-attached hostels; rates and conditions in annex A p.3. Read visually."}
+  gr_32:
+    url: https://mahadbt.maharashtra.gov.in/PDF/32.pdf
+    sha256: c5e9522910a9a519c1f7aaa50f5242def7a25e559e8d5710e60da0fb0811f383
+    pages: 3
+    readability: legacy_font
+    contains:
+      - {gr: "इमाव-2003/प्र.क्र.204/मावक-3", date: 2003-07-25, department: Social Justice (VJNT/SBC), pages: "1-2", note: "Shahu merit scholarship for VJNT/SBC students with 75%+ in 10th, in 11th/12th, from AY 2003-04, on the lines of the SC scheme (GR 11.06.2003). Rendered and read visually."}
+  gr_35:
+    url: https://mahadbt.maharashtra.gov.in/PDF/35.pdf
+    sha256: 6e4eca5306144b59a3ab04ef10f612ac9ab6183ea276eefdf9412ba38131c5ce
+    pages: 8
+    readability: text
+    contains:
+      - {gr: "अविवि-2020/प्र.क्र.50/का-6", date: 2022-10-04, department: Minority Development, pages: "1-8", note: "Revised minority higher-education scholarship from AY 2022-23: professional courses min(fee, Rs 50,000), DHE arts/commerce/science min(fee, Rs 5,000); conditions p.2-3, p.6"}
+  gr_88:
+    url: https://mahadbt.maharashtra.gov.in/PDF/88.pdf
+    sha256: 6e4eca5306144b59a3ab04ef10f612ac9ab6183ea276eefdf9412ba38131c5ce
+    pages: 8
+    readability: text
+    contains:
+      - {gr: "identical file to gr_35 (same SHA-256)", date: null, department: null, pages: "1-8"}
+
+  # ---- added 2026-12-07 for the batch-5 schemes (DHE merit, School Education junior college) ----
+  gr_13:
+    url: https://mahadbt.maharashtra.gov.in/PDF/13.pdf
+    sha256: 88ec322312ca60f0ef16d360f0e904406304546185e77549e46dbfa49cf997b5
+    pages: 28
+    readability: partly_scanned
+    contains:
+      - {gr: "सीबीसी-2019/प्र.क्र.108/मावक", date: 2019-07-11, department: VJNT/OBC/SBC Welfare, pages: "1-4", note: "Shahu fee scholarship and Panjabrao hostel allowance extended to SEBC students from AY 2019-20 (text)"}
+      - {gr: "एमईडी-1007/628/प्र.क्र.148/07/शिक्षण-2", date: 2011-03-01, department: Medical Education, pages: "5-6", note: "Revised fees of government / aided health-science colleges (scan; used by the AMS senior-level rates)"}
+      - {gr: "स्कॉलर-4917/प्र.क्र.146/मशि-2", date: 2017-08-02, department: Higher and Technical Education, pages: "7-11", note: "DBT payment of DHE scholarships (text)"}
+      - {gr: "scanned GRs (AMS 1984 rules?)", date: null, department: null, pages: "12-28", note: "Not read."}
+  gr_16:
+    url: https://mahadbt.maharashtra.gov.in/PDF/16.pdf
+    sha256: 0c74d545c0b941cf0f9ddc1aebfb7b9dfbfaef69b3847e1b411214795fa1c085
+    pages: 11
+    readability: partly_scanned
+    contains:
+      - {gr: "स्कॉलर-4917/प्र.क्र.146/मशि-2", date: 2017-08-02, department: Higher and Technical Education, pages: "1-5", note: "DBT payment of DHE scholarships; annex A lists Eklavya, open merit, maths/physics, Vidyaniketan, AMS, Dakshina, research, JNU (text)"}
+      - {gr: "एकसीएच-1095/(81)/मशि-4", date: 1996-02-07, department: Higher and Technical Education, pages: "6-9", note: "Eklavya scholarship: Rs 5,000, marks 70% science / 60% other faculties, conditions 1-7 on p.7 (scan, read visually)"}
+      - {gr: "एससीएच-2003/(405/03)/मशि-1", date: 2004-02-05, department: Higher and Technical Education, pages: "10-11", note: "Revised rates of DHE scholarships; Eklavya income limit Rs 35,000 -> Rs 75,000 (scan, read visually)"}
+  gr_17:
+    url: https://mahadbt.maharashtra.gov.in/PDF/17.pdf
+    sha256: 9741c27df33744c51ae2601343afb1b8df4195707c7b2a7ffe17a3025e189ec3
+    pages: 12
+    readability: partly_scanned
+    contains:
+      - {gr: "स्कॉलर-4917/प्र.क्र.146/मशि-2", date: 2017-08-02, department: Higher and Technical Education, pages: "1-5", note: "DBT GR (text)"}
+      - {gr: "SCH.1063-U", date: 1964-11-16, department: Education and Social Welfare, pages: "6", note: "Payment procedure of the State Government open merit scholarship (scan, p.6 read; p.7-10 not read)"}
+      - {gr: "एससीएच-2003/(405/03)/मशि-1", date: 2004-02-05, department: Higher and Technical Education, pages: "11-12", note: "Revised rates (identical scan to gr_16 p.10-11)"}
+  gr_18:
+    url: https://mahadbt.maharashtra.gov.in/PDF/18.pdf
+    sha256: 8ecb3c3b9f58a2abc039e07f1aaf8c82f23a2cd545d338d3a3d6d6a874708fd2
+    pages: 8
+    readability: partly_scanned
+    contains:
+      - {gr: "स्कॉलर-4917/प्र.क्र.146/मशि-2", date: 2017-08-02, department: Higher and Technical Education, pages: "1-5", note: "DBT GR (text)"}
+      - {gr: "एससीएच-1084/(2513)/साशि-4", date: 1985-10-07, department: Education and Employment, pages: "6", note: "Maths/physics merit scholarship: 100 awards, Nagpur/Amravati university split (scan, read visually)"}
+      - {gr: "एससीएच-2003/(405/03)/मशि-1", date: 2004-02-05, department: Higher and Technical Education, pages: "7-8", note: "Revised rates (identical scan to gr_16 p.10-11)"}
+  gr_19:
+    url: https://mahadbt.maharashtra.gov.in/PDF/19.pdf
+    sha256: b872f6f250c8b7ca31047f1dfe1944b7aa8b177e79836713e55d54b1090acdea
+    pages: 7
+    readability: partly_scanned
+    contains:
+      - {gr: "स्कॉलर-4917/प्र.क्र.146/मशि-2", date: 2017-08-02, department: Higher and Technical Education, pages: "1-5", note: "DBT GR (text)"}
+      - {gr: "एससीएच-1084/15374/(74/85)/विशि-4", date: 1986-09-02, department: Education and Employment, pages: "6-7", note: "Government Vidyaniketan scholarship rates revised: junior college Rs 1,000 per year, college level Rs 1,500 per year (scan, read visually)"}
+  gr_27:
+    url: https://mahadbt.maharashtra.gov.in/PDF/27.pdf
+    sha256: 6de167f22bf4b1be5ef90bc436b3bd8c2ec6a7cacc5876e0436fe48bada2ca06
+    pages: 3
+    readability: legacy_font
+    contains:
+      - {gr: "एससीएच-1095/(86/95)/माशि-8", date: 1996-10-15, department: School Education, pages: "1-3", note: "EBC post-SSC merit scholarship for junior college (3,200 awards, 50% SSC, income Rs 30,000). This is NOT the GR of the open-merit junior-college scheme that links it. Rendered and read visually (p.1-2)."}
+  gr_28:
+    url: https://mahadbt.maharashtra.gov.in/PDF/28.pdf
+    sha256: 51aa54b68295efdc4a48762faac10c5add8b673566bbbcae65a2e0dc32b6b6f8
+    pages: 2
+    readability: text
+    contains:
+      - {gr: "ईबीसी-2018/प्र.क्र.68/एसडी-5", date: 2019-01-09, department: School Education and Sports, pages: "1-2", note: "EBC post-SSC merit scholarship: parents' income limit Rs 30,000 -> Rs 8 lakh from AY 2018-19; other terms unchanged"}
+
+schemes:
+  # ---------------- Rajarshi Shahu EBC fee scholarship (gr_24) ----------------
+  mh_dte_shahu_fee_ebc:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_24, pages: "13-19, 67-68", effective_from: "AY 2018-19 (8 lakh limit)"}]
+    confirmed:
+      - "Income: both parents' combined income up to Rs 8 lakh (gr_24 p.68, TEM-2018/35 para 1)."
+      - "CAP admission, management quota and institute-level admissions excluded (gr_24 p.13 para 4; p.68)."
+      - "Maharashtra domicile (gr_24 p.16 condition 11)."
+      - "Only two children of a family (gr_24 p.17 condition 15)."
+      - "No open/distance/virtual or part-time courses (gr_24 p.17 condition 16)."
+      - "Only one government scholarship at a time (gr_24 p.17 condition 20)."
+      - "Benefit: professional courses 100%/50% by income band in govt/aided, 50% in unaided (gr_24 p.13 table); girls 100% from AY 2024-25 (gr_30 p.55)."
+    corrections:
+      - action: add_rule
+        rule: {id: failures, field: failures_in_course, op: "<", value: 2}
+        doc: gr_24
+        page: 19
+        quote: "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळी पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरुपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR 07.10.2017, condition 26"
+        why: "GR condition 26 was not encoded."
+      - action: add_manual
+        text: "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207)."
+        doc: gr_24
+        page: 75
+    not_verifiable:
+      - "Minimum 50% attendance (gr_24 p.18 condition 22): stays a manual check."
+      - "Gap of less than 2 years: from the portal page only, not found in the GR text read."
+      - "Category not encoded: no GR read states an SC/ST exclusion; the 19.07.2024 circular (p.75) lists EBC, EWS, SEBC and OBC only. Manual check until a reviewer confirms."
+    conflicts: []
+  mh_doa_shahu_fee_ebc:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_24, pages: "13-19, 67-68", effective_from: "AY 2018-19"}, {doc: gr_25, pages: "9-11", effective_from: "AY 2019-20 (SEBC)"}]
+    confirmed:
+      - "Income up to Rs 8 lakh (gr_24 p.68)."
+      - "Maharashtra or disputed Maharashtra-Karnataka border domicile (gr_24 p.16 condition 11)."
+      - "Two children, no distance/part-time, one scholarship only (gr_24 p.17)."
+    corrections:
+      - action: replace_rule
+        target: admission_category
+        rule: {id: admission_category, field: admission_category, op: in, value: [OPEN, SEBC]}
+        doc: gr_25
+        page: 10
+        quote: "सामाजिक व शैक्षणिकदृष्ट्या मागास प्रवर्गातील विद्यार्थ्यांना सन 2019-20 या शैक्षणिक वर्षापासून राजर्षी छत्रपती शाहू महाराज शिक्षण शुल्क शिष्यवृत्ती योजना तसेच डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता विस्तारीत योजना लागू करण्यास ... मान्यता (SEBC students are covered by both schemes from AY 2019-20, in addition to OPEN-category economically weaker students) - GR CBC-2019/प्र.क्र.108/मावक, 11.07.2019, para 1"
+        why: "Added 2026-12-07: the portal page says 'general category' only; the 2019 GR extends the scheme to SEBC students (the DTE, DHE, MCAER and DMER pages already say OPEN + SEBC)."
+      - action: add_rule
+        rule: {id: cap, field: admission_type, op: not_in, value: [management, institute_level]}
+        doc: gr_24
+        page: 13
+        quote: "तंत्र शिक्षण संचालनालय व कला संचालनालयाच्या अखत्यारीतील ... केंद्रीभूत प्रवेश प्रक्रियेव्दारे (व्यवस्थापन कोट्यातील / संस्थास्तरावरील प्रवेश वगळून) (Directorate of Art courses: centralised admission only, management quota and institute-level admissions excluded) - GR 07.10.2017 para 4"
+        why: "The DOA scheme had no admission-route rule."
+      - action: add_rule
+        rule: {id: failures, field: failures_in_course, op: "<", value: 2}
+        doc: gr_24
+        page: 19
+        quote: "दोन किंवा त्यापेक्षा अधिक वेळी पूर्णतः अनुत्तीर्ण ... कायमस्वरुपी अपात्र (failed completely 2 or more times during the course: permanently ineligible) - GR 07.10.2017, condition 26"
+        why: "GR condition 26 was not encoded."
+      - action: add_manual
+        text: "Minimum 50% attendance in the admitted course, recorded on the Aadhaar-linked biometric system (GR 07.10.2017, condition 22)."
+        doc: gr_24
+        page: 18
+      - action: add_manual
+        text: "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207)."
+        doc: gr_24
+        page: 75
+    not_verifiable:
+      - "Gap of less than 2 years: portal page only."
+      - "Category not encoded: no GR read states an SC/ST exclusion; the 19.07.2024 circular (p.75) lists EBC, EWS, SEBC and OBC only. Manual check until a reviewer confirms."
+    conflicts: []
+  mh_mcaer_shahu_fee_ebc:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_24, pages: "13-19, 67-68", effective_from: "AY 2018-19"}]
+    confirmed:
+      - "Income up to Rs 8 lakh, CAP/prescribed admission excluding management and institute-level (gr_24 p.68 - covers the Agriculture department)."
+      - "Two children, one scholarship only (gr_24 p.17)."
+    corrections:
+      - action: add_rule
+        rule: {id: failures, field: failures_in_course, op: "<", value: 2}
+        doc: gr_24
+        page: 19
+        quote: "दोन किंवा त्यापेक्षा अधिक वेळी पूर्णतः अनुत्तीर्ण ... कायमस्वरुपी अपात्र (failed completely 2 or more times during the course: permanently ineligible) - GR 07.10.2017, condition 26"
+        why: "GR condition 26 was not encoded."
+      - action: add_manual
+        text: "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207)."
+        doc: gr_24
+        page: 75
+    not_verifiable:
+      - "The MCAER course list of the GR dated 14 January 2019 (quoted on the portal page) is not in any downloaded PDF."
+      - "Category not encoded: no GR read states an SC/ST exclusion; the 19.07.2024 circular (p.75) lists EBC, EWS, SEBC and OBC only. Manual check until a reviewer confirms."
+    conflicts: []
+  mh_dhe_shahu_fee_ebc:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_24, pages: "12-19, 67-68", effective_from: "AY 2018-19"}]
+    confirmed:
+      - "The scheme's MahaDBT page links no GR. The DHE part of the EBC GR 07.10.2017 (gr_24, linked from the DTE scheme) was used: non-professional courses 100% of fees, professional courses by income band (gr_24 p.12-13)."
+      - "Income up to Rs 8 lakh (gr_24 p.68), Maharashtra or border-area domicile, two children, no distance/part-time, one scholarship only (gr_24 p.16-17)."
+    corrections:
+      - action: add_rule
+        rule: {id: failures, field: failures_in_course, op: "<", value: 2}
+        doc: gr_24
+        page: 19
+        quote: "दोन किंवा त्यापेक्षा अधिक वेळी पूर्णतः अनुत्तीर्ण ... कायमस्वरुपी अपात्र (failed completely 2 or more times during the course: permanently ineligible) - GR 07.10.2017, condition 26"
+        why: "GR condition 26 was not encoded."
+      - action: add_manual
+        text: "Minimum 50% attendance in the admitted course (GR 07.10.2017, condition 22)."
+        doc: gr_24
+        page: 18
+      - action: add_manual
+        text: "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207)."
+        doc: gr_24
+        page: 75
+    not_verifiable:
+      - "No GR is linked from this scheme's own page."
+      - "Category not encoded: no GR read states an SC/ST exclusion; the 19.07.2024 circular (p.75) lists EBC, EWS, SEBC and OBC only. Manual check until a reviewer confirms."
+    conflicts: []
+  mh_dmer_shahu_fee:
+    level: gr_checked
+    lifecycle: active
+    gr_refs:
+      - {doc: gr_33, pages: "5-6", effective_from: "AY 2018-19"}
+      - {doc: gr_24, pages: "67-68", effective_from: "AY 2018-19"}
+    confirmed:
+      - "MBBS, BDS and other recognised health-science degree courses, 50% fee scholarship (gr_33 p.6 paras 1 and 3)."
+      - "OPEN (EWS) and SEBC students (gr_24 p.1-2, SEBC extension from AY 2019-20)."
+    corrections:
+      - action: replace_rule
+        target: income
+        rule: {id: income, field: annual_family_income, op: "<=", value: 800000}
+        doc: gr_33
+        page: 6
+        quote: "पालकांचे एकत्रित वार्षिक उत्पन्न हे रु.८.०० लाखाच्या मर्यादेत असेल (parents' combined income within the Rs 8.00 lakh limit) - GR MED-1018/49, 28.06.2018, para 3"
+        why: "Encoded as '< 8,00,000' from the portal; the GR includes exactly Rs 8,00,000."
+      - action: add_rule
+        rule: {id: cap, field: admission_type, op: not_in, value: [management, institute_level]}
+        doc: gr_24
+        page: 68
+        quote: "केंद्रीभूत प्रवेश पध्दतीने अथवा विहित पध्दतीने प्रवेश घेणाऱ्या (व्यवस्थापन कोटा / संस्था स्तरावरील प्रवेश वगळून) (CAP or prescribed admission; management quota and institute-level admissions excluded) - GR TEM-2018/35, 31.03.2018, covers Medical Education"
+        why: "No admission-route rule was encoded."
+    not_verifiable: []
+    conflicts:
+      - "Portal page says income '< Rs.8,00,000'; GR says 'within Rs 8.00 lakh'. The GR (legal source) is applied."
+  mh_dmer_girls_full_fee:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_30, pages: "54-56", effective_from: "AY 2024-25"}]
+    confirmed:
+      - "Girls in professional courses (incl. Medical Education) admitted by CAP with family income up to Rs 8 lakh get 100% instead of 50% of tuition and exam fees from AY 2024-25 (gr_30 p.55 para 1)."
+    corrections:
+      - action: replace_rule
+        target: income
+        rule: {id: income, field: annual_family_income, op: "<=", value: 800000}
+        doc: gr_30
+        page: 55
+        quote: "ज्या मुलींच्या कुटुंबाचे वार्षिक उत्पन्न रु.8.00 लाख किंवा त्यापेक्षा कमी आहे (girls whose family income is Rs 8.00 lakh or less) - GR शिष्यवृ-2024/105, 08.07.2024, para 1"
+        why: "Encoded as '< 8,00,000' from the portal; the GR includes exactly Rs 8,00,000."
+      - action: add_rule
+        rule: {id: cap, field: admission_type, op: not_in, value: [management, institute_level]}
+        doc: gr_30
+        page: 55
+        quote: "केंद्रीभूत प्रवेश प्रक्रियेद्वारे (Centralised Admission Process-CAP) (व्यवस्थापन कोट्यातील व संस्थास्तरावरील प्रवेश वगळून) (admitted through CAP; management quota and institute-level admissions excluded)"
+        why: "No admission-route rule was encoded."
+    not_verifiable:
+      - "The PDF linked from the scheme page (/PDF/90.pdf) returns HTTP 404; the 08.07.2024 GR was used instead."
+    conflicts:
+      - "Portal page says income '< Rs.8,00,000'; GR says 'Rs 8.00 lakh or less'. GR applied."
+      - "The 2024 GR names EWS, SEBC and OBC girls; the portal page names General and SEBC admissions. Encoded categories (OPEN, SEBC) kept from the portal; OBC girls are covered by the OBC department scheme."
+  mh_dmer_panjabrao_hostel:
+    level: gr_unavailable
+    lifecycle: active
+    gr_refs: [{doc: gr_34, pages: "1-21", effective_from: null}]
+    confirmed:
+      - "gr_34 confirms the SEBC extension (p.1-4) and the health-science EBC framework (p.5-21)."
+    corrections: []
+    not_verifiable:
+      - "gr_34 does not contain the Panjabrao hostel-allowance rules or rates for Medical Education. The amounts (Rs 3000/2000 and Rs 30,000/20,000) are from the portal page only and may be outdated: the Higher and Technical Education department raised its rates in 2024 (gr_25), and it is unknown whether Medical Education did the same."
+      - "Condition 'children of small landholders / registered labourers' for the higher rate: portal page only."
+    conflicts: []
+  mh_dte_panjabrao_hostel:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_25, pages: "3-4", effective_from: "AY 2023-24"}]
+    confirmed:
+      - "Professional courses of DTE/DHE/DOA in govt, aided, partly aided and unaided institutions, admitted through CAP excluding management and institute-level seats (gr_25 p.3)."
+      - "Family income Rs 8.00 lakh or less (gr_25 p.4)."
+      - "Benefit per year: Rs 60,000 / 51,000 / 43,000 / 38,000 by city class (gr_25 p.4 table) - matches the encoded benefit."
+    corrections: []
+    not_verifiable: []
+    conflicts:
+      - "The 2024 GR addresses students 'who did not get a hostel seat' (वसतिगृहात प्रवेश न मिळालेल्या); the encoded rule requires 'hosteller' (the portal accepts a private hostel or paying-guest agreement). Interpreted as 'living away from home in a private hostel/PG'. Human check advised."
+  # ---------------- DMER one-time measure ----------------
+  mh_dmer_open_sebc_ews_affected:
+    level: gr_checked
+    lifecycle: cohort_closed
+    gr_refs: [{doc: gr_85, pages: "1-3", effective_from: "AY 2019-20 cohort only"}]
+    confirmed:
+      - "OPEN-category medical and dental (UG/PG) students who had to take a private college seat because of SEBC/EWS reservation (gr_85 p.2)."
+      - "Reimbursed amount = fee paid minus the government-college fee and minus other scholarships (gr_85 p.3 para 6)."
+    corrections:
+      - action: add_rule
+        rule: {id: affected_2019_list, field: dmer_2019_affected_list, op: "==", value: true}
+        doc: gr_85
+        page: 2
+        quote: "सन 2019-20 या शैक्षणिक वर्षी ... बाधित झालेल्या ... खुल्या प्रवर्गातील गुणवत्ताप्राप्त विद्यार्थ्यांना ... 'एक विशेष बाब' व 'फक्त एकवेळेचीच बाब' (only merit students of the open category affected in AY 2019-20; a special, one-time measure). The eligible list is prepared by DMER from admission records (para 2(1)-(2))."
+        why: "The scheme is limited to a closed 2019-20 cohort on a DMER list; without this rule every OPEN medical student would wrongly pass."
+      - action: add_manual
+        text: "Not payable for a year in which the student failed; NRI, management, institutional-quota and institute-level admissions are excluded; payable only for the minimum course duration (MBBS 4.5 years, BDS 4 years, PG 3 years) (GR 09.10.2020, para 2(4), (5), (7))."
+        doc: gr_85
+        page: 3
+    not_verifiable: []
+    conflicts:
+      - "The portal page reads like an open scheme; the GR makes it a one-time measure for the 2019-20 admissions. The cohort's minimum course duration has ended for most students."
+  # ---------------- OBC / VJNT / SBC (OBC Bahujan Welfare) ----------------
+  mh_obc_fee_freeship: &freeship
+    level: gr_partial
+    lifecycle: active
+    gr_refs:
+      - {doc: gr_30, pages: "24-28", effective_from: "AY 2015-16"}
+      - {doc: gr_24, pages: "67", effective_from: "AY 2017-18 (8 lakh limit)"}
+    confirmed:
+      - "Professional courses: CAP admission, government quota only (gr_30 p.26 conditions 4-6)."
+      - "Maharashtra domicile (gr_30 p.26 condition 9); one scholarship only (p.27 condition 10); private deemed / self-financed universities excluded (p.26 condition 8)."
+    corrections:
+      - action: replace_rule
+        target: cap_if_professional
+        rule:
+          id: cap_if_professional
+          any:
+            - {id: not_prof, field: is_professional_course, op: "==", value: false}
+            - id: professional_conditions
+              all:
+                - {id: cap, field: admission_type, op: "==", value: cap, doc: gr_30, page: 26, quote: "तंत्रशिक्षणाशी निगडीत पदविका, पदवी, पदव्युत्तर अभ्यासक्रमांसाठी ... शासनाच्या केंद्रीभूत प्रवेश प्रक्रियेद्वारे (CAP) प्रवेश घेतला असल्यासच (professional technical courses: only if admitted through the government's CAP) - GR EBC-2016/221, condition 5"}
+                - {id: income, field: annual_family_income, op: "<=", value: 800000}
+        doc: gr_24
+        page: 67
+        quote: "विमुक्त जाती, भटक्या जमाती, इतर मागासवर्ग व विशेष मागास प्रवर्गातील विद्यार्थ्यांसाठी शैक्षणिक शुल्क प्रतिपूर्ती योजनेंतर्गत पालकांची वार्षिक उत्पन्न मर्यादा सन 2017-18 ... पासून रुपये 6.00 लाखावरुन रुपये 8.00 लाख (fee reimbursement for VJ/NT/OBC/SBC students: parents' income limit Rs 6 -> 8 lakh from AY 2017-18, GR EBC-2017/27 of 01.01.2018, cited in GR TEM-2018/35)"
+        why: "The portal page lists no income limit; the GRs set one for professional courses (originally Rs 4.5 lakh in EBC-2016/221 condition 2(2), now Rs 8 lakh)."
+    not_verifiable:
+      - "Income limit for NON-professional courses: not stated in the readable GR text; the scanned pages 1-23 and 32-53 were not read."
+      - "GR EBC-2017/27 (01.01.2018) itself is not in any downloaded PDF; its content is known only from the recital in TEM-2018/35."
+    conflicts:
+      - "Portal page: 'no income limit in its eligibility list'. GR: Rs 8 lakh for professional courses. GR applied for professional courses."
+  mh_vjnt_fee_freeship: *freeship
+  mh_sbc_fee_freeship: *freeship
+  mh_obc_girls_fee_professional:
+    level: gr_checked
+    lifecycle: active
+    gr_refs:
+      - {doc: gr_92, pages: "54-56", effective_from: "AY 2024-25"}
+      - {doc: gr_92, pages: "24-28", effective_from: "AY 2015-16"}
+    confirmed:
+      - "OBC girls in professional courses admitted by CAP get 100% of tuition and exam fees from AY 2024-25 (gr_92 p.55 para 1)."
+    corrections:
+      - action: add_rule
+        rule: {id: income, field: annual_family_income, op: "<=", value: 800000}
+        doc: gr_92
+        page: 55
+        quote: "ज्या मुलींच्या कुटुंबाचे वार्षिक उत्पन्न रु.8.00 लाख किंवा त्यापेक्षा कमी आहे (girls whose family income is Rs 8.00 lakh or less) - GR शिष्यवृ-2024/105, 08.07.2024"
+        why: "No income limit was encoded; the GR requires Rs 8 lakh or less."
+    not_verifiable: []
+    conflicts: ["Portal page lists no income limit; GR applied."]
+  mh_obc_girls_post_matric_professional:
+    level: gr_unavailable
+    lifecycle: active
+    gr_refs: [{doc: gr_91, pages: "1-43", effective_from: null}]
+    confirmed: []
+    corrections: []
+    not_verifiable:
+      - "The linked GR (/PDF/91.pdf) is a very poor 1990s scan and could not be read. Rules rest on the portal page only."
+      - "The 2025 PM-YASASVI GR (gr_29) governs OBC post-matric scholarships; whether this separate girls' scheme still runs under it is not confirmed."
+    conflicts: []
+  mh_obc_post_matric: &postmatric
+    level: gr_checked
+    lifecycle: review_due
+    gr_refs: [{doc: gr_29, pages: "1-10", effective_from: "GR dated 20.06.2025 (PM-YASASVI)"}]
+    confirmed:
+      - "Parents' income from all sources up to Rs 2.50 lakh (gr_29 p.7 annex B condition 2)."
+      - "No other scholarship (gr_29 p.7 condition 7)."
+      - "Distance/online students of recognised universities are covered (gr_29 p.8 condition 12)."
+    corrections:
+      - action: add_rule
+        rule:
+          id: two_children
+          any:
+            - {id: girl, field: gender, op: "==", value: female}
+            - {id: first_two, field: among_first_two_children, op: "==", value: true}
+        doc: gr_29
+        page: 8
+        quote: "एकाच पालकांच्या 2 मुलांपर्यंत शिष्यवृत्तीचा लाभ देय राहील. तथापि, मुलींच्या बाबतीत ही अट लागू राहणार नाही (only two children of the same parents; this condition does not apply to girls) - annex B condition 13"
+        why: "Not encoded."
+      - action: add_rule
+        rule: {id: no_management_quota, field: admission_type, op: "!=", value: management}
+        doc: gr_29
+        page: 8
+        quote: "कोणत्याही अभ्यासक्रमास व्यवस्थापन कोटा, एनआरआय कोटा तसेच स्पॉट ॲडमिशन ... अंतर्गत प्रवेशित विद्यार्थ्यांना सदर योजनेचा लाभ देय राहणार नाही (no benefit for management-quota, NRI-quota or spot admissions in any course) - annex B condition 14"
+        why: "Only professional courses had an admission rule."
+      - action: set_benefit
+        text: "Tuition and other compulsory fees as fixed by the Fee Regulating Authority / competent authority for courses mapped on MahaDBT, under the PM-YASASVI post-matric scholarship (60% central, 40% state share) (GR dated 20.06.2025, annex B part ब). Maintenance-allowance amounts were not stated in this GR and are not shown."
+        doc: gr_29
+        page: 9
+    not_verifiable:
+      - "Minimum 75% attendance (condition 5) stays a manual check."
+      - "Deemed-university students: not yet covered by the State (condition 10)."
+    conflicts:
+      - "The earlier encoded benefit (maintenance Rs 150-425/month by group) came from the portal page and predates the 2025 GR; replaced by the GR wording."
+  mh_vjnt_post_matric: *postmatric
+  mh_sbc_post_matric: *postmatric
+  # ---------------- Social Justice (SC) ----------------
+  mh_sjsa_goi_post_matric_sc:
+    level: gr_checked
+    lifecycle: review_due
+    gr_refs: [{doc: gr_1, pages: "1-7, 12", effective_from: "AY 2020-21 to 2025-26"}]
+    confirmed:
+      - "SC (including Neo-Buddhist) students who passed matriculation or higher (gr_1 p.12 para 5.2)."
+      - "Parents' income from all sources up to Rs 2,50,000 (gr_1 p.12 para 5.3; p.1 recital: limit raised from 2.00 to 2.50 lakh by GR 18.09.2018)."
+    corrections:
+      - action: set_benefit
+        text: "Compulsory non-refundable fees paid to the institution, plus an annual maintenance allowance by course group: Group 1 Rs 13,500 (hosteller) / Rs 7,000 (day scholar); Group 2 Rs 9,500 / 6,500; Group 3 Rs 6,000 / 3,000; Group 4 Rs 4,000 / 2,500; 10% more for students with disabilities; no maintenance allowance for distance/online learners (GR 07.07.2023 annex para 10, rates from AY 2021-22)."
+        doc: gr_1
+        page: 5
+    not_verifiable: []
+    conflicts: []
+    note: "The central guidelines adopted by this GR are valid from 2020-21 to 2025-26 (gr_1 p.6 para 13). Re-check for AY 2026-27."
+  mh_sjsa_freeship_sc:
+    level: gr_checked
+    lifecycle: active
+    gr_refs:
+      - {doc: gr_2, pages: "1-2", effective_from: "corrigendum dated 18.06.2025"}
+      - {doc: gr_2, pages: "4-9", effective_from: "AY 2015-16"}
+    confirmed:
+      - "SC students: 100% of tuition and exam fees in private unaided professional courses (gr_2 p.6 condition 1); no income ceiling for SC in this GR."
+      - "Two or more complete failures: permanently ineligible (gr_2 p.7 condition 13) - matches the encoded 'failures <= 1'."
+    corrections:
+      - action: replace_rule
+        target: cap_if_professional
+        rule:
+          id: cap_if_professional
+          any:
+            - {id: not_prof, field: is_professional_course, op: "==", value: false}
+            - {id: cap_or_approved, field: admission_type, op: in, value: [cap, institute_level]}
+        doc: gr_2
+        page: 1
+        quote: "कॅप कोणत्याही राऊंडद्वारे अलॉट झालेल्या, अथवा केंद्रीभूत प्रवेश प्रक्रियेनंतर रिक्त राहिलेल्या जागांवर प्रवेश नियंत्रण समितीने मान्यता दिलेल्या संस्थास्तरावर प्रवेश ... लागू राहील (allotted in any CAP round, OR institute-level admission on seats left vacant after CAP and approved by the Admission Regulating Authority) - corrigendum 18.06.2025, para 1"
+        why: "The 2025 corrigendum widened 'CAP only' for SC students."
+      - action: add_manual
+        text: "An institute-level admission counts only if it is on a seat left vacant after CAP and approved by the Admission Regulating Authority; the first-year / direct second-year entry must be through the centralised process (corrigendum 18.06.2025, para 1). An academic gap is accepted (para 3)."
+        doc: gr_2
+        page: 1
+    not_verifiable:
+      - "Income above Rs 2.5 lakh (so that lower-income students use the GOI scholarship instead) comes from the portal page; this GR states no income condition for SC."
+    conflicts: []
+  mh_sjsa_maintenance_professional_sc:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_3, pages: "1-6", effective_from: "AY 2003-04"}]
+    confirmed:
+      - "Extra maintenance allowance for SC students of professional courses who are GOI post-matric scholarship holders and live in hostels attached to professional colleges (gr_3 p.1 part अ)."
+    corrections: []
+    not_verifiable:
+      - "Annexure rates (Rs 500-700/month on the portal) not legible in the scan."
+    conflicts:
+      - "Part ब of the GR also covers students who did NOT get a hostel seat and live outside; the encoded rule requires 'hosteller'. Human check advised before changing."
+  mh_sjsa_shahu_merit_sc:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_4, pages: "1", effective_from: "AY 2003-04"}]
+    confirmed:
+      - "SC students with 75% or more in the 10th exam, admitted to 11th (gr_4 p.1)."
+      - "Rs 300 per month for 10 months in 11th and 12th (gr_4 p.1 table) - matches the encoded benefit."
+    corrections: []
+    not_verifiable: []
+    conflicts: []
+  mh_sjsa_vocational_iti_sc:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_81, pages: "1-4", effective_from: "AY 2019-20"}]
+    confirmed:
+      - "SC students admitted through central online admission to PPP seats of government ITIs or private ITIs (gr_81 p.3)."
+      - "Income within Rs 8.00 lakh; up to Rs 2.50 lakh paid at GOI post-matric rates (gr_81 p.4)."
+    corrections: []
+    not_verifiable: ["Institution type (PPP seat / private ITI) has no profile field: manual check."]
+    conflicts: []
+  mh_disability_post_matric:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_5, pages: "1", effective_from: "GR 30.08.2014"}]
+    confirmed:
+      - "Scholarship rates for students with disabilities were revised on the pattern of SC scholarships (gr_5 p.1)."
+    corrections: []
+    not_verifiable:
+      - "The 40% disability threshold, domicile and employment conditions were not found in the readable part of the scan; portal page only."
+    conflicts: []
+  # ---------------- Tribal Development (ST) ----------------
+  mh_tdd_goi_post_matric_st:
+    level: gr_partial
+    lifecycle: review_due
+    gr_refs: [{doc: gr_6, pages: "1", effective_from: "GR 17.01.2022"}]
+    confirmed:
+      - "Parents' income limit Rs 2.50 lakh since AY 2013-14 (gr_6 p.1 para 2)."
+    corrections: []
+    not_verifiable: ["Remaining pages are scanned annexures; course groups and rates were not re-read."]
+    conflicts: []
+  mh_tdd_freeship_st:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_7, pages: "1", effective_from: "GR 17.01.2022"}]
+    confirmed:
+      - "Tuition and exam fees for ST students at rates fixed by the competent authority (gr_7 p.1)."
+    corrections: []
+    not_verifiable: []
+    conflicts:
+      - "GR: fees are paid 'regardless of age and income' (वय व उत्पन्न विचारात न घेता). Encoded rule (from the portal page): income above Rs 2.5 lakh, because students up to 2.5 lakh get fees through the GOI post-matric scheme. Kept, flagged for human review."
+  # ---------------- Others ----------------
+  mh_iti_stipend_govt:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_89, pages: "1-3", effective_from: "AY 2023-24"}]
+    confirmed:
+      - "Trainees of government ITIs (Craftsman Training Scheme), all categories (gr_89 p.2 para 1)."
+      - "Maharashtra domicile (para 3); parents' income within Rs 8.00 lakh (para 4)."
+    corrections:
+      - action: add_rule
+        rule: {id: two_children, field: among_first_two_children, op: "==", value: true}
+        doc: gr_89
+        page: 2
+        quote: "सदर योजनेचा लाभ हा कुटुंबातील केवळ दोन अपत्यांपर्यंत मर्यादित राहील (benefit limited to only two children of a family) - GR 13.09.2023, para 5"
+        why: "Not encoded."
+      - action: set_benefit
+        text: "Stipend of Rs 500 per month from AY 2023-24, paid every three months; 80% attendance needed for each quarter; the second year of a two-year trade needs the first year passed (GR 13.09.2023, paras 1 and 6)."
+        doc: gr_89
+        page: 2
+    not_verifiable: []
+    conflicts: ["The portal page says 'two instalments'; the GR says every three months. GR applied."]
+  mh_minority_professional_dte:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_26, pages: "1-3, 26", effective_from: "AY 2022-23"}, {doc: gr_35, pages: "1-6", effective_from: "AY 2022-23"}]
+    confirmed:
+      - "Muslim, Buddhist, Christian, Jain, Sikh, Parsi and Jewish students (gr_26 p.1)."
+      - "Income limit raised from Rs 6 to 8 lakh (gr_26 p.26)."
+      - "Maharashtra domicile (gr_26 p.2, corrigendum 27.03.2023)."
+    corrections:
+      - action: add_rule
+        rule: {id: failures, field: failures_in_course, op: "<", value: 2}
+        doc: gr_35
+        page: 6
+        quote: "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळा पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरूपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR अविवि-2020/50, 04.10.2022, para 11"
+        why: "GR para 11 is not on the page."
+      - action: add_rule
+        rule: {id: mode, field: course_mode, op: not_in, value: [distance, part_time, virtual]}
+        doc: gr_35
+        page: 3
+        quote: "दूरस्थ माध्यम / पत्रव्यवहार माध्यम याद्वारे शिकत असलेले विद्यार्थी व अंशकालीन अभ्यासक्रमात शिकत असलेले विद्यार्थी या योजनेकरिता पात्र राहणार नाहीत (distance, correspondence and part-time students are not eligible) - GR 04.10.2022, para 5(घ)"
+        why: "GR para 5(घ) is not on the page."
+      - action: add_manual
+        text: "The SSC (10th) examination must have been passed from Maharashtra; the benefit is for any two eligible children of a family (corrigendum 27.03.2023)."
+        doc: gr_26
+        page: 2
+    not_verifiable: []
+    conflicts: []
+    note: "2026-12-07: the main 2022 GR (scanned in gr_26) was read in its text copy gr_35 (pages 1-6); level raised to gr_checked and two GR conditions added."
+  mh_dhe_ex_servicemen_concession:
+    level: gr_unavailable
+    lifecycle: active
+    gr_refs: [{doc: gr_15, pages: "20", effective_from: null}]
+    confirmed:
+      - "A 13.06.1995 School Education circular in gr_15 confirms educational concessions for children of ex-servicemen and freedom fighters exist."
+    corrections: []
+    not_verifiable:
+      - "gr_15 is mainly an unrelated Minority Development GR (2011); the ex-servicemen eligibility clauses were not legible. Rules rest on the portal page only."
+    conflicts: []
+  mh_dhe_freedom_fighter_concession:
+    level: gr_unavailable
+    lifecycle: active
+    gr_refs: [{doc: gr_22, pages: "11-12", effective_from: "GR 13.09.1994"}]
+    confirmed:
+      - "The 1994 GR on concessions to children of freedom fighters is present (gr_22 p.11-12), matching the date quoted on the portal page."
+    corrections: []
+    not_verifiable: ["Legacy scan; amounts (Rs 50/60 per month etc.) not legible. Portal page only."]
+    conflicts: []
+
+  # ================= batch 3 (pages read 2026-12-07) =================
+  mh_mafsu_shahu_fee_ebc:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_48, pages: "1-3, 7, 13-19, 67-68", effective_from: "AY 2018-19 (8 lakh); AY 2019-20 (SEBC)"}]
+    confirmed:
+      - "Income up to Rs 8 lakh for Animal Husbandry, Dairy and Fisheries department courses, CAP or prescribed admission, management quota and institute-level excluded (gr_48 p.68, TEM-2018/35)."
+      - "MAFSU course list: diploma dairy / animal husbandry management; degree veterinary & AH, dairy technology, fishery science; PG veterinary (gr_48 p.7)."
+      - "Only two children (gr_48 p.17); no open/distance/virtual courses (p.17); 50% attendance (p.18)."
+      - "Benefit table on the page (girls 100%, boys 100%/50% by income and institution) matches the GR structure."
+    corrections:
+      - action: replace_rule
+        target: admission_category
+        rule: {id: admission_category, field: admission_category, op: in, value: [OPEN, SEBC]}
+        doc: gr_48
+        page: 2
+        quote: "सामाजिक व शैक्षणिकदृष्ट्या मागास प्रवर्गातील विद्यार्थ्यांना सन 2019-20 या शैक्षणिक वर्षापासून राजर्षी छत्रपती शाहू महाराज शिक्षण शुल्क शिष्यवृत्ती योजना तसेच डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता विस्तारीत योजना लागू करण्यास ... मान्यता (SEBC students are covered by both schemes from AY 2019-20, in addition to OPEN-category economically weaker students) - GR CBC-2019/प्र.क्र.108/मावक, 11.07.2019, para 1"
+        why: "The page says 'general category' only; the GR extends the scheme to SEBC students."
+      - action: add_rule
+        rule: {id: failures, field: failures_in_course, op: "<", value: 2}
+        doc: gr_48
+        page: 19
+        quote: "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळी पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरुपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR 07.10.2017, condition 26"
+        why: "GR condition 26 is not on the page."
+      - action: add_manual
+        text: "Category: the scheme GRs read (07.10.2017, SEBC extension 11.07.2019) do not exclude any caste category, but the Higher and Technical Education circular of 19.07.2024 names EBC, EWS, SEBC and OBC students as the categories whose fee is reimbursed. SC/ST students normally apply under their own department's schemes; check with the institute before applying (circular Shishyavru-2024/P.K.207)."
+        doc: gr_48
+        page: 75
+    not_verifiable:
+      - "Gap of less than 2 years: from the portal page only."
+      - "The MAFSU course list is a manual check (no profile field lists MAFSU courses)."
+      - "Category not encoded: no GR read states an SC/ST exclusion; the 19.07.2024 circular (p.75) lists EBC, EWS, SEBC and OBC only. Manual check until a reviewer confirms."
+    conflicts: []
+  mh_mafsu_panjabrao_hostel:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_48, pages: "1-3, 15-16, 24", effective_from: "AY 2017-18; AY 2019-20 (SEBC)"}, {doc: gr_25, pages: "3-4", effective_from: "AY 2023-24 (rates, H&TE only)"}]
+    confirmed:
+      - "Panjabrao hostel allowance for children of marginal farmers / registered labourers, and for students with family income up to Rs 1 lakh, in professional courses incl. Agriculture / Animal Husbandry department courses (gr_48 p.15-16, p.24 para 57)."
+      - "Two children, CAP admission (gr_48 conditions, p.13-17)."
+    corrections:
+      - action: replace_rule
+        target: admission_category
+        rule: {id: admission_category, field: admission_category, op: in, value: [OPEN, SEBC]}
+        doc: gr_48
+        page: 2
+        quote: "सामाजिक व शैक्षणिकदृष्ट्या मागास प्रवर्गातील विद्यार्थ्यांना सन 2019-20 या शैक्षणिक वर्षापासून राजर्षी छत्रपती शाहू महाराज शिक्षण शुल्क शिष्यवृत्ती योजना तसेच डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता विस्तारीत योजना लागू करण्यास ... मान्यता (SEBC students are covered by both schemes from AY 2019-20, in addition to OPEN-category economically weaker students) - GR CBC-2019/प्र.क्र.108/मावक, 11.07.2019, para 1"
+        why: "The page says 'general category' only; the GR extends the Panjabrao scheme to SEBC students."
+    not_verifiable:
+      - "The Rs 1-8 lakh income band with 500 seats per district is on the page but its GR was not among the PDFs read."
+      - "The allowance rates (Rs 60,000 / 51,000 / 43,000 / 38,000) come from a 2024 Higher & Technical Education GR (gr_25) whose scope is DTE, DHE and DOA; no AHDF-department GR applying them to MAFSU was found."
+    conflicts:
+      - "The page's eligibility (h) says income 'not more than 6 Lakhs', but its own quota table and the MCAER/DTE pages say up to 8 lakh. Encoded: up to Rs 8 lakh. Students between Rs 6 and 8 lakh must confirm with MAFSU."
+  mh_mcaer_panjabrao_hostel:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_48, pages: "1-3, 15-16, 24", effective_from: "AY 2017-18; AY 2019-20 (SEBC)"}, {doc: gr_25, pages: "3-4", effective_from: "AY 2023-24 (rates, H&TE only)"}]
+    confirmed:
+      - "Panjabrao hostel allowance extended to Agriculture department professional courses (gr_48 p.24 para 57) and to SEBC students (gr_48 p.2)."
+    corrections: []
+    not_verifiable:
+      - "The Rs 8 lakh income band for this hostel allowance: page only (the GR read raises the limit for the fee scholarship, not explicitly for the allowance)."
+      - "Allowance rates: the 2024 GR (gr_25) covers DTE, DHE and DOA only; not confirmed for MCAER."
+    conflicts: []
+  mh_doa_panjabrao_hostel:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_25, pages: "3-4, 9-11", effective_from: "AY 2023-24 (rates); AY 2019-20 (SEBC)"}]
+    confirmed:
+      - "Directorate of Art professional courses in govt / aided / partly aided / unaided colleges, admitted through CAP excluding management and institute-level seats (gr_25 p.3)."
+      - "Family income Rs 8.00 lakh or less (gr_25 p.4)."
+      - "Benefit per year Rs 60,000 / 51,000 / 43,000 / 38,000 by city class (gr_25 p.4) - matches the page."
+    corrections:
+      - action: add_rule
+        rule: {id: cap, field: admission_type, op: "==", value: cap}
+        doc: gr_25
+        page: 3
+        quote: "शासनाच्या सक्षम प्राधिकरणामार्फत राबविण्यात येणाऱ्या केंद्रीभूत प्रवेश प्रक्रियेद्वारे (Centralized Admission Process-CAP) (व्यवस्थापन कोट्यातील व संस्थास्तरावरील प्रवेश वगळून) (admission through CAP only, management quota and institute-level excluded) - GR पनियो-2022/प्र.क्र.186/तांशि-4, 05.01.2024"
+        why: "The page lists a CAP document but states no CAP rule; the GR requires CAP."
+      - action: replace_rule
+        target: admission_category
+        rule: {id: admission_category, field: admission_category, op: in, value: [OPEN, SEBC]}
+        doc: gr_25
+        page: 10
+        quote: "सामाजिक व शैक्षणिकदृष्ट्या मागास प्रवर्गातील विद्यार्थ्यांना सन 2019-20 या शैक्षणिक वर्षापासून राजर्षी छत्रपती शाहू महाराज शिक्षण शुल्क शिष्यवृत्ती योजना तसेच डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता विस्तारीत योजना लागू करण्यास ... मान्यता (SEBC students are covered by both schemes from AY 2019-20, in addition to OPEN-category economically weaker students) - GR CBC-2019/प्र.क्र.108/मावक, 11.07.2019, para 1"
+        why: "The page says 'general category' only; the GR extends the scheme to SEBC students."
+    not_verifiable: ["'Not any other Nirvah Bhatta benefit' and exam attendance: manual checks."]
+    conflicts:
+      - "The 2024 GR addresses students 'who did not get a hostel seat'; the page requires 'hosteller (Govt/Private hostel/ Paying Guest/ Tenant)'. Encoded as hosteller, as for the DTE scheme. Human check advised."
+  mh_tdd_vocational_iti_st:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_82, pages: "2-4", effective_from: "ITI session 2019-20"}]
+    confirmed:
+      - "ST students with a caste validity certificate (gr_82 p.3 condition 1); CAP / central online admission, management quota excluded (condition 2); original TC (condition 3); Maharashtra domicile (6); DGT/MSCVT courses (8); two children (9); attendance on biometric system (10)."
+      - "Benefit: 100% of the training fee (gr_82 p.2 para 2(1))."
+    corrections:
+      - action: add_rule
+        rule:
+          id: not_goi_route
+          any:
+            - {id: ssc_not_passed, field: passed_ssc, op: "==", value: false}
+            - {id: income_above_goi_limit, field: annual_family_income, op: ">", value: 250000}
+        doc: gr_82
+        page: 3
+        quote: "इयत्ता 10 वी अनुत्तीर्ण विद्यार्थ्यांसाठी ... रू.8.00 लाखापर्यंत उत्पन्न असणाऱ्या व इयत्ता 10 वी उत्तीर्ण विद्यार्थ्यांसाठी ... रू.2.51 लाख ते 8.00 लाख ... परंतु इयत्ता 10 वी उत्तीर्ण ... रू.2.50 लाखापर्यंत उत्पन्न असणाऱ्या ST विद्यार्थ्यांना केंद्रशासनाच्या पोस्टमॅट्रिक योजनेचे लाभ अनुज्ञेय असल्यामुळे त्यांना या योजनेचे लाभ अनुज्ञेय होणार नाहीत (SSC-passed ST students with income up to Rs 250000 get the GOI post-matric scholarship instead and are NOT eligible for this scheme) - GR 29.07.2019, condition 7"
+        why: "The page says 'as per GOI scholarship' for this group; the GR says this scheme does not apply to them."
+      - action: add_rule
+        rule: {id: caste_validity, field: has_caste_validity, op: "==", value: true}
+        doc: gr_82
+        page: 3
+        quote: "विद्यार्थी अनुसूचित जमातीचा असावा. सदर विद्यार्थ्याने जात वैधता प्रमाणपत्र सादर करणे आवश्यक आहे (the student must be ST and must submit a caste validity certificate; has_caste_validity: true) - GR 29.07.2019, condition 1"
+        why: "The validity certificate is a condition of eligibility, not just a document."
+    not_verifiable: []
+    conflicts: []
+  mh_obc_vocational_iti:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_86, pages: "1-4", effective_from: "ITI session 2021-22"}]
+    confirmed:
+      - "VJNT, OBC and SBC ITI trainees admitted through central online admission, management quota excluded (gr_86 p.2-3 condition 1)."
+      - "Parents' combined income within Rs 8.00 lakh (gr_86 p.3 condition 2); domicile (6); DGT/MSCVT courses (7); two children (8); attendance (9)."
+      - "Benefit: 80% of (private fee minus government ITI fee) (gr_86 p.2 para 2(1))."
+    corrections: []
+    not_verifiable:
+      - "SEBC: the page includes SEBC students; the 2021 GR names only VJNT, OBC and SBC. The GR adding SEBC was not among the linked PDFs. SEBC students are also covered by the SDEED scheme (GR 29.05.2019)."
+    conflicts: []
+  mh_sdeed_vocational_iti_sebc_ews:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_80, pages: "3-6", effective_from: "ITI session 2019-20"}]
+    confirmed:
+      - "SEBC and OPEN (economically weaker) ITI trainees; 80% of (private fee minus government ITI fee), 100% when income is Rs 2.50 lakh or less (gr_80 p.4 para 2)."
+      - "Central online admission, management quota excluded (gr_80 p.5 condition 1); income within Rs 8.00 lakh (condition 2); domicile (6); DGT/MSCVT courses (7); two children (8); attendance (9)."
+    corrections: []
+    not_verifiable: []
+    conflicts: []
+
+  # ================= batch 4 (pages read 2026-12-07) =================
+  mh_tdd_vocational_fee_st:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_8, pages: "1-5", effective_from: "consolidated rules 17.01.2022"}]
+    confirmed:
+      - "ST students in professional courses of government-recognised private unaided and permanently unaided institutions (gr_8 p.1-4)."
+      - "Parents' income above Rs 2.50 lakh; students up to Rs 2.50 lakh get the GOI post-matric scholarship instead (gr_8 p.4 condition 5) - matches the page."
+      - "All children of the same parents can benefit (no two-children limit, p.4 condition 3); deemed and self-financed private universities excluded (p.5 condition 8)."
+    corrections:
+      - action: add_rule
+        rule: {id: unaided, field: institution_type, op: in, value: [unaided, private]}
+        doc: gr_8
+        page: 3
+        quote: "राज्यातील शासन मान्यताप्राप्त खाजगी विनाअनुदानित व कायम विनाअनुदानित शिक्षण संस्थांमधील व्यावसायिक अभ्यासक्रमासाठी प्रवेश घेणाऱ्या अनुसूचित जमातीच्या विद्यार्थ्यांच्या शैक्षणिक शुल्काची प्रतिपूर्ती (fees of ST students in private UNAIDED and permanently unaided institutions) - GR 17.01.2022, para 1"
+        why: "The page does not say the scheme is only for unaided institutions."
+      - action: add_rule
+        rule: {id: domicile, field: domicile_state, op: "==", value: MH}
+        doc: gr_8
+        page: 4
+        quote: "सदर योजनेचा लाभ घेणारा विद्यार्थी महाराष्ट्र राज्याचा रहिवासी असावा (MH resident with own domicile certificate) - GR 17.01.2022, condition 2"
+        why: "The page lists the domicile certificate only as a document."
+      - action: add_rule
+        rule: {id: other, field: availing_other_scholarship, op: "==", value: false}
+        doc: gr_8
+        page: 4
+        quote: "या योजनेंतर्गत शैक्षणिक शुल्काच्या प्रतिपूर्तीचे लाभ घेणाऱ्या विद्यार्थ्याने इतर कोणत्याही शासकीय शिष्यवृत्तीचा / शुल्क प्रतिपूर्तीचा लाभ घेतलेला नसावा (no other government scholarship / fee reimbursement) - GR 17.01.2022, condition 4"
+        why: "Not on the page."
+      - action: add_rule
+        rule: {id: caste_validity, field: has_caste_validity, op: "==", value: true}
+        doc: gr_8
+        page: 4
+        quote: "व्यावसायिक अभ्यासक्रमास प्रवेश घेते वेळेस जात वैधता प्रमाणपत्र बंधनकारक आहे (caste validity certificate is mandatory at admission; has_caste_validity: true) - GR 17.01.2022, condition 7"
+        why: "The page lists it only as a document."
+    not_verifiable:
+      - "Health-science seats filled at institute level after CAP ('against CAP') are excluded (gr_8 p.3 para अ): manual check."
+    conflicts: []
+  mh_tdd_vocational_maintenance_st:
+    level: gr_partial
+    lifecycle: review_due
+    gr_refs: [{doc: gr_9, pages: "1-4", effective_from: "AY 2004-05"}]
+    confirmed:
+      - "Rates: hostellers Rs 700 / 500 / 500 per month, non-hostellers Rs 1,000 / 700 / 500 per month for 10 months by course length (gr_9 p.2) - match the page."
+      - "Income limit = the GOI post-matric scholarship limit and rises with it (gr_9 p.4 condition 3); the page's Rs 2.50 lakh is the current GOI limit for ST."
+    corrections:
+      - action: add_rule
+        rule: {id: goi_holder, field: goi_post_matric_scholarship_holder, op: "==", value: true}
+        doc: gr_9
+        page: 4
+        quote: "विद्यार्थी भारत सरकार शिष्यवृत्तीधारक असावा (the student must hold the Government of India post-matric scholarship) - GR 24.08.2004, annex A condition 2"
+        why: "The allowance is paid on top of the GOI post-matric maintenance allowance; the page does not say so."
+    not_verifiable:
+      - "Students living at their own home are not eligible (gr_9 p.4 condition 7); hostel or proof of staying away from home is a manual check."
+      - "Pages 6-14 of the scan were not read."
+    conflicts: []
+    note: "review_due: 2004 GR, rates unchanged since AY 2004-05 on the page; no later revision found in the linked PDF."
+  mh_vjnt_sbc_maintenance_professional:
+    level: gr_partial
+    lifecycle: review_due
+    gr_refs: [{doc: gr_31, pages: "1-3", effective_from: "AY 2003-04"}]
+    confirmed:
+      - "VJNT and SBC students in professional courses living in college-attached hostels, or outside when no seat is available (gr_31 p.1, annex A p.3)."
+      - "Rates Rs 700 / 500 / 500 per month for 10 months by course length (gr_31 p.3) - match the page."
+      - "Local students living at home are not eligible; a failed student gets nothing for that year (gr_31 p.3)."
+    corrections:
+      - action: add_rule
+        rule: {id: goi_holder, field: goi_post_matric_scholarship_holder, op: "==", value: true}
+        doc: gr_31
+        page: 3
+        quote: "विद्यार्थी भारत सरकार शिष्यवृत्तीधारक असावा (the student must hold the Government of India post-matric scholarship) - GR 18.06.2003, annex A condition 2"
+        why: "The page says only 'eligible for' the post-matric scholarship; the GR requires holding it."
+    not_verifiable:
+      - "The higher 'not staying in government hostel' rates (Rs 1,000 / 700 / 500) on the page were not found in this 2003 GR."
+    conflicts:
+      - "Income: the page says up to Rs 1 lakh; the GR ties the limit to the GOI post-matric scholarship limit (Rs 65,290 in 2003, 'and as revised'). The post-matric scholarship for VJNT/SBC is now PM-YASASVI (GR 20.06.2025, limit Rs 2.50 lakh). Encoded: the page's Rs 1 lakh. Human check needed."
+  mh_vjnt_sbc_shahu_merit:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_32, pages: "1-2", effective_from: "AY 2003-04"}]
+    confirmed:
+      - "VJNT and SBC students with 75% or more in 10th, studying in 11th / 12th, from AY 2003-04 (gr_32 p.1)."
+      - "Same terms as the SC Shahu merit scholarship (GR 11.06.2003): Rs 300 per month for 10 months; no income limit (see mh_sjsa_shahu_merit_sc)."
+    corrections: []
+    not_verifiable:
+      - "'No education gap' comes from the portal page only; the page gives no number of years, so it is a manual check, not a rule."
+    conflicts: []
+  mh_minority_dhe_part2:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_35, pages: "1-3, 6", effective_from: "AY 2022-23"}, {doc: gr_14, pages: "15-16", effective_from: "8 lakh limit, GR 03.11.2018"}]
+    confirmed:
+      - "Arts, commerce and science students after 12th under DHE: min(fee + exam fee, Rs 5,000) (gr_35 p.2 para 2)."
+      - "Family income Rs 8.00 lakh or less (gr_35 p.3 para 4(इ); gr_14 p.15)."
+      - "Maharashtra domicile (gr_35 p.3)."
+    corrections:
+      - action: add_rule
+        rule: {id: ssc, field: passed_ssc, op: "==", value: true}
+        doc: gr_35
+        page: 3
+        quote: "संबंधित अल्पसंख्याक विद्यार्थी महाराष्ट्र राज्याचा अधिवासी (Domicile) असावा व त्याने माध्यमिक शालांत परीक्षा महाराष्ट्र राज्यातून उत्तीर्ण केलेली असावी (Maharashtra domicile and SSC passed from Maharashtra) - GR 04.10.2022, para 5(ग)"
+        why: "The page does not require SSC from Maharashtra."
+      - action: add_rule
+        rule: {id: other, field: availing_other_scholarship, op: "==", value: false}
+        doc: gr_35
+        page: 3
+        quote: "या योजनेअंतर्गत शिष्यवृत्तीधारक विद्यार्थ्याला अन्य शिष्यवृत्ती अथवा विद्यावेतन याचा लाभ घेता येणार नाही (no other scholarship or stipend) - GR 04.10.2022, para 5(क)"
+        why: "Not on the page."
+      - action: add_rule
+        rule: {id: failures, field: failures_in_course, op: "<", value: 2}
+        doc: gr_35
+        page: 6
+        quote: "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळा पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरूपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR अविवि-2020/50, 04.10.2022, para 11"
+        why: "GR para 11 is not on the page."
+      - action: add_rule
+        rule: {id: mode, field: course_mode, op: not_in, value: [distance, part_time, virtual]}
+        doc: gr_35
+        page: 3
+        quote: "दूरस्थ माध्यम / पत्रव्यवहार माध्यम याद्वारे शिकत असलेले विद्यार्थी व अंशकालीन अभ्यासक्रमात शिकत असलेले विद्यार्थी या योजनेकरिता पात्र राहणार नाहीत (distance, correspondence and part-time students are not eligible) - GR 04.10.2022, para 5(घ)"
+        why: "GR para 5(घ) is not on the page."
+    not_verifiable:
+      - "Law and education courses are on the page; the 2022 GR names arts, commerce and science for the Rs 5,000 band."
+      - "Two children: the 2022 GR says only two children of a family; a 2023 corrigendum (gr_26) says any two. Manual check."
+    conflicts: []
+  mh_minority_professional_dmer:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_35, pages: "1-3, 6", effective_from: "AY 2022-23"}]
+    confirmed:
+      - "Recognised medical and paramedical courses: min(fee + exam fee, Rs 50,000) (gr_35 p.1-2)."
+      - "Income Rs 8.00 lakh or less (p.3); CET or non-CET admissions both eligible (p.2 para 4(अ))."
+    corrections:
+      - action: add_rule
+        rule: {id: ssc, field: passed_ssc, op: "==", value: true}
+        doc: gr_35
+        page: 3
+        quote: "संबंधित अल्पसंख्याक विद्यार्थी महाराष्ट्र राज्याचा अधिवासी (Domicile) असावा व त्याने माध्यमिक शालांत परीक्षा महाराष्ट्र राज्यातून उत्तीर्ण केलेली असावी (Maharashtra domicile and SSC passed from Maharashtra) - GR 04.10.2022, para 5(ग)"
+        why: "The page does not require SSC from Maharashtra."
+      - action: add_rule
+        rule: {id: other, field: availing_other_scholarship, op: "==", value: false}
+        doc: gr_35
+        page: 3
+        quote: "या योजनेअंतर्गत शिष्यवृत्तीधारक विद्यार्थ्याला अन्य शिष्यवृत्ती अथवा विद्यावेतन याचा लाभ घेता येणार नाही (no other scholarship or stipend) - GR 04.10.2022, para 5(क)"
+        why: "Not on the page."
+      - action: add_rule
+        rule: {id: failures, field: failures_in_course, op: "<", value: 2}
+        doc: gr_35
+        page: 6
+        quote: "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळा पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरूपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR अविवि-2020/50, 04.10.2022, para 11"
+        why: "GR para 11 is not on the page."
+      - action: add_rule
+        rule: {id: mode, field: course_mode, op: not_in, value: [distance, part_time, virtual]}
+        doc: gr_35
+        page: 3
+        quote: "दूरस्थ माध्यम / पत्रव्यवहार माध्यम याद्वारे शिकत असलेले विद्यार्थी व अंशकालीन अभ्यासक्रमात शिकत असलेले विद्यार्थी या योजनेकरिता पात्र राहणार नाहीत (distance, correspondence and part-time students are not eligible) - GR 04.10.2022, para 5(घ)"
+        why: "GR para 5(घ) is not on the page."
+    not_verifiable:
+      - "30% girls' reservation and community-wise targets: page only."
+    conflicts:
+      - "The page allows students studying outside Maharashtra (if domicile / 15 years' residence); the GR requires SSC passed from Maharashtra. Both kept: SSC rule encoded, study-outside rule as a manual check."
+  mh_minority_professional_mcaer:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_35, pages: "1-3, 6", effective_from: "AY 2022-23"}]
+    confirmed:
+      - "Students of agricultural universities (degree / diploma / PG): min(fee + exam fee, Rs 50,000) (gr_35 p.2 para 1(ग))."
+      - "Income Rs 8.00 lakh or less; domicile and SSC from Maharashtra; no other scholarship (gr_35 p.3)."
+    corrections:
+      - action: add_rule
+        rule: {id: failures, field: failures_in_course, op: "<", value: 2}
+        doc: gr_35
+        page: 6
+        quote: "संपूर्ण अभ्यासक्रमाच्या एकूण कालावधीत दोन किंवा त्यापेक्षा अधिक वेळा पूर्णतः अनुत्तीर्ण झाल्यामुळे ... कायमस्वरूपी अपात्र ठरेल (failed completely 2 or more times during the course: permanently ineligible) - GR अविवि-2020/50, 04.10.2022, para 11"
+        why: "GR para 11 is not on the page."
+      - action: add_rule
+        rule: {id: mode, field: course_mode, op: not_in, value: [distance, part_time, virtual]}
+        doc: gr_35
+        page: 3
+        quote: "दूरस्थ माध्यम / पत्रव्यवहार माध्यम याद्वारे शिकत असलेले विद्यार्थी व अंशकालीन अभ्यासक्रमात शिकत असलेले विद्यार्थी या योजनेकरिता पात्र राहणार नाहीत (distance, correspondence and part-time students are not eligible) - GR 04.10.2022, para 5(घ)"
+        why: "GR para 5(घ) is not on the page."
+    not_verifiable:
+      - "The page says 'any two children'; the 2022 GR says only two children of a family. Manual check."
+    conflicts: []
+
+  # ================= batch 5 (pages read 2026-12-07) =================
+  mh_dhe_eklavya:
+    level: gr_checked
+    lifecycle: active
+    gr_refs: [{doc: gr_16, pages: "6-7, 10-11", effective_from: "GR 07.02.1996; income limit GR 05.02.2004"}]
+    confirmed:
+      - "Rs 5,000 per student; graduation marks 70% for science and 60% for other faculties; PG in arts, commerce, science, education and law (gr_16 p.6)."
+      - "Income limit raised from Rs 35,000 to Rs 75,000 (gr_16 p.11, GR 05.02.2004 para 2) - matches the page."
+    corrections:
+      - action: add_rule
+        rule: {id: other, field: availing_other_scholarship, op: "==", value: false}
+        doc: gr_16
+        page: 7
+        quote: "सदर विद्यार्थ्यास \"एकलव्य\" योजनेच्या अंतर्गत आर्थिक सहाय्य मंजूर झाल्यास त्याला केंद्र/राज्य शासनाची शिष्यवृत्ती स्वीकारता येणार नाही (a student given Eklavya aid cannot take a central / state government scholarship) - GR 07.02.1996, condition 7"
+        why: "Not on the page."
+      - action: add_rule
+        rule: {id: mode, field: course_mode, op: not_in, value: [part_time]}
+        doc: gr_16
+        page: 7
+        quote: "अर्धवेळ अभ्यासक्रमाचा विद्यार्थी या शिष्यवृत्तीसाठी पात्र राहणार नाही (a part-time course student is not eligible) - GR 07.02.1996, condition 4"
+        why: "Not on the page. Correspondence students stay eligible (condition 5)."
+      - action: add_manual
+        text: "Not applicable to B.Ed. training, M.Phil., Ph.D. and similar courses; renewal for the second PG year needs 75% attendance and at least 50% marks in the first year (GR 07.02.1996, p.7 and condition 6)."
+        doc: gr_16
+        page: 7
+    not_verifiable: []
+    conflicts:
+      - "Work: the page says the student must not do any part-time or full-time job; the 1996 GR (condition 2) allows part-time work such as tuition if the earnings stay below the scholarship. Encoded: no full-time employment; part-time work is a manual check."
+  mh_dhe_open_merit:
+    level: gr_partial
+    lifecycle: review_due
+    gr_refs: [{doc: gr_17, pages: "6, 11-12", effective_from: "GR 16.11.1964; rate GR 05.02.2004"}]
+    confirmed:
+      - "1,208 awards at Rs 100 per month from 2003-04 (gr_17 p.11, GR 05.02.2004 table row 2) - matches the page."
+      - "Scholarship for arts, science, commerce and law colleges; awards selected by the Director of Education (gr_17 p.6)."
+    corrections: []
+    not_verifiable:
+      - "60% in 12th and the stream list: the rules GR (SCH.1063-U, 04.06.1964) is cited but not in the PDF; pages 7-10 of the scan were not read."
+    conflicts: []
+    note: "review_due: rates last revised in 2004."
+  mh_dhe_maths_physics_merit:
+    level: gr_partial
+    lifecycle: review_due
+    gr_refs: [{doc: gr_18, pages: "6-8", effective_from: "GR 07.10.1985; rate GR 05.02.2004"}]
+    confirmed:
+      - "100 awards for mathematics and physics students, split between universities (gr_18 p.6)."
+      - "Rate Rs 100 per month from 2003-04 (gr_18 p.7, GR 05.02.2004 table row 4) - matches the page."
+    corrections: []
+    not_verifiable:
+      - "60% in 12th, maths/physics as main subject and the no-other-scholarship condition: page only (the 1985 GR in the PDF only distributes the awards)."
+    conflicts: []
+    note: "review_due: rates last revised in 2004."
+  mh_dhe_vidyaniketan:
+    level: gr_partial
+    lifecycle: review_due
+    gr_refs: [{doc: gr_19, pages: "6-7", effective_from: "GR 02.09.1986"}]
+    confirmed:
+      - "Scholarship for students who passed SSC from a Government Vidyaniketan, for further education (gr_19 p.6)."
+    corrections:
+      - action: replace_rule
+        target: level
+        rule: {id: level, field: course_level, op: in, value: [hsc, ug, pg]}
+        doc: gr_19
+        page: 6
+        quote: "शासकीय विद्यानिकेतनातून माध्यमिक शालांत परीक्षा उत्तीर्ण होणाऱ्या विद्यार्थ्यांना पुढील पदवी/पदव्युत्तर शिक्षणासाठी शिष्यवृत्ती देण्याची योजना (for SSC passers of Government Vidyaniketans: scholarship for further degree / post-graduate education; rates for junior college and college level) - GR 02.09.1986, para 1"
+        why: "The page says 'only UG students' but also gives an 11th-12th rate; the GR covers junior college, degree and post-graduate study."
+    not_verifiable:
+      - "60% in SSC: page only (not in the pages read)."
+    conflicts:
+      - "Amount: the page says Rs 100 per month at both levels; the 1986 GR (p.7) revised the rates to Rs 1,000 per year (junior college) and Rs 1,500 per year (college level). No later revision found in the PDF."
+  mh_dhe_panjabrao_hostel:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_13, pages: "1-4", effective_from: "AY 2019-20 (SEBC extension)"}]
+    confirmed:
+      - "The Panjabrao hostel allowance extended to SEBC students from AY 2019-20 (gr_13 p.1-4) - matches 'general category and SEBC'."
+    corrections: []
+    not_verifiable:
+      - "PDF 13 is shared with the AMS scheme and does not contain the base Panjabrao GR (07.10.2017) or the current rate GR; the rates and the Rs 8 lakh / Rs 1 lakh limits are page-only here (the same rates were confirmed in gr_25 for the DTE scheme)."
+    conflicts: []
+  mh_school_open_merit_junior:
+    level: gr_unavailable
+    lifecycle: active
+    gr_refs: [{doc: gr_27, pages: "1-2", effective_from: null}]
+    confirmed: []
+    corrections: []
+    not_verifiable:
+      - "The PDF linked from this page (PDF 27) is the GR of the EBC merit scholarship (15.10.1996), not of the open merit junior-college scheme. No GR for this scheme was found; all rules are from the page."
+    conflicts: []
+  mh_school_ebc_merit_junior:
+    level: gr_partial
+    lifecycle: active
+    gr_refs: [{doc: gr_28, pages: "1-2", effective_from: "AY 2018-19"}]
+    confirmed:
+      - "EBC post-SSC merit scholarship for 11th-12th, run since 1978-79; 50% marks in SSC; 3,200 awards to the highest scorers (gr_28 p.1)."
+    corrections:
+      - action: add_rule
+        rule: {id: income, field: annual_family_income, op: "<=", value: 800000}
+        doc: gr_28
+        page: 2
+        quote: "च्या ववद्यार्थ्यांच्या पालकाांची एकवत्रत वार्थिक उत्पन्न मयादा रु. ३०,०००/- वरुन रु.८ लाख करण्यास शासन मान्यता देण्यात येत आहे (parents' combined income limit raised from Rs 30,000 to Rs 8 lakh) - GR ईबीसी-2018/प्र.क्र.68/एसडी-5, 09.01.2019, para 1"
+        why: "The page names an EBC scheme and asks for an income certificate but states no income limit."
+    not_verifiable:
+      - "First attempt in SSC: page (and the 1996 GR in PDF 27, p.1); manual check."
+    conflicts:
+      - "Gender: the page overview says 'boys - only' but lists rates for girls; the 1996 GR (PDF 27, p.2) covers boys and girls (विद्यार्थी व विद्यार्थिनी). No gender rule encoded."

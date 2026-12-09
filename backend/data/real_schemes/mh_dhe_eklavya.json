@@ -1,0 +1,265 @@
+{
+  "scheme_id": "mh_dhe_eklavya",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Eklavya Scholarship",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Higher Education (DHE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs 5,000 for all sanctioned students (GR 07.02.1996). Selection of candidates is on merit basis."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "pg",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_eklavya",
+          "page": null,
+          "quote": "Those students who admitted for Post Graduate and obtained 60 percent marks in arts commerce and law graduation and 70 % marks in Science graduation are eligible to apply for this scolarship."
+        }
+      },
+      {
+        "id": "marks",
+        "any": [
+          {
+            "id": "marks_acl",
+            "all": [
+              {
+                "id": "stream_acl",
+                "field": "course_stream",
+                "op": "in",
+                "value": [
+                  "arts",
+                  "commerce",
+                  "law"
+                ],
+                "source": {
+                  "doc_id": "mahadbt_mh_dhe_eklavya",
+                  "page": null,
+                  "quote": "Students must graduate from Law, Commerce & Arts having 60% marks and for Science students must have 70%."
+                }
+              },
+              {
+                "id": "grad_60",
+                "field": "graduation_percentage",
+                "op": ">=",
+                "value": 60,
+                "source": {
+                  "doc_id": "mahadbt_mh_dhe_eklavya",
+                  "page": null,
+                  "quote": "Students must graduate from Law, Commerce & Arts having 60% marks and for Science students must have 70%."
+                }
+              }
+            ]
+          },
+          {
+            "id": "marks_sci",
+            "all": [
+              {
+                "id": "stream_sci",
+                "field": "course_stream",
+                "op": "==",
+                "value": "science",
+                "source": {
+                  "doc_id": "mahadbt_mh_dhe_eklavya",
+                  "page": null,
+                  "quote": "Students must graduate from Law, Commerce & Arts having 60% marks and for Science students must have 70%."
+                }
+              },
+              {
+                "id": "grad_70",
+                "field": "graduation_percentage",
+                "op": ">=",
+                "value": 70,
+                "source": {
+                  "doc_id": "mahadbt_mh_dhe_eklavya",
+                  "page": null,
+                  "quote": "Students must graduate from Law, Commerce & Arts having 60% marks and for Science students must have 70%."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 75000,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_eklavya",
+          "page": null,
+          "quote": "Annual income of the applicant's parents should be less than/equal to Rs. 75,000/- limit."
+        }
+      },
+      {
+        "id": "job",
+        "field": "in_full_time_employment",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_eklavya",
+          "page": null,
+          "quote": "The beneficiary should not do a part-time or full-time job anywhere."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_eklavya",
+          "page": null,
+          "quote": "The applicant must be a resident of the Maharashtra State."
+        }
+      },
+      {
+        "id": "in_mh",
+        "field": "institution_in_maharashtra",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_eklavya",
+          "page": null,
+          "quote": "Maharashtrian Students studying Out of Maharashtra cannot apply for this scheme."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_pdf_16",
+          "page": 7,
+          "quote": "सदर विद्यार्थ्यास \"एकलव्य\" योजनेच्या अंतर्गत आर्थिक सहाय्य मंजूर झाल्यास त्याला केंद्र/राज्य शासनाची शिष्यवृत्ती स्वीकारता येणार नाही (a student given Eklavya aid cannot take a central / state government scholarship) - GR 07.02.1996, condition 7"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "not_in",
+        "value": [
+          "part_time"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_16",
+          "page": 7,
+          "quote": "अर्धवेळ अभ्यासक्रमाचा विद्यार्थी या शिष्यवृत्तीसाठी पात्र राहणार नाही (a part-time course student is not eligible) - GR 07.02.1996, condition 4"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Annual Income Certificate issued by Tahsildar"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year mark sheet (graduation)"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Selection of Candidates Is on Merit basis.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_eklavya",
+        "page": null,
+        "quote": "Selection of Candidates Is on Merit basis."
+      }
+    },
+    {
+      "text": "Not applicable to B.Ed. training, M.Phil., Ph.D. and similar courses; renewal for the second PG year needs 75% attendance and at least 50% marks in the first year (GR 07.02.1996, p.7 and condition 6).",
+      "reason": "Stated in the GR; no profile field expresses it",
+      "source": {
+        "doc_id": "mahadbt_pdf_16",
+        "page": 7,
+        "quote": "Not applicable to B.Ed. training, M.Phil., Ph.D. and similar courses; renewal for the second PG year needs 75% attendance and at least 50% marks in the first year (GR 07.02.1996, p.7 and condition 6)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dhe_eklavya",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A1655B141877065672B6A562E1EC5891E6D5A884AC6702F5D",
+      "title": "MahaDBT scheme page: Eklavya Scholarship"
+    },
+    {
+      "doc_id": "mahadbt_pdf_16",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/16.pdf",
+      "title": "Government Resolution PDF 16 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A1655B141877065672B6A562E1EC5891E6D5A884AC6702F5D",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_16",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/16.pdf",
+        "pages": "6-7, 10-11",
+        "effective_from": "GR 07.02.1996; income limit GR 05.02.2004",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "Work: the page says the student must not do any part-time or full-time job; the 1996 GR (condition 2) allows part-time work such as tuition if the earnings stay below the scholarship. Encoded: no full-time employment; part-time work is a manual check."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "merit",
+      "post-graduate"
+    ],
+    "education_levels": [
+      "pg"
+    ]
+  }
+}

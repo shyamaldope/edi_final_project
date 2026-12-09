@@ -1,0 +1,150 @@
+{
+  "scheme_id": "mh_dhe_ex_servicemen_concession",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Education Concession to the Children of Ex-Servicemen",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Higher Education (DHE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Admission fee, semester fee, library fee and laboratory fee: 100% each."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "ex_serviceman",
+        "field": "parent_ex_serviceman",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_ex_servicemen_concession",
+          "page": null,
+          "quote": "Students should be Son/Daughter/Wife/Widow of an EX-SERVICEMAN"
+        }
+      },
+      {
+        "id": "institution",
+        "field": "institution_type",
+        "op": "in",
+        "value": [
+          "government",
+          "aided"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_ex_servicemen_concession",
+          "page": null,
+          "quote": "Only government and aided college."
+        }
+      },
+      {
+        "id": "in_mh",
+        "field": "institution_in_maharashtra",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_ex_servicemen_concession",
+          "page": null,
+          "quote": "Maharashtrian Students studying Out of Maharashtra cannot apply for this scheme."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "ex_serviceman_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Eligiblity Certificate issued by collector and President of DSSA board."
+    },
+    {
+      "type": "fee_receipt",
+      "mandatory": true,
+      "validity": null,
+      "note": "Admission receipt"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "The wife or widow of an ex-serviceman can also apply; this app only asks whether a parent is an ex-serviceman, so a wife/widow applicant must check the official page.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_ex_servicemen_concession",
+        "page": null,
+        "quote": "The wife or widow of an ex-serviceman can also apply; this app only asks whether a parent is an ex-serviceman, so a wife/widow applicant must check the official page."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dhe_ex_servicemen_concession",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7909EC2FB46546FC0ADC6852AEB8D3556C79D437D47E3A55",
+      "title": "MahaDBT scheme page: Education Concession to the Children of Ex-Servicemen"
+    },
+    {
+      "doc_id": "mahadbt_pdf_15",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/15.pdf",
+      "title": "Government Resolution PDF 15 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7909EC2FB46546FC0ADC6852AEB8D3556C79D437D47E3A55",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_unavailable). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_unavailable",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_15",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/15.pdf",
+        "pages": "20",
+        "effective_from": null,
+        "readability": "mostly_scanned"
+      }
+    ],
+    "open_issues": [
+      "gr_15 is mainly an unrelated Minority Development GR (2011); the ex-servicemen eligibility clauses were not legible. Rules rest on the portal page only."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "children of ex-servicemen"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

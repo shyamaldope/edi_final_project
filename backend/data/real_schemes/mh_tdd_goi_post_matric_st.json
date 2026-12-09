@@ -1,0 +1,166 @@
+{
+  "scheme_id": "mh_tdd_goi_post_matric_st",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Post Matric Scholarship Scheme (Government Of India) for Scheduled Tribe students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Tribal Development Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Maintenance allowance per month by course group (hosteller / day scholar: Group 1 Rs 1200/550, Group 2 Rs 820/530, Group 3 Rs 570/300, Group 4 Rs 380/230), plus reader, escort, study-tour, thesis and book allowances where applicable."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "ST",
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_goi_post_matric_st",
+          "page": null,
+          "quote": "Applicable for ST only"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_goi_post_matric_st",
+          "page": null,
+          "quote": "If Family Income <= 2,50,000, he will get the scholarship"
+        }
+      },
+      {
+        "id": "ssc",
+        "field": "passed_ssc",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_tdd_goi_post_matric_st",
+          "page": null,
+          "quote": "Minimum 10th Pass"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year's marksheet"
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Professional Course selected than caste validity certificate mandatory"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Back to back drop for 2 years he/she will not be allowed to fill form.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_goi_post_matric_st",
+        "page": null,
+        "quote": "Back to back drop for 2 years he/she will not be allowed to fill form."
+      }
+    },
+    {
+      "text": "If student fails in any year then he is not paid the scholarship for that particular year",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_tdd_goi_post_matric_st",
+        "page": null,
+        "quote": "If student fails in any year then he is not paid the scholarship for that particular year"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_tdd_goi_post_matric_st",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A668ED132B54E2162E54C475F826D85C79DA948301E5F7772",
+      "title": "MahaDBT scheme page: Post Matric Scholarship Scheme (Government Of India) for Scheduled Tribe students"
+    },
+    {
+      "doc_id": "mahadbt_pdf_6",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/6.pdf",
+      "title": "Government Resolution PDF 6 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A668ED132B54E2162E54C475F826D85C79DA948301E5F7772",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "review_due",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_6",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/6.pdf",
+        "pages": "1",
+        "effective_from": "GR 17.01.2022",
+        "readability": "scanned"
+      }
+    ],
+    "open_issues": [
+      "Remaining pages are scanned annexures; course groups and rates were not re-read."
+    ]
+  },
+  "catalogue": {
+    "level": "centrally_sponsored",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "ST"
+    ],
+    "education_levels": [
+      "hsc",
+      "iti",
+      "diploma",
+      "ug",
+      "pg",
+      "phd"
+    ]
+  }
+}

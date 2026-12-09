@@ -1,0 +1,308 @@
+{
+  "scheme_id": "mh_dhe_panjabrao_hostel",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Dr. Panjabrao Deshmukh Vasatigruh Nirvah Bhatta Yojna (DHE)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Higher Education (DHE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Professional courses: Hostel allowance per year (food + residence + subsistence): Rs 60,000 in Mumbai, Mumbai suburbs, Navi Mumbai, Thane, Pune, Pimpri Chinchwad and Nagpur; Rs 51,000 in other revenue divisional cities and remaining C class municipal areas; Rs 43,000 in other districts; Rs 38,000 in talukas. Children of registered labourers / marginal land holders and students with family income up to Rs 1 lakh: all eligible students; income Rs 1-8 lakh: 500 students per district (33% for girls, course-wise merit). Non-professional courses (income up to Rs 1 lakh): Rs 2,000 per year for 10 months."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+          "page": null,
+          "quote": "1. Applicant should be Domicile of Maharashtra."
+        }
+      },
+      {
+        "id": "income_by_course",
+        "any": [
+          {
+            "id": "professional_band",
+            "all": [
+              {
+                "id": "professional",
+                "field": "is_professional_course",
+                "op": "==",
+                "value": true,
+                "source": {
+                  "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+                  "page": null,
+                  "quote": "Economically Backward Class Student (Annual Family Income - More than 1 Lakh to 8 Lakhs)"
+                }
+              },
+              {
+                "id": "income_prof",
+                "field": "annual_family_income",
+                "op": "<=",
+                "value": 800000,
+                "source": {
+                  "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+                  "page": null,
+                  "quote": "Economically Backward Class Student (Annual Family Income - More than 1 Lakh to 8 Lakhs)"
+                }
+              }
+            ]
+          },
+          {
+            "id": "non_professional_band",
+            "all": [
+              {
+                "id": "non_professional",
+                "field": "is_professional_course",
+                "op": "==",
+                "value": false,
+                "source": {
+                  "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+                  "page": null,
+                  "quote": "3. For Non Professional Courses, applicant should have upto 1 lakh family Annual Income."
+                }
+              },
+              {
+                "id": "income_nonprof",
+                "field": "annual_family_income",
+                "op": "<=",
+                "value": 100000,
+                "source": {
+                  "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+                  "page": null,
+                  "quote": "3. For Non Professional Courses, applicant should have upto 1 lakh family Annual Income."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "two_children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+          "page": null,
+          "quote": "5. As per Government Resolution first two children eligible for scheme."
+        }
+      },
+      {
+        "id": "admission_category",
+        "field": "admission_category",
+        "op": "in",
+        "value": [
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+          "page": null,
+          "quote": "6. Candidates are eligible those who have taken an admission under general category and SEBC Category."
+        }
+      },
+      {
+        "id": "hosteller",
+        "field": "is_hosteller",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+          "page": null,
+          "quote": "8. Applicant should be hosteller.(Govt/Private hostel/ Paying Guest/ Tenant.)"
+        }
+      },
+      {
+        "id": "gap",
+        "field": "gap_years",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+          "page": null,
+          "quote": "11. During course, candidate should not have a gap of 2 years."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Registered labour certificate / Alpabhudharak certificate / family annual income certificate"
+    },
+    {
+      "type": "hostel_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Hosteller document"
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": false,
+      "validity": null,
+      "note": "CAP related document (only for B.Ed, Law, BPEd, MPEd)"
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Gap related document (if gap is there)"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Family declaration certificate about two children"
+    },
+    {
+      "type": "attendance_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year mark sheet"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "2. For professional courses, Applicant should be a child of registered labor , child of Alpabhudarak or both as total annual income of family/ Guardian should not be more than 8.lakh.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+        "page": null,
+        "quote": "2. For professional courses, Applicant should be a child of registered labor , child of Alpabhudarak or both as total annual income of family/ Guardian should not be more than 8.lakh."
+      }
+    },
+    {
+      "text": "7. Courses by GR 07/10/17 (DHE courses) can apply.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+        "page": null,
+        "quote": "7. Courses by GR 07/10/17 (DHE courses) can apply."
+      }
+    },
+    {
+      "text": "9. Applicant should not avail any other Nirvah Bhatta benefit.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+        "page": null,
+        "quote": "9. Applicant should not avail any other Nirvah Bhatta benefit."
+      }
+    },
+    {
+      "text": "10. Courses approved by (Govt/AICTE,PCI/COA/MCI/NCTE/University etc ) are eligible.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+        "page": null,
+        "quote": "10. Courses approved by (Govt/AICTE,PCI/COA/MCI/NCTE/University etc ) are eligible."
+      }
+    },
+    {
+      "text": "12. Applicant should attempt every semester or annual exam.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+        "page": null,
+        "quote": "12. Applicant should attempt every semester or annual exam."
+      }
+    },
+    {
+      "text": "Excluding Private Universities / Self-financed Private Universities",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+        "page": null,
+        "quote": "Excluding Private Universities / Self-financed Private Universities"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dhe_panjabrao_hostel",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A1FA3AA7E67D54CF402FD88D88C64949C41EC3238C8545A71",
+      "title": "MahaDBT scheme page: Dr. Panjabrao Deshmukh Vasatigruh Nirvah Bhatta Yojna (DHE)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_13",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/13.pdf",
+      "title": "Government Resolution PDF 13 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A1FA3AA7E67D54CF402FD88D88C64949C41EC3238C8545A71",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_13",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/13.pdf",
+        "pages": "1-4",
+        "effective_from": "AY 2019-20 (SEBC extension)",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "PDF 13 is shared with the AMS scheme and does not contain the base Panjabrao GR (07.10.2017) or the current rate GR; the rates and the Rs 8 lakh / Rs 1 lakh limits are page-only here (the same rates were confirmed in gr_25 for the DTE scheme)."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "OPEN",
+      "SEBC",
+      "hostel"
+    ],
+    "education_levels": [
+      "ug",
+      "pg"
+    ]
+  }
+}

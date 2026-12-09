@@ -1,0 +1,212 @@
+{
+  "scheme_id": "mh_dmer_shahu_fee",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Rajarshri Chhatrapati Shahu Maharaj Fee Reimbursement Scheme (DMER)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Medical Education and Research (DMER)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "50% fee reimbursement (tuition fee + exam fee)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "stream",
+        "field": "course_stream",
+        "op": "in",
+        "value": [
+          "medical",
+          "dental",
+          "nursing"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_shahu_fee",
+          "page": null,
+          "quote": "Eligible Courses: MBBS, BDS, BAMS, BHMS, BPTH ,BOTH,B.SC Nursing, BUMS, BP & O, BASLP in government aided/Corporation/Private un-aided colleges."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "ug",
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_shahu_fee",
+          "page": null,
+          "quote": "Eligible Courses: MBBS, BDS, BAMS, BHMS, BPTH ,BOTH,B.SC Nursing, BUMS, BP & O, BASLP in government aided/Corporation/Private un-aided colleges."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_pdf_33",
+          "page": 6,
+          "quote": "पालकांचे एकत्रित वार्षिक उत्पन्न हे रु.८.०० लाखाच्या मर्यादेत असेल (parents' combined income within the Rs 8.00 lakh limit) - GR MED-1018/49, 28.06.2018, para 3"
+        }
+      },
+      {
+        "id": "admission",
+        "field": "admission_category",
+        "op": "in",
+        "value": [
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dmer_shahu_fee",
+          "page": null,
+          "quote": "Candidates are eligible those who have taken an admission under General category and SEBC Category"
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "not_in",
+        "value": [
+          "management",
+          "institute_level"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_24",
+          "page": 68,
+          "quote": "केंद्रीभूत प्रवेश पध्दतीने अथवा विहित पध्दतीने प्रवेश घेणाऱ्या (व्यवस्थापन कोटा / संस्था स्तरावरील प्रवेश वगळून) (CAP or prescribed admission; management quota and institute-level admissions excluded) - GR TEM-2018/35, 31.03.2018, covers Medical Education"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "New applicants: HSC and SSC marksheet; previous year's marksheet"
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate of Parents"
+    },
+    {
+      "type": "affidavit",
+      "mandatory": true,
+      "validity": null,
+      "note": "Affidavit"
+    },
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "pan_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "Father's PAN card (student's and mother's PAN optional)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Only these courses: MBBS, BDS, BAMS, BHMS, BPTH, BOTH, B.Sc Nursing, BUMS, BP & O, BASLP (the profile's course stream is broader than this list).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dmer_shahu_fee",
+        "page": null,
+        "quote": "Only these courses: MBBS, BDS, BAMS, BHMS, BPTH, BOTH, B.Sc Nursing, BUMS, BP & O, BASLP (the profile's course stream is broader than this list)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dmer_shahu_fee",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A85D4A975C5D5142BC657258E23D57FBDAD7167545F0B41EF",
+      "title": "MahaDBT scheme page: Rajarshri Chhatrapati Shahu Maharaj Fee Reimbursement Scheme (DMER)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_33",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/33.pdf",
+      "title": "Government Resolution PDF 33 linked from the scheme page"
+    },
+    {
+      "doc_id": "mahadbt_pdf_24",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/24.pdf",
+      "title": "Government Resolution PDF 24 (MahaDBT)",
+      "sha256": "899aecb3e92033a302d99f192c67c298a7c4f225eb2a6f0a59fd98d75ca3915a"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A85D4A975C5D5142BC657258E23D57FBDAD7167545F0B41EF",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_33",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/33.pdf",
+        "pages": "5-6",
+        "effective_from": "AY 2018-19",
+        "readability": "partly_legacy_font"
+      },
+      {
+        "doc_id": "mahadbt_pdf_24",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/24.pdf",
+        "pages": "67-68",
+        "effective_from": "AY 2018-19",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "Portal page says income '< Rs.8,00,000'; GR says 'within Rs 8.00 lakh'. The GR (legal source) is applied."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "economically weaker (EBC)",
+      "open category",
+      "SEBC",
+      "medical & health sciences"
+    ],
+    "education_levels": [
+      "ug"
+    ]
+  }
+}

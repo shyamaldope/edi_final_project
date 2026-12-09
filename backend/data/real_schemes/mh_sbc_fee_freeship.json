@@ -1,0 +1,294 @@
+{
+  "scheme_id": "mh_sbc_fee_freeship",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Tuition Fees and Examination Fees to SBC Students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "VJNT, OBC and SBC Welfare Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Tuition fees and exam fees reimbursed; 100% for professional courses admitted through CAP in Govt., Govt. approved private, non-aided and permanently non granted colleges (GR dated 12/3/2007). Deemed-university admissions get no benefit."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "SBC",
+        "source": {
+          "doc_id": "mahadbt_mh_sbc_fee_freeship",
+          "page": null,
+          "quote": "Applicant should be belongs to SBC Category."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_sbc_fee_freeship",
+          "page": null,
+          "quote": "Applicants must be residents of Maharashtra."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "in",
+        "value": [
+          "hsc",
+          "iti",
+          "diploma",
+          "ug",
+          "pg",
+          "phd"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_sbc_fee_freeship",
+          "page": null,
+          "quote": "Applicant must be taking post matric education."
+        }
+      },
+      {
+        "id": "cap_if_professional",
+        "any": [
+          {
+            "id": "not_prof",
+            "field": "is_professional_course",
+            "op": "==",
+            "value": false,
+            "source": {
+              "doc_id": "mahadbt_pdf_24",
+              "page": 67,
+              "quote": "विमुक्त जाती, भटक्या जमाती, इतर मागासवर्ग व विशेष मागास प्रवर्गातील विद्यार्थ्यांसाठी शैक्षणिक शुल्क प्रतिपूर्ती योजनेंतर्गत पालकांची वार्षिक उत्पन्न मर्यादा सन 2017-18 ... पासून रुपये 6.00 लाखावरुन रुपये 8.00 लाख (fee reimbursement for VJ/NT/OBC/SBC students: parents' income limit Rs 6 -> 8 lakh from AY 2017-18, GR EBC-2017/27 of 01.01.2018, cited in GR TEM-2018/35)"
+            }
+          },
+          {
+            "id": "professional_conditions",
+            "all": [
+              {
+                "id": "cap",
+                "field": "admission_type",
+                "op": "==",
+                "value": "cap",
+                "source": {
+                  "doc_id": "mahadbt_pdf_30",
+                  "page": 26,
+                  "quote": "तंत्रशिक्षणाशी निगडीत पदविका, पदवी, पदव्युत्तर अभ्यासक्रमांसाठी ... शासनाच्या केंद्रीभूत प्रवेश प्रक्रियेद्वारे (CAP) प्रवेश घेतला असल्यासच (professional technical courses: only if admitted through the government's CAP) - GR EBC-2016/221, condition 5"
+                }
+              },
+              {
+                "id": "income",
+                "field": "annual_family_income",
+                "op": "<=",
+                "value": 800000,
+                "source": {
+                  "doc_id": "mahadbt_pdf_24",
+                  "page": 67,
+                  "quote": "विमुक्त जाती, भटक्या जमाती, इतर मागासवर्ग व विशेष मागास प्रवर्गातील विद्यार्थ्यांसाठी शैक्षणिक शुल्क प्रतिपूर्ती योजनेंतर्गत पालकांची वार्षिक उत्पन्न मर्यादा सन 2017-18 ... पासून रुपये 6.00 लाखावरुन रुपये 8.00 लाख (fee reimbursement for VJ/NT/OBC/SBC students: parents' income limit Rs 6 -> 8 lakh from AY 2017-18, GR EBC-2017/27 of 01.01.2018, cited in GR TEM-2018/35)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate / Non Creamy layer Certificate"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "HSC or SSC marksheet or last examination marksheet"
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "In case of gap it is mandatory"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Declaration certificate of parents/guardians about number of children beneficiaries"
+    },
+    {
+      "type": "father_death_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "If applicable father death certificate"
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": false,
+      "validity": null,
+      "note": "CAP Allotment Letter (For Professional Courses)"
+    },
+    {
+      "type": "caste_validity_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "For Professional Courses As Per GR Dated 31st July 2008"
+    },
+    {
+      "type": "school_leaving_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Leaving Certificate"
+    },
+    {
+      "type": "ration_card",
+      "mandatory": true,
+      "validity": null,
+      "note": "Ration card for identify number of children's in family"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "The page states no income limit in its eligibility list; it asks for an Income certificate / Non Creamy layer Certificate.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sbc_fee_freeship",
+        "page": null,
+        "quote": "The page states no income limit in its eligibility list; it asks for an Income certificate / Non Creamy layer Certificate."
+      }
+    },
+    {
+      "text": "Applicants must be pursuing the education course approved by the government for Post Matric courses.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sbc_fee_freeship",
+        "page": null,
+        "quote": "Applicants must be pursuing the education course approved by the government for Post Matric courses."
+      }
+    },
+    {
+      "text": "Also those applicants are taken admission in Deemed University for professional courses won’t get benefit of scholarship / freeship.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sbc_fee_freeship",
+        "page": null,
+        "quote": "Also those applicants are taken admission in Deemed University for professional courses won’t get benefit of scholarship / freeship."
+      }
+    },
+    {
+      "text": "If an applicant pursuing professional course admitted for year 2015-16 onwards fails in the examination two or more times in particular academic course duration then he / she not eligible for the freeship.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sbc_fee_freeship",
+        "page": null,
+        "quote": "If an applicant pursuing professional course admitted for year 2015-16 onwards fails in the examination two or more times in particular academic course duration then he / she not eligible for the freeship."
+      }
+    },
+    {
+      "text": "Applicant cannot take freeship for more than 2 professional courses.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sbc_fee_freeship",
+        "page": null,
+        "quote": "Applicant cannot take freeship for more than 2 professional courses."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_sbc_fee_freeship",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A1D7F9196D9D63BED796B8715593324631CD0734AB93952ED",
+      "title": "MahaDBT scheme page: Tuition Fees and Examination Fees to SBC Students"
+    },
+    {
+      "doc_id": "mahadbt_pdf_30",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/30.pdf",
+      "title": "Government Resolution PDF 30 linked from the scheme page"
+    },
+    {
+      "doc_id": "mahadbt_pdf_24",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/24.pdf",
+      "title": "Government Resolution PDF 24 (MahaDBT)",
+      "sha256": "899aecb3e92033a302d99f192c67c298a7c4f225eb2a6f0a59fd98d75ca3915a"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A1D7F9196D9D63BED796B8715593324631CD0734AB93952ED",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_30",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/30.pdf",
+        "pages": "24-28",
+        "effective_from": "AY 2015-16",
+        "readability": "partly_scanned"
+      },
+      {
+        "doc_id": "mahadbt_pdf_24",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/24.pdf",
+        "pages": "67",
+        "effective_from": "AY 2017-18 (8 lakh limit)",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "Income limit for NON-professional courses: not stated in the readable GR text; the scanned pages 1-23 and 32-53 were not read.",
+      "GR EBC-2017/27 (01.01.2018) itself is not in any downloaded PDF; its content is known only from the recital in TEM-2018/35.",
+      "Portal page: 'no income limit in its eligibility list'. GR: Rs 8 lakh for professional courses. GR applied for professional courses."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "SBC"
+    ],
+    "education_levels": [
+      "hsc",
+      "iti",
+      "diploma",
+      "ug",
+      "pg",
+      "phd"
+    ]
+  }
+}

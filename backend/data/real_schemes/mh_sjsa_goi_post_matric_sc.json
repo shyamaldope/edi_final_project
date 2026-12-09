@@ -1,0 +1,196 @@
+{
+  "scheme_id": "mh_sjsa_goi_post_matric_sc",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Government of India Post-Matric Scholarship",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Social Justice and Special Assistance Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Compulsory non-refundable fees paid to the institution, plus an annual maintenance allowance by course group: Group 1 Rs 13,500 (hosteller) / Rs 7,000 (day scholar); Group 2 Rs 9,500 / 6,500; Group 3 Rs 6,000 / 3,000; Group 4 Rs 4,000 / 2,500; 10% more for students with disabilities; no maintenance allowance for distance/online learners (GR 07.07.2023 annex para 10, rates from AY 2021-22)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 250000,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_goi_post_matric_sc",
+          "page": null,
+          "quote": "The parents/Guardian annual income shall be less than or equal to Rs. 2,50,000."
+        }
+      },
+      {
+        "id": "category",
+        "field": "category",
+        "op": "in",
+        "value": [
+          "SC",
+          "NB"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_goi_post_matric_sc",
+          "page": null,
+          "quote": "Student category shall belong to Scheduled caste or Navbouddha"
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_goi_post_matric_sc",
+          "page": null,
+          "quote": "Student shall belong to resident of Maharashtra"
+        }
+      },
+      {
+        "id": "ssc",
+        "field": "passed_ssc",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_goi_post_matric_sc",
+          "page": null,
+          "quote": "Student should be passes SSC/equivalent Matric."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income Certificate (Provided by Tahesildar)"
+    },
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet for last appeared examination; mark sheet for SSC or HSC"
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Gap & Self Declaration (if required)"
+    },
+    {
+      "type": "hostel_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Hostel Certificate (if required)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Failure: if student fail first time then should avail Exam fees & maintenance allowance. If fails second time in same class then he/she will not get any allowance and after two drops he will pass and go to next class then he will be eligible.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sjsa_goi_post_matric_sc",
+        "page": null,
+        "quote": "Failure: if student fail first time then should avail Exam fees & maintenance allowance. If fails second time in same class then he/she will not get any allowance and after two drops he will pass and go to next class then he will be eligible."
+      }
+    },
+    {
+      "text": "In case of student studying out of Maharashtra then same rules are applicable as per GOI.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sjsa_goi_post_matric_sc",
+        "page": null,
+        "quote": "In case of student studying out of Maharashtra then same rules are applicable as per GOI."
+      }
+    },
+    {
+      "text": "Only 2 professional Courses are allowed.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sjsa_goi_post_matric_sc",
+        "page": null,
+        "quote": "Only 2 professional Courses are allowed."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_sjsa_goi_post_matric_sc",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B",
+      "title": "MahaDBT scheme page: Government of India Post-Matric Scholarship"
+    },
+    {
+      "doc_id": "mahadbt_pdf_1",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/1.pdf",
+      "title": "Government Resolution PDF 1 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "review_due",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_1",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/1.pdf",
+        "pages": "1-7, 12",
+        "effective_from": "AY 2020-21 to 2025-26",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "The central guidelines adopted by this GR are valid from 2020-21 to 2025-26 (gr_1 p.6 para 13). Re-check for AY 2026-27."
+    ]
+  },
+  "catalogue": {
+    "level": "centrally_sponsored",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "SC",
+      "Neo-Buddhist"
+    ],
+    "education_levels": [
+      "hsc",
+      "iti",
+      "diploma",
+      "ug",
+      "pg",
+      "phd"
+    ]
+  }
+}

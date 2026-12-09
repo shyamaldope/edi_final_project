@@ -1,0 +1,132 @@
+{
+  "scheme_id": "mh_school_open_merit_junior",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Open Merit Scholarships in Junior College",
+    "mr": null,
+    "hi": null
+  },
+  "department": "School Education and Sports Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "For students in class 11th and 12th: INR 50 per month for ten months (Rs. 500 per Year)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "hsc",
+        "source": {
+          "doc_id": "mahadbt_mh_school_open_merit_junior",
+          "page": null,
+          "quote": "Applicant must be studying in Class 11 or 12."
+        }
+      },
+      {
+        "id": "ssc",
+        "field": "ssc_percentage",
+        "op": ">=",
+        "value": 60,
+        "source": {
+          "doc_id": "mahadbt_mh_school_open_merit_junior",
+          "page": null,
+          "quote": "Applicant must have secured a minimum of 60 percent marks in the SSC examination in First Attempt."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "SSC mark sheet; for renewal the 11th standard mark sheet"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Applicant must have secured a minimum of 60 percent marks in the SSC examination in First Attempt.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_school_open_merit_junior",
+        "page": null,
+        "quote": "Applicant must have secured a minimum of 60 percent marks in the SSC examination in First Attempt."
+      }
+    },
+    {
+      "text": "The continuance of scholarships is subject to satisfactory progress and securing at least 50 % marks at the end of the first year of Junior College",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_school_open_merit_junior",
+        "page": null,
+        "quote": "The continuance of scholarships is subject to satisfactory progress and securing at least 50 % marks at the end of the first year of Junior College"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_school_open_merit_junior",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AD2BE9F3A5300828BE4EFF8979CAC37F89BF462A7353CD060",
+      "title": "MahaDBT scheme page: Open Merit Scholarships in Junior College"
+    },
+    {
+      "doc_id": "mahadbt_pdf_27",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/27.pdf",
+      "title": "Government Resolution PDF 27 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AD2BE9F3A5300828BE4EFF8979CAC37F89BF462A7353CD060",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_unavailable). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_unavailable",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_27",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/27.pdf",
+        "pages": "1-2",
+        "effective_from": null,
+        "readability": "legacy_font"
+      }
+    ],
+    "open_issues": [
+      "The PDF linked from this page (PDF 27) is the GR of the EBC merit scholarship (15.10.1996), not of the open merit junior-college scheme. No GR for this scheme was found; all rules are from the page."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "merit"
+    ],
+    "education_levels": [
+      "hsc"
+    ]
+  }
+}

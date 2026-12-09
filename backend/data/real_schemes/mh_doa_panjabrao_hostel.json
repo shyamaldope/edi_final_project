@@ -1,0 +1,257 @@
+{
+  "scheme_id": "mh_doa_panjabrao_hostel",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Dr. Punjabrao Deshmukh Vasatigruh Nirvah Bhatta Yojna (Directorate of Art)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Art",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Hostel allowance per year (food + residence + subsistence): Rs 60,000 in Mumbai, Mumbai suburbs, Navi Mumbai, Thane, Pune, Pimpri Chinchwad and Nagpur; Rs 51,000 in other revenue divisional cities and remaining C class municipal areas; Rs 43,000 in other districts; Rs 38,000 in talukas. Children of registered labourers / marginal land holders and students with family income up to Rs 1 lakh: all eligible students; income Rs 1-8 lakh: 500 students per district (33% for girls, course-wise merit)."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+          "page": null,
+          "quote": "Applicant should be Domicile of Maharashtra."
+        }
+      },
+      {
+        "id": "professional",
+        "field": "is_professional_course",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+          "page": null,
+          "quote": "The student’s those who have taken an admission for Professional courses which come Under Directorate of Art"
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+          "page": null,
+          "quote": "For professional courses, Applicant should be a child of registered labor , child of Alpabhudarak or both as total annual income of family/ Guardian should not be more than 8 lakh."
+        }
+      },
+      {
+        "id": "two_children",
+        "field": "among_first_two_children",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+          "page": null,
+          "quote": "As per Government Resolution first two children eligible for scheme."
+        }
+      },
+      {
+        "id": "admission_category",
+        "field": "admission_category",
+        "op": "in",
+        "value": [
+          "OPEN",
+          "SEBC"
+        ],
+        "source": {
+          "doc_id": "mahadbt_pdf_25",
+          "page": 10,
+          "quote": "सामाजिक व शैक्षणिकदृष्ट्या मागास प्रवर्गातील विद्यार्थ्यांना सन 2019-20 या शैक्षणिक वर्षापासून राजर्षी छत्रपती शाहू महाराज शिक्षण शुल्क शिष्यवृत्ती योजना तसेच डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता विस्तारीत योजना लागू करण्यास ... मान्यता (SEBC students are covered by both schemes from AY 2019-20, in addition to OPEN-category economically weaker students) - GR CBC-2019/प्र.क्र.108/मावक, 11.07.2019, para 1"
+        }
+      },
+      {
+        "id": "hostel",
+        "field": "is_hosteller",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+          "page": null,
+          "quote": "Applicant should be hosteller.(Govt/Private hostel/ Paying Guest/ Tenant.)"
+        }
+      },
+      {
+        "id": "gap",
+        "field": "gap_years",
+        "op": "<",
+        "value": 2,
+        "source": {
+          "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+          "page": null,
+          "quote": "During course, candidate should not have a gap of 2 years."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_pdf_25",
+          "page": 3,
+          "quote": "शासनाच्या सक्षम प्राधिकरणामार्फत राबविण्यात येणाऱ्या केंद्रीभूत प्रवेश प्रक्रियेद्वारे (Centralized Admission Process-CAP) (व्यवस्थापन कोट्यातील व संस्थास्तरावरील प्रवेश वगळून) (admission through CAP only, management quota and institute-level excluded) - GR पनियो-2022/प्र.क्र.186/तांशि-4, 05.01.2024"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Registered labour / Alpabhudharak certificate / previous year family annual income certificate"
+    },
+    {
+      "type": "hostel_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Hosteller document"
+    },
+    {
+      "type": "cap_allotment_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "CAP related document"
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Gap related document (if gap is there)"
+    },
+    {
+      "type": "family_declaration",
+      "mandatory": true,
+      "validity": null,
+      "note": "Family declaration certificate about two children"
+    },
+    {
+      "type": "attendance_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year mark sheet"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Applicant should not avail any other Nirvah Bhatta benefit.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+        "page": null,
+        "quote": "Applicant should not avail any other Nirvah Bhatta benefit."
+      }
+    },
+    {
+      "text": "Applicant should attempt every semester or annual exam.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+        "page": null,
+        "quote": "Applicant should attempt every semester or annual exam."
+      }
+    },
+    {
+      "text": "Professional courses under the Directorate of Art in Government / aided / partially aided / unaided colleges and non-agricultural universities (excluding private / self-financed private universities).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+        "page": null,
+        "quote": "Professional courses under the Directorate of Art in Government / aided / partially aided / unaided colleges and non-agricultural universities (excluding private / self-financed private universities)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_doa_panjabrao_hostel",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A78ED7CE6EFC1BA66278D9242EB6BD70623E4341DD9200A3E",
+      "title": "MahaDBT scheme page: Dr. Punjabrao Deshmukh Vasatigruh Nirvah Bhatta Yojna (Directorate of Art)"
+    },
+    {
+      "doc_id": "mahadbt_pdf_25",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/25.pdf",
+      "title": "Government Resolution PDF 25 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A78ED7CE6EFC1BA66278D9242EB6BD70623E4341DD9200A3E",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_25",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/25.pdf",
+        "pages": "3-4, 9-11",
+        "effective_from": "AY 2023-24 (rates); AY 2019-20 (SEBC)",
+        "readability": "mostly_text"
+      }
+    ],
+    "open_issues": [
+      "'Not any other Nirvah Bhatta benefit' and exam attendance: manual checks.",
+      "The 2024 GR addresses students 'who did not get a hostel seat'; the page requires 'hosteller (Govt/Private hostel/ Paying Guest/ Tenant)'. Encoded as hosteller, as for the DTE scheme. Human check advised."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "hostel residents",
+      "open category",
+      "children of marginal farmers / registered labourers"
+    ],
+    "education_levels": [
+      "diploma",
+      "ug",
+      "pg"
+    ]
+  }
+}

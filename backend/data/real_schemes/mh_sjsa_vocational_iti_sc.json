@@ -1,0 +1,234 @@
+{
+  "scheme_id": "mh_sjsa_vocational_iti_sc",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Vocational Training Fee reimbursement for the students belonging to Scheduled Caste category Students",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Social Justice and Special Assistance Department",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "SSC pass and family income up to Rs 2,50,000: as per GOI scholarship. SSC pass and income above Rs 2,50,000 up to Rs 8,00,000: 100% reimbursement of course fee. SSC fail and income up to Rs 8,00,000: 100% reimbursement of course fee."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "category",
+        "field": "category",
+        "op": "==",
+        "value": "SC",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+          "page": null,
+          "quote": "Student should belong to Scheduled Caste Category (SC Category) and should provide caste certificate."
+        }
+      },
+      {
+        "id": "income",
+        "field": "annual_family_income",
+        "op": "<=",
+        "value": 800000,
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+          "page": null,
+          "quote": "Overall Family Income Limit should be Rs.8.00 lacs"
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+          "page": null,
+          "quote": "Domicile of Maharashtra."
+        }
+      },
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "iti",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+          "page": null,
+          "quote": "Admission taken through PPP scheme in Government Skill Development Institute or Private Institute and admitted through central Online Admission Process."
+        }
+      },
+      {
+        "id": "cap",
+        "field": "admission_type",
+        "op": "==",
+        "value": "cap",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+          "page": null,
+          "quote": "Admission taken through PPP scheme in Government Skill Development Institute or Private Institute and admitted through central Online Admission Process."
+        }
+      },
+      {
+        "id": "not_mgmt",
+        "field": "admission_type",
+        "op": "!=",
+        "value": "management",
+        "source": {
+          "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+          "page": null,
+          "quote": "No scholarship for Management Quota Admission"
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "aadhaar",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "ration_card",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark sheet SSC /HSC; previous year mark sheet for renewal"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "income_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Income certificate by competent authority"
+    },
+    {
+      "type": "caste_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Orphan candidate requires Recommendation Letter.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+        "page": null,
+        "quote": "Orphan candidate requires Recommendation Letter."
+      }
+    },
+    {
+      "text": "Candidate should not have taken any benefit for course previously from Government or Private ITI.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+        "page": null,
+        "quote": "Candidate should not have taken any benefit for course previously from Government or Private ITI."
+      }
+    },
+    {
+      "text": "Candidate should not have taken any benefit for training program sponsored by State / Central Government / Department / Local Body / Company or Corporation.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+        "page": null,
+        "quote": "Candidate should not have taken any benefit for training program sponsored by State / Central Government / Department / Local Body / Company or Corporation."
+      }
+    },
+    {
+      "text": "Admission taken for DGT, New Delhi or MSCVT approved courses.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+        "page": null,
+        "quote": "Admission taken for DGT, New Delhi or MSCVT approved courses."
+      }
+    },
+    {
+      "text": "Attendance criteria is mandatory.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+        "page": null,
+        "quote": "Attendance criteria is mandatory."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_sjsa_vocational_iti_sc",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A018CC49F7EDF7669263658A643602B20E9A001B39A682B16",
+      "title": "MahaDBT scheme page: Vocational Training Fee reimbursement for the students belonging to Scheduled Caste category Students"
+    },
+    {
+      "doc_id": "mahadbt_pdf_81",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/81.pdf",
+      "title": "Government Resolution PDF 81 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A018CC49F7EDF7669263658A643602B20E9A001B39A682B16",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": true,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_checked). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_81",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/81.pdf",
+        "pages": "1-4",
+        "effective_from": "AY 2019-20",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "Institution type (PPP seat / private ITI) has no profile field: manual check."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "SC",
+      "ITI trainees"
+    ],
+    "education_levels": [
+      "iti"
+    ]
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "scheme_id": "mh_disability_post_matric",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "Post-Matric Scholarship for persons with disability",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Department of Disability (listed under Social Justice and Special Assistance on MahaDBT)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Maintenance allowance per month by course group (A-E), day scholar or hosteller (max 10 months); reader allowance for blind students; all compulsory fees; study-tour and project allowances where applicable. Exact rates: see the official page."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "disability",
+        "field": "disability_percentage",
+        "op": ">=",
+        "value": 40,
+        "source": {
+          "doc_id": "mahadbt_mh_disability_post_matric",
+          "page": null,
+          "quote": "Student should be disable. (40% or above)"
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_disability_post_matric",
+          "page": null,
+          "quote": "Student should be residential of Maharashtra."
+        }
+      },
+      {
+        "id": "recognised",
+        "field": "institution_recognised",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_disability_post_matric",
+          "page": null,
+          "quote": "Student should be Studying in recognized University or Recognized institute."
+        }
+      },
+      {
+        "id": "employment",
+        "field": "in_full_time_employment",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "mahadbt_mh_disability_post_matric",
+          "page": null,
+          "quote": "If candidate is working full time employment then he/she is not eligible."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Mark- Sheet for the last appeared examination"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "disability_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "guardian_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": "Guardian Certificate"
+    },
+    {
+      "type": "gap_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "(Only for Group A) If Gap in Education then Gap Certificate is must"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "The scholarship will not be applicable if the candidate fails or quit the same course in the applied course (incomplete course).",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_disability_post_matric",
+        "page": null,
+        "quote": "The scholarship will not be applicable if the candidate fails or quit the same course in the applied course (incomplete course)."
+      }
+    },
+    {
+      "text": "For Group B, C, D, and E: If the student fails then he will not be eligible for this scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_disability_post_matric",
+        "page": null,
+        "quote": "For Group B, C, D, and E: If the student fails then he will not be eligible for this scheme."
+      }
+    },
+    {
+      "text": "For Group A: If the student fails 1 time, he may be eligible for this scheme, but he will not be eligible if he fails Second time during the full time of education.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_disability_post_matric",
+        "page": null,
+        "quote": "For Group A: If the student fails 1 time, he may be eligible for this scheme, but he will not be eligible if he fails Second time during the full time of education."
+      }
+    },
+    {
+      "text": "Candidate only can apply Shahu Maharaj Merit Schol with this Scheme. cant apply for another scheme.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_disability_post_matric",
+        "page": null,
+        "quote": "Candidate only can apply Shahu Maharaj Merit Schol with this Scheme. cant apply for another scheme."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_disability_post_matric",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ABCC44582035F06CB9B6B2704869FE16E9E8F561A36261D4D",
+      "title": "MahaDBT scheme page: Post-Matric Scholarship for persons with disability"
+    },
+    {
+      "doc_id": "mahadbt_pdf_5",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/5.pdf",
+      "title": "Government Resolution PDF 5 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ABCC44582035F06CB9B6B2704869FE16E9E8F561A36261D4D",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_5",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/5.pdf",
+        "pages": "1",
+        "effective_from": "GR 30.08.2014",
+        "readability": "scanned"
+      }
+    ],
+    "open_issues": [
+      "The 40% disability threshold, domicile and employment conditions were not found in the readable part of the scan; portal page only."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "students with disabilities"
+    ],
+    "education_levels": [
+      "hsc",
+      "iti",
+      "diploma",
+      "ug",
+      "pg",
+      "phd"
+    ]
+  }
+}

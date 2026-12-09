@@ -1,0 +1,175 @@
+{
+  "scheme_id": "in_nsp_ugc_pg",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "National Scholarship for Post Graduate Studies (UGC)",
+    "mr": null,
+    "hi": null
+  },
+  "department": "University Grants Commission (UGC)",
+  "state": "IN",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs. 15,000 per month for 10 months a year, for two years of a postgraduate degree in India."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "pg",
+        "source": {
+          "doc_id": "nsp_ugc_pg",
+          "page": 2,
+          "quote": "Only the students, who are already admitted in the first year of PG degree programme in an eligible university/college/institution"
+        }
+      },
+      {
+        "id": "year",
+        "field": "course_year",
+        "op": "==",
+        "value": 1,
+        "source": {
+          "doc_id": "nsp_ugc_pg",
+          "page": 2,
+          "quote": "Only the students, who are already admitted in the first year of PG degree programme in an eligible university/college/institution"
+        }
+      },
+      {
+        "id": "age",
+        "field": "age",
+        "op": "<",
+        "value": 30,
+        "source": {
+          "doc_id": "nsp_ugc_pg",
+          "page": 2,
+          "quote": "Only students who are below the age of 30 years of age as on the date of admission in the first semester/year of a PG programme are eligible to apply"
+        }
+      },
+      {
+        "id": "mode",
+        "field": "course_mode",
+        "op": "==",
+        "value": "regular",
+        "source": {
+          "doc_id": "nsp_ugc_pg",
+          "page": 3,
+          "quote": "The scholarship is available only for students who are admitted to PG degree programme through ‘Regular/Full Time’ mode."
+        }
+      },
+      {
+        "id": "other",
+        "field": "availing_other_scholarship",
+        "op": "==",
+        "value": false,
+        "source": {
+          "doc_id": "nsp_ugc_pg",
+          "page": 3,
+          "quote": "A student is eligible to receive only one scholarship at a time."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "admission_letter",
+      "mandatory": true,
+      "validity": null,
+      "note": "Admission to the first year of a PG degree programme"
+    },
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Undergraduate degree marks (selection is on all-India merit)"
+    },
+    {
+      "type": "birth_certificate",
+      "mandatory": false,
+      "validity": null,
+      "note": "Proof of age (below 30 at admission)"
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "The scholarship is available to the students for the first PG Degree programme only. Students, who have already acquired any postgraduate degree, are not eligible to apply.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_ugc_pg",
+        "page": 2,
+        "quote": "The scholarship is available to the students for the first PG Degree programme only. Students, who have already acquired any postgraduate degree, are not eligible to apply."
+      }
+    },
+    {
+      "text": "Universities/Colleges/Institutions included under Section 2(f) of UGC Act, 1956 and having valid accreditation from NAAC.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "nsp_ugc_pg",
+        "page": 3,
+        "quote": "Universities/Colleges/Institutions included under Section 2(f) of UGC Act, 1956 and having valid accreditation from NAAC."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "nsp_ugc_pg",
+      "url": "https://scholarships.gov.in/public/schemeGuidelines/Guidelines_NATIONAL_SCHOLARSHIP_FOR_POSTGRADUATE_STUDIES_UGC_2324.pdf",
+      "title": "Official NSP guideline: National Scholarship for Post Graduate Studies (UGC)",
+      "sha256": "f27d78ed021e88d910ae2aca039092aacf9e054769e8140f8e8a4b39ec206a47"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://scholarships.gov.in/",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-07",
+    "source_kind": "guidelines",
+    "gr_cross_checked": true,
+    "notes": "Rules quoted from the scheme's official guideline PDF on the National Scholarship Portal (scholarships.gov.in), with page numbers. Selection is on merit within the slots; a 'pass' here means only that the encoded conditions are met. Not human-reviewed yet.",
+    "review_level": "gr_checked",
+    "lifecycle": "active",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "nsp_ugc_pg",
+        "url": "https://scholarships.gov.in/public/schemeGuidelines/Guidelines_NATIONAL_SCHOLARSHIP_FOR_POSTGRADUATE_STUDIES_UGC_2324.pdf",
+        "pages": "2-3",
+        "readability": "text"
+      }
+    ],
+    "open_issues": [
+      "Age is checked on the evaluation date; the guideline counts it on the date of first-semester admission. Students close to 30 should check manually.",
+      "Selection is on all-India merit of the UG result (30% slots for women, filled first by single/twin girl children).",
+      "The guideline PDF on NSP is the 2023-24 edition."
+    ]
+  },
+  "catalogue": {
+    "level": "central",
+    "portal": "NSP",
+    "target_groups": [
+      "merit",
+      "all categories"
+    ],
+    "education_levels": [
+      "pg"
+    ]
+  }
+}

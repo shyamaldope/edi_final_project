@@ -1,0 +1,183 @@
+{
+  "scheme_id": "mh_dhe_open_merit",
+  "version": 1,
+  "status": "approved",
+  "synthetic": false,
+  "name": {
+    "en": "State Government Open Merit Scholarship",
+    "mr": null,
+    "hi": null
+  },
+  "department": "Directorate of Higher Education (DHE)",
+  "state": "MH",
+  "beneficiary_type": [
+    "student"
+  ],
+  "benefit": {
+    "description": {
+      "en": "Rs 100 per month to the student's bank account (GR 05.02.2004); 1,208 awards, selection faculty-wise on merit."
+    },
+    "amount": null,
+    "amount_verified": false
+  },
+  "application_window": {
+    "start": null,
+    "end": null
+  },
+  "criteria": {
+    "id": "root",
+    "all": [
+      {
+        "id": "level",
+        "field": "course_level",
+        "op": "==",
+        "value": "ug",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_open_merit",
+          "page": null,
+          "quote": "Sanction Set - 1208 Students Admited in Arts Commerce Science Law Graduation are eligible for application"
+        }
+      },
+      {
+        "id": "stream",
+        "field": "course_stream",
+        "op": "in",
+        "value": [
+          "arts",
+          "commerce",
+          "science",
+          "law"
+        ],
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_open_merit",
+          "page": null,
+          "quote": "Only applicable for stream Arts, commerce, science and law."
+        }
+      },
+      {
+        "id": "hsc",
+        "field": "hsc_percentage",
+        "op": ">=",
+        "value": 60,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_open_merit",
+          "page": null,
+          "quote": "Need to get at least 60 percent in 12th standard."
+        }
+      },
+      {
+        "id": "domicile",
+        "field": "domicile_state",
+        "op": "==",
+        "value": "MH",
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_open_merit",
+          "page": null,
+          "quote": "The applicant must be a resident of the Maharashtra State."
+        }
+      },
+      {
+        "id": "in_mh",
+        "field": "institution_in_maharashtra",
+        "op": "==",
+        "value": true,
+        "source": {
+          "doc_id": "mahadbt_mh_dhe_open_merit",
+          "page": null,
+          "quote": "Maharashtrian Students studying Out of Maharashtra cannot apply for this scheme."
+        }
+      }
+    ]
+  },
+  "required_documents": [
+    {
+      "type": "marksheet",
+      "mandatory": true,
+      "validity": null,
+      "note": "Previous year marksheet"
+    },
+    {
+      "type": "domicile_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    },
+    {
+      "type": "bonafide_certificate",
+      "mandatory": true,
+      "validity": null,
+      "note": null
+    }
+  ],
+  "unmapped_conditions": [
+    {
+      "text": "Selection of Candidates Is on Faculty wise (Arts/ Commerce/science etc.) Merit basis",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_open_merit",
+        "page": null,
+        "quote": "Selection of Candidates Is on Faculty wise (Arts/ Commerce/science etc.) Merit basis"
+      }
+    },
+    {
+      "text": "New sanction process done through DHE office and Renewal sanction process done through joint director office of concern colleges.",
+      "reason": "No profile field expresses this condition",
+      "source": {
+        "doc_id": "mahadbt_mh_dhe_open_merit",
+        "page": null,
+        "quote": "New sanction process done through DHE office and Renewal sanction process done through joint director office of concern colleges."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "doc_id": "mahadbt_mh_dhe_open_merit",
+      "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AED33CA69606C0CC2EF25388FB8EC7046E5E9B1E993657CEB",
+      "title": "MahaDBT scheme page: State Government Open Merit Scholarship"
+    },
+    {
+      "doc_id": "mahadbt_pdf_17",
+      "url": "https://mahadbt.maharashtra.gov.in/PDF/17.pdf",
+      "title": "Government Resolution PDF 17 linked from the scheme page"
+    }
+  ],
+  "extraction": {
+    "method": "manual"
+  },
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "official_link": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AED33CA69606C0CC2EF25388FB8EC7046E5E9B1E993657CEB",
+  "verification": {
+    "status": "verified",
+    "last_verified": "2026-12-06",
+    "source_kind": "official_portal",
+    "gr_cross_checked": false,
+    "notes": "Rules copied from the scheme's MahaDBT 1.0 page, then cross-checked against the linked Government Resolution(s) on 2026-12-06 (review level: gr_partial). Human sign-off: pending. MahaDBT 2.0 (AY 2026-27 applications) was not compared.",
+    "review_level": "gr_partial",
+    "lifecycle": "review_due",
+    "human_reviewed": false,
+    "gr_refs": [
+      {
+        "doc_id": "mahadbt_pdf_17",
+        "url": "https://mahadbt.maharashtra.gov.in/PDF/17.pdf",
+        "pages": "6, 11-12",
+        "effective_from": "GR 16.11.1964; rate GR 05.02.2004",
+        "readability": "partly_scanned"
+      }
+    ],
+    "open_issues": [
+      "60% in 12th and the stream list: the rules GR (SCH.1063-U, 04.06.1964) is cited but not in the PDF; pages 7-10 of the scan were not read.",
+      "review_due: rates last revised in 2004."
+    ]
+  },
+  "catalogue": {
+    "level": "state",
+    "portal": "MahaDBT",
+    "target_groups": [
+      "merit"
+    ],
+    "education_levels": [
+      "ug"
+    ]
+  }
+}
