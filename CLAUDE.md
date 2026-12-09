@@ -2,6 +2,7 @@
 
 Project: AI-Assisted Document-Verified Eligibility Assistant for Government Schemes (final year project).
 **Full specification: `docs/SPEC.md`. Read it before starting any phase.** It is the single source of truth.
+**Student journey v2 (approved 2026-12-09): `docs/SPEC_VOICE_ASSISTANT.md`.** Read it before any work on the assistant, intake, documents flow, application draft or autofill. Where it differs from `docs/SPEC.md` on those topics, it wins. Priority order: Real student problem, Correctness, Simplicity, Usability, Technology.
 
 ## How to work
 - Build **one phase at a time** (SPEC section 14). At the end of each phase:
@@ -22,7 +23,7 @@ Project: AI-Assisted Document-Verified Eligibility Assistant for Government Sche
 5. **Synthetic data only** in the repo. Never commit real documents, Aadhaar numbers or secrets.
 6. Mask Aadhaar (last 4 digits) before logging, storing, or sending text to any LLM.
 7. Everything must run and all tests must pass in **mock mode** (no API keys, no network).
-8. Never scrape, log in to, or automate MahaDBT, myScheme, or DigiLocker production.
+8. Never scrape MahaDBT, myScheme or NSP. Never log in to any portal for the user. Never handle OTP, CAPTCHA, passwords or declarations. Never press a final Submit. The only allowed portal automation is the user-initiated browser autofill assistant (docs/SPEC_VOICE_ASSISTANT.md, section 6): it runs in the user's own logged-in browser, fills only fields from a confirmed draft that have a verified form-map entry, and stops. No DigiLocker production calls without partner credentials. (Amended 2026-12-09 with the owner's approval.)
 9. Show the disclaimer "Pre-check only. Final verification by the government authority." on every result and report.
 
 ## Commands (keep these working)

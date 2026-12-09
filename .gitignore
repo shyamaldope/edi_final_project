@@ -12,6 +12,7 @@ backend/eval/docs_real_optional/
 uploads/
 backend/uploads/
 backend/data/local.db
+backend/data/local.db.bak*
 backend/data/storage/
 *.db-journal
 *.real.*

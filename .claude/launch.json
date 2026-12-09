@@ -12,6 +12,27 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "api-mock",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "$env:DOC_AI_PROVIDER='local'; $env:GEMINI_API_KEY=''; $env:LLM_PROVIDER='mock'; $env:NOTIFIER='console'; Set-Location backend; ./.venv/Scripts/python.exe -m uvicorn app.main:app --port 8000"],
+      "port": 8000,
+      "autoPort": false
+    },
+    {
+      "name": "api-dev",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "Set-Location backend; ./.venv/Scripts/python.exe -m uvicorn app.main:app --port 8010 --reload --reload-dir app"],
+      "port": 8010,
+      "autoPort": false
+    },
+    {
+      "name": "web-dev",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "$env:VITE_API_PROXY='http://localhost:8010'; Set-Location frontend; npx vite --port 5180 --strictPort"],
+      "port": 5180,
+      "autoPort": false
     }
   ]
 }
