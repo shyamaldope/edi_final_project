@@ -2314,3 +2314,179 @@ Existing Gemini tests now set `GEMINI_TIER=paid` and an adult date of birth (the
 4. **Minors and DPDP (§5.8):** the 18+ gate keeps minors' data away from Gemini. Guardian consent for the rest of the app is not built. Confirm with the project guide.
 5. **Gemini API terms:** re-read the current terms before real students use Gemini (§5.7).
 6. **Consent text** describes the paid tier. Under `free_demo` only synthetic demo accounts are allowed, so no real student sees the text in that mode.
+
+---
+
+## Phase J2: Conversational front door, Steps 1 to 3 (2026-12-09)
+
+Scope: J2 only (SPEC_VOICE_ASSISTANT.md §2 Steps 1 to 3, §8). The owner asked to implement without a plan review ("I trust you"); this entry is the review point. The rule engine, the Gemini model (`gemini-3.5-flash-lite`) and the document extraction are unchanged. Nothing committed.
+
+**Status: complete except real-phone speech (J6).** The owner accepted this on 2026-12-09.
+- Every J2 acceptance criterion is PASS with a test.
+- Real speech recognition on a phone (Marathi and Hindi especially) cannot be automated and moves to the J6 field test.
+- History of this review:
+  - the first verification reported a FAIL for irrelevant questions; it was a measurement error, now corrected and tested;
+  - closing the testable gaps found a Vidyaniketan level conflict; the owner decided the GR wins, and it is fixed and guarded.
+
+### What the student sees now
+- **New landing page:** a brand-new student (no answers, no documents) lands on **"Tell us about yourself"** (`/student/about`). It has:
+  - a text box and a **Speak** button (browser speech, en/mr/hi);
+  - **"I would rather fill a form"**, which opens the existing profile form. Both paths save the same answers.
+- **Chips:** "I am a girl, third year BTech, SC, my father is a farmer, family income 2 lakh" becomes chips: *Gender: Female · Course level: Undergraduate · B.Tech · Engineering · Year 3 · SC · ₹2,00,000*.
+  - The student taps a chip to edit it, or × to remove it, then confirms. **Nothing is saved before Confirm.**
+  - The page says which reader understood the text: "on our server" or "with Google Gemini".
+  - Words that no rule uses are shown as "noted, not used" and never saved. Example: "farmer"; no registry field covers parent occupation.
+- **Questions:** then one missing question at a time, with tap options, voice or text, and **"I don't know / later"**.
+  - Skipping a question shows which document will answer it ("will come from your Income certificate").
+  - Skips are remembered on the device; profile questions only.
+  - Each question shows how many still-possible schemes use it.
+- **Plain summary:** Eligible / Eligible, one thing to check yourself / Need more information / Not eligible.
+  - It shows the top three possible schemes, each with its reason (the missing answers, or the failed rule with its GR quote).
+  - "See all" opens the results page. The disclaimer is shown.
+- **Ask a question:** a tab on the same page, with the existing tools-only assistant and citations. The old `/student/assistant` route still works.
+- **Navigation:** **1. About you → 2. Your schemes → 3. Your documents → 4. Your applications**, plus an always-visible **Ask a question** link. All routes and pages are kept.
+
+### How it works (backend)
+| Module | What it does |
+|---|---|
+| `app/intake/understand.py` (new) | Deterministic, offline free-form parser for en/mr/hi (Devanagari digits too).<br>Degrees (B.Tech, B.Sc., FY/SY/TY BCom, diploma…) give level, stream and degree name. It also reads:<br>• school class (class 7, इयत्ता ७, 12th = HSC year 2) and course year (third year, तिसरे वर्ष, तीसरा साल);<br>• gender, category, minority, income (lakh / thousand / rupees; monthly × 12 is shown as such);<br>• stated age, date of birth, disability (and its %), hostel, domicile, ex-serviceman / freedom-fighter parent, CAP.<br>It never guesses:<br>• "passed 12th" is not the current level;<br>• two current levels, or an income with no unit, are reported as **unclear** and asked;<br>• "b.sc" is never read as category SC, "handicap" never as CAP, "post matric" never as SSC, "4th year" never as class 4. |
+| `app/intake/plausibility.py` (new) | Rules in code, never the LLM:<br>• **age vs course and year**: lenient minimum ages, about 2 years below usual, e.g. UG year 1 = 16, year 3 = 18;<br>• several levels;<br>• income without a unit;<br>• impossible or future dates.<br>Any clarification blocks the **whole sentence**. |
+| `app/profile/validation.py` | The same age/course check runs on every save of course or date of birth, including the **form fallback** (`PUT /api/profile/answers`) and `/api/intake/confirm`, which also gets the `stated_age`. So "13 years old, third-year BTech" can never be saved on any path. |
+| `app/intake/ai_understand.py` + prompt `intake_understand.v1.md` (new) | Gemini understanding behind the J1 gate (`gemini_gate`):<br>• only for free-form text (a one-question answer is never sent);<br>• only the text is sent, never audio; Aadhaar is masked; the text is wrapped as untrusted data;<br>• strict JSON, **registry fields only** (19 allowed); every value is converted to the registry type and checked; anything else is dropped;<br>• any failure falls back to the offline parser (`ai_reason=ai_failed`).<br>In mock mode the fake Gemini answers with the deterministic result, so everything runs offline. |
+| `app/intake/service.py` | Wiring:<br>• `parse_utterance` adds `mode`, `ai_reason`, `clarifications`, `notes`, `stated_age` and `dont_know` ("I don't know", "माहित नाही", "पता नहीं", "later");<br>• `intake_plan` ranks equal-priority questions by **schemes still possible** (not NOT_ELIGIBLE) that use the field, returns `skipped` questions with `from_documents` (from the registry's `provided_by`), and accepts `?skip=`. |
+| `app/intake/summary.py` (new) + `GET /api/intake/summary` | The plain summary. It only regroups `student_results` (relevant schemes only) and decides nothing. |
+| `app/llm/gemini_gate.py` | `ai_cloud` consent text **v3**. It now also says that typed or spoken text is sent (never audio), as §5.7 requires. v2 consents are asked again. |
+
+### Test results (mock mode; re-run for verification on 2026-12-09)
+Mock mode everywhere: `DOC_AI_PROVIDER=local GEMINI_API_KEY= LLM_PROVIDER=mock NOTIFIER=console`. No real Gemini call: the 3 skipped tests are the opt-in real-API tests.
+
+| Check | J2 result | J1 | J0 baseline |
+|---|---|---|---|
+| Backend pytest | **1081 passed, 0 failed, 3 skipped** (4 min 40 s) | 1053 / 0 / 3 | 1031 / 0 / 3 |
+| ruff check / ruff format | 0 errors / 192 files formatted | clean | clean |
+| mypy | 0 issues (145 files) | clean | clean |
+| tsc / eslint | 0 errors / 0 errors, 0 warnings | clean | clean |
+| vitest | **85 passed, 0 failed** (17 files) | 78 | 74 |
+| Playwright | **6 passed, 0 failed** | 6 | 6 |
+| Reference personas (engine) | **196/196** | 196/196 | 196/196 |
+
+Where the new tests came from:
+- Backend +28:
+  - `test_conversation.py`, +27 (24 in the first pass, plus 3 that close the gaps);
+  - `test_real_schemes.py`, +1 (the levels guard).
+- vitest +7: `aboutYou.test.tsx`.
+- Updated on purpose:
+  - `test_gemini.py`: the consent-version constant, now v3;
+  - `documents.test.tsx`: marks "About you" as seen, and uses the new consent title;
+  - `student-flow.spec.ts`: starts at the front door and uses the new nav labels.
+
+Persona walk: all 143 reference personas go through the conversation. They cover every published real scheme.
+- **Questions:** 4,431 in total; 8 / 31.0 / 37 per persona (min / average / max).
+- **Repeated questions:** 0.
+- **Irrelevant questions:** 0.
+- **Academic-detail questions: 1,099** (institution, branch, semester…). No eligibility rule uses them; they are asked by design to fill the form and the document checklist (`ACADEMIC_DETAILS`). The owner chose not to change this for J2.
+- **Engine comparison:** every scheme shown to each persona is compared with the engine on the full profile, not only the expected ones. **3,189 comparisons, 0 mismatches.**
+- **Not compared:** 23 of the 196 reference expectations, because those schemes are hidden from that student as "for another education level".
+
+The counts above, except the academic-detail and question-count figures, are now asserted by `test_every_persona_through_the_conversation_matches_the_engine`. Earlier they came from a scratch script.
+
+#### Irrelevant questions: the FAIL, corrected
+- **What I first reported:** 51 irrelevant `course_stream` questions.
+- **The mistake:** my script judged each question against the persona's *finished* profile. Its question was: "does any scheme relevant to the full profile use the stream?" For all 51, the stream answer is exactly what sets the stream-specific schemes aside:
+  - with the stream unknown, 1 to 9 schemes that need it are still possible for that student, among them DMER medical schemes, ICAR agriculture and DHE maths-physics merit;
+  - answering "engineering" or "pharmacy" removes them.
+  Without the question, the student would be told those schemes "need more information". So the question was needed.
+- **Correct definition (now a test, `_is_needed`):** a question is irrelevant if, with **every other answer already known** and only that one missing, no still-relevant scheme uses the field. Relevance only shrinks as more is known, so this is the strictest fair test.
+- **Result:** 0 irrelevant in 143 personas. The check is not vacuous: in a spot check of 40 personas, it rejects 449 of 1,680 field and persona pairs. For example, an SC engineering student is never asked their date of birth or district, because no scheme still possible for them uses either.
+- **What changed:** no product code (a trial reorder of the questions changed nothing and was reverted). Only the test was added.
+
+#### Gaps closed in the second pass (all in `test_conversation.py`)
+1. **Text gate, the two remaining reasons.** `test_gemini_is_never_called_for_text_on_the_other_gate_reasons` covers:
+   - `not_demo_account`: free tier, with a non-demo `example.com` address;
+   - `consent_outdated`: an `ai_cloud` consent on text v2.
+   For both, the mode is deterministic, the reason is reported, and the fake Gemini is never created. All six gate reasons are now tested for text as well as documents.
+2. **The 23 hidden-scheme expectations.** The persona test now checks every expectation for a scheme the student is not shown: hiding must never hide a scheme whose rules the student passes. Result: 22 of 23 are schemes the engine itself fails (wrong category, girls only, other level).
+   **1 is a real conflict, pinned in the test as a known data issue:**
+   - persona `vidyaniketan_msc` (an MSc student) passes `mh_dhe_vidyaniketan`'s rules;
+   - the rule `course_level in [hsc, ug, pg]` quotes GR 02.09.1986 ("further degree / post-graduate education");
+   - the scheme's catalogue `education_levels` is `[hsc, ug]`, from the MahaDBT page;
+   - so relevance hides it as "for another level", and the student is never asked the scheme's questions (Vidyaniketan SSC, SSC %).
+   **Fixed (owner decision: the GR wins over the portal page):**
+   - **Where:** the JSON is generated, so the fix is in `scripts/build_real_schemes.py`. When a GR correction in `backend/data/gr_review.yaml` replaces a `course_level` rule, the catalogue's `education_levels` now follow it.
+   - **Source:** the GR quote ("further degree / post-graduate education", GR 02.09.1986, PDF 19 p. 6) was already recorded there. No value was invented.
+   - **Effect:** the build re-ran offline and changed exactly one file, adding `"pg"` to `mh_dhe_vidyaniketan.json`; the other 68 schemes are byte-identical.
+   - **Tests:**
+     - the persona test now asserts 22 hidden expectations and **0 hidden-but-passing**;
+     - new guard `test_real_schemes.py::test_catalogue_levels_cover_the_levels_each_rule_allows`: for all 69 schemes, the catalogue levels cover every level the scheme's own rules allow. It fails on the old JSON and passes on the new one; it was the only scheme affected.
+   - **Evidence for PG:** the rule's source is GR 02.09.1986 (एससीएच-1084/15374/(74/85)/विशि-4), MahaDBT PDF 19 (`https://mahadbt.maharashtra.gov.in/PDF/19.pdf`, sha256 `b872f6f2…`), page 6, para 1. Recorded quote: "शासकीय विद्यानिकेतनातून माध्यमिक शालांत परीक्षा उत्तीर्ण होणाऱ्या विद्यार्थ्यांना पुढील पदवी/पदव्युत्तर शिक्षणासाठी शिष्यवृत्ती देण्याची योजना", meaning a scholarship for further degree / **post-graduate** education.
+     - It was recorded in the J0 GR review (commit `6f43fd0`, `backend/data/gr_review.yaml`) and has been in the rule since then. This change only made the catalogue levels agree with it.
+     - The PDF itself is not stored in the repo, and the portal must not be fetched, so the quote was not re-read against the PDF in J2.
+     - The scheme is still `gr_partial`, with human sign-off pending (`docs/research/GR_REVIEW.md`). The reviewer should tick it against p. 6.
+   - **Local demo DB (owner approved, 2026-12-09):**
+     - backed up to `EDI_PROJECT_MY_backups/local.db.20261209-pre-vidyaniketan-pg`;
+     - `scripts/load_real_schemes.py` was run from `backend/`: 1 published (`mh_dhe_vidyaniketan` v2: hsc, ug, pg), 68 unchanged; v1 is archived, so history is kept.
+     - The DB has 77 published scheme versions: the 69 real schemes plus the 8 synthetic schemes from the earlier demo seed, one published version each. Students never see the synthetic ones (`INCLUDE_SYNTHETIC_SCHEMES` is unset, default `False`).
+3. **The 100 synthetic eval profiles** (`backend/eval/profiles.jsonl`, 8 synthetic schemes, 800 pairs). `test_every_synthetic_eval_profile_through_the_conversation_matches_the_engine` publishes only the synthetic schemes and walks each profile through the conversation, using the profile's own `as_of` date.
+   - Every one of the 800 pairs is accounted for:
+     - **431 shown: conversation = engine, 0 mismatches**;
+     - **369 hidden: all fail the rules**.
+   - **No repeated questions.**
+   - **20 profiles hold answers the app refuses as impossible.** They were generated before the J1 level rules and the J2 age check:
+     - 100.5 % marks, the "limit + 0.5" boundary case;
+     - diploma in year 4;
+     - HSC with an engineering stream;
+     - PhD year 4 at age 21.
+     The test asserts that saving them is refused, naming exactly those fields, with nothing saved. It then continues without them.
+   - The engine-vs-oracle accuracy on these profiles (`test_evaluations.py`) is unchanged at 100 %. It runs the engine directly and does not go through the app's validation.
+
+### Acceptance criteria (SPEC_VOICE_ASSISTANT.md §8, J2)
+| Criterion | Result | Evidence |
+|---|---|---|
+| "13-year-old, third-year BTech" is caught and nothing saved | **PASS** | `test_thirteen_year_old_third_year_btech_is_caught_and_nothing_saved`:<br>• parse gives `age_course_mismatch` (13 vs 18) and every chip is blocked;<br>• confirm with `stated_age` gives 422;<br>• a 13-year-old date of birth followed by UG year 3 gives 422;<br>• the form fallback `PUT /api/profile/answers` gives 422;<br>• the saved answers are checked empty each time.<br>vitest: confirm is disabled. Also seen in the browser. |
+| 0 repeated questions (persona set) | **PASS** | `test_every_persona_through_the_conversation_matches_the_engine` asserts no repeat for each of the 143 personas. |
+| 0 irrelevant questions (persona set) | **PASS** | The same test asserts 0 irrelevant questions for all 143 personas (`_is_needed`). The first report of 51 was a measurement error (see above). Academic details are excluded by design; the owner decided this. |
+| Spoken and typed paths save the same answers | **PASS at text level; real speech NOT TESTED** (cannot be automated; J6 field test) | `test_typed_and_spoken_text_give_the_same_candidates`: 3 sentence pairs (en/mr/hi), typed vs speech-style text, same candidates. Browser speech recognition cannot run in tests; a real-phone test is still needed. |
+| For every published scheme's personas, the conversation path equals the engine on the full profile | **PASS** | Reference personas (they cover all 69 real schemes):<br>• shown schemes: every one compared with the engine, **0 mismatches**;<br>• hidden expectations: **22, all failing the rules; 0 hidden but passing**. The Vidyaniketan level conflict was fixed (the GR wins) and is guarded for all schemes.<br>Synthetic eval profiles: 431 shown pairs = engine; 369 hidden, all failing the rules. |
+| The old profile form still works as the fallback | **PASS** | "I would rather fill a form" links to `/student/profile`. Profile backend tests, vitest `profile.test.ts` and the Playwright "Guided profile" step pass. The new age check also runs there. |
+| Everything passes in mock mode, no real Gemini call | **PASS** | All suites above were run without a key. Gemini paths use `MockProvider`. The real-API tests are skipped. |
+
+**J2 status: complete except real-phone speech (J6).** Every criterion is PASS with a test. Real speech on a phone cannot be automated; the owner accepted moving it to the J6 field test.
+
+### Gemini safety evidence
+- **Gemini is never called when a gate fails:**
+  - documents: `test_gemini.py::test_gemini_is_never_called_when_a_gate_fails` covers tier off (the default "no paid-tier flag"), no consent, unknown age and under 18. The fake Gemini is never created, the local reader is used, and the audit records `gemini.skipped`;
+  - documents, other cases: `test_free_demo_tier_allows_only_synthetic_demo_accounts` and `test_old_consent_text_no_longer_counts`;
+  - text: `test_conversation.py::test_gemini_is_never_called_for_text_when_a_gate_fails` covers the same four reasons;
+  - **NOT TESTED for text:** `not_demo_account` and `consent_outdated` (it is the same `gemini_gate` function as for documents, but the text path has no test of its own for these two).
+- **Document extraction unchanged:**
+  - J2 changes nothing under `backend/app/documents/`, the provider, the config or the document prompts (`git diff HEAD` is empty for them);
+  - J1 (`e170173` vs `bbab6c3`) changed only the gate: `ai_reader.py` lost `ai_consented`; `pipeline._read` calls `gemini_gate` and records why it was skipped; `config.py` gained `gemini_tier`;
+  - the model is still `gemini-3.5-flash-lite`, and the extraction logic is unchanged.
+- **No eligibility decision uses Gemini output:**
+  - `rules/engine.py`, `results/service.py` and `profile/relevance.py` import nothing from `llm`, `intake` or `documents`;
+  - the engine's profile is built only from confirmed documents (`consistency/checker.py`: "only student-confirmed values") and confirmed answers;
+  - Gemini text output is only candidates; they are saved only by the student's confirm, after validation and the plausibility checks.
+
+### Decisions I made (please confirm or change)
+1. **Consent text v3** (spec §5.7, item 1, requires it).
+   - Any consent on an older text (v1 or v2) no longer counts:
+     - `/api/consents` shows `ai_cloud` as not given;
+     - the consent card asks again;
+     - until the student agrees to v3, documents are read on the server only and text is understood by the offline parser.
+   - Nothing else changes for them.
+   - In `local.db` no one has a v2 consent. The 9 users with `ai_cloud` rows all have v1, which already stopped counting in J1. Five of them are active "granted", including one `@gmail.com` and one `@vit.edu` account; these will be asked again.
+   - This is intended (my decision; the owner should confirm it).
+2. **Any clarification blocks the whole sentence**, not just the clashing values (spec: "saves nothing until it is clear"). The student fixes the sentence or answers the asked question.
+3. **Minimum ages** are my lenient sanity bounds, not official values (documented in `plausibility.py`):
+   - HSC 15, ITI 14, diploma 15, UG 16, PG 20, PhD 21, plus one year per later year;
+   - school: class + 3.
+   They never affect eligibility. Older students are never questioned.
+4. **Parent occupation** ("farmer", "labourer") is recognised but not saved: no registry field or rule uses it. If a scheme needs it later, it must be added to the registry with a quote first.
+5. **"I don't know" skips** are stored in the browser's localStorage. No DB change or migration.
+6. **The redirect to the front door** happens only for a brand-new student, once per browser session. A returning student keeps landing on documents. The `/student` URL and role tests are unchanged.
+
+### Known gaps
+- Voice was tested with text only; the browser speech API cannot be driven in tests. A real-phone check of Marathi and Hindi recognition is still needed (§7). It belongs in the J6 field test.
+- The conversation tests (143 personas, then 100 synthetic profiles) take about 3.5 minutes. The whole backend suite takes about 5 to 6.5 minutes (J1: about 3).
+- Gemini understanding has not been tried against the real API. It needs the paid-tier decision (§11 item 2) and `GEMINI_TIER`. A real-API check is a manual, opt-in step.
+- The deterministic parser covers the common phrasings in the spec and the persona set, not every way a student might say something. Unrecognised text is shown as "could not understand", and the student answers the questions instead.
