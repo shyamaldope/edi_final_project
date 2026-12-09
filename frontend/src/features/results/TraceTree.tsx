@@ -13,6 +13,7 @@ import { formatFieldValue } from "@/features/documents/format";
 import { cn } from "@/lib/utils";
 
 import type { Outcome, TraceNode } from "./api";
+import { valueStatus } from "./valueStatus";
 import { SourcePageDialog } from "./SourcePage";
 
 const ICONS: Record<Outcome, { icon: typeof CheckCircle2; className: string }> = {
@@ -63,11 +64,11 @@ function Condition({ node }: { node: TraceNode }) {
             ) : (
               t("trace.fromDocument", { document: t(`docTypes.${source.document_type}`) })
             )}{" "}
-            <span className="text-muted-foreground">({t(`consistency.trust.${source.trust}`)})</span>
+            <span className="text-muted-foreground">({t(`valueStatus.${valueStatus(source.method)}`)})</span>
           </>
         )}
         {source && !source.document_type && (
-          <span className="text-muted-foreground"> · {t(`trace.methods.${source.method}`, source.method)}</span>
+          <span className="text-muted-foreground"> · {t(`valueStatus.${valueStatus(source.method)}`)}</span>
         )}
       </p>
       {node.rule_source && (

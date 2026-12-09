@@ -132,7 +132,7 @@ describe("consistency panel", () => {
     expect([...marks].map((m) => m.textContent)).toEqual(["til", "war"]);
     expect(await within(view).findAllByRole("img")).toHaveLength(2);
     expect(pages).toEqual(expect.arrayContaining(["/api/documents/1/pages/1", "/api/documents/2/pages/1"]));
-    expect(view).toHaveTextContent("High trust (DigiLocker or verified QR)");
+    expect(view).toHaveTextContent("Signature checked (DigiLocker or Secure QR)");
   });
 
   it("says so when everything agrees, in Marathi too", async () => {

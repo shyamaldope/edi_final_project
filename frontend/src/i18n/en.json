@@ -2,7 +2,7 @@
   "app": {
     "name": "Scheme Document Pre-Check",
     "skipToContent": "Skip to main content",
-    "tagline": "Scheme eligibility & document pre-verification"
+    "tagline": "Scheme eligibility & document pre-check"
   },
   "disclaimer": "Pre-check only. Final verification by the government authority.",
   "language": {
@@ -523,13 +523,13 @@
       "warn": "Please check"
     },
     "trust": {
-      "high": "High trust (DigiLocker or verified QR)",
-      "medium": "Medium trust (read from the document)",
-      "low": "Low trust (typed by you)"
+      "high": "Signature checked (DigiLocker or Secure QR)",
+      "medium": "From your document (confirmed by you)",
+      "low": "You told us"
     },
     "qr": {
-      "verified": "Secure QR verified (Aadhaar ending {{last4}}). The printed values were compared with the QR.",
-      "notVerified": "The QR code could not be verified. Values are read from the printed text only.",
+      "verified": "Secure QR signature checked (Aadhaar ending {{last4}}). The printed values were compared with the QR.",
+      "notVerified": "The QR signature could not be checked. Values are read from the printed text only.",
       "notFound": "No readable QR code found on this card."
     },
     "codes": {
@@ -589,14 +589,14 @@
   "results": {
     "title": "Your results",
     "summary": "{{ready}} ready, {{issues}} need document fixes, {{unknown}} need more information (out of {{total}} schemes).",
-    "benefitTotal": "Verified benefit you may get: {{amount}} per year",
+    "benefitTotal": "Benefit you may get: {{amount}} per year (amounts from the GR)",
     "benefitMissing": "Plus {{count}} scheme(s) whose amount is not available in our data.",
     "downloadReport": "Download report (PDF)",
     "downloadPack": "Download upload pack (ZIP)",
     "schemes": "Schemes",
     "noSchemes": "No schemes are published yet.",
     "synthetic": "Demo scheme (synthetic data)",
-    "benefit": "Benefit: {{amount}} per year (verified)",
+    "benefit": "Benefit: {{amount}} per year (from the GR)",
     "amountNotAvailable": "Amount not available",
     "missing": "Missing information: {{fields}}",
     "checkManually": "Check manually (not handled by the automatic check):",
@@ -643,7 +643,7 @@
     "searchPlaceholder": "Search schemes by name or department...",
     "allPortals": "All portals",
     "eligibleAuto": "Eligible",
-    "eligibleManual": "Eligible (manual verification required)",
+    "eligibleManual": "Eligible, one thing to check yourself",
     "viewDetails": "View details",
     "prepareApplication": "Prepare application",
     "guidelines": "Official guidelines",
@@ -653,7 +653,12 @@
     "jumpTools": "Fix-it roadmap & missing questions ({{count}})",
     "showOtherLevel": "Also show {{count}} schemes meant for other education levels",
     "rulesReviewed": "Rules reviewed by {{name}} on {{date}}",
-    "rulesNotReviewed": "Rules not yet reviewed by a person"
+    "rulesNotReviewed": "Rules not yet reviewed by a person",
+    "basedOn": {
+      "documents": "Based on: your confirmed documents and what you told us",
+      "typed": "Based on: what you told us (no confirmed document used yet)",
+      "none": "Based on: no answers yet"
+    }
   },
   "trace": {
     "found": "Your value",
@@ -677,7 +682,7 @@
       "bad_value": "not a valid value"
     },
     "methods": {
-      "typed": "typed by you",
+      "typed": "you told us",
       "derived": "calculated",
       "simulated": "simulated"
     },
@@ -1170,7 +1175,15 @@
       "aadhaar": "Proof of identity.",
       "school_leaving_certificate": "Shows your school record and date of birth.",
       "family_declaration": "A declaration about your family, signed by you or a parent."
-    }
+    },
+    "unlocks_one": "Needed by {{count}} scheme you may still get",
+    "unlocks_other": "Needed by {{count}} schemes you may still get",
+    "onlyNotEligible": "Not needed: only for schemes you do not qualify for",
+    "startWith": "Start with these",
+    "startWithHint": "These help the most schemes you may still get. You can see your results without any document.",
+    "showMore_one": "Show {{count}} more document",
+    "showMore_other": "Show {{count}} more documents",
+    "showFewer": "Show fewer"
   },
   "adminUsers": {
     "title": "Accounts ({{count}})",
@@ -1323,7 +1336,7 @@
     "missing": "Missing",
     "source": {
       "document": "From {{doc}}",
-      "typed": "Typed by you",
+      "typed": "You told us",
       "derived": "Calculated",
       "draft": "Saved in draft",
       "account": "From your account"
@@ -1647,5 +1660,25 @@
     "checkYourself_one": "1 condition to check yourself",
     "checkYourself_other": "{{count}} conditions to check yourself",
     "failedOn": "Does not meet the rule on {{field}}:"
+  },
+  "valueStatus": {
+    "candidate": "To confirm",
+    "typed": "You told us",
+    "from_document": "From your document",
+    "issuer_signed": "Signature checked",
+    "derived": "Calculated",
+    "simulated": "What-if value"
+  },
+  "whatChanged": {
+    "title": "What changed",
+    "moved_one": "{{count}} scheme changed:",
+    "moved_other": "{{count}} schemes changed:",
+    "move": "{{name}}: {{from}} → {{to}}",
+    "none": "No result changed yet.",
+    "stillNeeds_one": "{{count}} scheme you may still get needs your {{doc}}.",
+    "stillNeeds_other": "{{count}} schemes you may still get need your {{doc}}.",
+    "questions_one": "{{count}} question is still open for those schemes.",
+    "questions_other": "{{count}} questions are still open for those schemes.",
+    "seeResults": "See your schemes"
   }
 }

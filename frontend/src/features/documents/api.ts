@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiFetch } from "@/api/client";
 import type { Status } from "@/components/StatusBadge";
+import type { LocalizedText } from "@/features/results/api";
 
 export const CONSENT_PURPOSES = [
   "check",
@@ -80,10 +81,19 @@ export interface ExtractedField {
   original_value: unknown;
 }
 
+/** "What changed" after a document is confirmed (backend app/results/changes.py). */
+export interface WhatChanged {
+  moved: { scheme_id: string; scheme_name: LocalizedText; before: string; after: string }[];
+  still_needs: { doc_type: string; schemes: string[] }[];
+  questions_open: number;
+}
+
 export interface StudentDocument {
   id: number;
   /** An older upload with exactly the same file, if any. */
   duplicate_of?: number | null;
+  /** Only in the answer to "confirm": what the re-run rule engine changed (Step 6). */
+  what_changed?: WhatChanged | null;
   status: "processing" | "ready" | "failed";
   doc_type: string | null;
   type_confidence: number;

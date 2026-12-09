@@ -31,6 +31,7 @@ import {
   useDocumentAction,
 } from "./api";
 import { editText, formatFieldValue } from "./format";
+import { WhatChangedNote } from "./WhatChangedNote";
 
 const BOX_COLOURS: Record<Status, string> = {
   ok: "stroke-ok",
@@ -422,6 +423,9 @@ export function DocumentCard({ doc, focusFieldId }: { doc: StudentDocument; focu
         <p className="text-sm text-muted-foreground">{t("documents.confirmHint")}</p>
       )}
       <FormError error={action.error} />
+      {action.variables?.kind === "confirm" && action.data?.what_changed && (
+        <WhatChangedNote changed={action.data.what_changed} />
+      )}
       <div className="flex flex-wrap gap-2">
         {doc.status === "ready" && !doc.confirmed && (
           <Button onClick={() => action.mutate({ kind: "confirm", docId: doc.id })} disabled={action.isPending}>

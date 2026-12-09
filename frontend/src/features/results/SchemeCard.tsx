@@ -1,4 +1,4 @@
-/** One scheme's result: status, provider, verified benefit & window, and clear next actions. */
+/** One scheme's result: status, provider, benefit (from the GR) & window, what it is based on, and clear next actions. */
 import { ExternalLink, FileText } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { STATUS_BADGE, type SchemeResult, resultBucket, schemeName } from "./api";
 import { type RulesReview, RulesReviewLabel } from "./RulesReviewLabel";
 import { TraceTree } from "./TraceTree";
+import { basedOn } from "./valueStatus";
 
 const DOC_STATUS: Record<string, Status> = {
   ok: "ok",
@@ -64,6 +65,9 @@ export function SchemeCard({
               .join(" · ")}
           </p>
           <RulesReviewLabel review={review} />
+          <p className="text-xs text-muted-foreground" data-testid="based-on">
+            {t(`results.basedOn.${basedOn(result)}`)}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {prepStatus && prepStatus !== "not_started" && (

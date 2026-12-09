@@ -29,7 +29,7 @@ import {
   Upload,
   XCircle,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -43,10 +43,12 @@ import { cn } from "@/lib/utils";
 
 import {
   buildChecklist,
+  checklistGroup,
   type ChecklistRow,
   type ChecklistStatus,
   levelHint,
   MULTI_PAGE_DOC_TYPES,
+  NEXT_COUNT,
   schemesInChecklist,
   type StudyLevel,
 } from "./checklist";
@@ -69,6 +71,8 @@ export function DocumentChecklist({ documents }: { documents: StudentDocument[] 
   const results = useResults();
   const [includeAll, setIncludeAll] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
+  // Step 4: ask for a few documents at a time; the rest are one click away.
+  const [expanded, setExpanded] = useState(false);
   // One scheme at a time (?scheme=<id>, e.g. from "Prepare documents" on a result card).
   const [params, setParams] = useSearchParams();
   const onlyScheme = params.get("scheme");
@@ -96,11 +100,17 @@ export function DocumentChecklist({ documents }: { documents: StudentDocument[] 
   if (results.error || !results.data) return <FormError error={results.error} />;
 
   const names = Object.fromEntries(results.data.results.map((r) => [r.scheme_id, schemeName(r.scheme_name, i18n.language)]));
-  const mandatory = rows.filter((r) => r.mandatoryFor.length > 0);
+  // Required = needed by a scheme the student may still get (never by a not-eligible one).
+  const mandatory = rows.filter((r) => r.stillPossibleFor.length > 0);
   const done = mandatory.filter((r) => r.status === "passed" || r.status === "check").length;
   const pct = mandatory.length ? Math.round((100 * done) / mandatory.length) : 0;
   const isDone = (r: ChecklistRow) => r.status === "passed" || r.status === "check";
-  const shown = rows.filter((r) => filter === "all" || (filter === "done" ? isDone(r) : !isDone(r)));
+  const filtered = rows.filter((r) => filter === "all" || (filter === "done" ? isDone(r) : !isDone(r)));
+  const toUpload = filtered.filter((r) => checklistGroup(r) === 1);
+  const fewAtATime = !onlyScheme && !expanded && toUpload.length > NEXT_COUNT;
+  const hiddenTypes = new Set(fewAtATime ? toUpload.slice(NEXT_COUNT).map((r) => r.type) : []);
+  const shown = filtered.filter((r) => !hiddenTypes.has(r.type));
+  const firstToUpload = !onlyScheme ? toUpload[0]?.type : undefined;
   const considered = schemesInChecklist(results.data.results, includeAll, onlyScheme, notRelevant, otherLevel).size;
   // The scheme picker lists the schemes for the student's own education level only.
   const schemeOptions = results.data.results
@@ -197,7 +207,14 @@ export function DocumentChecklist({ documents }: { documents: StudentDocument[] 
           {shown.map((row) => {
             const look = LOOK[row.status];
             return (
-              <li key={row.type} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start" data-testid={`checklist-${row.type}`}>
+              <Fragment key={row.type}>
+                {row.type === firstToUpload && (
+                  <li className="bg-primary/5 px-5 py-3" data-testid="checklist-start">
+                    <p className="font-semibold">{t("checklist.startWith")}</p>
+                    <p className="text-sm text-muted-foreground">{t("checklist.startWithHint")}</p>
+                  </li>
+                )}
+              <li className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start" data-testid={`checklist-${row.type}`}>
                 <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border", look.className)}>
                   <look.icon aria-hidden="true" className="h-5 w-5" />
                 </span>
@@ -207,15 +224,24 @@ export function DocumentChecklist({ documents }: { documents: StudentDocument[] 
                     <span className={cn("rounded-full border px-2 py-0.5 text-xs font-semibold", look.className)}>
                       {t(`checklist.status.${row.status}`)}
                     </span>
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
-                      {row.mandatoryFor.length > 0 ? t("checklist.mandatory") : t("checklist.optional")}
-                    </span>
+                    {!row.onlyNotEligible && (
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                        {row.stillPossibleFor.length > 0 ? t("checklist.mandatory") : t("checklist.optional")}
+                      </span>
+                    )}
                     {MULTI_PAGE_DOC_TYPES.has(row.type) && (
                       <span className="rounded-full border border-border bg-background px-2 py-0.5 text-xs text-muted-foreground">
                         {t("checklist.allPagesBadge")}
                       </span>
                     )}
                   </div>
+                  <p className="mt-1 text-sm font-medium" data-testid={`checklist-why-${row.type}`}>
+                    {row.onlyNotEligible
+                      ? t("checklist.onlyNotEligible")
+                      : row.stillPossibleFor.length > 0
+                        ? t("checklist.unlocks", { count: row.stillPossibleFor.length })
+                        : t("checklist.optionalForCount", { count: row.optionalFor.length })}
+                  </p>
                   {i18n.exists(`checklist.purpose.${row.type}`) && (
                     <p className="mt-1 text-sm text-muted-foreground">{t(`checklist.purpose.${row.type}`)}</p>
                   )}
@@ -255,9 +281,22 @@ export function DocumentChecklist({ documents }: { documents: StudentDocument[] 
                   )}
                 </div>
               </li>
+              </Fragment>
             );
           })}
         </ul>
+      )}
+      {(fewAtATime || (expanded && toUpload.length > NEXT_COUNT && !onlyScheme)) && (
+        <div className="border-t border-border p-4">
+          <button
+            type="button"
+            className="min-h-11 font-medium text-primary hover:underline"
+            onClick={() => setExpanded((v) => !v)}
+            data-testid="checklist-show-more"
+          >
+            {fewAtATime ? t("checklist.showMore", { count: hiddenTypes.size }) : t("checklist.showFewer")}
+          </button>
+        </div>
       )}
       <p className="border-t border-border p-4 text-xs text-muted-foreground">{t("checklist.note")}</p>
     </Card>

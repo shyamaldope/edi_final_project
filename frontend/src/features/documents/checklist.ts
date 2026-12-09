@@ -25,6 +25,23 @@ export interface ChecklistRow {
   notes: { scheme: string; note: string }[];
   /** Validity rule of the scheme(s), e.g. "current_or_previous" financial year. */
   financialYear: string | null;
+  /** Schemes the student may still get (relevant, not "not eligible") that require it.
+   * Journey v2 Step 4: the checklist is ordered by this count, most useful first. */
+  stillPossibleFor: string[];
+  /** Listed only because the student chose to see other schemes: every scheme that asks
+   * for it is one they do not qualify for. Never counted as required. */
+  onlyNotEligible: boolean;
+}
+
+/** How many not-yet-uploaded documents are asked for at once (Step 4: "a few at a time"). */
+export const NEXT_COUNT = 2;
+
+/** 0 = uploaded, needs the student's action; 1 = to upload; 2 = done; 3 = not needed. */
+export function checklistGroup(row: Pick<ChecklistRow, "status" | "onlyNotEligible">): number {
+  if (row.onlyNotEligible) return 3;
+  if (row.status === "passed" || row.status === "check") return 2;
+  if (row.status === "not_uploaded") return 1;
+  return 0;
 }
 
 function checkStatus(check: DocumentCheck): ChecklistStatus {
@@ -68,6 +85,9 @@ export function buildChecklist(
 ): ChecklistRow[] {
   const rows = new Map<string, ChecklistRow>();
   const shown = schemesInChecklist(results, includeAll, onlyScheme, notRelevant, otherLevel);
+  const possible = (r: { scheme_id: string; status: string }) =>
+    r.status !== "NOT_ELIGIBLE" && !notRelevant.includes(r.scheme_id);
+  const anyPossible = new Map<string, boolean>();
   for (const result of results) {
     if (!shown.has(result.scheme_id)) continue;
     for (const check of result.document_checks) {
@@ -80,8 +100,14 @@ export function buildChecklist(
         documentId: null,
         notes: [],
         financialYear: null,
+        stillPossibleFor: [],
+        onlyNotEligible: false,
       };
       (check.mandatory ? row.mandatoryFor : row.optionalFor).push(result.scheme_id);
+      if (possible(result)) {
+        anyPossible.set(check.type, true);
+        if (check.mandatory) row.stillPossibleFor.push(result.scheme_id);
+      }
       if (check.note) row.notes.push({ scheme: result.scheme_id, note: check.note });
       if (check.financial_year && check.financial_year !== "any") row.financialYear = check.financial_year;
       const s = checkStatus(check);
@@ -90,6 +116,7 @@ export function buildChecklist(
       rows.set(check.type, row);
     }
   }
+  for (const row of rows.values()) row.onlyNotEligible = !anyPossible.get(row.type);
   // The student's own uploads say more than the engine while a document is new.
   for (const row of rows.values()) {
     const mine = documents.filter((d) => d.doc_type === row.type);
@@ -100,9 +127,13 @@ export function buildChecklist(
     else if (latest.status === "failed" && row.status === "not_uploaded") row.status = "failed";
     else if (latest.status === "ready" && !latest.confirmed) row.status = "to_confirm";
   }
+  // Uploaded documents that need the student first, then documents to upload ordered by
+  // how many schemes the student may still get need them, then done, then not needed.
   return [...rows.values()].sort(
     (a, b) =>
+      checklistGroup(a) - checklistGroup(b) ||
       ORDER.indexOf(a.status) - ORDER.indexOf(b.status) ||
+      b.stillPossibleFor.length - a.stillPossibleFor.length ||
       b.mandatoryFor.length - a.mandatoryFor.length ||
       a.type.localeCompare(b.type),
   );
