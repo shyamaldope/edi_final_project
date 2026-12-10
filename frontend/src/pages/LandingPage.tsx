@@ -84,17 +84,17 @@ export function LandingPage() {
     navigate(trimmed ? `/register?q=${encodeURIComponent(trimmed)}` : "/register");
   };
 
-  const itemMotion = (idx = 0, axis: "y" | "x" = "y", dist = 16) =>
+  const itemMotion = (idx = 0, axis: "y" | "x" = "y", dist = 28) =>
     reduceMotion
       ? {}
       : {
-          initial: axis === "y" ? { y: dist, scale: 0.98 } : { x: dist },
-          whileInView: axis === "y" ? { y: 0, scale: 1 } : { x: 0 },
-          viewport: { once: true, amount: 0.15 },
-          transition: { duration: 0.4, delay: idx * 0.06, ease: EASE },
+          initial: axis === "y" ? { opacity: 0.15, y: dist, scale: 0.95 } : { opacity: 0.15, x: dist },
+          whileInView: axis === "y" ? { opacity: 1, y: 0, scale: 1 } : { opacity: 1, x: 0 },
+          viewport: { once: true, amount: 0.12 },
+          transition: { duration: 0.5, delay: idx * 0.07, ease: EASE },
         };
 
-  const hoverLift = reduceMotion ? undefined : { y: -5, scale: 1.015 };
+  const hoverLift = reduceMotion ? undefined : { y: -6, scale: 1.025 };
 
   return (
     <div className="bg-white text-[#1E293B]">
@@ -265,10 +265,15 @@ export function LandingPage() {
                 className="relative z-10 w-52 shrink-0 rounded-[28px] border-[6px] border-slate-900 bg-white p-3 shadow-2xl sm:w-56"
               >
                 <div className="mx-auto mb-2.5 h-2 w-14 rounded-full bg-slate-900" />
-                <div className="rounded-xl bg-gradient-to-r from-[#15803D] to-[#16A34A] p-2.5 text-white">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-100">
-                    {t("app.name")}
-                  </p>
+                <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#15803D] to-[#16A34A] p-2.5 text-white">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-100">
+                      {t("app.name")}
+                    </p>
+                    <span className="flex h-2 w-2 rounded-full bg-emerald-200">
+                      <span className="h-2 w-2 animate-ping rounded-full bg-white opacity-80" />
+                    </span>
+                  </div>
                   <p className="mt-0.5 text-xs font-extrabold">{t("landing.myscheme.m1")}</p>
                 </div>
 
@@ -276,9 +281,25 @@ export function LandingPage() {
                   {PROBLEM_ITEMS.map((itemKey, idx) => (
                     <motion.div
                       key={itemKey}
-                      initial={reduceMotion ? false : { opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.3 + idx * 0.14, duration: 0.35 }}
+                      initial={reduceMotion ? false : { opacity: 0, x: -12 }}
+                      animate={
+                        reduceMotion
+                          ? undefined
+                          : {
+                              opacity: 1,
+                              x: 0,
+                              borderColor: [
+                                "rgba(253, 230, 138, 0.8)",
+                                "rgba(234, 88, 12, 0.85)",
+                                "rgba(253, 230, 138, 0.8)",
+                              ],
+                            }
+                      }
+                      transition={{
+                        opacity: { delay: 0.25 + idx * 0.14, duration: 0.35 },
+                        x: { delay: 0.25 + idx * 0.14, duration: 0.35 },
+                        borderColor: { delay: 0.8 + idx * 0.9, duration: 2.2, repeat: Infinity, repeatDelay: 1.5 },
+                      }}
                       className="flex items-start gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/70 p-2"
                     >
                       <AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C2540A]" />
