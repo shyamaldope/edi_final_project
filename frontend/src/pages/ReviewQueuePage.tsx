@@ -27,6 +27,7 @@ function UploadForm() {
   const upload = useUploadGr();
   const bulkUpload = useBulkUploadGrs();
   const [files, setFiles] = useState<File[]>([]);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const firstFile = files[0];
   const isBulk =
@@ -34,8 +35,29 @@ function UploadForm() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!firstFile) return;
+    setValidationError(null);
+    if (!firstFile) {
+      setValidationError(t("validation.required", "Please select a GR file to upload."));
+      return;
+    }
+    const maxBytes = 20 * 1024 * 1024;
+    for (const f of files) {
+      const lower = f.name.toLowerCase();
+      if (!lower.endsWith(".pdf") && !lower.endsWith(".txt") && !lower.endsWith(".zip")) {
+        setValidationError("Only PDF, TXT, or ZIP files are supported.");
+        return;
+      }
+      if (f.size > maxBytes) {
+        setValidationError(`File "${f.name}" exceeds the 20 MB size limit.`);
+        return;
+      }
+    }
     const raw = new FormData(event.currentTarget);
+    const schemeId = String(raw.get("scheme_id") ?? "").trim();
+    if (!isBulk && schemeId && !/^[a-z0-9_]{3,80}$/.test(schemeId)) {
+      setValidationError("Scheme ID must be 3–80 lowercase letters, numbers, or underscores.");
+      return;
+    }
     const syn = raw.get("synthetic") ? "true" : "false";
     if (isBulk) {
       const bulk = new FormData();
@@ -55,7 +77,7 @@ function UploadForm() {
       <p className="mb-4 text-sm text-muted-foreground">
         Upload 1 GR (PDF/TXT) or select multiple files / a .zip archive to queue hundreds or 1,000+ GRs in the background for the rule engine.
       </p>
-      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
         <div className="sm:col-span-2">
           <Label htmlFor="gr-file">{t("ingest.file")}</Label>
           <Input
@@ -99,6 +121,11 @@ function UploadForm() {
                 : t("ingest.submit")}
           </Button>
           <FormError error={upload.error ?? bulkUpload.error} />
+          {validationError && (
+            <p role="alert" className="text-sm font-medium text-fail">
+              {validationError}
+            </p>
+          )}
           {upload.data && (
             <p role="status">
               {upload.data.status === "done"

@@ -55,7 +55,16 @@ export function LoginPage() {
 
   return (
     <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-2">
-      <section className="rounded-2xl bg-sidebar p-8 text-white">
+      <section className="relative overflow-hidden rounded-2xl bg-[#090D16] p-8 text-white shadow-lg">
+        <div
+          className="pointer-events-none absolute -top-16 right-0 h-56 w-56 rounded-full bg-blue-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-16 left-0 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative">
         <h2 className="text-2xl font-bold">{t("loginInfo.title")}</h2>
         <p className="mt-2 text-white/80">{t("loginInfo.text")}</p>
         <ul className="mt-6 space-y-3">
@@ -82,6 +91,7 @@ export function LoginPage() {
           ))}
         </ul>
         <p className="mt-6 text-sm text-white/70">{t("loginInfo.staffNote")}</p>
+        </div>
       </section>
 
       <div className="space-y-4">

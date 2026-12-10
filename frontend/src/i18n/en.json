@@ -1308,7 +1308,75 @@
         "text": "Consent per purpose, Aadhaar masked, original images deleted after 24 hours, export or delete everything any time."
       }
     },
-    "notGov": "This is a final-year project, not a government service. It does not submit applications and is not connected to MahaDBT. DigiLocker import is a clearly labelled mock. All data in the demo is synthetic."
+    "notGov": "This is a final-year project, not a government service. It does not submit applications and is not connected to MahaDBT. DigiLocker import is a clearly labelled mock. All data in the demo is synthetic.",
+    "coverage": {
+      "heading": "Scheme categories covered in the pre-check",
+      "sub": "Evaluated deterministically against published Government Resolution (GR) rules.",
+      "c1Title": "Post-Matric Scholarships",
+      "c1Text": "SC, ST, OBC, VJNT, and SBC tuition and examination fee schemes.",
+      "c2Title": "Merit & EBC Support",
+      "c2Text": "Rajarshi Chhatrapati Shahu Maharaj EBC, Eklavya, and open merit awards.",
+      "c3Title": "Hostel & Maintenance",
+      "c3Text": "Dr. Panjabrao Deshmukh hostel allowance and maintenance grants.",
+      "c4Title": "Technical & Disability",
+      "c4Text": "AICTE Pragati diploma/degree and Pre/Post-Matric disability support."
+    },
+    "visuals": {
+      "campusAlt": "Illustration of college students checking scholarship documents online",
+      "docAlt": "Illustration of digital certificates checked against scheme rules",
+      "campusCaption": "Built for students, scholarship cells, and walk-in Seva Kendra operators across Maharashtra.",
+      "docCaption": "Every document field is traced to its position on the image and checked before portal submission."
+    },
+    "myscheme": {
+      "searchPlaceholder": "Search schemes (e.g. Post-Matric, EBC, Hostel, Pragati)...",
+      "searchCta": "Search schemes",
+      "allCategories": "All categories",
+      "m1": "69 Published Schemes",
+      "m2": "3 Languages (EN / MR / HI)",
+      "m3": "Deterministic GR Rules",
+      "m4": "24h Image Auto-Delete",
+      "navSchemes": "Schemes",
+      "navHow": "How it works",
+      "navTrust": "Trust",
+      "hashtag": "#MAHARASHTRASCHEMES / #PRECHECKREADY",
+      "stat1Value": "69+",
+      "stat1Label": "Published Schemes",
+      "stat2Value": "4",
+      "stat2Label": "Role Workspaces",
+      "stat3Value": "3",
+      "stat3Label": "Supported Languages",
+      "tabCategories": "Categories",
+      "tabRoles": "Role Workspaces",
+      "tabChecks": "Document Checks",
+      "aboutTitle": "About",
+      "aboutMore": "View More",
+      "faqEyebrow": "Frequently Asked Questions",
+      "faqTitle": "Checkout our knowledge base for some of your answers!",
+      "faq": {
+        "q1": {
+          "q": "What is Scheme Document Pre-Check and how is it different from MahaDBT?",
+          "a": "It is a pre-check tool that reads your certificates before you apply on MahaDBT, flags issues that cause applications to be sent back, and lists schemes you qualify for. Final submission always happens on the official portal."
+        },
+        "q2": {
+          "q": "Does AI decide my scholarship eligibility?",
+          "a": "No. Eligibility is decided solely by a deterministic rule engine built from published Government Resolutions (GRs). Every rule passes 7 automated checks and human review."
+        },
+        "q3": {
+          "q": "Which document problems are caught before applying?",
+          "a": "The system checks financial year validity on income certificates, missing or pending caste validity certificates, and name mismatches across uploaded documents."
+        },
+        "q4": {
+          "q": "How is my privacy protected when uploading certificates?",
+          "a": "Consent is recorded per purpose, Aadhaar numbers are masked, original document images are automatically deleted after 24 hours, and you can export or delete your data anytime."
+        },
+        "q5": {
+          "q": "Who can use this platform besides students?",
+          "a": "Students can register themselves, while College scholarship cells, CSC / Seva Kendra operators, Scheme rule reviewers, and Administrators sign in with administrator-created accounts."
+        }
+      },
+      "footerQuick": "Quick Links",
+      "footerRoles": "Workspaces & Trust"
+    }
   },
   "loginInfo": {
     "title": "One sign-in for every role",
