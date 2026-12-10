@@ -172,10 +172,10 @@ schemes:
     research: "FORM_MAPPING_PHASE2A.md scheme 7 (batch 2)"
     source_url: "https://scholarships.gov.in/public/schemeGuidelines/CSSS_GUIDLINES_07022024_updated.pdf"
     fields:
-      - {key: school_board, section: academic, from: school_board, verification: official_source, basis: "Class 12 board name"}
+      - {key: school_board, section: academic, from: hsc_board, verification: official_source, basis: "Class 12 board name"}
       - {key: hsc_roll_number, section: academic, from: hsc_roll_number, verification: official_source, basis: "Class 12 board roll number"}
-      - {key: last_exam_passing_year, section: academic, from: last_exam_passing_year, verification: official_source, basis: "Class 12 passing year"}
-      - {key: course_stream, section: academic, from: course_stream, verification: official_source, basis: "Class 12 stream"}
+      - {key: last_exam_passing_year, section: academic, from: hsc_passing_year, verification: official_source, basis: "Class 12 passing year"}
+      - {key: course_stream, section: academic, from: hsc_stream, verification: official_source, basis: "Class 12 stream"}
       - {key: hsc_percentage, section: academic, from: hsc_percentage, verification: official_source, basis: "80th percentile of the Class 12 board"}
       - {key: course_mode, section: academic, from: course_mode, verification: official_source, basis: "Regular UG/PG course (no distance or diploma)"}
       - {key: institution_recognised, section: academic, from: institution_recognised, verification: official_source, basis: "Recognised college"}
@@ -237,14 +237,14 @@ schemes:
 
   in_nsp_aicte_pragati_diploma:
     base: nsp_otr_base
-    research: "AICTE Pragati Diploma guidelines (NSP)"
-    source_url: "https://scholarships.gov.in/"
+    research: "AICTE Pragati Diploma guideline PDF on NSP (pages 2 to 4)"
+    # The student is ADMITTED to diploma year 1 (after 10th) or year 2 by lateral entry, so
+    # the "qualifying examination" is the 10th, not a finished diploma. Fixed 2026-12-10:
+    # the map used to ask for a completed diploma's board, passing year and percentage.
+    source_url: "https://scholarships.gov.in/public/schemeGuidelines/AICTE/AICTE_2011_G.pdf"
     fields:
-      - {key: ssc_percentage, section: academic, from: ssc_percentage, verification: official_source, basis: "10th SSC qualifying exam for Diploma"}
-      - {key: diploma_course, section: academic, from: diploma_course, verification: official_source, basis: "AICTE-approved Diploma course"}
-      - {key: diploma_board, section: academic, from: diploma_board, verification: official_source, basis: "State Technical Board / MSBTE"}
-      - {key: diploma_passing_year, section: academic, from: diploma_passing_year, verification: official_source, basis: "Qualifying exam passing year"}
-      - {key: diploma_percentage, section: academic, from: diploma_percentage, verification: official_source, basis: "Qualifying exam marksheet"}
+      - {key: ssc_percentage, section: academic, from: ssc_percentage, verification: official_source, basis: "Selection solely on merit of the qualifying examination (10th for first-year diploma admission)"}
+      - {key: course_stream, section: academic, from: course_stream, verification: official_source, basis: "Admitted to a diploma course in an AICTE-approved institution"}
       - {key: course_year, section: academic, from: course_year, verification: official_source, basis: "First year or lateral entry second year"}
       - {key: institution_recognised, section: academic, from: institution_recognised, verification: official_source, basis: "AICTE-approved institution"}
       - {key: availing_other_scholarship, section: family_special, from: availing_other_scholarship, verification: official_source, basis: "Not availing any other scholarship"}

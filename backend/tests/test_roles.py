@@ -13,14 +13,15 @@ ALLOWED = {
     "student": {Role.STUDENT},
     "institute": {Role.INSTITUTE_ADMIN, Role.SUPER_ADMIN},
     "operator": {Role.OPERATOR, Role.SUPER_ADMIN},
-    "reviewer": {Role.REVIEWER, Role.SUPER_ADMIN},
     "admin": {Role.SUPER_ADMIN},
 }
 
-MATRIX = [(role, area) for role in Role for area in ALLOWED]
+# The scheme-reviewer login is retired (review is part of Admin); see test_auth.py.
+ACTIVE_ROLES = [role for role in Role if role != Role.REVIEWER]
+MATRIX = [(role, area) for role in ACTIVE_ROLES for area in ALLOWED]
 
 
-@pytest.mark.parametrize("role", list(Role))
+@pytest.mark.parametrize("role", ACTIVE_ROLES)
 def test_every_role_can_log_in(client: TestClient, db: Session, role: Role) -> None:
     user = make_user(db, role)
     token = login(client, user.email)
@@ -58,7 +59,7 @@ def test_student_cannot_create_users(client: TestClient, db: Session) -> None:
     assert response.status_code == 403
 
 
-def test_super_admin_creates_reviewer(client: TestClient, db: Session) -> None:
+def test_super_admin_creates_operator(client: TestClient, db: Session) -> None:
     admin = make_user(db, Role.SUPER_ADMIN)
     token = login(client, admin.email)
     response = client.post(
@@ -68,13 +69,13 @@ def test_super_admin_creates_reviewer(client: TestClient, db: Session) -> None:
             "email": "rev@example.test",
             "password": "long-enough-pw",
             "full_name": "R",
-            "role": "reviewer",
+            "role": "operator",
         },
     )
     assert response.status_code == 201
-    assert response.json()["role"] == "reviewer"
+    assert response.json()["role"] == "operator"
 
-    # The new reviewer can log in, and the action was audited.
+    # The new operator can log in, and the action was audited.
     login(client, "rev@example.test", "long-enough-pw")
     actions = [a.action for a in db.scalars(select(AuditLog))]
     assert "admin.user_created" in actions

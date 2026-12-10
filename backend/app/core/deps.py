@@ -3,7 +3,7 @@
 Usage in an endpoint:
 
     @router.get("/x")
-    def x(user: User = Depends(require_roles(Role.REVIEWER))): ...
+    def x(user: User = Depends(require_roles(Role.SUPER_ADMIN))): ...
 """
 
 from collections.abc import Callable
@@ -38,6 +38,9 @@ def get_current_user(
     user = db.get(User, payload.user_id)
     if user is None or not user.is_active:
         raise unauthorized
+    if user.role == Role.REVIEWER:
+        # The separate scheme-reviewer login is retired; old tokens stop working too.
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="role_retired")
     return user
 
 

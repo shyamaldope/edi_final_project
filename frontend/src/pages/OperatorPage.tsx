@@ -12,6 +12,7 @@ import { FormError } from "@/components/FormError";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useSession } from "@/features/auth/hooks";
 import {
   type OperatorSession,
   useEndSession,
@@ -23,6 +24,7 @@ import { OperatorSessionWorkflow } from "@/features/operator/OperatorSessionWork
 
 export function OperatorPage() {
   const { t, i18n } = useTranslation();
+  const { data: user } = useSession();
   const dashboard = useOperatorDashboard();
   const start = useStartSession();
   const end = useEndSession();
@@ -138,6 +140,7 @@ export function OperatorPage() {
         dashboard={dashboard.data}
         isLoading={dashboard.isLoading}
         error={dashboard.error}
+        readOnly={user?.role === "super_admin"}
         onStartNew={() => {
           setConsent(false);
           setExpiredNotice(false);

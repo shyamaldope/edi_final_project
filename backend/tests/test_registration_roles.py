@@ -150,10 +150,21 @@ def test_institute_pending_approval_rejection_and_admin_staff_creation(
     assert client.get("/api/institute/status", headers=inst2_headers).json()["status"] == "rejected"
     assert client.get("/api/institute/dashboard", headers=inst2_headers).status_code == 403
 
-    # 4. Operator, Reviewer, and Admin creation via authorized Admin
+    # 4. Operator and Admin creation via authorized Admin. The separate scheme-reviewer
+    # login is retired (review happens in the Admin workspace), so it is refused.
+    retired = client.post(
+        "/api/admin/users",
+        headers=admin_headers,
+        json={
+            "email": "ws2_rev@example.test",
+            "password": "Password123!",
+            "full_name": "Staff reviewer",
+            "role": "reviewer",
+        },
+    )
+    assert retired.status_code == 422
     for role_val, email in (
         ("operator", "ws2_op@example.test"),
-        ("reviewer", "ws2_rev@example.test"),
         ("super_admin", "ws2_admin2@example.test"),
     ):
         cr = client.post(
@@ -174,9 +185,9 @@ def test_institute_pending_approval_rejection_and_admin_staff_creation(
     assert client.get("/api/operator/sessions", headers=op_h).status_code == 200
     assert client.get("/api/admin/users", headers=op_h).status_code == 403
 
-    rev_h = auth_header(login(client, "ws2_rev@example.test", "Password123!"))
-    assert client.get("/api/review/tasks", headers=rev_h).status_code == 200
-    assert client.get("/api/admin/users", headers=rev_h).status_code == 403
+    # Scheme review is part of Admin: the operator cannot open it, the admin can.
+    assert client.get("/api/review/tasks", headers=op_h).status_code == 403
+    assert client.get("/api/review/tasks", headers=admin_headers).status_code == 200
 
     # Audit log contains registration + approval + rejection + staff creation
     actions = {row.action for row in db.scalars(select(AuditLog)).all()}

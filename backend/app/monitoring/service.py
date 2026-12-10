@@ -363,15 +363,11 @@ def _finish(db: Session, scan: ScanRun) -> ScanRun:
 
 
 def notify_admins(db: Session, scan: ScanRun, notifier: Notifier | None = None) -> int:
-    """Tell super admins and reviewers when a scan found something to act on."""
+    """Tell super admins when a scan found something to act on."""
     if not (scan.changed or scan.new_items or scan.errors):
         return 0
     notifier = notifier or get_notifier()
-    staff = db.scalars(
-        select(User).where(
-            User.role.in_([Role.SUPER_ADMIN, Role.REVIEWER]), User.is_active.is_(True)
-        )
-    )
+    staff = db.scalars(select(User).where(User.role == Role.SUPER_ADMIN, User.is_active.is_(True)))
     subject = (
         f"Scheme sources: {scan.changed} changed, {scan.new_items} new schemes listed, "
         f"{scan.errors} failed"

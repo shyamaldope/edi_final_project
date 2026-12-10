@@ -128,6 +128,15 @@ describe("value status words (section 3)", () => {
     "schemesX.verification",
     "schemesX.lastVerified",
     "monitoring.coverageStatus.verified",
+    // Email-ownership codes on the college join page (about the email, not a document value).
+    "join.newAccountHelp",
+    "join.sendCode",
+    "join.resendCode",
+    "join.codeSentSmtp",
+    "join.codeSentConsole",
+    "join.verificationCode",
+    "join.codeRequired",
+    "join.verifyAndJoin",
   ]);
 
   function strings(obj: unknown, prefix = ""): [string, string][] {

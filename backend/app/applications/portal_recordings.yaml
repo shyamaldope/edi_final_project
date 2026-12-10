@@ -62,6 +62,21 @@ pages:
     - form_key: institution_name
       selector: '#ctl00_ContentPlaceHolder1_InstitutionName'
       control: text
+    - form_key: school_board
+      selector: '#ctl00_ContentPlaceHolder1_SchoolBoard'
+      control: select
+    - form_key: last_exam_passing_year
+      selector: '#ctl00_ContentPlaceHolder1_LastExamPassingYear'
+      control: number
+    - form_key: ssc_percentage
+      selector: '#ctl00_ContentPlaceHolder1_SscPercentage'
+      control: number
+    - form_key: hsc_percentage
+      selector: '#ctl00_ContentPlaceHolder1_HscPercentage'
+      control: number
+    - form_key: previous_marks_percentage
+      selector: '#ctl00_ContentPlaceHolder1_PreviousMarksPercentage'
+      control: number
     - form_key: bank_aadhaar_seeded
       selector: '#ctl00_ContentPlaceHolder1_BankAadhaarSeeded'
       control: select
@@ -189,6 +204,27 @@ pages:
       control: number
     - form_key: previous_marks_percentage
       selector: '#ctl00_SchemeBody_PreviousMarksPercentage'
+      control: number
+    - form_key: diploma_course
+      selector: '#ctl00_SchemeBody_DiplomaCourse'
+      control: text
+    - form_key: diploma_board
+      selector: '#ctl00_SchemeBody_DiplomaBoard'
+      control: text
+    - form_key: diploma_passing_year
+      selector: '#ctl00_SchemeBody_DiplomaPassingYear'
+      control: number
+    - form_key: diploma_percentage
+      selector: '#ctl00_SchemeBody_DiplomaPercentage'
+      control: number
+    - form_key: university
+      selector: '#ctl00_SchemeBody_University'
+      control: text
+    - form_key: latest_sgpa
+      selector: '#ctl00_SchemeBody_LatestSgpa'
+      control: number
+    - form_key: latest_cgpa
+      selector: '#ctl00_SchemeBody_LatestCgpa'
       control: number
   mock_scheme_mh_dhe_eklavya:
     host: localhost:5173
@@ -434,3 +470,26 @@ pages:
     - form_key: previous_mahadbt_application_id
       selector: '#ctl00_SchemeBody_PreviousMahadbtApplicationId'
       control: text
+  mock_scheme_in_nsp_aicte_pragati_diploma:
+    host: localhost:5173
+    path: /mock-portal/scheme-in_nsp_aicte_pragati_diploma.html
+    portal: NSP
+    scheme_id: in_nsp_aicte_pragati_diploma
+    recorded_by: mock_portal
+    mock: true
+    fields:
+    - form_key: ssc_percentage
+      selector: '#ctl00_SchemeBody_SscPercentage'
+      control: number
+    - form_key: course_stream
+      selector: '#ctl00_SchemeBody_CourseStream'
+      control: select
+    - form_key: course_year
+      selector: '#ctl00_SchemeBody_CourseYear'
+      control: number
+    - form_key: institution_recognised
+      selector: '#ctl00_SchemeBody_InstitutionRecognised'
+      control: select
+    - form_key: availing_other_scholarship
+      selector: '#ctl00_SchemeBody_AvailingOtherScholarship'
+      control: select

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
 import type { Role } from "@/api/client";
 import { Layout } from "@/components/Layout";
@@ -31,9 +31,14 @@ const AREA_ROLES: Record<Area, Role[]> = {
   student: ["student"],
   institute: ["institute_admin", "super_admin"],
   operator: ["operator", "super_admin"],
-  reviewer: ["reviewer", "super_admin"],
   admin: ["super_admin"],
 };
+
+/** Old /reviewer/tasks/:id links: scheme review now lives inside the Admin workspace. */
+function LegacyReviewTaskRedirect() {
+  const { taskId } = useParams();
+  return <Navigate to={`/admin/review/tasks/${taskId ?? ""}`} replace />;
+}
 
 /** "/" sends a logged-in user to their own area; everyone else sees the public landing page. */
 function RootRedirect() {
@@ -56,9 +61,7 @@ export function App() {
             path={area}
             element={
               <ProtectedRoute roles={AREA_ROLES[area]}>
-                {area === "reviewer" ? (
-                  <ReviewQueuePage />
-                ) : area === "student" ? (
+                {area === "student" ? (
                   <StudentDocumentsPage />
                 ) : area === "institute" ? (
                   <InstitutePage />
@@ -136,14 +139,25 @@ export function App() {
           }
         />
         <Route path="join/:token" element={<JoinPage />} />
+        {/* Scheme rule review is part of the Admin workspace (no separate reviewer login). */}
         <Route
-          path="reviewer/tasks/:taskId"
+          path="admin/review"
           element={
-            <ProtectedRoute roles={AREA_ROLES.reviewer}>
+            <ProtectedRoute roles={AREA_ROLES.admin}>
+              <ReviewQueuePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/review/tasks/:taskId"
+          element={
+            <ProtectedRoute roles={AREA_ROLES.admin}>
               <ReviewTaskPage />
             </ProtectedRoute>
           }
         />
+        <Route path="reviewer" element={<Navigate to="/admin/review" replace />} />
+        <Route path="reviewer/tasks/:taskId" element={<LegacyReviewTaskRedirect />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

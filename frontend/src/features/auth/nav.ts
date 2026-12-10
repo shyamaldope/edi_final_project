@@ -34,18 +34,19 @@ const STUDENT: NavItem[] = [
 ];
 const INSTITUTE: NavItem = { to: "/institute", key: "nav.institute", icon: GraduationCap };
 const OPERATOR: NavItem = { to: "/operator", key: "nav.operator", icon: Store };
-const REVIEWER: NavItem = { to: "/reviewer", key: "nav.reviewer", icon: ClipboardCheck };
+// Scheme rule review is part of the Admin workspace.
+const REVIEW: NavItem = { to: "/admin/review", key: "nav.reviewer", icon: ClipboardCheck };
 const ADMIN: NavItem = { to: "/admin", key: "nav.admin", icon: Settings, end: true };
 
 export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   student: STUDENT,
   institute_admin: [INSTITUTE],
   operator: [OPERATOR],
-  reviewer: [REVIEWER],
+  reviewer: [], // retired role: the API refuses these logins
   // The super admin may open every staff area (same rule as the API).
   super_admin: [
     { ...ADMIN, icon: LayoutDashboard },
-    REVIEWER,
+    REVIEW,
     INSTITUTE,
     OPERATOR,
   ],

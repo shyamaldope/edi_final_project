@@ -36,6 +36,7 @@ import {
 } from "@/features/applications/api";
 import { AutofillStep } from "@/features/applications/AutofillStep";
 import { ApplicationSheet } from "@/features/applications/ApplicationSheet";
+import { fieldLabel } from "@/features/applications/sheetText";
 import { ConversationalIntakePanel } from "@/features/intake/ConversationalIntakePanel";
 import { schemeName } from "@/features/results/api";
 import { STATUS_STYLE } from "@/features/schemes/status";
@@ -111,6 +112,12 @@ function downloadSummary(w: Workspace, title: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** The profile field's name, else the form's own name ("account.full_name" has no
+ * profile label, so the student saw the raw key; it is the form's "Applicant's name"). */
+function editLabel(t: (k: string, o?: Record<string, unknown>) => string, f: ApplicationField) {
+  return t(`fields.${f.field}`, { defaultValue: fieldLabel(t, f) });
+}
+
 function FieldInput({
   f,
   value,
@@ -121,7 +128,7 @@ function FieldInput({
   onChange: (val: unknown) => void;
 }) {
   const { t } = useTranslation();
-  const label = t(`fields.${f.field}`, f.field);
+  const label = editLabel(t, f);
   if (f.type === "boolean") {
     return (
       <label className="inline-flex min-h-11 items-center gap-2 text-sm">
@@ -323,7 +330,7 @@ export function ApplyPage() {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-sm font-medium">
-                            {t(`fields.${f.field}`, f.field)}
+                            {editLabel(t, f)}
                             {f.unit ? ` (${f.unit})` : ""}
                             {f.required && (
                               <span className="ml-2 text-xs text-fail">* {t("apply.required")}</span>

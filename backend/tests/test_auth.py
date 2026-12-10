@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.security import create_token, encode_token
 from app.models import AuditLog, Role, User
 from tests.conftest import TEST_PASSWORD, auth_header, login, make_user
 
@@ -104,11 +105,44 @@ def test_me_requires_token(client: TestClient) -> None:
 
 
 def test_me_returns_user(client: TestClient, db: Session) -> None:
-    user = make_user(db, Role.REVIEWER)
+    user = make_user(db, Role.OPERATOR)
     token = login(client, user.email)
     response = client.get("/api/auth/me", headers=auth_header(token))
     assert response.status_code == 200
-    assert response.json()["role"] == "reviewer"
+    assert response.json()["role"] == "operator"
+
+
+def test_retired_reviewer_role_cannot_sign_in_or_be_created(
+    client: TestClient, db: Session
+) -> None:
+    """Scheme review moved into the Admin workspace: the reviewer login is retired."""
+    make_user(db, Role.REVIEWER, "old-reviewer@example.test")
+    refused = client.post(
+        "/api/auth/login",
+        json={"email": "old-reviewer@example.test", "password": TEST_PASSWORD},
+    )
+    assert refused.status_code == 403 and refused.json()["detail"] == "role_retired"
+    # An access token issued before the change stops working too.
+    old = db.scalar(select(User).where(User.email == "old-reviewer@example.test"))
+    assert old is not None
+    stale = encode_token(create_token(old.id, old.role.value, "access"))
+    assert client.get("/api/auth/me", headers=auth_header(stale)).status_code == 403
+    assert client.get("/api/review/tasks", headers=auth_header(stale)).status_code == 403
+    # The super admin cannot create new reviewer accounts.
+    admin = auth_header(login(client, make_user(db, Role.SUPER_ADMIN).email))
+    created = client.post(
+        "/api/admin/users",
+        headers=admin,
+        json={
+            "email": "new-reviewer@example.test",
+            "password": "long-enough-pw",
+            "full_name": "New Reviewer",
+            "role": "reviewer",
+        },
+    )
+    assert created.status_code == 422
+    # Review itself is open to the super admin.
+    assert client.get("/api/review/tasks", headers=admin).status_code == 200
 
 
 def test_expired_access_token_rejected(client: TestClient, db: Session) -> None:

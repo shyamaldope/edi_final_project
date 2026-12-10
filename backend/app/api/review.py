@@ -28,7 +28,8 @@ from app.review.service import (
 from app.schemes.versioning import PublishError, rollback
 
 router = APIRouter(prefix="/api", tags=["review"])
-staff = require_roles(Role.REVIEWER, Role.SUPER_ADMIN)
+# Scheme rule review happens in the Admin workspace (the separate reviewer login is retired).
+staff = require_roles(Role.SUPER_ADMIN)
 
 
 class TaskSummary(BaseModel):

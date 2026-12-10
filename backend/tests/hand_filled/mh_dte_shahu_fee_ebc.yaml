@@ -51,6 +51,11 @@ expected:
   course_stream: null
   course_year: null
   institution_name: null
+  school_board: null
+  last_exam_passing_year: null
+  ssc_percentage: null
+  hsc_percentage: null
+  previous_marks_percentage: null
   degree_name: null
   current_semester: null
   institution_type: null
@@ -58,7 +63,9 @@ expected:
   is_professional_course: null
   gap_years: null
   failures_in_course: null
-  previous_marks_percentage: null
+  university: null
+  latest_sgpa: null
+  latest_cgpa: null
   father_name: null
   parent_occupation: null
   among_first_two_children: null

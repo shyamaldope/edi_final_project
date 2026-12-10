@@ -5,7 +5,8 @@ institute dashboard, operator mode, review queue, admin panel). In Phase 0 they
 prove that role-based access works end to end.
 
 Access rule: each area allows its own role. The super admin may also open the
-institute, operator, reviewer and admin areas, but NOT the student area, because
+institute, operator and admin areas (scheme review is part of
+the admin area; the separate reviewer login is retired), but NOT the student area, because
 that will hold a student's personal documents.
 """
 
@@ -45,13 +46,6 @@ def operator_home(
     user: User = Depends(require_roles(Role.OPERATOR, Role.SUPER_ADMIN)),
 ) -> AreaHome:
     return _home("operator", user)
-
-
-@router.get("/reviewer/home", response_model=AreaHome)
-def reviewer_home(
-    user: User = Depends(require_roles(Role.REVIEWER, Role.SUPER_ADMIN)),
-) -> AreaHome:
-    return _home("reviewer", user)
 
 
 @router.get("/admin/home", response_model=AreaHome)

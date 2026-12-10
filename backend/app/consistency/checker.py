@@ -63,6 +63,34 @@ EXACT_FIELDS = {
     "course_year": "warn",
 }
 RESERVED_CATEGORIES = {"SC", "ST", "OBC", "VJNT", "SBC", "SEBC"}
+# Documents about the course the student studies in NOW.
+CURRENT_COURSE_DOCS = ("bonafide_certificate", "admission_letter", "fee_receipt")
+# Values that describe the CURRENT course only. A marksheet of an earlier qualification
+# (10th, 12th, a finished diploma before a degree) must never fill them: a diploma
+# marksheet's "Third Year" or CGPA is not the B.E. student's year or CGPA.
+CURRENT_COURSE_FIELDS = {
+    "course_level",
+    "course_stream",
+    "course_year",
+    "current_semester",
+    "latest_sgpa",
+    "latest_cgpa",
+    "university",
+    "institution_name",
+    "institution_type",
+    "admission_type",
+}
+# Marksheet values that are mapped per qualification level in build_profile instead of
+# "first document wins" (so 10th, 12th and diploma values never overwrite each other).
+PER_LEVEL_FIELDS = {
+    "qualification_level",
+    "marks_obtained",
+    "total_marks",
+    "result_status",
+    "school_board",
+    "last_exam_passing_year",
+    "previous_marks_percentage",
+}
 
 
 @dataclass
@@ -73,6 +101,7 @@ class FieldView:
     page: int = 1
     bbox: list[float] | None = None
     method: SourceMethod = "ocr"  # how this value was obtained (sets its trust)
+    raw: str | None = None  # the text as printed (masked), e.g. "MSBTE" for a board
 
     @property
     def trust(self) -> Trust:
@@ -154,10 +183,13 @@ def _ref(doc: DocView, f: FieldView | None = None) -> IssueRef:
     )
 
 
-def _rank(doc: DocView, f: FieldView) -> tuple[int, int]:
-    """Higher = better reference: trust first, then the usual identity document."""
+def _rank(doc: DocView, f: FieldView) -> tuple[int, int, int]:
+    """Higher = better reference: trust first, then (for the current course's fields) a
+    bonafide / admission letter / fee receipt over a marksheet, then the usual identity
+    document."""
     priority = TYPE_PRIORITY.index(doc.doc_type) if doc.doc_type in TYPE_PRIORITY else 99
-    return TRUST_RANK[f.trust], -priority
+    course_doc = int(f.name in CURRENT_COURSE_FIELDS and doc.doc_type in CURRENT_COURSE_DOCS)
+    return TRUST_RANK[f.trust], course_doc, -priority
 
 
 def _holders(docs: list[DocView], name: str) -> list[tuple[DocView, FieldView]]:
@@ -204,8 +236,13 @@ def compare_text_fields(docs: list[DocView]) -> list[Issue]:
 
 def compare_exact_fields(docs: list[DocView]) -> list[Issue]:
     issues: list[Issue] = []
+    current = current_course_level(docs)
     for name, severity in EXACT_FIELDS.items():
         holders = _holders(docs, name)
+        if name in CURRENT_COURSE_FIELDS:
+            # A 10th / 12th / finished-diploma marksheet describes an EARLIER course, so
+            # "Diploma" there vs "B.E." on the bonafide is not a mismatch.
+            holders = [(d, f) for d, f in holders if not is_past_marksheet(d, current)]
         for doc, f in holders[1:]:
             ref_doc, ref_field = holders[0]
             if f.value != ref_field.value:
@@ -358,6 +395,20 @@ def unconfirmed(docs: list[DocView]) -> list[Issue]:
 
 
 QUAL_ORDER = {"latest": 0, "ssc": 1, "hsc": 2, "diploma": 3, "ug": 4, "pg": 5}
+# Course levels (field registry) in the same order, to compare with a marksheet's level.
+COURSE_ORDER = {
+    "pre_matric": 0,
+    "ssc": 1,
+    "hsc": 2,
+    "iti": 2,
+    "diploma": 3,
+    "ug": 4,
+    "pg": 5,
+    "phd": 6,
+}
+# A marksheet with no level printed but with these values is from the current course
+# (a semester / year marksheet); without them it is most likely a school marksheet.
+_COURSE_MARKSHEET_FIELDS = ("university", "current_semester", "latest_sgpa", "latest_cgpa")
 
 
 def _infer_qualification_level(doc: DocView) -> str:
@@ -371,6 +422,10 @@ def _infer_qualification_level(doc: DocView) -> str:
         else "",
         str(doc.fields["school_board"].value)
         if "school_board" in doc.fields and doc.fields["school_board"].value
+        else "",
+        # The level read from a printed "Course:" row (e.g. "Diploma in ..." -> diploma).
+        str(doc.fields["course_level"].value)
+        if "course_level" in doc.fields and doc.fields["course_level"].value
         else "",
     ]
     hint = " ".join(hint_parts).lower().replace("_", " ")
@@ -389,6 +444,47 @@ def _infer_qualification_level(doc: DocView) -> str:
     ):
         return "ug"
     return "latest"
+
+
+def _marksheet_order(doc: DocView) -> int:
+    """Oldest qualification first. A marksheet with no level but with semester / SGPA /
+    CGPA / university is the newest (current course); without them it sorts first."""
+    level = _infer_qualification_level(doc)
+    if level == "latest":
+        has_course_values = any(_fv(doc, n) is not None for n in _COURSE_MARKSHEET_FIELDS)
+        return 6 if has_course_values else 0
+    return QUAL_ORDER[level]
+
+
+def current_course_level(docs: list[DocView]) -> str | None:
+    """The level of the course the student studies in now: from a bonafide / admission
+    letter / fee receipt if one has it, else the highest marksheet level. None = unknown."""
+    course_docs = [
+        (d, d.fields["course_level"])
+        for d in docs
+        if d.doc_type in CURRENT_COURSE_DOCS
+        and d.fields.get("course_level") is not None
+        and d.fields["course_level"].value is not None
+    ]
+    if course_docs:
+        best = max(course_docs, key=lambda pair: _rank(*pair))
+        return str(best[1].value)
+    levels = [
+        _infer_qualification_level(d)
+        for d in docs
+        if d.doc_type == "marksheet" and _infer_qualification_level(d) != "latest"
+    ]
+    return max(levels, key=lambda lv: QUAL_ORDER[lv]) if levels else None
+
+
+def is_past_marksheet(doc: DocView, current_level: str | None) -> bool:
+    """True for a marksheet of an EARLIER qualification than the current course."""
+    if doc.doc_type != "marksheet" or current_level is None:
+        return False
+    level = _infer_qualification_level(doc)
+    if level == "latest":
+        return False  # no level printed: treated as the current course's marksheet
+    return COURSE_ORDER.get(level, 0) < COURSE_ORDER.get(current_level, 0)
 
 
 def _fv(doc: DocView, name: str) -> Any:
@@ -444,57 +540,149 @@ def _set_pv(
     )
 
 
-def build_profile(docs: list[DocView], issues: list[Issue]) -> Profile:
-    values: dict[str, ProfileValue] = {}
-    usable = [d for d in docs if d.confirmed]  # rule 3: only student-confirmed values
-    names = {name for d in usable for name in d.fields} - DOCUMENT_ONLY_FIELDS - {
-        "qualification_level",
-        "marks_obtained",
-        "total_marks",
-        "result_status",
-    }
-    for name in sorted(names):
-        holders = _holders(usable, name)
-        if not holders:
-            continue
-        doc, f = holders[0]
-        _set_pv(values, name, f.value, doc, f)
+def _board_text(f: FieldView) -> str:
+    """A diploma board as printed ("MSBTE"), not the school-board category ("other").
+    The Maharashtra technical board is written as "MSBTE" however the OCR joined it."""
+    if f.value == "other" and f.raw:
+        joined = re.sub(r"[^a-z]", "", f.raw.lower())
+        if "msbte" in joined or "maharashtrastateboardoftechnicaleducation" in joined:
+            return "MSBTE"
+        return f.raw.strip()
+    return str(f.value)
 
-    # Map each confirmed marksheet to its own qualification fields so levels do not collide.
+
+def _course_text(doc: DocView) -> str | None:
+    """The course name as printed ("Diploma in Computer Engineering"): the raw text of
+    the course row (course_level / course_stream were both read from it)."""
+    for name in ("course_level", "course_stream"):
+        f = doc.fields.get(name)
+        if f is not None and f.raw and f.raw.strip():
+            return f.raw.strip()
+    stream = _fv(doc, "course_stream")
+    return str(stream) if stream is not None else None
+
+
+def _exam_key(doc: DocView) -> tuple[int, int, int, int]:
+    """Oldest exam first: qualification level, then passing year, then semester."""
+    year = _fv(doc, "last_exam_passing_year")
+    sem = _fv(doc, "current_semester")
+    return (
+        _marksheet_order(doc),
+        year if isinstance(year, int) else 0,
+        sem if isinstance(sem, int) else 0,
+        doc.id,
+    )
+
+
+def _map_marksheets(
+    values: dict[str, ProfileValue], usable: list[DocView], current: str | None
+) -> None:
+    """Each confirmed marksheet fills the fields of ITS OWN qualification level, so the
+    10th, 12th, diploma and degree values never overwrite each other:
+      10th    -> ssc_percentage, ssc_board, ssc_passing_year
+      12th    -> hsc_percentage, hsc_board, hsc_passing_year, hsc_stream
+      diploma -> diploma_percentage, diploma_board, diploma_passing_year, diploma_course
+      degree  -> graduation_percentage (only when the student is now past that degree)
+    previous_marks_percentage and last_exam_passing_year both come from the SAME, most
+    recent marksheet (never the year of one exam with the percentage of another; when
+    that marksheet prints only a CGPA, the percentage stays empty and is asked).
+    school_board = the 12th board, else the 10th board (never a diploma / university board).
+    """
     marksheets = [d for d in usable if d.doc_type == "marksheet"]
-    marksheets.sort(key=lambda d: (QUAL_ORDER.get(_infer_qualification_level(d), 0), d.id))
+    marksheets.sort(key=_exam_key)  # oldest exam first
+    # diploma_* = a FINISHED diploma (lateral entry to a degree). A bonafide / admission
+    # letter / fee receipt saying the student is in a diploma now means its marksheets are
+    # semester marksheets of the current course, not a qualifying diploma.
+    studying_diploma_now = current == "diploma" and any(
+        d.doc_type in CURRENT_COURSE_DOCS and _fv(d, "course_level") == "diploma" for d in usable
+    )
     for doc in marksheets:
         level = _infer_qualification_level(doc)
         pct = doc.fields.get("previous_marks_percentage")
         board = doc.fields.get("school_board")
         univ = doc.fields.get("university")
         year = doc.fields.get("last_exam_passing_year")
-        course = doc.fields.get("course") or doc.fields.get("course_stream")
-        if pct and pct.value is not None:
-            _set_pv(values, "previous_marks_percentage", pct.value, doc, pct)
-            if level == "ssc":
-                _set_pv(values, "ssc_percentage", pct.value, doc, pct)
-            elif level == "hsc":
-                _set_pv(values, "hsc_percentage", pct.value, doc, pct)
-            elif level == "diploma":
+        stream = doc.fields.get("course_stream")
+        course = doc.fields.get("course") or stream
+        has_pct = pct is not None and pct.value is not None
+        has_board = board is not None and board.value is not None
+        has_year = year is not None and year.value is not None
+        if level in ("ssc", "hsc"):
+            if pct is not None and has_pct:
+                _set_pv(values, f"{level}_percentage", pct.value, doc, pct)
+            if board is not None and has_board:
+                _set_pv(values, f"{level}_board", board.value, doc, board)
+            if year is not None and has_year:
+                _set_pv(values, f"{level}_passing_year", year.value, doc, year)
+            if level == "hsc" and stream is not None and stream.value is not None:
+                _set_pv(values, "hsc_stream", stream.value, doc, stream)
+        elif level == "diploma" and not studying_diploma_now:
+            if pct is not None and has_pct:
                 _set_pv(values, "diploma_percentage", pct.value, doc, pct)
-            elif level in ("ug", "pg"):
-                _set_pv(values, "graduation_percentage", pct.value, doc, pct)
-        if level == "diploma":
-            if board and board.value is not None:
-                _set_pv(values, "diploma_board", board.value, doc, board)
-            elif univ and univ.value is not None:
+            if board is not None and has_board:
+                _set_pv(values, "diploma_board", _board_text(board), doc, board)
+            elif univ is not None and univ.value is not None:
                 _set_pv(values, "diploma_board", univ.value, doc, univ)
-            if year and year.value is not None:
+            if year is not None and has_year:
                 _set_pv(values, "diploma_passing_year", year.value, doc, year)
-            if course and course.value is not None:
-                _set_pv(values, "diploma_course", course.value, doc, course)
-        if board and board.value is not None and "school_board" not in values:
-            _set_pv(values, "school_board", board.value, doc, board)
-        if univ and univ.value is not None:
-            _set_pv(values, "university", univ.value, doc, univ)
-        if year and year.value is not None:
-            _set_pv(values, "last_exam_passing_year", year.value, doc, year)
+            course_name = _course_text(doc)
+            if course is not None and course_name:
+                _set_pv(values, "diploma_course", course_name, doc, course)
+        elif level in ("ug", "pg") and pct is not None and has_pct:
+            # A degree's percentage is "graduation percentage" only once the student has
+            # moved past it (e.g. now in PG); a current B.E. semester is not graduation.
+            if level == "pg" or COURSE_ORDER.get(current or "", 0) > COURSE_ORDER["ug"]:
+                _set_pv(values, "graduation_percentage", pct.value, doc, pct)
+    if marksheets:  # the latest exam: percentage and year from the same marksheet
+        newest = marksheets[-1]
+        for key, name in (
+            ("previous_marks_percentage", "previous_marks_percentage"),
+            ("last_exam_passing_year", "last_exam_passing_year"),
+        ):
+            f = newest.fields.get(name)
+            if f is not None and f.value is not None:
+                _set_pv(values, key, f.value, newest, f)
+    # school_board: the 12th board, else the 10th board, else an unlabelled school marksheet.
+    for key in ("hsc_board", "ssc_board"):
+        if key in values:
+            values["school_board"] = values[key].model_copy()
+            break
+    else:
+        for doc in marksheets:
+            board = doc.fields.get("school_board")
+            if (
+                board is not None
+                and board.value is not None
+                and _infer_qualification_level(doc) == "latest"
+            ):
+                _set_pv(values, "school_board", board.value, doc, board)
+                break
+
+
+def build_profile(docs: list[DocView], issues: list[Issue]) -> Profile:
+    values: dict[str, ProfileValue] = {}
+    usable = [d for d in docs if d.confirmed]  # rule 3: only student-confirmed values
+    current = current_course_level(usable)
+    names = {name for d in usable for name in d.fields} - DOCUMENT_ONLY_FIELDS - PER_LEVEL_FIELDS
+    for name in sorted(names):
+        holders = _holders(usable, name)
+        if name in CURRENT_COURSE_FIELDS:
+            holders = [(d, f) for d, f in holders if not is_past_marksheet(d, current)]
+        if not holders:
+            continue
+        doc, f = holders[0]
+        _set_pv(values, name, f.value, doc, f)
+    _map_marksheets(values, usable, current)
+    # "Degree or diploma name" = the current course as printed on the document that gave
+    # the course level (bonafide first), e.g. "B.E. Computer Engineering".
+    level_holders = [
+        (d, f) for d, f in _holders(usable, "course_level") if not is_past_marksheet(d, current)
+    ]
+    if "degree_name" not in values and level_holders:
+        doc, f = level_holders[0]
+        printed = _course_text(doc)
+        if printed:
+            _set_pv(values, "degree_name", printed, doc, f)
     states = []
     for doc in docs:
         if doc.doc_type is None:

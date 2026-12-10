@@ -15,7 +15,9 @@ class Role(enum.StrEnum):
     STUDENT = "student"
     INSTITUTE_ADMIN = "institute_admin"
     OPERATOR = "operator"  # CSC / Aaple Sarkar Seva Kendra operator
-    REVIEWER = "reviewer"  # scheme rule reviewer
+    # RETIRED: scheme review now happens in the Admin workspace. The value stays only so
+    # old database rows still load; no endpoint accepts it and login is refused.
+    REVIEWER = "reviewer"
     SUPER_ADMIN = "super_admin"
 
 

@@ -222,7 +222,7 @@ def test_first_copy_is_informational(db: Session) -> None:
 
 def test_dashboard_and_actions_need_staff(client: TestClient, db: Session) -> None:
     make_user(db, Role.STUDENT, "s@example.test")
-    make_user(db, Role.REVIEWER, "r@example.test")
+    make_user(db, Role.SUPER_ADMIN, "r@example.test")
     student = auth_header(login(client, "s@example.test"))
     reviewer = auth_header(login(client, "r@example.test"))
     assert client.get("/api/admin/monitoring", headers=student).status_code == 403

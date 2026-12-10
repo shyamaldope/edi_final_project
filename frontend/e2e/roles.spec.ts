@@ -42,7 +42,7 @@ const ROLES: RoleCase[] = [
     email: "institute@demo.test",
     home: "/institute",
     heading: /College readiness dashboard/,
-    forbiddenPage: "/reviewer",
+    forbiddenPage: "/admin/review",
     allowed: ["/api/institute/institutions", "/api/institute/dashboard"],
     denied: ["/api/results", "/api/admin/users", "/api/review/tasks"],
   },
@@ -53,14 +53,6 @@ const ROLES: RoleCase[] = [
     forbiddenPage: "/institute",
     allowed: [],
     denied: ["/api/admin/users", "/api/institute/institutions", "/api/review/tasks"],
-  },
-  {
-    email: "reviewer@demo.test",
-    home: "/reviewer",
-    heading: /Scheme rule review/,
-    forbiddenPage: "/admin",
-    allowed: ["/api/review/tasks"],
-    denied: ["/api/admin/users", "/api/institute/dashboard"],
   },
   {
     email: "admin@demo.test",

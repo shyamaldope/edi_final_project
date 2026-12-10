@@ -20,7 +20,6 @@ const DEMO_ACCOUNTS = [
   { email: "student@demo.test", role: "student" },
   { email: "institute@demo.test", role: "institute_admin" },
   { email: "operator@demo.test", role: "operator" },
-  { email: "reviewer@demo.test", role: "reviewer" },
   { email: "admin@demo.test", role: "super_admin" },
 ] as const;
 
@@ -65,7 +64,6 @@ export function LoginPage() {
               "student",
               "institute_admin",
               "operator",
-              "reviewer",
               "super_admin",
             ] as const
           ).map((role) => (

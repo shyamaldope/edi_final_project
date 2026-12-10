@@ -1,0 +1,63 @@
+# Hand-filled correct form (J4). Fill in by hand, NOT from the app.
+# Use only student_facts (what this synthetic student told us; no document is confirmed).
+# For each field under expected: the value the correct application form should have,
+# or the word missing if the facts do not give it. Yes/no as true/false.
+# Then set filled_by (your name) and filled_on (date). The test compares the app's draft.
+scheme_id: in_nsp_aicte_pragati_diploma
+persona: pragati_diploma_girl_first_year_at_8l
+student_name: Synthetic Student
+student_email: handfill111@example.test
+filled_by: null
+filled_on: null
+student_facts:
+  domicile_state: MH
+  passed_ssc: true
+  institution_in_maharashtra: true
+  institution_recognised: true
+  course_mode: regular
+  availing_other_scholarship: false
+  in_full_time_employment: false
+  among_first_two_children: true
+  gap_years: 0
+  failures_in_course: 0
+  karnataka_border_resident: false
+  is_hosteller: false
+  goi_post_matric_scholarship_holder: false
+  minority_community: none
+  disability_percentage: 0
+  gender: female
+  institution_type: aided
+  category: OBC
+  admission_category: OBC
+  annual_family_income: 800000
+  course_level: diploma
+  course_stream: engineering
+  course_year: 1
+  is_professional_course: true
+  admission_type: cap
+  has_disability: false
+expected:
+  applicant_name: null
+  date_of_birth: null
+  gender: null
+  district: null
+  category: null
+  annual_family_income: null
+  domicile_state: null
+  course_level: null
+  institution_name: null
+  ssc_percentage: null
+  course_stream: null
+  course_year: null
+  institution_recognised: null
+  father_name: null
+  availing_other_scholarship: null
+  bank_aadhaar_seeded: null
+  otr_number: null
+never_has_a_value:
+- mobile
+- aadhaar_number
+- face_authentication
+- bank_account_number
+- password_otp_captcha
+- declaration

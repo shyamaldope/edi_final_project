@@ -61,6 +61,7 @@
     "passwordRequired": "तुमचा पासवर्ड लिहा."
   },
   "errors": {
+    "role_retired": "हे योजना-पुनरावलोकक खाते बंद केले आहे. नियम पुनरावलोकन आता प्रशासक विभागात होते; प्रशासकाशी संपर्क साधा.",
     "invalid_credentials": "ईमेल किंवा पासवर्ड चुकीचा आहे.",
     "email_taken": "या ईमेलचे खाते आधीच अस्तित्वात आहे.",
     "rate_limited": "खूप जास्त प्रयत्न झाले. कृपया एक मिनिट थांबून पुन्हा प्रयत्न करा.",
@@ -397,7 +398,16 @@
     "parent_registered_labour": "पालक नोंदणीकृत कामगार आहेत",
     "parent_marginal_landholder": "पालक अल्पभूधारक आहेत",
     "hostel_accommodation_type": "तुम्ही कुठे राहता",
-    "previous_mahadbt_application_id": "मागील MahaDBT अर्ज क्रमांक (नूतनीकरण)"
+    "previous_mahadbt_application_id": "मागील MahaDBT अर्ज क्रमांक (नूतनीकरण)",
+    "ssc_board": "१०वी (SSC) मंडळ",
+    "ssc_passing_year": "१०वी (SSC) उत्तीर्ण वर्ष",
+    "hsc_board": "१२वी (HSC) मंडळ",
+    "hsc_passing_year": "१२वी (HSC) उत्तीर्ण वर्ष",
+    "hsc_stream": "१२वी (HSC) शाखा",
+    "diploma_course": "पदविका अभ्यासक्रम",
+    "diploma_board": "पदविका मंडळ",
+    "diploma_passing_year": "पदविका उत्तीर्ण वर्ष",
+    "diploma_percentage": "पदविका टक्केवारी"
   },
   "values": {
     "gender": {
@@ -494,6 +504,25 @@
     "hostel_accommodation_type": {
       "govt_institute": "शासकीय किंवा महाविद्यालयाचे वसतिगृह",
       "private_rented": "खाजगी वसतिगृह, PG किंवा भाड्याची खोली"
+    },
+    "ssc_board": {
+      "maharashtra_state_board": "महाराष्ट्र राज्य मंडळ",
+      "cbse": "CBSE",
+      "icse": "ICSE",
+      "other": "इतर मंडळ"
+    },
+    "hsc_board": {
+      "maharashtra_state_board": "महाराष्ट्र राज्य मंडळ",
+      "cbse": "CBSE",
+      "icse": "ICSE",
+      "other": "इतर मंडळ"
+    },
+    "hsc_stream": {
+      "arts": "कला",
+      "commerce": "वाणिज्य",
+      "science": "विज्ञान",
+      "other": "इतर",
+      "vocational": "व्यावसायिक प्रशिक्षण"
     }
   },
   "docTypes": {
@@ -1397,7 +1426,7 @@
     "language": "भाषा",
     "none": "कोणतेही खाते जुळत नाही.",
     "createTitle": "खाते तयार करा",
-    "createHelp": "कर्मचारी खाती (महाविद्यालय, ऑपरेटर, पुनरावलोकक, प्रशासक) फक्त येथे तयार होतात. ही कृती लेखापरीक्षा नोंदीत जाते.",
+    "createHelp": "कर्मचारी खाती (महाविद्यालय, ऑपरेटर, प्रशासक) फक्त येथे तयार होतात. ही कृती लेखापरीक्षा नोंदीत जाते.",
     "create": "खाते तयार करा",
     "created": "खाते {{email}} तयार झाले.",
     "invalid": {

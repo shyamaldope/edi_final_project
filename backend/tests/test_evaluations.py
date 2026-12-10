@@ -129,5 +129,5 @@ def test_audit_is_reproducible_and_autofill_recordings_are_safe() -> None:
     assert audit["schemes"] == 69 and audit["reproducible"]
     assert audit["level_rules"] > 0 and audit["level_rules_without_quote"] == 0
     autofill = _autofill()
-    assert autofill["real_pages"] == 0 and autofill["mock_pages"] == 13
+    assert autofill["real_pages"] == 0 and autofill["mock_pages"] == 14  # + Pragati Diploma
     assert autofill["sensitive_recorded"] == 0 and autofill["outside_its_map"] == 0

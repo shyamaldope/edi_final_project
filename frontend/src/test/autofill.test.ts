@@ -92,11 +92,11 @@ function planFor(doc: Document, fields: { form_key: string; selector: string; co
 const pages = Object.entries(recording as Record<string, { path: string; fields: { form_key: string; selector: string; control: string }[] }>);
 
 describe("autofill on every mock portal page", () => {
-  it("has the two shared profile pages and the 11 researched scheme pages", () => {
+  it("has the two shared profile pages and the 12 researched scheme pages", () => {
     const ids = pages.map(([id]) => id);
     expect(ids).toContain("mock_mahadbt_profile");
     expect(ids).toContain("mock_nsp_otr");
-    expect(ids.filter((id) => id.startsWith("mock_scheme_"))).toHaveLength(11);
+    expect(ids.filter((id) => id.startsWith("mock_scheme_"))).toHaveLength(12);
   });
 
   it.each(pages)("%s: dry run, fill, traps untouched, undo", (_id, rec) => {

@@ -32,7 +32,6 @@ DEMO_USERS = [
     ("student@demo.test", "Priya Sunil Patil (demo)", Role.STUDENT, "mr"),
     ("institute@demo.test", "Demo College Scholarship Cell", Role.INSTITUTE_ADMIN, "en"),
     ("operator@demo.test", "Demo CSC Operator", Role.OPERATOR, "mr"),
-    ("reviewer@demo.test", "Demo Scheme Reviewer", Role.REVIEWER, "en"),
     ("admin@demo.test", "Demo Super Admin", Role.SUPER_ADMIN, "en"),
 ]
 

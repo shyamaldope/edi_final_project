@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
-import { type TaskSummary, useTasks, useUploadGr } from "@/features/review/api";
+import { type TaskSummary, useBulkUploadGrs, useTasks, useUploadGr } from "@/features/review/api";
 
 function taskStatus(task: TaskSummary): Status {
   if (task.status === "published") return "ok";
@@ -25,53 +25,103 @@ function taskStatus(task: TaskSummary): Status {
 function UploadForm() {
   const { t } = useTranslation();
   const upload = useUploadGr();
-  const [file, setFile] = useState<File | null>(null);
+  const bulkUpload = useBulkUploadGrs();
+  const [files, setFiles] = useState<File[]>([]);
+
+  const firstFile = files[0];
+  const isBulk =
+    files.length > 1 || (firstFile ? firstFile.name.toLowerCase().endsWith(".zip") : false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file) return;
-    const data = new FormData(event.currentTarget);
-    data.set("file", file);
-    data.set("synthetic", data.get("synthetic") ? "true" : "false");
-    upload.mutate(data);
+    if (!firstFile) return;
+    const raw = new FormData(event.currentTarget);
+    const syn = raw.get("synthetic") ? "true" : "false";
+    if (isBulk) {
+      const bulk = new FormData();
+      for (const f of files) bulk.append("files", f);
+      bulk.set("synthetic", syn);
+      bulkUpload.mutate(bulk);
+    } else {
+      raw.set("file", firstFile);
+      raw.set("synthetic", syn);
+      upload.mutate(raw);
+    }
   }
 
   return (
     <Card>
-      <h2 className="mb-4 text-xl font-semibold">{t("ingest.title")}</h2>
+      <h2 className="mb-2 text-xl font-semibold">{t("ingest.title")}</h2>
+      <p className="mb-4 text-sm text-muted-foreground">
+        Upload 1 GR (PDF/TXT) or select multiple files / a .zip archive to queue hundreds or 1,000+ GRs in the background for the rule engine.
+      </p>
       <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Label htmlFor="gr-file">{t("ingest.file")}</Label>
           <Input
             id="gr-file"
             type="file"
-            accept="application/pdf,text/plain"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            multiple
+            accept="application/pdf,text/plain,.zip,application/zip"
+            onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
           />
+          {files.length > 1 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {files.length} files selected for background bulk ingestion.
+            </p>
+          )}
         </div>
-        <div>
-          <Label htmlFor="scheme_id">{t("ingest.schemeId")}</Label>
-          <Input id="scheme_id" name="scheme_id" pattern="[a-z0-9_]{3,80}" />
-        </div>
-        <div>
-          <Label htmlFor="title">{t("ingest.schemeTitle")}</Label>
-          <Input id="title" name="title" />
-        </div>
+        {!isBulk && (
+          <>
+            <div>
+              <Label htmlFor="scheme_id">{t("ingest.schemeId")}</Label>
+              <Input id="scheme_id" name="scheme_id" pattern="[a-z0-9_]{3,80}" />
+            </div>
+            <div>
+              <Label htmlFor="title">{t("ingest.schemeTitle")}</Label>
+              <Input id="title" name="title" />
+            </div>
+          </>
+        )}
         <label className="flex items-center gap-2">
           <input type="checkbox" name="synthetic" className="h-5 w-5" />
           {t("ingest.synthetic")}
         </label>
         <div className="sm:col-span-2 space-y-3">
-          <Button type="submit" disabled={!file || upload.isPending}>
-            {upload.isPending ? t("ingest.uploading") : t("ingest.submit")}
+          <Button
+            type="submit"
+            disabled={files.length === 0 || upload.isPending || bulkUpload.isPending}
+          >
+            {upload.isPending || bulkUpload.isPending
+              ? t("ingest.uploading")
+              : isBulk
+                ? `Queue ${files.length === 1 ? "ZIP" : `${files.length} GRs`} for rule extraction`
+                : t("ingest.submit")}
           </Button>
-          <FormError error={upload.error} />
+          <FormError error={upload.error ?? bulkUpload.error} />
           {upload.data && (
             <p role="status">
               {upload.data.status === "done"
                 ? t("ingest.done", { doc: upload.data.doc_id })
                 : t("ingest.failed", { doc: upload.data.doc_id })}
             </p>
+          )}
+          {bulkUpload.data && (
+            <div role="status" className="rounded-md bg-muted p-3 text-sm">
+              <p className="font-medium">
+                Queued {bulkUpload.data.queued} GR(s) for background rule extraction
+                {bulkUpload.data.failed > 0 ? ` (${bulkUpload.data.failed} failed)` : ""}.
+              </p>
+              {bulkUpload.data.errors.length > 0 && (
+                <ul className="mt-1 text-xs text-fail">
+                  {bulkUpload.data.errors.slice(0, 5).map((e) => (
+                    <li key={e.filename}>
+                      {e.filename}: {e.reason}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
         </div>
       </form>
@@ -96,7 +146,7 @@ export function ReviewQueuePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("roles.reviewer")}
+        eyebrow={t("roles.super_admin")}
         title={t("review.queueTitle")}
         description={t("review.queueIntro")}
       />
@@ -166,7 +216,7 @@ export function ReviewQueuePage() {
               >
                 <div>
                   <Link
-                    to={`/reviewer/tasks/${task.id}`}
+                    to={`/admin/review/tasks/${task.id}`}
                     className="font-medium underline"
                   >
                     {task.scheme_name}

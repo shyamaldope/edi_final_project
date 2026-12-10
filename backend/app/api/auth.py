@@ -159,6 +159,9 @@ def login(
         )
         db.commit()
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid_credentials")
+    if user.role == Role.REVIEWER:
+        # Scheme review moved into the Admin workspace; old reviewer accounts cannot sign in.
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="role_retired")
     tokens = _issue_tokens(db, user, response)
     audit.record(db, "auth.login", actor_user_id=user.id, request=request)
     db.commit()
@@ -183,7 +186,7 @@ def refresh(
     if stored is None or stored.revoked_at is not None:
         raise unauthorized
     user = db.get(User, payload.user_id)
-    if user is None or not user.is_active:
+    if user is None or not user.is_active or user.role == Role.REVIEWER:
         raise unauthorized
     stored.revoked_at = datetime.now(UTC)  # rotation: each refresh token works once
     tokens = _issue_tokens(db, user, response)

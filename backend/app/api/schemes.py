@@ -151,7 +151,7 @@ class TodoReport(BaseModel):
 
 @router.get("/admin/todo-verify", response_model=list[TodoReport])
 def todo_verify(
-    _user: User = Depends(require_roles(Role.REVIEWER, Role.SUPER_ADMIN)),
+    _user: User = Depends(require_roles(Role.SUPER_ADMIN)),
     db: Session = Depends(get_db),
 ) -> list[TodoReport]:
     """Every TODO_VERIFY_FROM_GR in the latest version of each scheme."""

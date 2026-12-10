@@ -78,7 +78,7 @@ def test_institution_list_is_scoped_by_role(client: TestClient, db: Session) -> 
     inst = college(db, n=5)
     make_user(db, Role.SUPER_ADMIN, "root@example.test")
     make_user(db, Role.INSTITUTE_ADMIN, "other-college@example.test")
-    make_user(db, Role.REVIEWER, "rev@example.test")
+    make_user(db, Role.OPERATOR, "rev@example.test")
     db.commit()
     own = client.get("/api/institute/institutions", headers=institute_headers(client)).json()
     assert [i["id"] for i in own] == [inst.id]
@@ -663,7 +663,9 @@ def test_expired_operator_sessions_are_purged(client: TestClient, db: Session) -
 
 
 def test_operator_assisted_application_workflow(
-    client: TestClient, db: Session, fake_ocr: None  # noqa: F811
+    client: TestClient,
+    db: Session,
+    fake_ocr: None,  # noqa: F811
 ) -> None:
     from app.models import ApplicationRecord
     from app.schemes.real_catalogue import load_real_schemes
@@ -710,15 +712,11 @@ def test_operator_assisted_application_workflow(
     )
 
     # Open application autofill workspace for the eligible scheme
-    ws = client.get(
-        f"/api/operator/sessions/{sid}/applications/{scheme_id}", headers=headers
-    )
+    ws = client.get(f"/api/operator/sessions/{sid}/applications/{scheme_id}", headers=headers)
     assert ws.status_code == 200 and ws.json()["fields"]
 
     # Save draft (including portal readiness), enforce review gate, hand off, track reference
-    _fill_required(
-        client, f"/api/operator/sessions/{sid}/applications/{scheme_id}", headers
-    )
+    _fill_required(client, f"/api/operator/sessions/{sid}/applications/{scheme_id}", headers)
     saved = client.post(
         f"/api/operator/sessions/{sid}/applications/{scheme_id}",
         json={"action": "save_draft", "draft": {"father_name": "Sunil Patil"}},
@@ -754,11 +752,9 @@ def test_operator_assisted_application_workflow(
     assert ref.json()["workspace"]["official_reference"] == "MAHA2026-9988"
 
     # Sheet PDF, Pack ZIP, Dashboard prepared count, and Session extend cap
-    assert (
-        client.get(
-            f"/api/operator/sessions/{sid}/applications/{scheme_id}/sheet.pdf", headers=headers
-        ).content.startswith(b"%PDF")
-    )
+    assert client.get(
+        f"/api/operator/sessions/{sid}/applications/{scheme_id}/sheet.pdf", headers=headers
+    ).content.startswith(b"%PDF")
     assert (
         client.get(
             f"/api/operator/sessions/{sid}/applications/{scheme_id}/pack.zip", headers=headers
@@ -911,9 +907,7 @@ def test_marksheet_extraction_multiple_qualifications_and_autofill(
         doc_ids.append(up.json()["id"])
 
     for did in doc_ids:
-        res = client.post(
-            f"/api/operator/sessions/{sid}/documents/{did}/confirm", headers=headers
-        )
+        res = client.post(f"/api/operator/sessions/{sid}/documents/{did}/confirm", headers=headers)
         assert res.status_code == 200
 
     # Verify all 4 qualification records are preserved separately
@@ -931,7 +925,8 @@ def test_marksheet_extraction_multiple_qualifications_and_autofill(
     assert flat["hsc_percentage"]["value"] == 82.0
     assert flat["diploma_percentage"]["value"] == 91.2
     assert flat["diploma_passing_year"]["value"] == 2024
-    assert flat["diploma_course"]["value"] == "engineering"
+    # The printed course name, not the bare stream, so the form shows what the marksheet says.
+    assert flat["diploma_course"]["value"] == "Diploma in Computer Engineering"
     assert flat["university"]["value"] == "SPPU"
     assert flat["latest_sgpa"]["value"] == 8.9
     assert flat["annual_family_income"]["value"] == 150000
@@ -1170,9 +1165,7 @@ def _inst_admin(
     return {"Authorization": f"Bearer {login(client, email)}"}
 
 
-def test_csv_validation_bom_empty_malformed_and_row_errors(
-    client: TestClient, db: Session
-) -> None:
+def test_csv_validation_bom_empty_malformed_and_row_errors(client: TestClient, db: Session) -> None:
     from app.models import InstitutionInvite
 
     inst = Institution(name="VIT Pune", code="VITP01", district="Pune")
@@ -1408,6 +1401,7 @@ def test_bulk_send_80_students_partial_failures_retry_and_isolation(
 
     monkeypatch.setattr(notifier_mod, "get_notifier", lambda: FakeBulkSmtp())
     import app.institutions.invites as inv_mod
+
     monkeypatch.setattr(inv_mod, "get_notifier", lambda: FakeBulkSmtp())
 
     # Build 80-student CSV
@@ -1524,3 +1518,77 @@ def test_join_idempotent_strictmode_and_error_states(client: TestClient, db: Ses
     assert listing["summary"]["joined"] == 1
     assert listing["summary"]["sharing_data"] == 1
     assert listing["invitations"][0]["consent_status"] == "granted"
+
+
+def test_admin_walkin_oversight_bulk_gr_ingest_and_accurate_analytics(
+    client: TestClient, db: Session
+) -> None:
+    import zipfile
+
+    seed_schemes(db)
+    admin = make_user(db, Role.SUPER_ADMIN, "super_oversight@demo.test")
+    admin_h = {"Authorization": f"Bearer {login(client, admin.email)}"}
+
+    # 1. Super admin can view Walk-in sessions dashboard (200), cannot start citizen sessions (403)
+    op_dash = client.get("/api/operator/dashboard", headers=admin_h)
+    assert op_dash.status_code == 200
+    assert op_dash.json()["today_total"] == 0
+    assert (
+        client.post(
+            "/api/operator/sessions",
+            json={"citizen_consent": True},
+            headers=admin_h,
+        ).status_code
+        == 403
+    )
+
+    # 2. Bulk GR upload via ZIP archive (simulating multi-GR batch for 1000+ support)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr(
+            "gr1.txt",
+            (
+                "GOVERNMENT RESOLUTION\nSubject: Bulk Scheme 1.\n"
+                "The annual family income must not exceed Rs. 5,00,000.\n"
+            ),
+        )
+        zf.writestr(
+            "gr2.txt",
+            (
+                "GOVERNMENT RESOLUTION\nSubject: Bulk Scheme 2.\n"
+                "The student must belong to the OBC category.\n"
+            ),
+        )
+    buf.seek(0)
+    bulk = client.post(
+        "/api/ingest/bulk",
+        headers=admin_h,
+        files={"files": ("batch.zip", buf, "application/zip")},
+        data={"synthetic": "true"},
+    )
+    assert bulk.status_code == 201, bulk.text
+    assert bulk.json()["queued"] == 2
+    assert bulk.json()["failed"] == 0
+
+    # 3. Analytics returns accurate real_published / open_review_tasks counts
+    ana = client.get("/api/admin/analytics", headers=admin_h).json()
+    assert ana["open_review_tasks"] >= 2
+    assert "real_published" in ana
+    assert "synthetic_published" in ana
+
+
+def test_real_smtp_is_required_only_in_production() -> None:
+    """Mock mode (CLAUDE.md rule 7): invitations and join codes go to the console notifier
+    in development, demo and tests; only production refuses to run without real SMTP."""
+    from app.core.config import get_settings
+    from app.notifications.notifier import SmtpConfigError, smtp_required, validate_smtp_config
+
+    base = get_settings()
+    for env, required in (("test", False), ("development", False), ("production", True)):
+        cfg = base.model_copy(update={"app_env": env, "notifier": "console"})
+        assert smtp_required(cfg) is required, env
+        if required:
+            with pytest.raises(SmtpConfigError):
+                validate_smtp_config(cfg, require_smtp=smtp_required(cfg))
+        else:
+            validate_smtp_config(cfg, require_smtp=smtp_required(cfg))  # no error

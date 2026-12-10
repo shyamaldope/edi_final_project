@@ -58,6 +58,10 @@
    "current_semester": "Current semester",
    "date_of_birth": "Date of birth",
    "degree_name": "Degree or diploma name",
+   "diploma_board": "Diploma board",
+   "diploma_course": "Diploma course",
+   "diploma_passing_year": "Diploma passing year",
+   "diploma_percentage": "Diploma percentage",
    "disability_percentage": "Disability percentage",
    "disability_type": "Type of disability",
    "district": "District",
@@ -76,8 +80,11 @@
    "has_caste_validity": "Do you have a caste validity certificate?",
    "has_disability": "Do you have a disability?",
    "hostel_accommodation_type": "Where you stay",
+   "hsc_board": "12th (HSC) board",
+   "hsc_passing_year": "12th (HSC) passing year",
    "hsc_percentage": "HSC (12th) percentage",
    "hsc_roll_number": "Class 12 board roll number",
+   "hsc_stream": "12th (HSC) stream",
    "in_full_time_employment": "In full-time employment",
    "institution_in_maharashtra": "Institution is in Maharashtra",
    "institution_name": "School / college / institute name",
@@ -110,7 +117,9 @@
    "previous_marks_percentage": "Percentage",
    "school_board": "Board",
    "school_class": "Class (standard)",
+   "ssc_board": "10th (SSC) board",
    "ssc_from_govt_vidyaniketan": "Passed SSC from a Government Vidyaniketan",
+   "ssc_passing_year": "10th (SSC) passing year",
    "ssc_percentage": "SSC percentage",
    "swanath_hardship_category": "Orphan, parent died of Covid-19, ward of a martyr, or parent critically ill / severely disabled",
    "taluka": "Taluka",
@@ -251,6 +260,19 @@
     "govt_institute": "Government or college hostel",
     "private_rented": "Private hostel, PG or rented room"
    },
+   "hsc_board": {
+    "cbse": "CBSE",
+    "icse": "ICSE",
+    "maharashtra_state_board": "Maharashtra State Board",
+    "other": "Other board"
+   },
+   "hsc_stream": {
+    "arts": "Arts",
+    "commerce": "Commerce",
+    "other": "Other",
+    "science": "Science",
+    "vocational": "Vocational"
+   },
    "institution_type": {
     "aided": "Aided",
     "government": "Government",
@@ -279,7 +301,13 @@
     "maharashtra_state_board": "Maharashtra State Board",
     "other": "Other board"
    },
-   "school_class": "Class {{n}}"
+   "school_class": "Class {{n}}",
+   "ssc_board": {
+    "cbse": "CBSE",
+    "icse": "ICSE",
+    "maharashtra_state_board": "Maharashtra State Board",
+    "other": "Other board"
+   }
   },
   "yes": "Yes"
  },
@@ -342,6 +370,10 @@
    "current_semester": "वर्तमान सेमेस्टर",
    "date_of_birth": "जन्म तिथि",
    "degree_name": "डिग्री / डिप्लोमा का नाम",
+   "diploma_board": "डिप्लोमा बोर्ड",
+   "diploma_course": "डिप्लोमा पाठ्यक्रम",
+   "diploma_passing_year": "डिप्लोमा उत्तीर्ण वर्ष",
+   "diploma_percentage": "डिप्लोमा प्रतिशत",
    "disability_percentage": "दिव्यांगता प्रतिशत",
    "disability_type": "दिव्यांगता का प्रकार",
    "district": "ज़िला",
@@ -360,8 +392,11 @@
    "has_caste_validity": "क्या आपके पास जाति वैधता प्रमाणपत्र है?",
    "has_disability": "क्या आपको दिव्यांगता है?",
    "hostel_accommodation_type": "आप कहाँ रहते हैं",
+   "hsc_board": "12वीं (HSC) बोर्ड",
+   "hsc_passing_year": "12वीं (HSC) उत्तीर्ण वर्ष",
    "hsc_percentage": "एचएससी (12वीं) प्रतिशत",
    "hsc_roll_number": "कक्षा 12 बोर्ड रोल नंबर",
+   "hsc_stream": "12वीं (HSC) संकाय",
    "in_full_time_employment": "पूर्णकालिक नौकरी में",
    "institution_in_maharashtra": "संस्थान महाराष्ट्र में है",
    "institution_name": "स्कूल / कॉलेज / संस्थान का नाम",
@@ -394,7 +429,9 @@
    "previous_marks_percentage": "प्रतिशत",
    "school_board": "बोर्ड",
    "school_class": "कक्षा",
+   "ssc_board": "10वीं (SSC) बोर्ड",
    "ssc_from_govt_vidyaniketan": "शासकीय विद्यानिकेतन से एसएससी उत्तीर्ण",
+   "ssc_passing_year": "10वीं (SSC) उत्तीर्ण वर्ष",
    "ssc_percentage": "एसएससी प्रतिशत",
    "swanath_hardship_category": "अनाथ, माता/पिता की कोविड-19 से मृत्यु, शहीद के आश्रित, या माता/पिता गंभीर रूप से बीमार / गंभीर दिव्यांग",
    "taluka": "तालुका",
@@ -535,6 +572,19 @@
     "govt_institute": "सरकारी या कॉलेज छात्रावास",
     "private_rented": "निजी छात्रावास, PG या किराए का कमरा"
    },
+   "hsc_board": {
+    "cbse": "CBSE",
+    "icse": "ICSE",
+    "maharashtra_state_board": "महाराष्ट्र राज्य बोर्ड",
+    "other": "अन्य बोर्ड"
+   },
+   "hsc_stream": {
+    "arts": "कला",
+    "commerce": "वाणिज्य",
+    "other": "अन्य",
+    "science": "विज्ञान",
+    "vocational": "व्यावसायिक प्रशिक्षण"
+   },
    "institution_type": {
     "aided": "अनुदानित",
     "government": "सरकारी",
@@ -563,7 +613,13 @@
     "maharashtra_state_board": "महाराष्ट्र राज्य बोर्ड",
     "other": "अन्य बोर्ड"
    },
-   "school_class": "कक्षा {{n}}"
+   "school_class": "कक्षा {{n}}",
+   "ssc_board": {
+    "cbse": "CBSE",
+    "icse": "ICSE",
+    "maharashtra_state_board": "महाराष्ट्र राज्य बोर्ड",
+    "other": "अन्य बोर्ड"
+   }
   },
   "yes": "हाँ"
  },
@@ -626,6 +682,10 @@
    "current_semester": "सध्याचे सत्र (सेमिस्टर)",
    "date_of_birth": "जन्मतारीख",
    "degree_name": "पदवी / पदविकेचे नाव",
+   "diploma_board": "पदविका मंडळ",
+   "diploma_course": "पदविका अभ्यासक्रम",
+   "diploma_passing_year": "पदविका उत्तीर्ण वर्ष",
+   "diploma_percentage": "पदविका टक्केवारी",
    "disability_percentage": "दिव्यांगत्व टक्केवारी",
    "disability_type": "दिव्यांगत्वाचा प्रकार",
    "district": "जिल्हा",
@@ -644,8 +704,11 @@
    "has_caste_validity": "तुमच्याकडे जात वैधता प्रमाणपत्र आहे का?",
    "has_disability": "तुम्हाला दिव्यांगत्व आहे का?",
    "hostel_accommodation_type": "तुम्ही कुठे राहता",
+   "hsc_board": "१२वी (HSC) मंडळ",
+   "hsc_passing_year": "१२वी (HSC) उत्तीर्ण वर्ष",
    "hsc_percentage": "एचएससी (१२वी) टक्केवारी",
    "hsc_roll_number": "बारावी बोर्ड बैठक क्रमांक",
+   "hsc_stream": "१२वी (HSC) शाखा",
    "in_full_time_employment": "पूर्णवेळ नोकरीत",
    "institution_in_maharashtra": "संस्था महाराष्ट्रात आहे",
    "institution_name": "शाळा / महाविद्यालयाचे नाव",
@@ -678,7 +741,9 @@
    "previous_marks_percentage": "टक्केवारी",
    "school_board": "बोर्ड",
    "school_class": "इयत्ता",
+   "ssc_board": "१०वी (SSC) मंडळ",
    "ssc_from_govt_vidyaniketan": "शासकीय विद्यानिकेतनमधून एसएससी उत्तीर्ण",
+   "ssc_passing_year": "१०वी (SSC) उत्तीर्ण वर्ष",
    "ssc_percentage": "एसएससी टक्केवारी",
    "swanath_hardship_category": "अनाथ, पालकांचा कोविड-19 मुळे मृत्यू, शहीदांचे पाल्य, किंवा पालक गंभीर आजारी / गंभीर अपंग",
    "taluka": "तालुका",
@@ -819,6 +884,19 @@
     "govt_institute": "शासकीय किंवा महाविद्यालयाचे वसतिगृह",
     "private_rented": "खाजगी वसतिगृह, PG किंवा भाड्याची खोली"
    },
+   "hsc_board": {
+    "cbse": "CBSE",
+    "icse": "ICSE",
+    "maharashtra_state_board": "महाराष्ट्र राज्य मंडळ",
+    "other": "इतर मंडळ"
+   },
+   "hsc_stream": {
+    "arts": "कला",
+    "commerce": "वाणिज्य",
+    "other": "इतर",
+    "science": "विज्ञान",
+    "vocational": "व्यावसायिक प्रशिक्षण"
+   },
    "institution_type": {
     "aided": "अनुदानित",
     "government": "शासकीय",
@@ -847,7 +925,13 @@
     "maharashtra_state_board": "महाराष्ट्र राज्य मंडळ",
     "other": "इतर मंडळ"
    },
-   "school_class": "इयत्ता {{n}}"
+   "school_class": "इयत्ता {{n}}",
+   "ssc_board": {
+    "cbse": "CBSE",
+    "icse": "ICSE",
+    "maharashtra_state_board": "महाराष्ट्र राज्य मंडळ",
+    "other": "इतर मंडळ"
+   }
   },
   "yes": "होय"
  }

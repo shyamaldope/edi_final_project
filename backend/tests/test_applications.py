@@ -191,7 +191,7 @@ def test_real_scheme_with_missing_documents_cannot_be_approved(
 
 
 def test_applications_are_student_only(client: TestClient, db: Session) -> None:
-    make_user(db, Role.REVIEWER, "rev@example.test")
+    make_user(db, Role.OPERATOR, "rev@example.test")
     headers = auth_header(login(client, "rev@example.test"))
     assert client.get("/api/applications", headers=headers).status_code == 403
     assert client.get("/api/profile/form", headers=headers).status_code == 403

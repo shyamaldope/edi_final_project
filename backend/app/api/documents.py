@@ -433,9 +433,7 @@ class FieldAdd(BaseModel):
     value: str  # typed by the student; normalised like OCR text
 
 
-def add_field_for_user(
-    db: Session, user: User, doc_id: int, body: FieldAdd
-) -> DocumentOut:
+def add_field_for_user(db: Session, user: User, doc_id: int, body: FieldAdd) -> DocumentOut:
     doc = own_document(db, user, doc_id)
     if doc.status != "ready":
         raise HTTPException(http.HTTP_409_CONFLICT, {"code": "not_ready"})

@@ -94,13 +94,10 @@ def operator_dashboard(
 ) -> dict[str, object]:
     """Today's assistance statistics and active open sessions for one operator."""
     now = now or datetime.now(UTC)
-    rows = list(
-        db.scalars(
-            select(OperatorSession)
-            .where(OperatorSession.operator_id == operator.id)
-            .order_by(OperatorSession.id.desc())
-        )
-    )
+    stmt = select(OperatorSession).order_by(OperatorSession.id.desc())
+    if operator.role != Role.SUPER_ADMIN:
+        stmt = stmt.where(OperatorSession.operator_id == operator.id)
+    rows = list(db.scalars(stmt))
     cleaned = False
     for s in rows:
         if s.ended_at is None and _aware(s.expires_at) <= now:

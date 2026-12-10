@@ -2964,3 +2964,58 @@ With your approval ("Yes, fix it"):
 - **Student-must-confirm reminder** (`OperatorSessionWorkflow.tsx`): banner on Documents and Summary Report screens reminding that the student—not the helper—must confirm every value and final submission.
 - **Clearer Eligible / Need more info / Not eligible grouping** (`OperatorSessionWorkflow.tsx`): 3-bucket summary counts and ordered results before Documents.
 - **Verified**: unconfirmed documents (`confirmed=False`) never enter `consistency/checker.py`'s `build_profile`, so unconfirmed extracted values never reach eligibility results or drafts. `jobs.purge_operator_sessions` runs every 600 s in Celery Beat (`jobs/celery_app.py`) and deletes expired sessions' files and temporary user records.
+
+---
+
+## End-to-end test pass and fixes: Student, Institute, CSC, Admin (2026-12-10)
+
+### What was tested
+- **Automated suites:** the full backend suite (pytest), the frontend suite (vitest), ruff, ruff format, mypy, tsc and eslint.
+- **Live run against a real server** in mock mode, on a scratch SQLite database. It used no API keys and no SMTP, and `backend/.env` was not used. The run had 118 checks across four modules:
+  - **Student:** sign-up and sign-in, plus negative cases (bad password, duplicate email, bad token). Also the consent gate, real image uploads through RapidOCR, extraction, confirming values, profile mapping, results with the disclaimer, official https government links, application workspace locks, draft validation (pincode, Aadhaar-like numbers), approve and hand-off gating, the PDF, export, cross-user isolation and delete.
+  - **College / institute:** dashboard, CSV preview, sending invites, the invite list, join with a send-code, a wrong code, a bogus token, export and analytics.
+  - **CSC operator:** consent, session, upload, confirm, results, checklist PDF, dashboard, and end of session (files and the temporary user are deleted).
+  - **Admin:** the retired reviewer is refused, creating an operator, the review queue and detail, publish before approve (refused), the admin pages, GR upload, the bulk GR zip, a corrupt zip, and a MahaDBT URL (refused).
+- **Browser UI checks:** the login page, the redirect from `/reviewer` to `/admin/review`, the review task page, the role pickers and the application page.
+
+### Change requested: separate Scheme Reviewer login removed
+- Rule review now happens in Admin, at `/admin/review`. Every staff-only API needs `super_admin`.
+- `reviewer` stays in the `Role` enum, marked RETIRED, so old database rows still load. A reviewer cannot sign in or use an old token (403 `role_retired`), and refresh gives 401. A new reviewer cannot be created (422). Monitoring alerts go only to super admins. The demo seed no longer creates `reviewer@demo.test`.
+- Frontend: the reviewer area, login hint and role option are gone. Old `/reviewer` links redirect to the Admin review queue. A translated `role_retired` error was added (en/mr/hi).
+
+### Bugs found and fixed
+1. **Education values mixed between levels** (`consistency/checker.py`). Every marksheet fed the same generic fields, so 10th, 12th, diploma and degree values overwrote each other, and the result depended on upload order. Now:
+   - 10th fills `ssc_*` and 12th fills `hsc_*` (`hsc_stream` included).
+   - A finished diploma fills `diploma_*`, with the course name and board as printed (for example "MSBTE").
+   - A degree percentage fills `graduation_percentage` only when it is a past level.
+   - `previous_marks_percentage` and `last_exam_passing_year` always come from the same newest exam, ordered by level, year and semester.
+   - Current-course fields (course, year, semester, SGPA/CGPA, university, institute name and type, admission type) prefer the bonafide, admission letter or fee receipt over old marksheets.
+   - Past marksheets no longer raise false mismatches. For example, a lateral-entry student's diploma institute no longer clashes with their degree college.
+2. **Institute name not read** (`documents/extract.py`). `institution_name` is now read from marksheets, bonafide certificates, admission letters and fee receipts.
+3. **Exam level and board not read from marksheet titles.** OCR often joins title words ("SECONDARYSCHOOL") or cuts long titles short. Title patterns now ignore spaces, and "EDUCATION" is optional. MSBTE / technical-education boards are recognised, and so are CBSE and ICSE by their full names (`normalize.py`).
+4. **Result status like "PAs S" left raw.** A new `parse_result_status` handles PASS, FAIL and ATKT, plus the Marathi forms.
+5. **Numbers refused in application-only fields** (`applications/service.py`). The frontend sends numbers, and the check accepted only strings. Number fields now have ranges, and new 10th/12th fields were added (board, passing year, stream).
+6. **Application checklist never knew the course.** `_detailed_checklist` compared a `ProfileValue` object with strings. Found by mypy.
+7. **NSP Central Sector (CSSS) map used generic fields.** It now takes the 12th board, year and stream.
+8. **AICTE Pragati (diploma) map asked for diploma marks**, but its applicants are diploma students admitted after 10th. The map now asks for 10th percentage, course, year, institute recognition and other scholarships. Its source is the AICTE guideline PDF on scholarships.gov.in. The mock portal page, the hand-fill sheet and a test persona were regenerated or added.
+9. **Institute invites refused when no SMTP server was set up** in development and demo mode. Real SMTP is now required only when `APP_ENV=production` (`smtp_required()`).
+10. **Application page showed raw keys** for account fields. It now shows "Applicant's name" and "Email".
+11. **Baseline failures:** 3 frontend tests ("verified" wording) and 7 backend tests from the last Pragati commit (labels, sheets, counts).
+
+### How to run
+- `make test`, `make lint`.
+- The new tests are in `backend/tests/test_qualification_mapping.py` (19 tests).
+- `.claude/launch.json` has two extra mock-mode configs, `api-e2e` (port 8020, scratch database) and `web-e2e` (port 5190), for the live run.
+
+### Results
+- **Backend:** 1163 passed, 15 skipped, 0 failed. One older expectation in `test_institutions.py` was updated to match fix 1: `diploma_course` now holds the course name as printed.
+- **Frontend:** 128/128 passed. tsc and eslint are clean.
+- **Lint:** ruff, ruff format and mypy are clean (155 files).
+- **Live E2E:** 118/118 checks passed.
+- **Document field accuracy on real OCR:** 98.1% (206/210), unchanged.
+
+### Known gaps
+- Gemini-mode extraction is not measured. It needs paid API calls.
+- Most base form-map entries are still marked verification "unknown". The J4 hand-fill sheets are still unfilled, so real portal field matching is not confirmed.
+- The Playwright e2e specs were updated but not run, and Docker was not running, so `make up` was not checked.
+- Official requirements were checked only where a source is already recorded, such as the AICTE Pragati guideline. No new official values were invented.

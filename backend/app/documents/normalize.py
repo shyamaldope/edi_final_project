@@ -451,12 +451,24 @@ def parse_aadhaar_last4(raw: str) -> str | None:
 
 
 def parse_qualification_level(raw: str) -> str | None:
-    low = raw.strip().lower()
-    if any(k in low for k in ("10th", "ssc", "s.s.c", "matric", "दहावी")):
-        return "ssc"
-    if any(k in low for k in ("12th", "hsc", "h.s.c", "higher secondary", "बारावी")):
+    low = re.sub(r"\s+", " ", raw.strip().lower())
+    joined = low.replace(" ", "")  # OCR often joins the words of an all-caps title
+    # Real marksheets name the exam, not a level: "HIGHER SECONDARY CERTIFICATE
+    # EXAMINATION", "Std XII", "उच्च माध्यमिक". Checked before the 10th words because
+    # "higher secondary" contains "secondary".
+    if "highersecondary" in joined or "उच्चमाध्यमिक" in joined:
         return "hsc"
-    if any(k in low for k in ("diploma", "polytechnic", "msbte", "पदविका")):
+    if re.search(r"\b(?:std|class|standard)\.? ?(?:xii|12)\b", low):
+        return "hsc"
+    ssc_words = ("10th", "ssc", "s.s.c", "matric", "दहावी", "secondaryschool", "माध्यमिकशालांत")
+    if any(k in joined for k in ssc_words) or re.search(
+        r"\b(?:std|class|standard)\.? ?(?:x|10)\b", low
+    ):
+        return "ssc"
+    if any(k in joined for k in ("12th", "hsc", "h.s.c", "बारावी")):
+        return "hsc"
+    diploma_words = ("diploma", "polytechnic", "msbte", "technicaleducation", "पदविका")
+    if any(k in joined for k in diploma_words):
         return "diploma"
     if any(
         k in low for k in ("post graduat", "m.e", "m.tech", "m.sc", "m.a", "m.com")
@@ -470,14 +482,33 @@ def parse_qualification_level(raw: str) -> str | None:
 
 
 def parse_school_board(raw: str) -> str | None:
-    low = raw.strip().lower()
-    if any(k in low for k in ("msbshse", "maharashtra state board", "pune board", "state board")):
+    joined = raw.strip().lower().replace(" ", "")  # OCR often joins all-caps title words
+    if "technicaleducation" in joined or "msbte" in joined:
+        return "other"  # the diploma board (MSBTE): kept as printed for diploma_board
+    if any(k in joined for k in ("msbshse", "maharashtrastateboard", "puneboard", "stateboard")):
         return "maharashtra_state_board"
-    if "cbse" in low:
+    if "cbse" in joined or "centralboardofsecondary" in joined:
         return "cbse"
-    if "icse" in low:
+    if "icse" in joined or "indianschoolcertificate" in joined:
         return "icse"
     return "other" if clean_text(raw) else None
+
+
+def parse_result_status(raw: str) -> str | None:
+    """PASS / FAIL / ATKT whatever the OCR did to the case and spaces ("PAs S" -> PASS);
+    anything else (e.g. "First Class") is kept as printed."""
+    letters = re.sub(r"[^a-z]", "", raw.lower())
+    if letters.startswith("pass") or letters.startswith("uttirn"):
+        return "PASS"
+    if letters.startswith("fail") or letters.startswith("anuttirn"):
+        return "FAIL"
+    if "atkt" in letters:
+        return "ATKT"
+    if "उत्तीर्ण" in raw and "अनुत्तीर्ण" not in raw:
+        return "PASS"
+    if "अनुत्तीर्ण" in raw:
+        return "FAIL"
+    return clean_text(raw) or None
 
 
 def parse_passing_year(raw: str) -> int | None:
@@ -515,6 +546,7 @@ PARSERS: dict[str, Any] = {
     "latest_cgpa": parse_gpa,
     "marks_obtained": parse_positive_int,
     "total_marks": parse_positive_int,
+    "result_status": parse_result_status,
     "qualification_level": parse_qualification_level,
     "school_board": parse_school_board,
     "institution_type": parse_institution_type,

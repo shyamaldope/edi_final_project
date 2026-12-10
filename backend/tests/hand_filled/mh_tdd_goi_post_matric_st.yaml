@@ -52,6 +52,11 @@ expected:
   course_stream: null
   course_year: null
   institution_name: null
+  school_board: null
+  last_exam_passing_year: null
+  ssc_percentage: null
+  hsc_percentage: null
+  previous_marks_percentage: null
   passed_ssc: null
   is_professional_course: null
   father_name: null

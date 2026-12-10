@@ -78,9 +78,24 @@ DOC_FIELDS: dict[str, list[str]] = {
         "marks_obtained",
         "total_marks",
         "result_status",
+        "institution_name",
     ],
-    "bonafide_certificate": ["name", "institution_type", "course", "course_year", "issue_date"],
-    "admission_letter": ["name", "course", "course_year", "admission_type", "issue_date"],
+    "bonafide_certificate": [
+        "name",
+        "institution_name",
+        "institution_type",
+        "course",
+        "course_year",
+        "issue_date",
+    ],
+    "admission_letter": [
+        "name",
+        "institution_name",
+        "course",
+        "course_year",
+        "admission_type",
+        "issue_date",
+    ],
     "disability_certificate": ["name", "disability_percentage", "issue_date", "expiry_date"],
     "hostel_certificate": ["name", "is_hosteller", "issue_date"],
     "gap_certificate": ["name", "issue_date"],
@@ -88,7 +103,7 @@ DOC_FIELDS: dict[str, list[str]] = {
     "birth_certificate": ["name", "date_of_birth", "gender", "issue_date"],
     # Documents that also carry values worth cross-checking.
     "ration_card": ["name", "district", "issue_date"],
-    "fee_receipt": ["name", "course", "course_year", "issue_date"],
+    "fee_receipt": ["name", "institution_name", "course", "course_year", "issue_date"],
     "non_creamy_layer_certificate": [
         "name",
         "caste",
@@ -159,7 +174,7 @@ LABELS: list[tuple[str, str]] = [
     ),
     (
         "qualification_level",
-        r"qualification(?:\s*level|\s*type)?|exam(?:ination)?\s*level|शैक्षणिक\s*स्तर",
+        r"qualification(?:\s*level|\s*type)?|exam(?:ination)?(?:\s*level|\s*name)?|परीक्षा|शैक्षणिक\s*स्तर",
     ),
     ("school_board", r"(?:school\s*)?board(?:\s*name)?|मंडळ|बोर्ड"),
     ("university", r"university(?:\s*name)?|विद्यापीठ|विश्वविद्यालय"),
@@ -180,6 +195,12 @@ LABELS: list[tuple[str, str]] = [
     # "type" is required: a bonafide certificate also has an "Institution: <college name>"
     # row, which is the name, not the type (regression found by the J6 evaluation run).
     ("institution_type", r"type\s*of\s*institution|institution\s*type|संस्थेचा\s*प्रकार"),
+    # The college / institute name ("Institution: Demo College"). After institution_type,
+    # so "Institution Type: Aided" stays the type. Never "School Board" (needs a separator).
+    (
+        "institution_name",
+        r"name\s*of\s*(?:the\s*)?(?:institution|institute|college|school)|(?:institution|institute|college|school)(?:'?s)?(?:\s*name)?|महाविद्यालयाचे\s*नाव|संस्थेचे\s*नाव|महाविद्यालय|संस्थान\s*का\s*नाम|महाविद्यालय\s*का\s*नाम",
+    ),
     ("admission_type", r"(?:type\s*of\s*)?admission(?:\s*type)?|प्रवेश\s*प्रकार"),
     ("is_hosteller", r"hostel\s*resident|staying\s*in\s*hostel|वसतिगृह"),
     ("domicile_state", r"domicile(?:\s*state)?|अधिवास|निवास\s*राज्य"),
@@ -289,6 +310,32 @@ class DocExtraction(BaseModel):
     fields: list[FoundField]
 
 
+# Marksheet titles that name the exam / board without a "Label:" (real SSC, HSC and MSBTE
+# marksheets). Spaces are optional: OCR often joins the words of an all-caps title
+# ("SECONDARYSCHOOLCERTIFICATEEXAMINATION"). Used only when no labelled row gave the
+# value. The text kept is the matched words, so it is grounded in its row like any other.
+_MARKSHEET_TITLES: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "qualification_level",
+        re.compile(
+            r"higher\s*secondary\s*(?:school\s*)?certificate|secondary\s*school\s*certificate"
+            r"|board\s*of\s*technical\s*education|उच्च\s*माध्यमिक\s*(?:शालांत\s*)?प्रमाणपत्र"
+            r"|माध्यमिक\s*शालांत\s*प्रमाणपत्र",
+            re.I,
+        ),
+    ),
+    (
+        "school_board",
+        re.compile(
+            # "EDUCATION" is optional: a long title is often cut at the image edge.
+            r"(?:maharashtra\s*state|central)\s*board\s*of\s*(?:secondary(?:\s*and\s*higher"
+            r"\s*secondary)?|technical)(?:\s*education)?"
+            r"|council\s*for\s*the\s*indian\s*school\s*certificate\s*examinations?",
+            re.I,
+        ),
+    ),
+]
+
 _AGGREGATE_HINT = re.compile(r"aggregate|final|overall|grand\s*total|एकूण|कुल", re.I)
 _SEMESTER_HINT = re.compile(r"semester|\bsem\b|credit|sgpa", re.I)
 
@@ -311,6 +358,17 @@ def regex_find(rows: list[tuple[int, str]], doc_type: str | None) -> list[FoundF
                     name=name, text=match.group("value").strip(), row=index, confidence=0.9
                 )
             break  # a row has one label: the most specific one that matched
+    if doc_type == "marksheet":
+        for name, title in _MARKSHEET_TITLES:
+            if name in found or name not in allowed:
+                continue
+            for index, text in rows:
+                hit = title.search(text)
+                if hit:
+                    found[name] = FoundField(
+                        name=name, text=hit.group(0), row=index, confidence=0.8
+                    )
+                    break
     if pct_candidates:
         agg = [c for c in pct_candidates if _AGGREGATE_HINT.search(c[1])]
         non_sem = [c for c in pct_candidates if not _SEMESTER_HINT.search(c[1])]

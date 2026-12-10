@@ -5,7 +5,11 @@ mode the job runs immediately; with Redis a Celery worker picks it up. The resul
 a `needs_review` draft: nothing is published here.
 """
 
+import io
+import threading
+import zipfile
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
@@ -14,16 +18,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.audit import record
-from app.core.db import get_db
+from app.core.config import get_settings
+from app.core.db import get_db, get_sessionmaker
 from app.core.deps import require_roles
 from app.ingestion import connectors
 from app.ingestion.connectors import IngestError, RawDocument
-from app.ingestion.pipeline import create_job, create_source
+from app.ingestion.pipeline import create_job, create_source, run_ingestion
 from app.jobs.tasks import ingest_gr
 from app.models import IngestionJob, Role, Source, User
 
 router = APIRouter(prefix="/api/ingest", tags=["ingestion"])
-staff = require_roles(Role.REVIEWER, Role.SUPER_ADMIN)
+# GR ingestion is an Admin task (the separate reviewer login is retired).
+staff = require_roles(Role.SUPER_ADMIN)
 
 
 class JobOut(BaseModel):
@@ -120,6 +126,96 @@ async def upload_gr(
     job = _start(db, raw, user, request, "upload", doc_id=doc_id, scheme_id=scheme_id,
                  title=title, synthetic=synthetic)  # fmt: skip
     return job_out(job)
+
+
+class BulkFileError(BaseModel):
+    filename: str
+    reason: str
+
+
+class BulkIngestOut(BaseModel):
+    queued: int
+    failed: int
+    job_ids: list[int]
+    errors: list[BulkFileError]
+
+
+def _run_bulk_jobs_in_thread(job_ids: list[int]) -> None:
+    with get_sessionmaker()() as worker_db:
+        for jid in job_ids:
+            run_ingestion(worker_db, jid)
+
+
+@router.post("/bulk", response_model=BulkIngestOut, status_code=status.HTTP_201_CREATED)
+async def bulk_upload_grs(
+    request: Request,
+    files: list[UploadFile] = File(...),
+    synthetic: bool = Form(False),
+    user: User = Depends(staff),
+    db: Session = Depends(get_db),
+) -> BulkIngestOut:
+    """Bulk ingest multiple GR files (PDF, TXT, or .zip containing PDFs/TXTs)."""
+    expanded: list[tuple[str, bytes]] = []
+    errors: list[BulkFileError] = []
+
+    for f in files:
+        fname = f.filename or "upload"
+        data = await f.read()
+        if fname.lower().endswith(".zip"):
+            try:
+                with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                    for info in zf.infolist():
+                        if info.is_dir():
+                            continue
+                        inner_name = Path(info.filename).name
+                        if not inner_name or inner_name.startswith("."):
+                            continue
+                        expanded.append((inner_name, zf.read(info)))
+            except zipfile.BadZipFile:
+                errors.append(BulkFileError(filename=fname, reason="invalid_zip"))
+        else:
+            expanded.append((fname, data))
+
+    job_ids: list[int] = []
+    for fname, data in expanded:
+        try:
+            raw = connectors.from_upload(data, fname)
+        except IngestError as exc:
+            errors.append(BulkFileError(filename=fname, reason=str(exc)))
+            continue
+        source = create_source(db, raw, origin="upload", user_id=user.id, synthetic=synthetic)
+        job = create_job(db, source, user.id)
+        job_ids.append(job.id)
+
+    record(
+        db,
+        "ingest.bulk_start",
+        actor_user_id=user.id,
+        target=f"count:{len(job_ids)}",
+        details={"queued": len(job_ids), "failed": len(errors)},
+        request=request,
+    )
+    db.commit()
+
+    settings = get_settings()
+    if job_ids:
+        if settings.redis_url:
+            for jid in job_ids:
+                ingest_gr.delay(jid)
+        elif settings.app_env == "test":
+            for jid in job_ids:
+                run_ingestion(db, jid)
+        else:
+            threading.Thread(
+                target=_run_bulk_jobs_in_thread, args=(list(job_ids),), daemon=True
+            ).start()
+
+    return BulkIngestOut(
+        queued=len(job_ids),
+        failed=len(errors),
+        job_ids=job_ids,
+        errors=errors,
+    )
 
 
 @router.post("/url", response_model=JobOut, status_code=status.HTTP_201_CREATED)

@@ -33,6 +33,7 @@ from app.results.basis import value_status
 from app.results.service import DISCLAIMER, answers_of, complete_profile, student_results
 from app.rules.dsl import LocalizedText, SchemeDSL, iter_conditions
 from app.rules.engine import DocumentCheck, EligibilityStatus, SchemeResult
+from app.rules.profile import Profile
 from app.rules.registry import load_registry
 from app.schemes.versioning import published_schemes
 
@@ -67,8 +68,27 @@ APP_ONLY_SPECS: dict[str, dict[str, Any]] = {
     "previous_mahadbt_application_id": {"type": "string", "section": "portal_readiness"},
     "diploma_course": {"type": "string", "section": "academic"},
     "diploma_board": {"type": "string", "section": "academic"},
-    "diploma_passing_year": {"type": "integer", "section": "academic"},
-    "diploma_percentage": {"type": "number", "section": "academic"},
+    "diploma_passing_year": {"type": "integer", "section": "academic", "min": 1980, "max": 2100},
+    "diploma_percentage": {"type": "number", "section": "academic", "min": 0, "max": 100},
+    # Per-qualification values read from the 10th / 12th marksheets (consistency checker
+    # `_map_marksheets`), so a "Class 12 board" form field never gets the 10th board.
+    "ssc_board": {
+        "type": "enum",
+        "section": "academic",
+        "values": ["maharashtra_state_board", "cbse", "icse", "other"],
+    },
+    "ssc_passing_year": {"type": "integer", "section": "academic", "min": 1980, "max": 2100},
+    "hsc_board": {
+        "type": "enum",
+        "section": "academic",
+        "values": ["maharashtra_state_board", "cbse", "icse", "other"],
+    },
+    "hsc_passing_year": {"type": "integer", "section": "academic", "min": 1980, "max": 2100},
+    "hsc_stream": {
+        "type": "enum",
+        "section": "academic",
+        "values": ["science", "commerce", "arts", "vocational", "other"],
+    },
 }
 
 # A full Aadhaar number typed into any text field is refused (CLAUDE.md rule 6).
@@ -84,6 +104,15 @@ def check_app_only(name: str, value: Any) -> str | None:
         return None if isinstance(value, bool) else "bad_draft_value"
     if spec["type"] == "enum":
         return None if value in spec["values"] else "bad_draft_value"
+    if spec["type"] in ("integer", "number"):
+        # The apply page sends numbers for numeric inputs (it used to be refused here).
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            return "bad_draft_value"
+        if spec["type"] == "integer" and not float(value).is_integer():
+            return "bad_draft_value"
+        if not spec.get("min", float("-inf")) <= value <= spec.get("max", float("inf")):
+            return "bad_draft_value"
+        return None
     if not isinstance(value, str) or len(value) > 80:
         return "bad_draft_value"
     if AADHAAR_LIKE.search(value):
@@ -121,6 +150,11 @@ FIELD_SECTION: dict[str, str] = {
     "diploma_board": "academic",
     "diploma_passing_year": "academic",
     "diploma_percentage": "academic",
+    "ssc_board": "academic",
+    "ssc_passing_year": "academic",
+    "hsc_board": "academic",
+    "hsc_passing_year": "academic",
+    "hsc_stream": "academic",
     "father_name": "family_special",
     "parent_listed_worker": "family_special",
     "ward_of_rpf_rpsf": "family_special",
@@ -399,8 +433,9 @@ def _build_sections(
     rule_outcomes = {f.field: f.rule_result for f in fields}
     needed = set(result.missing_fields)
 
+    course_level_pv = profile.get("course_level")
     has_diploma = any(q.qualification_level == "diploma" for q in report.qualifications) or (
-        profile.get("course_level") == "diploma"
+        course_level_pv is not None and course_level_pv.value == "diploma"
     )
     grouped: dict[str, list[ApplicationField]] = {k: [] for k in SECTION_ORDER}
     portal_only: list[PortalOnlyField] = []
@@ -466,7 +501,7 @@ def _detailed_checklist(
     db: Session,
     user_id: int,
     scheme: SchemeDSL,
-    profile: Any,
+    profile: Profile,
     qualifications: list[QualificationRecord],
 ) -> list[DetailedDocumentItem]:
     settings = get_settings()
@@ -481,8 +516,12 @@ def _detailed_checklist(
     for q in qualifications:
         qual_by_level.setdefault(q.qualification_level, []).append(q)
 
-    course_level = str(profile.get("course_level") or "")
-    course_year = profile.get("course_year")
+    # Profile.get returns a ProfileValue: use its .value (it used to compare the whole
+    # object, so the course level was never recognised and marksheet rules misfired).
+    level_pv = profile.get("course_level")
+    course_level = str(level_pv.value) if level_pv is not None and level_pv.value else ""
+    year_pv = profile.get("course_year")
+    course_year = year_pv.value if year_pv is not None else None
     has_diploma = "diploma" in qual_by_level or course_level == "diploma"
     items: list[DetailedDocumentItem] = []
 

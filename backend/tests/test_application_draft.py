@@ -140,7 +140,7 @@ def test_every_published_scheme_has_a_form_built_from_the_layers(db: Session) ->
                 assert cond.field in sourced, (scheme.scheme_id, cond.field)
         if scheme.scheme_id in researched:
             assert any(f.map_id == scheme.scheme_id for f in form), scheme.scheme_id
-    assert len(researched) == 11  # the 12 researched minus one not published
+    assert len(researched) == 12  # the 13 researched minus one not published
 
 
 # ------------------------------------------------------------------ drafts for every scheme

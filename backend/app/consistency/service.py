@@ -41,6 +41,7 @@ def doc_view(doc: Document) -> DocView:
             page=f.page,
             bbox=f.bbox,
             method=field_method(doc, f.name, f.user_edited, f.method),
+            raw=f.raw_text,
         )
         for f in doc.fields
     }

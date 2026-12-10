@@ -68,7 +68,7 @@ from app.models import (
     Role,
     User,
 )
-from app.notifications.notifier import SmtpConfigError, get_notifier
+from app.notifications.notifier import SmtpConfigError, get_notifier, smtp_required
 from app.notifications.service import notify
 
 router = APIRouter(prefix="/api", tags=["institute"])
@@ -274,7 +274,7 @@ def send_invites_endpoint(
             inst,
             body.rows,
             created_by_user_id=user.id,
-            require_smtp=settings.app_env != "test",
+            require_smtp=smtp_required(settings),
         )
     except SmtpConfigError as exc:
         raise HTTPException(
@@ -343,7 +343,7 @@ def retry_failed_invites_endpoint(
     settings = get_settings()
     try:
         batch = queue_retry_failed_invites(
-            db, inst, created_by_user_id=user.id, require_smtp=settings.app_env != "test"
+            db, inst, created_by_user_id=user.id, require_smtp=smtp_required(settings)
         )
     except SmtpConfigError as exc:
         raise HTTPException(
@@ -497,7 +497,7 @@ def resend_pending_invites(
         )
         db.add(batch)
         db.flush()
-        if settings.app_env != "test":
+        if smtp_required(settings):
             from app.notifications.notifier import validate_smtp_config  # noqa: PLC0415
 
             validate_smtp_config(require_smtp=True)
@@ -725,13 +725,7 @@ def get_invite_info(token: str, db: Session = Depends(get_db)) -> InviteInfoOut:
     if inst is None:
         raise HTTPException(404, "institution_not_found")
     st = invite_state(invite)
-    mapped_status = (
-        "used"
-        if st == "accepted"
-        else st
-        if st in ("revoked", "expired")
-        else "valid"
-    )
+    mapped_status = "used" if st == "accepted" else st if st in ("revoked", "expired") else "valid"
     existing_user = db.scalar(select(User.id).where(User.email == invite.email.lower()))
     return InviteInfoOut(
         status=mapped_status,

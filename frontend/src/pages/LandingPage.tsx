@@ -6,7 +6,6 @@
  */
 import {
   ArrowRight,
-  ClipboardCheck,
   FileSearch,
   FileStack,
   GraduationCap,
@@ -35,7 +34,6 @@ const ROLES: { icon: LucideIcon; key: string; selfRegister: boolean }[] = [
   { icon: UserRound, key: "student", selfRegister: true },
   { icon: GraduationCap, key: "institute", selfRegister: false },
   { icon: Store, key: "operator", selfRegister: false },
-  { icon: ClipboardCheck, key: "reviewer", selfRegister: false },
   { icon: Settings, key: "admin", selfRegister: false },
 ];
 

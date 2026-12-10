@@ -15,8 +15,9 @@ import { Input, Label } from "@/components/ui/input";
 
 import { type NewUser, useCreateUser, useUsers } from "./api";
 
-const ROLES: Role[] = ["student", "institute_admin", "operator", "reviewer", "super_admin"];
-const EMPTY: NewUser = { full_name: "", email: "", password: "", role: "reviewer", preferred_language: "en" };
+// No "reviewer": scheme review is part of the Admin workspace (that login is retired).
+const ROLES: Role[] = ["student", "institute_admin", "operator", "super_admin"];
+const EMPTY: NewUser = { full_name: "", email: "", password: "", role: "operator", preferred_language: "en" };
 
 export function UsersPanel() {
   const { t } = useTranslation();

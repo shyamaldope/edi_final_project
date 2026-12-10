@@ -77,8 +77,15 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+def _not_retired_role(role: Role) -> Role:
+    """The separate scheme-reviewer login is retired: review happens in the Admin workspace."""
+    if role == Role.REVIEWER:
+        raise ValueError("role_retired")
+    return role
+
+
 class CreateUserRequest(RegisterRequest):
-    role: Role
+    role: Annotated[Role, AfterValidator(_not_retired_role)]
 
 
 class UserOut(BaseModel):

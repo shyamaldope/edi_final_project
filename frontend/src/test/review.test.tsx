@@ -83,9 +83,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("review queue", () => {
   it("lists tasks with status, confidence and flag counts", async () => {
-    renderWithProviders(<ReviewQueuePage />, { route: "/reviewer" });
+    renderWithProviders(<ReviewQueuePage />, { route: "/admin/review" });
     const link = await screen.findByRole("link", { name: "Hostel (SYNTHETIC)" });
-    expect(link).toHaveAttribute("href", "/reviewer/tasks/7");
+    expect(link).toHaveAttribute("href", "/admin/review/tasks/7");
     expect(screen.getByText(/confidence 75%/)).toBeInTheDocument();
     expect(screen.getByText("1 errors, 0 warnings")).toBeInTheDocument();
     expect(screen.getByText("Waiting for review", { selector: "span" })).toBeInTheDocument();
@@ -96,9 +96,9 @@ describe("review task page", () => {
   function renderTask() {
     renderWithProviders(
       <Routes>
-        <Route path="/reviewer/tasks/:taskId" element={<ReviewTaskPage />} />
+        <Route path="/admin/review/tasks/:taskId" element={<ReviewTaskPage />} />
       </Routes>,
-      { route: "/reviewer/tasks/7" },
+      { route: "/admin/review/tasks/7" },
     );
   }
 

@@ -61,6 +61,7 @@
     "passwordRequired": "Enter your password."
   },
   "errors": {
+    "role_retired": "This scheme-reviewer account is retired. Rule review now happens in the Admin workspace; ask the administrator.",
     "invalid_credentials": "Email or password is wrong.",
     "email_taken": "An account with this email already exists.",
     "rate_limited": "Too many attempts. Please wait a minute and try again.",
@@ -397,7 +398,16 @@
     "parent_registered_labour": "Parent is a registered labourer",
     "parent_marginal_landholder": "Parent is a marginal landholder (alpabhudharak)",
     "hostel_accommodation_type": "Where you stay",
-    "previous_mahadbt_application_id": "Previous MahaDBT application ID (renewal)"
+    "previous_mahadbt_application_id": "Previous MahaDBT application ID (renewal)",
+    "ssc_board": "10th (SSC) board",
+    "ssc_passing_year": "10th (SSC) passing year",
+    "hsc_board": "12th (HSC) board",
+    "hsc_passing_year": "12th (HSC) passing year",
+    "hsc_stream": "12th (HSC) stream",
+    "diploma_course": "Diploma course",
+    "diploma_board": "Diploma board",
+    "diploma_passing_year": "Diploma passing year",
+    "diploma_percentage": "Diploma percentage"
   },
   "values": {
     "gender": {
@@ -494,6 +504,25 @@
     "hostel_accommodation_type": {
       "govt_institute": "Government or college hostel",
       "private_rented": "Private hostel, PG or rented room"
+    },
+    "ssc_board": {
+      "maharashtra_state_board": "Maharashtra State Board",
+      "cbse": "CBSE",
+      "icse": "ICSE",
+      "other": "Other board"
+    },
+    "hsc_board": {
+      "maharashtra_state_board": "Maharashtra State Board",
+      "cbse": "CBSE",
+      "icse": "ICSE",
+      "other": "Other board"
+    },
+    "hsc_stream": {
+      "arts": "Arts",
+      "commerce": "Commerce",
+      "science": "Science",
+      "other": "Other",
+      "vocational": "Vocational"
     }
   },
   "docTypes": {
@@ -1039,7 +1068,7 @@
     },
     "documents": {
       "title": "Scheme-specific document pre-check",
-      "intro": "Upload citizen documents to verify completeness, validity, and consistency for the selected schemes.",
+      "intro": "Upload the citizen's documents to check completeness, validity and consistency for the selected schemes.",
       "checklistTitle": "Required & optional documents",
       "noChecklist": "No document requirements found for the current selection.",
       "uploadedFiles": "Uploaded files & extraction review",
@@ -1259,7 +1288,7 @@
       },
       "admin": {
         "title": "Administrator",
-        "text": "Manage accounts and roles, scheme versions, GR change checks, daily jobs and platform analytics."
+        "text": "Manage accounts, review and publish scheme rules read from GRs, GR change checks, daily jobs and platform analytics."
       }
     },
     "accessSelf": "Register yourself",
@@ -1289,7 +1318,7 @@
       "institute_admin": "Your college's readiness dashboard",
       "operator": "Assisted walk-in sessions",
       "reviewer": "The rule review queue",
-      "super_admin": "Administration and every staff area"
+      "super_admin": "Administration, scheme rule review and every staff area"
     },
     "staffNote": "Staff accounts are created by the administrator. Students can create their own account.",
     "demoTitle": "Demo accounts (local development only)",
@@ -1397,7 +1426,7 @@
     "language": "Language",
     "none": "No accounts match.",
     "createTitle": "Create an account",
-    "createHelp": "Staff accounts (college, operator, reviewer, administrator) can only be created here. The action is recorded in the audit log.",
+    "createHelp": "Staff accounts (college, operator, administrator) can only be created here. The action is recorded in the audit log.",
     "create": "Create account",
     "created": "Account {{email}} created.",
     "invalid": {

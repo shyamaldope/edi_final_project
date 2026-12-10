@@ -72,6 +72,6 @@ def test_todo_report_for_reviewers(client: TestClient, db: Session) -> None:
     assert (
         client.get("/api/admin/todo-verify", headers=auth_header(student_token)).status_code == 403
     )
-    token = login(client, make_user(db, Role.REVIEWER).email)
+    token = login(client, make_user(db, Role.SUPER_ADMIN).email)
     report = client.get("/api/admin/todo-verify", headers=auth_header(token)).json()
     assert {r["scheme_id"] for r in report} == {"gold_postmatric_sc", "gold_shahu_maharaj_fee"}

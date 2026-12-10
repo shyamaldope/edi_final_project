@@ -60,6 +60,7 @@ from app.results.service import StudentResults, student_results
 
 router = APIRouter(prefix="/api/operator", tags=["operator"])
 operator = require_roles(Role.OPERATOR)
+operator_or_admin = require_roles(Role.OPERATOR, Role.SUPER_ADMIN)
 
 
 class StartRequest(BaseModel):
@@ -97,7 +98,7 @@ def _session(db: Session, user: User, session_id: int) -> tuple[OperatorSession,
 
 @router.get("/dashboard", response_model=OperatorDashboardOut)
 def dashboard(
-    user: User = Depends(operator), db: Session = Depends(get_db)
+    user: User = Depends(operator_or_admin), db: Session = Depends(get_db)
 ) -> OperatorDashboardOut:
     data = operator_dashboard(db, user)
     db.commit()

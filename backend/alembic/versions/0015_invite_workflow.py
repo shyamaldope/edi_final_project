@@ -48,9 +48,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     with op.batch_alter_table("institution_invites") as batch_op:
         batch_op.drop_index("ix_institution_invites_email")
-        batch_op.drop_constraint(
-            "fk_institution_invites_accepted_by_user_id", type_="foreignkey"
-        )
+        batch_op.drop_constraint("fk_institution_invites_accepted_by_user_id", type_="foreignkey")
         batch_op.drop_column("verification_expires_at")
         batch_op.drop_column("verification_code_hash")
         batch_op.drop_column("accepted_by_user_id")

@@ -320,7 +320,7 @@ def _upload(client: TestClient, token: str, path: Path = HOSTEL_PDF, **form: Any
 
 
 def test_upload_runs_pipeline_and_creates_review_draft(client: TestClient, db: Session) -> None:
-    make_user(db, Role.REVIEWER)
+    make_user(db, Role.SUPER_ADMIN, "reviewer@example.test")  # review is an Admin task
     token = login(client, "reviewer@example.test")
     response = _upload(
         client,
@@ -378,7 +378,7 @@ def test_url_ingest_of_blocked_portal_refused_and_audited(
 
 
 def test_gr_without_text_fails_job_cleanly(client: TestClient, db: Session, tmp_path: Path) -> None:
-    make_user(db, Role.REVIEWER)
+    make_user(db, Role.SUPER_ADMIN, "reviewer@example.test")  # review is an Admin task
     token = login(client, "reviewer@example.test")
     blank = tmp_path / "blank.txt"
     blank.write_text("   \n  \n", "utf-8")

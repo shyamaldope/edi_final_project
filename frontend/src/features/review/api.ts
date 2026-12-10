@@ -141,12 +141,34 @@ export function useTask(id: number) {
   });
 }
 
+export interface BulkIngestOut {
+  queued: number;
+  failed: number;
+  job_ids: number[];
+  errors: { filename: string; reason: string }[];
+}
+
 export function useUploadGr() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (form: FormData) =>
       apiFetch<IngestJob>("/api/ingest/upload", { method: "POST", body: form }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: reviewKeys.tasks }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: reviewKeys.tasks });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
+    },
+  });
+}
+
+export function useBulkUploadGrs() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (form: FormData) =>
+      apiFetch<BulkIngestOut>("/api/ingest/bulk", { method: "POST", body: form }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: reviewKeys.tasks });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
+    },
   });
 }
 
@@ -162,6 +184,8 @@ export function useTaskAction(id: number) {
     onSuccess: (task) => {
       queryClient.setQueryData(reviewKeys.task(id), task);
       void queryClient.invalidateQueries({ queryKey: reviewKeys.tasks });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
+      void queryClient.invalidateQueries({ queryKey: ["schemes"] });
     },
   });
 }

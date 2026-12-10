@@ -75,6 +75,13 @@ class SmtpDeliveryError(Exception):
         self.message = message
 
 
+def smtp_required(settings: Settings | None = None) -> bool:
+    """Real SMTP is mandatory only in production. In development, demo and tests the
+    console notifier is allowed (mock mode, CLAUDE.md rule 7): the email is written to the
+    server log and the UI says so (delivery_mode "console")."""
+    return (settings or get_settings()).app_env == "production"
+
+
 def validate_smtp_config(settings: Settings | None = None, *, require_smtp: bool = True) -> None:
     """Validate SMTP configuration before queuing/sending real invitation emails."""
     cfg = settings or get_settings()

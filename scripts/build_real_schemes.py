@@ -4839,7 +4839,11 @@ SCHOOL_LEVELS = ["pre_matric", "ssc"]  # still at school: SSC (10th) not yet pas
 
 LEVEL_RULES: dict[str, dict[str, Any]] = {
     # "admitted for Professional and Technical course (Graduation / Post Graduation Degree)"
-    "mh_minority_professional_mcaer": {"from_rule": "professional", "op": "in", "value": ["ug", "pg"]},
+    "mh_minority_professional_mcaer": {
+        "from_rule": "professional",
+        "op": "in",
+        "value": ["ug", "pg"],
+    },
     # "Student should be passes SSC/equivalent Matric." -> not still at school level
     "mh_sjsa_freeship_sc": {"from_rule": "ssc", "op": "not_in", "value": SCHOOL_LEVELS},
     "mh_sjsa_goi_post_matric_sc": {"from_rule": "ssc", "op": "not_in", "value": SCHOOL_LEVELS},

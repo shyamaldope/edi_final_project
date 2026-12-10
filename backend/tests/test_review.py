@@ -15,7 +15,7 @@ PDF = DATA_DIR / "synthetic_grs" / "pdf" / "gr_syn_hostel_allowance.pdf"
 
 
 def reviewer(client: TestClient, db: Session) -> dict[str, str]:
-    make_user(db, Role.REVIEWER)
+    make_user(db, Role.SUPER_ADMIN, "reviewer@example.test")  # review is an Admin task
     return auth_header(login(client, "reviewer@example.test"))
 
 
@@ -105,7 +105,7 @@ def test_approve_then_publish_makes_scheme_visible(client: TestClient, db: Sessi
         "amount": 10000,
         "amount_verified": True,
     }
-    assert live["reviewed_by"] == "Test reviewer"
+    assert live["reviewed_by"] == "Test super_admin"
     actions = {a.action for a in db.scalars(select(AuditLog))}
     assert {"review.approve", "scheme.publish"} <= actions
 

@@ -749,6 +749,12 @@ personas:
     expect:
       in_nsp_aicte_pragati_diploma: {outcome: fail, why: "Income up to Rs 8 lakh"}
 
+  - id: pragati_diploma_girl_first_year_at_8l
+    title: "111b. Girl in 1st year diploma (after 10th), income exactly Rs 8,00,000 (boundary)"
+    profile: {category: OBC, admission_category: OBC, annual_family_income: 800000, course_level: diploma, course_stream: engineering, course_year: 1, is_professional_course: true, admission_type: cap, gender: female}
+    expect:
+      in_nsp_aicte_pragati_diploma: {outcome: pass, why: "Girl admitted to first-year diploma in an AICTE-approved institution; family income not more than Rs 8 lakh"}
+
   - id: pragati_be_girl_third_year
     title: "112. Girl in 3rd year B.E. (fresh application), income Rs 3,00,000"
     profile: {category: OPEN, admission_category: OPEN, annual_family_income: 300000, course_level: ug, course_stream: engineering, course_year: 3, is_professional_course: true, admission_type: cap, gender: female}

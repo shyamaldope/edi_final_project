@@ -247,7 +247,7 @@ export function ReviewTaskPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/reviewer" className="underline">
+      <Link to="/admin/review" className="underline">
         {t("review.back")}
       </Link>
       <CardTitle pageTitle>{task.scheme_name}</CardTitle>

@@ -27,6 +27,7 @@ interface TokenResponse {
 /** Error codes match the keys under "errors" in the i18n files. */
 export type ErrorCode =
   | "invalid_credentials"
+  | "role_retired"
   | "email_taken"
   | "code_taken"
   | "admin_of_other_institution"
@@ -54,7 +55,7 @@ export function setAccessToken(token: string | null): void {
 
 function toErrorCode(status: number, detail: unknown): ErrorCode {
   if (status === 429) return "rate_limited";
-  const known = ["invalid_credentials", "email_taken", "code_taken", "admin_of_other_institution", "not_institute_admin"];
+  const known = ["invalid_credentials", "role_retired", "email_taken", "code_taken", "admin_of_other_institution", "not_institute_admin"];
   if (typeof detail === "string" && known.includes(detail)) return detail as ErrorCode;
   if (status === 422) return "validation";
   return "generic";

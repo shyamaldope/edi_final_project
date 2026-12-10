@@ -40,7 +40,8 @@ from app.monitoring.service import (
 from app.schemes.catalog import INVENTORY_PATH
 
 router = APIRouter(prefix="/api/admin/monitoring", tags=["monitoring"])
-staff = require_roles(Role.SUPER_ADMIN, Role.REVIEWER)
+# Source monitoring is an Admin task (the separate reviewer login is retired).
+staff = require_roles(Role.SUPER_ADMIN)
 
 
 class ScanOut(BaseModel):

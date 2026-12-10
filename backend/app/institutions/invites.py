@@ -23,6 +23,7 @@ from app.notifications.notifier import (
     get_notifier,
     is_valid_email,
     safe_email,
+    smtp_required,
     validate_smtp_config,
 )
 from app.notifications.service import render_html_email
@@ -303,7 +304,7 @@ def preview_invite_csv(db: Session, institution_id: int, csv_text: str) -> Invit
         )
 
     settings = get_settings()
-    smtp_ok, smtp_err = _smtp_status(require_smtp=settings.app_env != "test")
+    smtp_ok, smtp_err = _smtp_status(require_smtp=smtp_required(settings))
     return InvitePreviewOut(
         total=len(rows),
         ready=counts["ready"],
@@ -404,9 +405,7 @@ def deliver_invite_email(
 
 
 def _sync_batch_counts(db: Session, batch: InviteBatch) -> None:
-    rows = list(
-        db.scalars(select(InstitutionInvite).where(InstitutionInvite.batch_id == batch.id))
-    )
+    rows = list(db.scalars(select(InstitutionInvite).where(InstitutionInvite.batch_id == batch.id)))
     batch.queued = sum(1 for r in rows if r.delivery_status == "queued")
     batch.sending = sum(1 for r in rows if r.delivery_status == "sending")
     batch.retrying = sum(1 for r in rows if r.delivery_status == "retrying")
@@ -521,13 +520,13 @@ def process_invite_batch(
     db.commit()
 
     notifier = get_notifier()
-    is_smtp = isinstance(notifier, SmtpNotifier)
+    smtp_notifier = notifier if isinstance(notifier, SmtpNotifier) else None
     smtp_conn: object | None = None
 
     try:
-        if is_smtp:
+        if smtp_notifier is not None:
             try:
-                smtp_conn = notifier._connect()  # noqa: SLF001
+                smtp_conn = smtp_notifier._connect()  # noqa: SLF001
             except SmtpDeliveryError as exc:
                 for inv in pending_invites:
                     inv.delivery_status = "failed"
@@ -558,12 +557,12 @@ def process_invite_batch(
                 db.commit()
                 if throttle_s > 0:
                     time.sleep(min(1.0, throttle_s * (2**attempt)))
-                if is_smtp:
+                if smtp_notifier is not None:
                     with contextlib.suppress(Exception):
                         if smtp_conn is not None:
                             smtp_conn.quit()  # type: ignore[attr-defined]
                     try:
-                        smtp_conn = notifier._connect()  # noqa: SLF001
+                        smtp_conn = smtp_notifier._connect()  # noqa: SLF001
                     except SmtpDeliveryError as exc:
                         inv.delivery_status = "failed"
                         inv.delivery_error = exc.message[:300]
@@ -605,7 +604,7 @@ def create_and_send_invites(
 ) -> dict[str, object]:
     """Create invitation records and send synchronously (used by legacy endpoint & tests)."""
     settings = get_settings()
-    must_smtp = (settings.app_env != "test") if require_smtp is None else require_smtp
+    must_smtp = smtp_required(settings) if require_smtp is None else require_smtp
     batch, created, skipped = create_invite_batch(
         db,
         inst,
@@ -718,7 +717,7 @@ def list_invites(db: Session, inst: Institution) -> InviteListOut:
     joined_count = len(member_rows)
     sharing_count = len(shared)
     settings = get_settings()
-    smtp_ok, smtp_err = _smtp_status(require_smtp=settings.app_env != "test")
+    smtp_ok, smtp_err = _smtp_status(require_smtp=smtp_required(settings))
     summary = InviteSummaryOut(
         total_invited=len(invites),
         pending=pending,
@@ -749,7 +748,7 @@ def resend_invite(
 ) -> bool:
     """Rotate token, refresh expiry, and resend the invitation email."""
     settings = get_settings()
-    must_smtp = (settings.app_env != "test") if require_smtp is None else require_smtp
+    must_smtp = smtp_required(settings) if require_smtp is None else require_smtp
     validate_smtp_config(require_smtp=must_smtp)
     invite.token = secrets.token_urlsafe(32)
     invite.expires_at = datetime.now(UTC) + timedelta(days=INVITE_TTL_DAYS)
@@ -766,7 +765,7 @@ def queue_retry_failed_invites(
 ) -> InviteBatch:
     """Re-queue failed (non-used, non-revoked) invitations without duplicating invite rows."""
     settings = get_settings()
-    must_smtp = (settings.app_env != "test") if require_smtp is None else require_smtp
+    must_smtp = smtp_required(settings) if require_smtp is None else require_smtp
     validate_smtp_config(require_smtp=must_smtp)
     notifier = get_notifier()
     now = datetime.now(UTC)
@@ -804,7 +803,7 @@ def queue_retry_failed_invites(
 def send_verification_code(invite: InstitutionInvite, institution_name: str) -> str:
     """Send a 6-digit email ownership verification code to the invited address."""
     settings = get_settings()
-    validate_smtp_config(require_smtp=settings.app_env != "test")
+    validate_smtp_config(require_smtp=smtp_required(settings))
     code = f"{secrets.randbelow(1_000_000):06d}"
     invite.verification_code_hash = hash_password(code)
     invite.verification_expires_at = datetime.now(UTC) + timedelta(minutes=CODE_TTL_MINUTES)

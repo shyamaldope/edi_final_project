@@ -55,6 +55,8 @@ expected:
   school_board: null
   last_exam_passing_year: null
   ssc_percentage: null
+  hsc_percentage: null
+  previous_marks_percentage: null
   father_name: null
   parent_occupation: null
   bank_aadhaar_seeded: null

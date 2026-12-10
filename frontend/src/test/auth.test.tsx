@@ -18,11 +18,12 @@ function jsonResponse(status: number, body: unknown): Response {
   });
 }
 
+// Scheme rule review is part of the Admin workspace (the reviewer login is retired).
 const reviewer: User = {
   id: 4,
-  email: "reviewer@demo.test",
-  full_name: "Demo Reviewer",
-  role: "reviewer",
+  email: "admin@demo.test",
+  full_name: "Demo Super Admin",
+  role: "super_admin",
   preferred_language: "en",
 };
 
@@ -39,8 +40,6 @@ function fakeApi(input: RequestInfo | URL, init?: RequestInit): Promise<Response
     );
   }
   if (url === "/api/review/tasks") return Promise.resolve(jsonResponse(200, []));
-  if (url === "/api/reviewer/home")
-    return Promise.resolve(jsonResponse(200, { area: "reviewer", role: "reviewer", full_name: reviewer.full_name }));
   return Promise.resolve(jsonResponse(404, {}));
 }
 
@@ -63,7 +62,7 @@ describe("LoginPage", () => {
 
   it("shows a translated error for wrong credentials", async () => {
     renderWithProviders(<LoginPage />, { route: "/login" });
-    await userEvent.type(await screen.findByLabelText("Email"), "reviewer@demo.test");
+    await userEvent.type(await screen.findByLabelText("Email"), "admin@demo.test");
     await userEvent.type(screen.getByLabelText("Password"), "wrong");
     await userEvent.click(screen.getByRole("button", { name: "Log in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Email or password is wrong.");
@@ -71,18 +70,18 @@ describe("LoginPage", () => {
 });
 
 describe("role routing", () => {
-  it("logs in and lands on the user's own area page", async () => {
+  it("logs in and follows an old /reviewer link into the Admin review queue", async () => {
     renderWithProviders(
       <Routes>
         <Route path="/*" element={<App />} />
       </Routes>,
-      { route: "/login" },
+      { route: "/login?next=/reviewer" },
     );
-    await userEvent.type(await screen.findByLabelText("Email"), "reviewer@demo.test");
+    await userEvent.type(await screen.findByLabelText("Email"), "admin@demo.test");
     await userEvent.type(screen.getByLabelText("Password"), "right-password");
     await userEvent.click(screen.getByRole("button", { name: "Log in" }));
 
-    // A reviewer's area is the scheme review queue.
+    // /reviewer now redirects to the review queue inside the Admin workspace.
     expect(await screen.findByRole("heading", { name: "Scheme rule review" })).toBeInTheDocument();
     expect(await screen.findByText("Nothing to review yet.")).toBeInTheDocument();
     // The disclaimer is on every page.

@@ -20,12 +20,21 @@ from app.core.deps import require_roles
 from app.ingestion.change_detect import ChangeResult, check_for_changes
 from app.institutions.dashboard import Analytics, all_student_rows, analytics
 from app.jobs.tasks import ingest_gr
-from app.models import IngestionJob, Role, SchemeVersion, User
+from app.models import (
+    IngestionJob,
+    Institution,
+    InstitutionMember,
+    ReviewTask,
+    Role,
+    SchemeVersion,
+    User,
+)
 from app.notifications.service import run_student_jobs
 from app.operator.service import purge_expired_sessions
 
 router = APIRouter(prefix="/api/admin", tags=["admin-jobs"])
-staff = require_roles(Role.SUPER_ADMIN, Role.REVIEWER)
+# Scheme review is part of the Admin workspace (the separate reviewer login is retired).
+staff = require_roles(Role.SUPER_ADMIN)
 super_admin = require_roles(Role.SUPER_ADMIN)
 
 
@@ -63,6 +72,11 @@ class PlatformAnalytics(BaseModel):
     issues: Analytics
     schemes: dict[str, int]  # scheme version status -> count
     ingestion_jobs: dict[str, int]  # job status -> count
+    real_published: int = 0
+    synthetic_published: int = 0
+    open_review_tasks: int = 0
+    real_students: int = 0
+    synthetic_students: int = 0
 
 
 @router.get("/analytics", response_model=PlatformAnalytics)
@@ -70,7 +84,37 @@ def platform_analytics(
     _: User = Depends(super_admin), db: Session = Depends(get_db)
 ) -> PlatformAnalytics:
     versions = Counter(db.scalars(select(SchemeVersion.status)))
+    published_rows = list(
+        db.scalars(select(SchemeVersion).where(SchemeVersion.status == "published"))
+    )
+    syn_pub = sum(1 for r in published_rows if r.dsl.get("synthetic", False))
+    real_pub = len(published_rows) - syn_pub
+    open_tasks = len(list(db.scalars(select(ReviewTask.id).where(ReviewTask.status == "open"))))
     jobs = Counter(db.scalars(select(IngestionJob.status)))
+    all_rows = all_student_rows(db)
+    syn_inst_ids = set(
+        db.scalars(select(Institution.id).where(Institution.synthetic.is_(True))).all()
+    )
+    syn_user_ids = (
+        set(
+            db.scalars(
+                select(InstitutionMember.user_id).where(
+                    InstitutionMember.institution_id.in_(syn_inst_ids)
+                )
+            ).all()
+        )
+        if syn_inst_ids
+        else set()
+    )
+    syn_students = sum(1 for r in all_rows if r.user_id in syn_user_ids)
+    real_students = max(0, len(all_rows) - syn_students)
     return PlatformAnalytics(
-        issues=analytics(all_student_rows(db)), schemes=dict(versions), ingestion_jobs=dict(jobs)
+        issues=analytics(all_rows),
+        schemes=dict(versions),
+        ingestion_jobs=dict(jobs),
+        real_published=real_pub,
+        synthetic_published=syn_pub,
+        open_review_tasks=open_tasks,
+        real_students=real_students,
+        synthetic_students=syn_students,
     )
