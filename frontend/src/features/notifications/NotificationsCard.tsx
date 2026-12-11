@@ -90,12 +90,17 @@ export function NotificationsCard() {
             <p className="text-xs text-muted-foreground">{t("notifications.consoleModeNote")}</p>
           )}
           {editingEmail && (
-            <form className="mt-2 flex flex-wrap gap-2" onSubmit={saveEmail}>
+            <form className="mt-2 flex flex-wrap gap-2" onSubmit={saveEmail} noValidate>
               <Input
                 type="email"
                 aria-label={t("notifications.recipient")}
+                aria-invalid={Boolean(emailError)}
+                aria-describedby={emailError ? "notif-email-err" : undefined}
                 value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
+                onChange={(e) => {
+                  setEmailInput(e.target.value);
+                  if (emailError) setEmailError(null);
+                }}
                 className="max-w-xs"
                 required
               />
@@ -106,7 +111,7 @@ export function NotificationsCard() {
                 {t("common.cancel")}
               </Button>
               {emailError && (
-                <p role="alert" className="w-full text-xs text-fail">
+                <p id="notif-email-err" role="alert" className="w-full text-xs text-fail">
                   {emailError}
                 </p>
               )}

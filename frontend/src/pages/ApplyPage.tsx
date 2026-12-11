@@ -185,6 +185,7 @@ export function ApplyPage() {
   const act = useWorkspaceAction(schemeId);
   const [confirmed, setConfirmed] = useState(false);
   const [reference, setReference] = useState("");
+  const [refError, setRefError] = useState<string | null>(null);
   const [gov, setGov] = useState<GovernmentStatus | "">("");
   const [note, setNote] = useState("");
   const [draftEdits, setDraftEdits] = useState<Record<string, unknown>>({});
@@ -563,9 +564,16 @@ export function ApplyPage() {
           <div className="grid gap-6 md:grid-cols-2">
             <form
               className="space-y-2"
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
-                act.mutate({ action: "reference", reference });
+                const trimmed = reference.trim();
+                if (!/^[A-Za-z0-9/_-]{3,60}$/.test(trimmed)) {
+                  setRefError(t("apply.referenceHelp"));
+                  return;
+                }
+                setRefError(null);
+                act.mutate({ action: "reference", reference: trimmed });
               }}
             >
               <label htmlFor="ref" className="text-sm font-medium">
@@ -574,11 +582,21 @@ export function ApplyPage() {
               <Input
                 id="ref"
                 value={reference}
+                aria-invalid={Boolean(refError)}
+                aria-describedby={refError ? "apply-ref-err" : undefined}
                 placeholder={w.official_reference ?? ""}
-                onChange={(e) => setReference(e.target.value)}
+                onChange={(e) => {
+                  setReference(e.target.value);
+                  if (refError) setRefError(null);
+                }}
                 maxLength={60}
               />
               <p className="text-xs text-muted-foreground">{t("apply.referenceHelp")}</p>
+              {refError && (
+                <p id="apply-ref-err" role="alert" className="text-xs font-medium text-fail">
+                  {refError}
+                </p>
+              )}
               <Button type="submit" variant="outline" disabled={!reference.trim() || act.isPending}>
                 {t("apply.saveReference")}
               </Button>
