@@ -30,10 +30,8 @@ from app.llm.gemini_gate import gemini_gate
 from app.models import Document, ProfileAnswer
 from app.profile.onboarding import profile_form, stale_answers
 from app.profile.validation import AnswerError, check_answers
-from app.results.service import answers_of, complete_profile
-from app.rules.engine import evaluate_all
+from app.results.service import answers_of, complete_profile, student_results
 from app.rules.registry import FieldRegistry, load_registry
-from app.schemes.versioning import published_schemes
 
 
 class IntakeQuestion(BaseModel):
@@ -128,11 +126,15 @@ PRIORITY: dict[str, int] = {
 
 
 def still_possible(db: Session, user_id: int, today: date | None = None) -> set[str]:
-    """Ids of published schemes the student can still qualify for (not NOT_ELIGIBLE)."""
+    """Ids of published schemes the student can still qualify for."""
     as_of = today or date.today()
-    profile = complete_profile(user_report(db, user_id, as_of), answers_of(db, user_id))
-    results = evaluate_all(published_schemes(db), profile, as_of)
-    return {r.scheme_id for r in results if r.status != "NOT_ELIGIBLE"}
+    res = student_results(db, user_id, as_of)
+    hidden = set(res.not_relevant)
+    return {
+        r.scheme_id
+        for r in res.results
+        if r.status != "NOT_ELIGIBLE" and r.scheme_id not in hidden
+    }
 
 
 def intake_plan(
@@ -161,9 +163,14 @@ def intake_plan(
             if f.value is not None:
                 answered_count += 1
             elif not f.locked and f.field not in seen:
+                needed_count = len(set(f.needed_by) & possible)
+                # Dynamic filtering: in discovery mode (no specific scheme selected), do not ask
+                # questions that no remaining possible scheme uses (unless explicitly required).
+                if scheme_id is None and not f.required and needed_count == 0:
+                    continue
                 seen.add(f.field)
                 weight[f.field] = 0 if f.required else (1 if f.needed_by else 2)
-                count[f.field] = len(set(f.needed_by) & possible)
+                count[f.field] = needed_count
                 questions.append(
                     IntakeQuestion(
                         field=f.field,

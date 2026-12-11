@@ -3,7 +3,7 @@
  * creates staff or student accounts through POST /api/admin/users (audited).
  * Self-registration stays students-only; this is how staff accounts are made.
  */
-import { Search, UserPlus } from "lucide-react";
+import { Search, Trash2, UserPlus } from "lucide-react";
 import { type FormEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,17 +12,20 @@ import { FormError } from "@/components/FormError";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
+import { useSession } from "@/features/auth/hooks";
 
-import { type NewUser, useCreateUser, useUsers } from "./api";
+import { type NewUser, useCreateUser, useDeleteUser, useUsers } from "./api";
 
-// No "reviewer": scheme review is part of the Admin workspace (that login is retired).
-const ROLES: Role[] = ["student", "institute_admin", "operator", "super_admin"];
-const EMPTY: NewUser = { full_name: "", email: "", password: "", role: "operator", preferred_language: "en" };
+// No "reviewer" or "operator": those logins are retired.
+const ROLES: Role[] = ["student", "institute_admin", "super_admin"];
+const EMPTY: NewUser = { full_name: "", email: "", password: "", role: "institute_admin", preferred_language: "en" };
 
 export function UsersPanel() {
   const { t } = useTranslation();
+  const session = useSession();
   const users = useUsers();
   const create = useCreateUser();
+  const remove = useDeleteUser();
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<Role | "all">("all");
   const [form, setForm] = useState<NewUser>(EMPTY);
@@ -89,7 +92,7 @@ export function UsersPanel() {
           </select>
         </div>
         {users.isLoading && <p className="p-4" aria-busy="true">{t("common.loading")}</p>}
-        <FormError error={users.error} />
+        <FormError error={users.error ?? remove.error} />
         <div className="max-h-[28rem] overflow-auto">
           <table className="data-table">
             <thead>
@@ -98,21 +101,43 @@ export function UsersPanel() {
                 <th>{t("auth.email")}</th>
                 <th>{t("adminUsers.role")}</th>
                 <th>{t("adminUsers.language")}</th>
+                <th>{t("common.actions", "Actions")}</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((u) => (
-                <tr key={u.id}>
-                  <td className="font-medium">{u.full_name}</td>
-                  <td className="whitespace-nowrap">{u.email}</td>
-                  <td>
-                    <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
-                      {t(`roles.${u.role}`)}
-                    </span>
-                  </td>
-                  <td>{u.preferred_language}</td>
-                </tr>
-              ))}
+              {rows.map((u) => {
+                const isSelf = session.data?.id === u.id;
+                return (
+                  <tr key={u.id}>
+                    <td className="font-medium">{u.full_name}</td>
+                    <td className="whitespace-nowrap">{u.email}</td>
+                    <td>
+                      <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
+                        {t(`roles.${u.role}`, u.role)}
+                      </span>
+                    </td>
+                    <td>{u.preferred_language}</td>
+                    <td>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={isSelf || remove.isPending}
+                        aria-label={`Remove ${u.email}`}
+                        data-testid={`remove-user-${u.id}`}
+                        className="min-h-8 px-2 text-xs text-fail hover:bg-fail-soft hover:text-fail"
+                        onClick={() => {
+                          if (window.confirm(`Remove user ${u.full_name} (${u.email})? This cannot be undone.`)) {
+                            remove.mutate(u.id);
+                          }
+                        }}
+                      >
+                        <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                        Remove
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
           {users.data && rows.length === 0 && <p className="p-4 text-muted-foreground">{t("adminUsers.none")}</p>}

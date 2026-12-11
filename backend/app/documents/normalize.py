@@ -102,9 +102,15 @@ COURSES: list[tuple[str, str | None, str | None]] = [
         "diploma",
         "engineering",
     ),
-    (r"\bm\.?\s?tech\b|\bm\.?\s?e\.?\b|एम\.?\s?टेक|एम\.?\s?ई", "pg", "engineering"),
     (
-        r"\bb\.?\s?tech\b|\bb\.?\s?e\.?\b(?!\w)|\bb\.?\s?arch\b|\bengineering\b|बी\.?\s?टेक|बी\.?\s?ई|अभियांत्रिकी",
+        r"\bm\.?\s?tech\b|\bm\.?\s?e\.?\b|\bmaster\s+of\s+(?:technology|engineering)\b|"
+        r"एम\.?\s?टेक|एम\.?\s?ई",
+        "pg",
+        "engineering",
+    ),
+    (
+        r"\bb\.?\s?tech\b|\bb\.?\s?e\.?\b(?!\w)|\bb\.?\s?arch\b|\bengineering\b|"
+        r"\bbachelor\s+of\s+(?:technology|engineering)\b|बी\.?\s?टेक|बी\.?\s?ई|अभियांत्रिकी",
         "ug",
         "engineering",
     ),

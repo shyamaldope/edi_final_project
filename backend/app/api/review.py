@@ -12,13 +12,13 @@ from typing import Any
 import pymupdf
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.core.audit import record
 from app.core.db import get_db
 from app.core.deps import require_roles
-from app.models import ReviewTask, Role, Scheme, SchemeVersion, Source, User
+from app.models import IngestionJob, ReviewTask, Role, Scheme, SchemeVersion, Source, User
 from app.review.service import (
     ReviewError,
     apply_decisions,
@@ -329,3 +329,34 @@ def rollback_endpoint(
         published_at=row.published_at,
         notes=row.notes,
     )
+
+
+@router.delete("/admin/schemes/{scheme_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_scheme(
+    scheme_id: str,
+    request: Request,
+    user: User = Depends(staff),
+    db: Session = Depends(get_db),
+) -> None:
+    scheme = db.scalar(select(Scheme).where(Scheme.scheme_id == scheme_id))
+    if scheme is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="scheme_not_found")
+    version_ids = list(
+        db.scalars(select(SchemeVersion.id).where(SchemeVersion.scheme_pk == scheme.id)).all()
+    )
+    if version_ids:
+        db.execute(
+            update(IngestionJob)
+            .where(IngestionJob.scheme_version_id.in_(version_ids))
+            .values(scheme_version_id=None)
+        )
+        db.execute(
+            update(ReviewTask)
+            .where(ReviewTask.approved_version_id.in_(version_ids))
+            .values(approved_version_id=None)
+        )
+        db.execute(delete(ReviewTask).where(ReviewTask.scheme_version_id.in_(version_ids)))
+        db.execute(delete(SchemeVersion).where(SchemeVersion.id.in_(version_ids)))
+    record(db, "scheme.deleted", actor_user_id=user.id, target=scheme_id, request=request)
+    db.delete(scheme)
+    db.commit()

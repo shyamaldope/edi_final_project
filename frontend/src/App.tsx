@@ -13,7 +13,6 @@ import { ApplyPage } from "@/pages/ApplyPage";
 import { InstitutePage } from "@/pages/InstitutePage";
 import { JoinPage } from "@/pages/JoinPage";
 import { LandingPage } from "@/pages/LandingPage";
-import { OperatorPage } from "@/pages/OperatorPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -30,7 +29,6 @@ import { StudentResultsPage } from "@/pages/StudentResultsPage";
 const AREA_ROLES: Record<Area, Role[]> = {
   student: ["student"],
   institute: ["institute_admin", "super_admin"],
-  operator: ["operator", "super_admin"],
   admin: ["super_admin"],
 };
 
@@ -65,8 +63,6 @@ export function App() {
                   <StudentDocumentsPage />
                 ) : area === "institute" ? (
                   <InstitutePage />
-                ) : area === "operator" ? (
-                  <OperatorPage />
                 ) : (
                   <AdminPage />
                 )}
@@ -74,6 +70,7 @@ export function App() {
             }
           />
         ))}
+        <Route path="operator" element={<Navigate to="/" replace />} />
         <Route
           path="student/results"
           element={

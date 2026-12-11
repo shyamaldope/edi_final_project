@@ -1592,3 +1592,80 @@ def test_real_smtp_is_required_only_in_production() -> None:
                 validate_smtp_config(cfg, require_smtp=smtp_required(cfg))
         else:
             validate_smtp_config(cfg, require_smtp=smtp_required(cfg))  # no error
+
+
+def test_admin_delete_user_and_college_and_operator_login_retired(
+    client: TestClient, db: Session
+) -> None:
+    admin = make_user(db, Role.SUPER_ADMIN, "del_admin@example.test")
+    student = make_user(db, Role.STUDENT, "del_student@example.test")
+    op = make_user(db, Role.OPERATOR, "retired_op@example.test")
+    admin_h = auth_header(login(client, admin.email))
+
+    # 1. Operator login is retired (403 role_retired) and cannot be created via admin
+    from tests.conftest import TEST_PASSWORD
+
+    r_op = client.post(
+        "/api/auth/login",
+        json={"email": op.email, "password": TEST_PASSWORD},
+    )
+    assert r_op.status_code == 403
+    assert r_op.json()["detail"] == "role_retired"
+
+    r_create_op = client.post(
+        "/api/admin/users",
+        headers=admin_h,
+        json={
+            "email": "newop@example.test",
+            "full_name": "New Op",
+            "password": TEST_PASSWORD,
+            "role": "operator",
+            "preferred_language": "en",
+        },
+    )
+    assert r_create_op.status_code == 422
+
+    # 2. Admin cannot delete self, but can delete student
+    assert client.delete(f"/api/admin/users/{admin.id}", headers=admin_h).status_code == 400
+    assert client.delete(f"/api/admin/users/{student.id}", headers=admin_h).status_code == 204
+    users_after = client.get("/api/admin/users", headers=admin_h).json()
+    assert all(u["id"] != student.id for u in users_after)
+
+    # 3. Admin can create and delete a college
+    c = client.post(
+        "/api/admin/institutions",
+        headers=admin_h,
+        json={"name": "Removable College", "code": "RMV01", "district": "Pune"},
+    )
+    assert c.status_code == 201
+    cid = c.json()["id"]
+    assert client.delete(f"/api/admin/institutions/{cid}", headers=admin_h).status_code == 204
+    assert all(
+        inst["id"] != cid for inst in client.get("/api/admin/institutions", headers=admin_h).json()
+    )
+
+    # 4. Admin can delete a scheme
+    from app.models import Scheme, SchemeVersion
+
+    sch = Scheme(scheme_id="del_test_scheme")
+    db.add(sch)
+    db.flush()
+    db.add(
+        SchemeVersion(
+            scheme_pk=sch.id,
+            version=1,
+            status="published",
+            dsl={
+                "scheme_id": "del_test_scheme",
+                "version": 1,
+                "name": {"en": "Deletable Scheme"},
+                "benefit": {"description": {"en": "Test"}},
+                "synthetic": True,
+                "criteria": {"id": "r1", "field": "course_level", "op": "in", "value": ["ug"]},
+                "required_documents": [],
+            },
+        )
+    )
+    db.commit()
+    assert client.delete("/api/admin/schemes/del_test_scheme", headers=admin_h).status_code == 204
+    assert all(s["scheme_id"] != "del_test_scheme" for s in client.get("/api/schemes").json())

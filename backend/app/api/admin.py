@@ -29,6 +29,8 @@ def create_user(
     admin: User = Depends(super_admin_only),
     db: Session = Depends(get_db),
 ) -> User:
+    if body.role == Role.OPERATOR:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="role_retired")
     email = body.email.lower()
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="email_taken")
@@ -58,6 +60,40 @@ def list_users(
     _admin: User = Depends(super_admin_only), db: Session = Depends(get_db)
 ) -> list[User]:
     return list(db.scalars(select(User).order_by(User.id)))
+
+
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(
+    user_id: int,
+    request: Request,
+    admin: User = Depends(super_admin_only),
+    db: Session = Depends(get_db),
+) -> None:
+    target = db.get(User, user_id)
+    if target is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="user_not_found")
+    if target.id == admin.id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="cannot_delete_self")
+    if target.role == Role.SUPER_ADMIN:
+        other_admins = db.scalars(
+            select(User.id).where(
+                User.role == Role.SUPER_ADMIN,
+                User.is_active.is_(True),
+                User.id != target.id,
+            )
+        ).all()
+        if not other_admins:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="last_super_admin")
+    audit.record(
+        db,
+        "admin.user_deleted",
+        actor_user_id=admin.id,
+        target=f"user:{target.id}",
+        details={"email": target.email, "role": target.role.value},
+        request=request,
+    )
+    db.delete(target)
+    db.commit()
 
 
 # ---------------------------------------------------------------- colleges (institutions)
@@ -254,6 +290,26 @@ def review_institution(
     )
     db.commit()
     return _college_out(db, inst)
+
+
+@router.delete("/institutions/{institution_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_institution(
+    institution_id: int,
+    request: Request,
+    admin: User = Depends(super_admin_only),
+    db: Session = Depends(get_db),
+) -> None:
+    inst = _get_institution(db, institution_id)
+    audit.record(
+        db,
+        "admin.institution_deleted",
+        actor_user_id=admin.id,
+        target=f"institution:{inst.id}",
+        details={"code": inst.code, "name": inst.name},
+        request=request,
+    )
+    db.delete(inst)
+    db.commit()
 
 
 @router.get("/scheme-audit", response_model=SchemeAuditReport)

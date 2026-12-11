@@ -577,3 +577,182 @@ def test_marksheet_multiple_percentages_and_parse_percent() -> None:
         )
     }
     assert ambig["previous_marks_percentage"].confidence < 0.8
+
+
+def test_real_world_income_caste_marksheet_regex_fallback() -> None:
+    from app.documents.extract import regex_find
+
+    income_fields = {
+        f.name: f.text
+        for f in regex_find(
+            [
+                (0, "INCOME CERTIFICATE"),
+                (1, "This is to certify that annual family income is Rs. 1,50,000/-"),
+                (2, "for the year 2024-25."),
+                (3, "Date: 02/06/2025"),
+            ],
+            "income_certificate",
+        )
+    }
+    assert income_fields["annual_family_income"] == "1,50,000"
+    assert income_fields["financial_year"] == "2024-25"
+    assert income_fields["issue_date"] == "02/06/2025"
+
+    caste_fields = {
+        f.name: f.text
+        for f in regex_find(
+            [
+                (0, "FormofcertificatetobeissuedtoSociallyandEducationallyBackwardCategorypersons"),
+                (1, "ApplicationDate"),
+                (2, "25/06/2025"),
+            ],
+            "caste_certificate",
+        )
+    }
+    assert caste_fields["category"] == "SEBC"
+
+    marksheet_fields = {
+        f.name: f.text
+        for f in regex_find(
+            [
+                (0, "Maharashtra State Board of Secondary and Higher Secondary Education"),
+                (1, "Higher Secondary Certificate Examination May 2024"),
+                (2, "Total Marks 465 / 500"),
+                (3, "Percentage 93.00%"),
+                (4, "Result PASS"),
+            ],
+            "marksheet",
+        )
+    }
+    assert marksheet_fields["marks_obtained"] == "465"
+    assert marksheet_fields["total_marks"] == "500"
+    assert marksheet_fields["previous_marks_percentage"] == "93.00%"
+    assert marksheet_fields["result_status"] == "PASS"
+    assert marksheet_fields["last_exam_passing_year"] == "2024"
+
+    # Marathi income certificate where RapidOCR reads table numbers & signature block
+    marathi_income = {
+        f.name: f.text
+        for f in regex_find(
+            [
+                (0, "2025-2026"),
+                (1, "75,000"),
+                (2, "Date:2026-06-2305:5a"),
+                (3, "latur"),
+            ],
+            "income_certificate",
+        )
+    }
+    assert marathi_income["financial_year"] == "2025-2026"
+    assert marathi_income["annual_family_income"] == "75,000"
+    assert marathi_income["issue_date"] == "2026-06-23"
+    assert marathi_income["district"] == "Latur"
+
+    # Real-world Maharashtra caste certificate prose with dropped spaces
+    real_caste = {
+        f.name: f.text
+        for f in regex_find(
+            [
+                (0, "FormofcertificatetobeissuedtoSociallyandEducationallyBackwardCategorypersons"),
+                (
+                    1,
+                    "This istocertifty thatShri Dope Shyamal YuvrajDaughter of "
+                    "Shri Dope Yuvraj Shamrao",
+                ),
+                (2, "in the District Latur of the State of Maharashtra belongs to the"),
+                (3, "Maratha Caste underthe Government Resolution"),
+                (4, "Dated:02/07/2025"),
+            ],
+            "caste_certificate",
+        )
+    }
+    assert real_caste["name"] == "Dope Shyamal Yuvraj"
+    assert real_caste["father_name"] == "Dope Yuvraj Shamrao"
+    assert real_caste["caste"] == "Maratha"
+    assert real_caste["category"] == "SEBC"
+    assert real_caste["district"] == "Latur"
+    assert real_caste["issue_date"] == "02/07/2025"
+
+    # Real-world bilingual Aadhaar card OCR output
+    real_aadhaar = {
+        f.name: f.text
+        for f in regex_find(
+            [
+                (0, "Government of India"),
+                (1, "IssueDate:21/02/2014"),
+                (2, "Shyamal Yuvraj Dope"),
+                (3, "e/DOB:03/04/2007"),
+                (4, "F/Female"),
+                (5, "XXXX XXXX 4694"),
+            ],
+            "aadhaar",
+        )
+    }
+    assert real_aadhaar["name"] == "Shyamal Yuvraj Dope"
+    assert real_aadhaar["date_of_birth"] == "03/04/2007"
+    assert real_aadhaar["gender"] == "Female"
+    assert real_aadhaar["aadhaar_last4"] == "4694"
+
+
+def test_hybrid_pdf_with_short_text_layer_and_image_runs_ocr(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import pymupdf
+
+    from app.documents import ocr as ocr_mod
+
+    pdf = pymupdf.open()
+    page = pdf.new_page()
+    # Short 30-char text layer + embedded image (like DigiLocker/scanned SSC.pdf)
+    page.insert_text((72, 100), "Shyamal Dope Meena Dope")
+    page.insert_image(pymupdf.Rect(50, 150, 300, 400), stream=image_bytes())
+    data = pdf.tobytes()
+
+    called = {"ocr": 0}
+
+    def fake_ocr_image(_img: Any, page_num: int = 1) -> OcrPage:
+        called["ocr"] += 1
+        return OcrPage(
+            page=page_num,
+            width=600,
+            height=800,
+            method="ocr",
+            lines=[
+                OcrLine(text="Name: Shyamal Dope", confidence=0.95, box=(0.1, 0.1, 0.5, 0.15)),
+                OcrLine(
+                    text="Percentage: 92.40%", confidence=0.95, box=(0.1, 0.2, 0.5, 0.25)
+                ),
+            ],
+        )
+
+    monkeypatch.setattr(ocr_mod, "ocr_image", fake_ocr_image)
+    pages = ocr_mod.ocr_pdf(data)
+    assert called["ocr"] == 1
+    assert pages[0].method == "ocr"
+    assert any("92.40%" in ln.text for ln in pages[0].lines)
+
+
+def test_real_world_bonafide_prose_extraction() -> None:
+    from app.documents.extract import regex_find
+    from app.documents.normalize import normalise, parse_course
+
+    bonafide = {
+        f.name: f.text
+        for f in regex_find(
+            [
+                (0, "Vishwakarma Institute of Technology, Pune"),
+                (1, "Date: 26-Sep-2025"),
+                (2, "This is to certify that Ms.DOPE SHYAMAL YUVRAJ"),
+                (3, "in Second Year of BACHELOR OF TECHNOLOGY in Computer"),
+                (4, "Science and Engineering (Artificial Intelligence) during the academic"),
+                (5, "year 2025-26."),
+            ],
+            "bonafide_certificate",
+        )
+    }
+    assert bonafide["institution_name"] == "Vishwakarma Institute of Technology"
+    assert bonafide["issue_date"] == "26-Sep-2025"
+    assert normalise("issue_date", bonafide["issue_date"]) == "2025-09-26"
+    assert bonafide["course_year"] == "Second Year"
+    assert normalise("course_year", bonafide["course_year"]) == 2
+    assert parse_course(bonafide["course"]) == ("ug", "engineering")

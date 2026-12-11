@@ -48,6 +48,8 @@ class SummaryItem(BaseModel):
 
 class PlainSummary(BaseModel):
     counts: dict[str, int]
+    total_schemes: int = 0
+    not_applicable: int = 0
     top: list[SummaryItem]  # up to three schemes still possible, best first
     items: list[SummaryItem]  # all relevant schemes, grouped in GROUP_ORDER
     disclaimer: str = DISCLAIMER
@@ -93,4 +95,10 @@ def plain_summary(db: Session, user_id: int, as_of: date | None = None) -> Plain
     items.sort(key=lambda i: (GROUP_ORDER.index(i.group), len(i.missing), i.scheme_id))
     counts = {g: sum(1 for i in items if i.group == g) for g in GROUP_ORDER}
     top = [i for i in items if i.group != "not_eligible"][:3]
-    return PlainSummary(counts=counts, top=top, items=items)
+    return PlainSummary(
+        counts=counts,
+        total_schemes=len(results.results),
+        not_applicable=len(hidden),
+        top=top,
+        items=items,
+    )

@@ -17,9 +17,10 @@ import { FormError } from "@/components/FormError";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-import { type ParseResponse, type ParsedCandidate, useConfirmIntake, useParseIntake } from "./api";
+import { type ParseResponse, type ParsedCandidate, useConfirmIntake, useIntakePlan, useParseIntake } from "./api";
 import { ClarificationNote } from "./ClarificationNote";
 import { type SpeechLang, useSpeechInput } from "./useSpeechInput";
+import { validateFieldInput } from "./validate";
 
 /** The chip's text for a value: Yes / No, a translated choice, or rupees. */
 function useShowValue() {
@@ -35,9 +36,13 @@ function useShowValue() {
 }
 
 /** An edited chip keeps the type of the value it replaces. */
-function coerceLike(original: unknown, raw: string): unknown {
+function coerceLike(original: unknown, raw: string, field?: string): unknown {
   const text = raw.trim();
-  if (typeof original === "number") return Number(text.replace(/,/g, ""));
+  if (typeof original === "number" || field?.includes("percentage")) {
+    const cleaned = text.replace(/%$/, "").replace(/,/g, "").trim();
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : null;
+  }
   if (typeof original === "boolean") return ["true", "yes", "हो", "होय", "हाँ", "हां"].includes(text.toLowerCase());
   return text;
 }
@@ -51,8 +56,10 @@ export function TellUsPanel({ lang }: { lang: SpeechLang }) {
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<string | null>(null);
   const [saved, setSaved] = useState<string[] | null>(null);
+  const [chipErrors, setChipErrors] = useState<Record<string, string>>({});
   const parse = useParseIntake();
   const confirm = useConfirmIntake();
+  const plan = useIntakePlan();
   const speech = useSpeechInput(setText);
 
   function understand() {
@@ -67,6 +74,7 @@ export function TellUsPanel({ lang }: { lang: SpeechLang }) {
           setResult(res);
           setRemoved([]);
           setEdits({});
+          setChipErrors({});
           setEditing(null);
         },
       },
@@ -79,9 +87,39 @@ export function TellUsPanel({ lang }: { lang: SpeechLang }) {
 
   function save() {
     const answers: Record<string, unknown> = {};
+    const nextErrors: Record<string, string> = {};
     for (const c of usable) {
-      answers[c.field] = edits[c.field] !== undefined ? coerceLike(c.value, edits[c.field] ?? "") : c.value;
+      const edited = edits[c.field];
+      if (edited !== undefined) {
+        const inferredType =
+          typeof c.value === "number"
+            ? "number"
+            : typeof c.value === "boolean"
+              ? "boolean"
+              : c.field.includes("percentage")
+                ? "number"
+                : "string";
+        const err = validateFieldInput(c.field, edited, {
+          type: inferredType,
+          unit: c.field.includes("percentage") ? "percent" : null,
+          min: c.field.includes("percentage") ? 0 : c.field === "annual_family_income" ? 0 : null,
+          max: c.field.includes("percentage") ? 100 : null,
+          values: null,
+        });
+        if (err) {
+          nextErrors[c.field] = err;
+          continue;
+        }
+        answers[c.field] = coerceLike(c.value, edited, c.field);
+      } else {
+        answers[c.field] = c.value;
+      }
     }
+    if (Object.keys(nextErrors).length > 0) {
+      setChipErrors(nextErrors);
+      return;
+    }
+    setChipErrors({});
     if (Object.keys(answers).length === 0) return;
     confirm.mutate(
       { answers, stated_age: result?.stated_age ?? null },
@@ -138,7 +176,12 @@ export function TellUsPanel({ lang }: { lang: SpeechLang }) {
       {saved && (
         <p role="status" className="flex items-center gap-1.5 rounded-md bg-ok-soft p-2.5 text-xs font-medium text-ok" data-testid="tell-us-saved">
           <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
-          {t("about.savedCount", { count: saved.length })}
+          <span>
+            {t("about.savedCount", { count: saved.length })}{" "}
+            {(plan.data?.next_questions?.length ?? 0) > 0
+              ? "Please answer the missing question below to see all eligible schemes."
+              : "All needed details saved — check Your schemes so far on the right."}
+          </span>
         </p>
       )}
 
@@ -194,6 +237,15 @@ export function TellUsPanel({ lang }: { lang: SpeechLang }) {
                   </li>
                 ))}
               </ul>
+              {Object.keys(chipErrors).length > 0 && (
+                <ul role="alert" className="space-y-0.5 text-xs font-medium text-fail" data-testid="tell-us-chip-errors">
+                  {Object.entries(chipErrors).map(([f, msg]) => (
+                    <li key={f}>
+                      {t(`fields.${f}`, f)}: {msg}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {chips.some((c) => !c.valid && c.error_code && c.error_code !== "needs_clarification") && (
                 <ul className="space-y-0.5 text-xs text-fail">
                   {chips

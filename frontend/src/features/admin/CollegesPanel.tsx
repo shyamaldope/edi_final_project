@@ -2,7 +2,7 @@
  * Colleges and their admin accounts (super admin). A college-admin account sees its
  * dashboard only after it is linked here; one college per college admin.
  */
-import { Building2, Link2, Unlink } from "lucide-react";
+import { Building2, Link2, Trash2, Unlink } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -11,7 +11,15 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 
-import { type College, useColleges, useCreateCollege, useLinkAdmin, useReviewCollege, useUsers } from "./api";
+import {
+  type College,
+  useColleges,
+  useCreateCollege,
+  useDeleteCollege,
+  useLinkAdmin,
+  useReviewCollege,
+  useUsers,
+} from "./api";
 
 function LinkForm({ college, freeAdmins }: { college: College; freeAdmins: { id: number; label: string }[] }) {
   const { t } = useTranslation();
@@ -75,6 +83,7 @@ export function CollegesPanel() {
   const colleges = useColleges();
   const users = useUsers();
   const create = useCreateCollege();
+  const remove = useDeleteCollege();
   const review = useReviewCollege();
   const [form, setForm] = useState({ name: "", code: "", district: "" });
   const [touched, setTouched] = useState(false);
@@ -105,7 +114,7 @@ export function CollegesPanel() {
       <div className="space-y-4 xl:col-span-2">
         <h2 className="text-lg font-semibold">{t("adminColleges.title", { count: colleges.data?.length ?? 0 })}</h2>
         {colleges.isLoading && <p aria-busy="true">{t("common.loading")}</p>}
-        <FormError error={colleges.error ?? users.error} />
+        <FormError error={colleges.error ?? users.error ?? remove.error} />
         {colleges.data?.length === 0 && <Card className="text-muted-foreground">{t("adminColleges.none")}</Card>}
         {colleges.data?.map((c) => (
           <Card key={c.id} className="space-y-3">
@@ -129,6 +138,22 @@ export function CollegesPanel() {
               )}
               {c.district && <span className="text-sm text-muted-foreground">{c.district}</span>}
               <span className="ml-auto text-sm text-muted-foreground">{t("adminColleges.students", { count: c.students })}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={remove.isPending}
+                aria-label={`Remove college ${c.name}`}
+                data-testid={`remove-college-${c.id}`}
+                className="min-h-8 px-2 text-xs text-fail hover:bg-fail-soft hover:text-fail"
+                onClick={() => {
+                  if (window.confirm(`Remove college ${c.name} (${c.code})? All college memberships and invites will be deleted.`)) {
+                    remove.mutate(c.id);
+                  }
+                }}
+              >
+                <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                Remove
+              </Button>
             </div>
             {(c.address || c.contact_phone || c.registration_number) && (
               <p className="text-xs text-muted-foreground">

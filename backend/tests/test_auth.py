@@ -105,11 +105,11 @@ def test_me_requires_token(client: TestClient) -> None:
 
 
 def test_me_returns_user(client: TestClient, db: Session) -> None:
-    user = make_user(db, Role.OPERATOR)
+    user = make_user(db, Role.INSTITUTE_ADMIN)
     token = login(client, user.email)
     response = client.get("/api/auth/me", headers=auth_header(token))
     assert response.status_code == 200
-    assert response.json()["role"] == "operator"
+    assert response.json()["role"] == "institute_admin"
 
 
 def test_retired_reviewer_role_cannot_sign_in_or_be_created(

@@ -9,6 +9,8 @@ any image size. Aadhaar numbers are masked in the text before anything is stored
 * PDFs: PyMuPDF text layer (exact boxes); scanned pages are rendered and OCR'd.
 """
 
+import re
+
 import cv2
 import numpy as np
 import pymupdf
@@ -71,7 +73,20 @@ def ocr_pdf(data: bytes) -> list[OcrPage]:
                         x0, y0, x1, y1 = line["bbox"]
                         box = (x0 / w, y0 / h, x1 / w, y1 / h)
                         lines.append(OcrLine(text=mask_aadhaar(text), confidence=1.0, box=box))
-            if len("".join(ln.text for ln in lines)) >= 20:
+            text_len = len("".join(ln.text for ln in lines))
+            has_images = bool(page.get_images())
+            if text_len >= 120 and not has_images:
+                pages.append(
+                    OcrPage(
+                        page=index,
+                        width=int(w),
+                        height=int(h),
+                        method="text_layer",
+                        lines=_sort_lines(lines),
+                    )
+                )
+                continue
+            if text_len >= 20 and not has_images:
                 pages.append(
                     OcrPage(
                         page=index,
@@ -84,7 +99,40 @@ def ocr_pdf(data: bytes) -> list[OcrPage]:
                 continue
             pix = page.get_pixmap(dpi=200, colorspace=pymupdf.csRGB, alpha=False)
             image = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3)
-            pages.append(ocr_image(cv2.cvtColor(image, cv2.COLOR_RGB2BGR), index))
+            try:
+                ocr_page = ocr_image(cv2.cvtColor(image, cv2.COLOR_RGB2BGR), index)
+            except Exception:
+                ocr_page = None
+            if text_len >= 120:
+                # Merge any extra lines read from embedded letterhead/stamp images into text_layer.
+                existing_norm = {re.sub(r"\s+", "", ln.text.lower()) for ln in lines}
+                merged = list(lines)
+                if ocr_page is not None:
+                    for oln in ocr_page.lines:
+                        key = re.sub(r"\s+", "", oln.text.lower())
+                        if key and not any(key in ex or ex in key for ex in existing_norm):
+                            merged.append(oln)
+                pages.append(
+                    OcrPage(
+                        page=index,
+                        width=int(w),
+                        height=int(h),
+                        method="text_layer",
+                        lines=_sort_lines(merged),
+                    )
+                )
+            elif ocr_page is not None and len("".join(ln.text for ln in ocr_page.lines)) > text_len:
+                pages.append(ocr_page)
+            else:
+                pages.append(
+                    OcrPage(
+                        page=index,
+                        width=int(w),
+                        height=int(h),
+                        method="text_layer",
+                        lines=_sort_lines(lines),
+                    )
+                )
     return pages
 
 

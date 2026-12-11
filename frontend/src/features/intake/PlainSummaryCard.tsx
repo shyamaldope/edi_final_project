@@ -48,12 +48,22 @@ export function PlainSummaryCard() {
   const lang = (i18n.resolvedLanguage ?? "en").slice(0, 2);
   if (summary.isLoading) return <p aria-busy="true">{t("common.loading")}</p>;
   if (summary.error || !summary.data) return <FormError error={summary.error} />;
-  const { counts, top } = summary.data;
+  const { counts, top, total_schemes, not_applicable } = summary.data;
+  const matchingCount = GROUPS.reduce((acc, g) => acc + (counts[g] ?? 0), 0);
+  const totalCount = total_schemes ?? matchingCount + (not_applicable ?? 0);
+  const skippedCount = not_applicable ?? 0;
   const name = (item: SummaryItem) => item.scheme_name[lang] ?? item.scheme_name.en ?? item.scheme_id;
 
   return (
     <Card className="space-y-3" data-testid="plain-summary">
-      <h2 className="text-lg font-semibold">{t("summary.title")}</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">{t("summary.title")}</h2>
+        {summary.isFetching && (
+          <span className="text-xs text-muted-foreground" aria-live="polite">
+            {t("common.loading")}
+          </span>
+        )}
+      </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {GROUPS.map((g) => (
           <li key={g} className="rounded-md border border-border p-2.5 text-sm" data-testid={`summary-${g}`}>
@@ -62,6 +72,11 @@ export function PlainSummaryCard() {
           </li>
         ))}
       </ul>
+      <p className="text-xs text-muted-foreground" data-testid="summary-total-breakdown">
+        {skippedCount > 0
+          ? `${matchingCount} matching your profile + ${skippedCount} for other courses/categories = ${totalCount} total schemes`
+          : `Total: ${totalCount} schemes evaluated`}
+      </p>
       {top.length > 0 && (
         <div>
           <h3 className="text-sm font-semibold">{t("summary.topTitle")}</h3>

@@ -290,3 +290,80 @@ def test_intake_plan_reuses_saved_answers_and_follows_the_level(
     asked = [q["field"] for q in plan["next_questions"]]
     assert "course_level" not in asked and "school_class" not in asked
     assert not {"admission_type", "is_hosteller", "passed_ssc", "course_stream"} & set(asked)
+
+
+def test_dynamic_questionnaire_filters_irrelevant_handles_skip_and_picks_up_new_scheme(
+    client: TestClient, db: Session
+) -> None:
+    """Voice/text input narrows possible schemes, drops irrelevant questions (needed_by_count=0),
+    handles 'I don't know' skips, and dynamically includes newly published schemes."""
+    from app.models import SchemeVersion
+
+    headers = _student(client, db, "dynamic_q@example.test")
+
+    # 1. Student speaks/types partial info -> parse + confirm
+    parsed = client.post(
+        "/api/intake/parse",
+        headers=headers,
+        json={"text": "I am a girl, undergraduate, OBC", "language": "en"},
+    )
+    assert parsed.status_code == 200
+    answers = {
+        c["field"]: c["value"]
+        for c in parsed.json()["candidates"]
+        if c["valid"]
+    }
+    assert answers["course_level"] == "ug"
+    confirm = client.post("/api/intake/confirm", headers=headers, json={"answers": answers})
+    assert confirm.status_code == 200
+    plan = confirm.json()["plan"]
+    asked = [q["field"] for q in plan["next_questions"]]
+    # Already answered -> not repeated
+    assert "course_level" not in asked
+    assert "category" not in asked
+    # Every non-required question must be needed by >= 1 still_possible scheme
+    for q in plan["next_questions"]:
+        if not q["required"]:
+            assert q["needed_by_count"] > 0
+
+    # 2. Unknown answer ("I don't know / later") moves question to skipped, not asked again
+    first_field = plan["next_questions"][0]["field"]
+    skipped_plan = client.get(f"/api/intake/next?skip={first_field}", headers=headers).json()
+    assert first_field not in [q["field"] for q in skipped_plan["next_questions"]]
+    assert first_field in [q["field"] for q in skipped_plan["skipped"]]
+
+    # 3. Newly published scheme requiring `is_bpl` is immediately asked dynamically
+    from app.models import Scheme
+
+    new_scheme = Scheme(scheme_id="dyn_new_bpl_ug")
+    db.add(new_scheme)
+    db.flush()
+    db.add(
+        SchemeVersion(
+            scheme_pk=new_scheme.id,
+            version=1,
+            status="published",
+            dsl={
+                "scheme_id": "dyn_new_bpl_ug",
+                "version": 1,
+                "name": {"en": "Dynamic BPL UG Grant"},
+                "benefit": {"description": {"en": "Rs. 5,000 per year"}},
+                "synthetic": True,
+                "criteria": {
+                    "all": [
+                        {"id": "r1", "field": "course_level", "op": "in", "value": ["ug"]},
+                        {
+                            "id": "r2",
+                            "field": "among_first_two_children",
+                            "op": "==",
+                            "value": True,
+                        },
+                    ]
+                },
+                "required_documents": [],
+            },
+        )
+    )
+    db.commit()
+    after_new = client.get("/api/intake/next", headers=headers).json()
+    assert "among_first_two_children" in [q["field"] for q in after_new["next_questions"]]

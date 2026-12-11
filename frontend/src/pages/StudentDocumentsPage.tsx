@@ -27,7 +27,6 @@ import { DocumentChecklist } from "@/features/documents/DocumentChecklist";
 import { ConsistencyPanel } from "@/features/documents/ConsistencyPanel";
 import { DocumentCard } from "@/features/documents/DocumentCard";
 import { UploadCard } from "@/features/documents/UploadCard";
-import { DigiLockerCard } from "@/features/notifications/DigiLockerCard";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { download } from "@/features/results/api";
 import { ABOUT_SEEN } from "@/pages/AboutYouPage";
@@ -132,7 +131,6 @@ export function StudentDocumentsPage() {
               </Card>
             )}
             <UploadCard />
-            <DigiLockerCard />
           </div>
 
           <section aria-labelledby="uploaded-title" className="space-y-4">

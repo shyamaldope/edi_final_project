@@ -3,7 +3,7 @@
  * older version as a NEW version (history is never rewritten) and is audited.
  * Values still marked TODO_VERIFY_FROM_GR are listed: such versions cannot be published.
  */
-import { ChevronDown, ChevronRight, ExternalLink, History } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, History, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { schemeName } from "@/features/results/api";
 
-import { useRollback, useSchemes, useTodos, useVersions } from "./api";
+import { useDeleteScheme, useRollback, useSchemes, useTodos, useVersions } from "./api";
 
 function Versions({ schemeId, current }: { schemeId: string; current: number }) {
   const { t, i18n } = useTranslation();
@@ -73,6 +73,7 @@ function Versions({ schemeId, current }: { schemeId: string; current: number }) 
 export function SchemesPanel() {
   const { t, i18n } = useTranslation();
   const schemes = useSchemes();
+  const remove = useDeleteScheme();
   const todos = useTodos();
   const [open, setOpen] = useState<string | null>(null);
 
@@ -84,34 +85,53 @@ export function SchemesPanel() {
           <p className="text-sm text-muted-foreground">{t("adminSchemes.intro")}</p>
         </div>
         {schemes.isLoading && <p className="p-4" aria-busy="true">{t("common.loading")}</p>}
-        <FormError error={schemes.error} />
+        <FormError error={schemes.error ?? remove.error} />
         <ul className="divide-y divide-border">
           {(schemes.data ?? []).map((s) => (
             <li key={s.scheme_id}>
-              <button
-                type="button"
-                aria-expanded={open === s.scheme_id}
-                onClick={() => setOpen(open === s.scheme_id ? null : s.scheme_id)}
-                className="flex w-full flex-wrap items-center gap-3 p-4 text-left hover:bg-muted"
-              >
-                {open === s.scheme_id ? (
-                  <ChevronDown aria-hidden="true" className="h-4 w-4" />
-                ) : (
-                  <ChevronRight aria-hidden="true" className="h-4 w-4" />
-                )}
-                <span className="font-medium">{schemeName(s.name, i18n.language)}</span>
-                <span className="rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-                  {t("adminSchemes.publishedV", { version: s.version })}
-                </span>
-                {s.synthetic && (
-                  <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold">{t("adminSchemes.synthetic")}</span>
-                )}
-                <span className="ml-auto text-sm text-muted-foreground">
-                  {s.benefit.amount_verified && typeof s.benefit.amount === "number"
-                    ? `₹${s.benefit.amount.toLocaleString("en-IN")}`
-                    : t("adminSchemes.amountUnverified")}
-                </span>
-              </button>
+              <div className="flex flex-wrap items-center gap-3 p-4 hover:bg-muted">
+                <button
+                  type="button"
+                  aria-expanded={open === s.scheme_id}
+                  onClick={() => setOpen(open === s.scheme_id ? null : s.scheme_id)}
+                  className="flex min-w-0 flex-1 flex-wrap items-center gap-3 text-left"
+                >
+                  {open === s.scheme_id ? (
+                    <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  )}
+                  <span className="font-medium">{schemeName(s.name, i18n.language)}</span>
+                  <span className="rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
+                    {t("adminSchemes.publishedV", { version: s.version })}
+                  </span>
+                  {s.synthetic && (
+                    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold">{t("adminSchemes.synthetic")}</span>
+                  )}
+                  <span className="ml-auto text-sm text-muted-foreground">
+                    {s.benefit.amount_verified && typeof s.benefit.amount === "number"
+                      ? `₹${s.benefit.amount.toLocaleString("en-IN")}`
+                      : t("adminSchemes.amountUnverified")}
+                  </span>
+                </button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={remove.isPending}
+                  aria-label={`Remove scheme ${schemeName(s.name, i18n.language)}`}
+                  data-testid={`remove-scheme-${s.scheme_id}`}
+                  className="min-h-8 px-2 text-xs text-fail hover:bg-fail-soft hover:text-fail"
+                  onClick={() => {
+                    const label = schemeName(s.name, i18n.language);
+                    if (window.confirm(`Remove scheme "${label}" (${s.scheme_id})? This will remove all its versions from the Rule Engine.`)) {
+                      remove.mutate(s.scheme_id);
+                    }
+                  }}
+                >
+                  <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  Remove
+                </Button>
+              </div>
               {open === s.scheme_id && (
                 <div className="space-y-3 bg-background px-4 pb-4">
                   {s.official_link && (

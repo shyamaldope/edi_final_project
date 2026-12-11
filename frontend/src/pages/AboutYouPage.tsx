@@ -21,6 +21,7 @@ import { AskPanel } from "@/features/assistant/AskPanel";
 import { ConversationalIntakePanel } from "@/features/intake/ConversationalIntakePanel";
 import { PlainSummaryCard } from "@/features/intake/PlainSummaryCard";
 import { TellUsPanel } from "@/features/intake/TellUsPanel";
+import { YourDetailsCard } from "@/features/intake/YourDetailsCard";
 import type { SpeechLang } from "@/features/intake/useSpeechInput";
 
 /** Set once the student has seen this page, so the documents page stops sending them here. */
@@ -94,7 +95,10 @@ export function AboutYouPage() {
             <TellUsPanel lang={lang} />
             <ConversationalIntakePanel />
           </div>
-          <PlainSummaryCard />
+          <div className="space-y-6">
+            <PlainSummaryCard />
+            <YourDetailsCard />
+          </div>
         </div>
       )}
     </div>

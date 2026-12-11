@@ -222,6 +222,13 @@ _LABEL_RES = [
     (f, re.compile(rf"^\s*(?:\d+[.)]\s*)?(?:{p}){_SEPARATOR}(?P<value>.+)$", re.I))
     for f, p in LABELS
 ]
+# Bare label at start of row (no colon) with value after whitespace, or alone on a row
+_BARE_LABEL_ONLY_RES = [
+    (f, re.compile(rf"^\s*(?:\d+[.)]\s*)?(?:{p})\s*$", re.I)) for f, p in LABELS
+]
+_SPACE_LABEL_RES = [
+    (f, re.compile(rf"^\s*(?:\d+[.)]\s*)?(?:{p})\s+(?P<value>.+)$", re.I)) for f, p in LABELS
+]
 
 
 # ------------------------------------------------------------------ rows
@@ -339,17 +346,355 @@ _MARKSHEET_TITLES: list[tuple[str, re.Pattern[str]]] = [
 _AGGREGATE_HINT = re.compile(r"aggregate|final|overall|grand\s*total|एकूण|कुल", re.I)
 _SEMESTER_HINT = re.compile(r"semester|\bsem\b|credit|sgpa", re.I)
 
+_AADHAAR_DOB = re.compile(
+    r"(?:d\.?\s*o\.?\s*b\.?|date\s*of\s*birth|birth\s*date|year\s*of\s*birth)\s*[:;\-–]?\s*"
+    r"(\d{1,2}[/\-.]\d{1,2}[/\-.](?:19|20)\d{2}|(?:19|20)\d{2})",
+    re.I,
+)
+_AADHAAR_GENDER = re.compile(r"\b(female|male|transgender)\b", re.I)
+_AADHAAR_MASKED_NUM = re.compile(r"(?:XXXX\s+XXXX\s+)(\d{4})\b")
+_AADHAAR_NAME_NOISE = re.compile(
+    r"government|india|uidai|unique|identification|authority|issue\s*date|aadhaar|dob|male|female",
+    re.I,
+)
+
+_DATE_IN_TEXT = re.compile(
+    r"((?:19|20)\d{2}[-/]\d{1,2}[-/]\d{1,2}|"
+    r"\b\d{1,2}[/\-.]\d{1,2}[/\-.](?:19|20)\d{2}\b|"
+    r"\b\d{1,2}[-\s](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[-\s](?:19|20)\d{2}\b)",
+    re.I,
+)
+_COURSE_YEAR_PROSE = re.compile(
+    r"\b(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\s+year\b", re.I
+)
+_COURSE_PROSE = re.compile(
+    r"\b(bachelor\s+of\s+[a-z]+(?:\s+in\s+[a-z\s]+)?|"
+    r"master\s+of\s+[a-z]+(?:\s+in\s+[a-z\s]+)?|"
+    r"diploma\s+in\s+[a-z\s]+|"
+    r"b\.?\s*tech\b(?:\s+in\s+[a-z\s]+)?|"
+    r"m\.?\s*tech\b(?:\s+in\s+[a-z\s]+)?|"
+    r"b\.?\s*e\.?\b(?:\s+in\s+[a-z\s]+)?|"
+    r"b\.?\s*sc\b|b\.?\s*com\b|b\.?\s*a\.?\b)",
+    re.I,
+)
+_FY_ONLY = re.compile(r"^(?:19|20)\d{2}\s*[-–]\s*(?:20)?\d{2}\.?$")
+_INSTITUTE_PROSE = re.compile(
+    r"\b((?:[A-Z][A-Za-z&.,'\-]+\s+){1,5}"
+    r"(?:Institute\s+of\s+Technology|Engineering\s+College|College\s+of\s+Engineering|"
+    r"College\s+of\s+[A-Z][A-Za-z]+|Polytechnic|Mahavidyalaya|Junior\s+College))\b"
+)
+_FY_IN_TEXT = re.compile(r"\b(20\d{2}\s*[-–]\s*(?:20)?\d{2})\b")
+_TABLE_AMOUNT = re.compile(r"\b(\d{1,2}(?:,\d{2})*,\d{3}|\d{4,7})\b")
+_DISTRICTS_RE = re.compile(
+    r"\b(pune|mumbai|nagpur|nashik|aurangabad|thane|solapur|kolhapur|satara|sangli|"
+    r"latur|nanded|amravati|akola|jalgaon|ahmednagar|ahilyanagar|raigad|ratnagiri|"
+    r"sindhudurg|palghar|dhule|nandurbar|beed|osmanabad|dharashiv|parbhani|hingoli|"
+    r"jalna|buldhana|washim|yavatmal|wardha|bhandara|gondia|chandrapur|gadchiroli)\b",
+    re.I,
+)
+_INCOME_PROSE = re.compile(
+    r"(?:annual\s+(?:family\s+)?income|total\s+income|income\s+(?:of|is|was)|rs\.?|inr|₹)"
+    r"[^0-9\n]{0,25}([\d,]{4,10}(?:\.\d+)?)\s*(?:/-)?",
+    re.I,
+)
+_CERT_NAME_PROSE = re.compile(
+    r"certif\w*\s+that\s*(?:shri\.?|smt\.?|kum\.?|ku\.?|mr\.?|ms\.?)?\s*"
+    r"([A-Za-z][A-Za-z\s]{2,50}?)"
+    r"(?=\s*(?:son|daughter|wife|s/o|d/o|w/o|of\s+village|residing|,|$)|"
+    r"(?:Daughter|Son|Wife)\s+of)",
+    re.I,
+)
+_FATHER_PROSE = re.compile(
+    r"(?:son|daughter|s/o|d/o)\s*(?:of\s*)?(?:shri\.?|mr\.?)?\s*"
+    r"([A-Za-z][A-Za-z\s]{2,50}?)"
+    r"(?=\s*(?:of\s+village|residing|taluka|tehsil|,|$))",
+    re.I,
+)
+_CASTE_BEFORE_WORD = re.compile(
+    r"(?:belongs\s+to\s+(?:the\s+)?|^\s*)([A-Za-z][A-Za-z\-]{2,25})\s+caste\b",
+    re.I,
+)
+_CASTE_SKIP_WORDS = {"scheduled", "backward", "other", "special", "their", "same", "sub", "the"}
+_CASTE_PHRASES: list[tuple[str, re.Pattern[str]]] = [
+    ("SEBC", re.compile(r"socially\s+and\s+educationally\s+backward|\bsebc\b", re.I)),
+    ("OBC", re.compile(r"other\s+backward\s+class|\bobc\b", re.I)),
+    ("VJNT", re.compile(r"vimukta\s+jati|nomadic\s+tribe|\bvjnt\b|\bnt-[a-d]\b", re.I)),
+    ("SBC", re.compile(r"special\s+backward\s+class|\bsbc\b", re.I)),
+    ("EWS", re.compile(r"economically\s+weaker\s+section|\bews\b", re.I)),
+    ("SC", re.compile(r"scheduled\s+caste", re.I)),
+    ("ST", re.compile(r"scheduled\s+tribe", re.I)),
+]
+_PCT_INLINE = re.compile(r"\b(\d{2,3}(?:\.\d{1,2})?)\s*%")
+_PCT_CONTEXT = re.compile(r"percent|aggregate|total|marks|result|grand|score", re.I)
+_MARKS_RATIO = re.compile(r"\b(\d{2,4})\s*/\s*(\d{2,4})\b")
+_SGPA_INLINE = re.compile(r"\bsgpa\b[^0-9\n]{0,10}(\d{1,2}(?:\.\d{1,2})?)", re.I)
+_CGPA_INLINE = re.compile(r"\bcgpa\b[^0-9\n]{0,10}(\d{1,2}(?:\.\d{1,2})?)", re.I)
+_RESULT_INLINE = re.compile(
+    r"\b(PASS(?:ED)?|FAIL(?:ED)?|FIRST\s+CLASS(?:\s+WITH\s+DISTINCTION)?|DISTINCTION|SECOND\s+CLASS)\b",
+    re.I,
+)
+_PASSING_MONTH_YEAR = re.compile(
+    r"\b(?:jan|feb|mar|march|apr|april|may|jun|june|jul|july|aug|sep|oct|nov|dec)"
+    r"[a-z]*[\s,\-]+(20\d{2}|19\d{2})\b",
+    re.I,
+)
+_BOARD_UNI_PROSE = re.compile(
+    r"(?:maharashtra\s+state\s+board[^,\n]*|central\s+board\s+of\s+secondary\s+education|"
+    r"msbte|savitribai\s+phule\s+pune\s+university|university\s+of\s+[a-z]+|"
+    r"[a-z]+\s+university)",
+    re.I,
+)
+
+
+def _is_any_label(text: str) -> bool:
+    return any(p.match(text) for _, p in _LABEL_RES) or any(
+        p.match(text) for _, p in _BARE_LABEL_ONLY_RES
+    )
+
+
+def _prose_fallback(
+    rows: list[tuple[int, str]],
+    doc_type: str | None,
+    allowed: set[str],
+    found: dict[str, FoundField],
+    pct_candidates: list[tuple[int, str, str]],
+) -> None:
+    """Fallback patterns for real-world certificates & marksheets lacking clean 'Label: Value'."""
+    for index, text in rows:
+        compact = re.sub(r"\s+", "", text)
+        if (
+            "issue_date" in allowed
+            and "issue_date" not in found
+            and re.search(r"date|दिनांक", text, re.I)
+        ):
+            dm = _DATE_IN_TEXT.search(text)
+            if dm:
+                found["issue_date"] = FoundField(
+                    name="issue_date", text=dm.group(1), row=index, confidence=0.75
+                )
+        if (
+            doc_type in ("income_certificate", "ews_certificate", "non_creamy_layer_certificate")
+            and "financial_year" in allowed
+            and "financial_year" not in found
+        ):
+            fym = _FY_IN_TEXT.search(text)
+            if fym:
+                found["financial_year"] = FoundField(
+                    name="financial_year", text=fym.group(1), row=index, confidence=0.75
+                )
+        if (
+            doc_type in ("income_certificate", "ews_certificate")
+            and "annual_family_income" in allowed
+            and "annual_family_income" not in found
+        ):
+            im = _INCOME_PROSE.search(text)
+            if im:
+                found["annual_family_income"] = FoundField(
+                    name="annual_family_income", text=im.group(1), row=index, confidence=0.75
+                )
+        if "district" in allowed and "district" not in found:
+            distm = _DISTRICTS_RE.search(text)
+            if distm:
+                found["district"] = FoundField(
+                    name="district", text=distm.group(1).title(), row=index, confidence=0.75
+                )
+        if "name" in allowed and "name" not in found:
+            nm = _CERT_NAME_PROSE.search(text)
+            if nm:
+                found["name"] = FoundField(
+                    name="name", text=nm.group(1).strip(), row=index, confidence=0.75
+                )
+        if "father_name" in allowed and "father_name" not in found:
+            fm = _FATHER_PROSE.search(text)
+            if fm:
+                found["father_name"] = FoundField(
+                    name="father_name", text=fm.group(1).strip(), row=index, confidence=0.75
+                )
+        if "caste" in allowed and "caste" not in found:
+            cm_word = _CASTE_BEFORE_WORD.search(text)
+            if cm_word and cm_word.group(1).lower() not in _CASTE_SKIP_WORDS:
+                found["caste"] = FoundField(
+                    name="caste", text=cm_word.group(1).strip(), row=index, confidence=0.75
+                )
+        if "course_year" in allowed and "course_year" not in found:
+            cym = _COURSE_YEAR_PROSE.search(text)
+            if cym:
+                found["course_year"] = FoundField(
+                    name="course_year", text=cym.group(0).strip(), row=index, confidence=0.8
+                )
+        if "course" in allowed and "course" not in found:
+            cm_course = _COURSE_PROSE.search(text)
+            if cm_course:
+                found["course"] = FoundField(
+                    name="course", text=cm_course.group(1).strip(), row=index, confidence=0.8
+                )
+        if "institution_name" in allowed and "institution_name" not in found:
+            instm = _INSTITUTE_PROSE.search(text)
+            if instm:
+                found["institution_name"] = FoundField(
+                    name="institution_name",
+                    text=instm.group(1).strip(),
+                    row=index,
+                    confidence=0.75,
+                )
+        if (
+            doc_type
+            in (
+                "caste_certificate",
+                "caste_validity_certificate",
+                "non_creamy_layer_certificate",
+            )
+            and "category" in allowed
+            and "category" not in found
+        ):
+            for cat, pat in _CASTE_PHRASES:
+                if pat.search(text) or (cat == "SEBC" and "backwardcategory" in compact.lower()):
+                    found["category"] = FoundField(
+                        name="category", text=cat, row=index, confidence=0.8
+                    )
+                    break
+        if doc_type == "marksheet":
+            if "previous_marks_percentage" in allowed and "previous_marks_percentage" not in found:
+                pm = _PCT_INLINE.search(text)
+                if pm and _PCT_CONTEXT.search(text):
+                    pct_candidates.append((index, text, pm.group(1)))
+            if (
+                "marks_obtained" in allowed
+                and _PCT_CONTEXT.search(text)
+            ):
+                rm = _MARKS_RATIO.search(text)
+                if rm and int(rm.group(1)) <= int(rm.group(2)):
+                    if "marks_obtained" not in found:
+                        found["marks_obtained"] = FoundField(
+                            name="marks_obtained", text=rm.group(1), row=index, confidence=0.75
+                        )
+                    if "total_marks" in allowed and (
+                        "total_marks" not in found or "/" in found["total_marks"].text
+                    ):
+                        found["total_marks"] = FoundField(
+                            name="total_marks", text=rm.group(2), row=index, confidence=0.75
+                        )
+            if "latest_sgpa" in allowed and "latest_sgpa" not in found:
+                sm = _SGPA_INLINE.search(text)
+                if sm:
+                    found["latest_sgpa"] = FoundField(
+                        name="latest_sgpa", text=sm.group(1), row=index, confidence=0.8
+                    )
+            if "latest_cgpa" in allowed and "latest_cgpa" not in found:
+                cm = _CGPA_INLINE.search(text)
+                if cm:
+                    found["latest_cgpa"] = FoundField(
+                        name="latest_cgpa", text=cm.group(1), row=index, confidence=0.8
+                    )
+            if "result_status" in allowed and "result_status" not in found:
+                resm = _RESULT_INLINE.search(text)
+                if resm:
+                    found["result_status"] = FoundField(
+                        name="result_status", text=resm.group(1), row=index, confidence=0.75
+                    )
+            if "last_exam_passing_year" in allowed and "last_exam_passing_year" not in found:
+                ym = _PASSING_MONTH_YEAR.search(text)
+                if ym:
+                    found["last_exam_passing_year"] = FoundField(
+                        name="last_exam_passing_year", text=ym.group(1), row=index, confidence=0.75
+                    )
+            if "school_board" in allowed and "school_board" not in found:
+                bm = _BOARD_UNI_PROSE.search(text)
+                if bm and "university" not in bm.group(0).lower():
+                    found["school_board"] = FoundField(
+                        name="school_board", text=bm.group(0).strip(), row=index, confidence=0.75
+                    )
+            if "university" in allowed and "university" not in found:
+                um = _BOARD_UNI_PROSE.search(text)
+                if um and "university" in um.group(0).lower():
+                    found["university"] = FoundField(
+                        name="university", text=um.group(0).strip(), row=index, confidence=0.75
+                    )
+
+    # Aadhaar fallback: bilingual "e/DOB:03/04/2007", "F/Female", "XXXX XXXX 4694", name above DOB
+    if doc_type == "aadhaar":
+        dob_pos: int | None = None
+        for pos, (index, text) in enumerate(rows):
+            if "date_of_birth" in allowed and "date_of_birth" not in found:
+                dm = _AADHAAR_DOB.search(text)
+                if dm:
+                    found["date_of_birth"] = FoundField(
+                        name="date_of_birth", text=dm.group(1), row=index, confidence=0.8
+                    )
+                    dob_pos = pos
+            if "gender" in allowed and "gender" not in found:
+                gm = _AADHAAR_GENDER.search(text)
+                if gm:
+                    found["gender"] = FoundField(
+                        name="gender", text=gm.group(1).title(), row=index, confidence=0.8
+                    )
+            if "aadhaar_last4" in allowed and "aadhaar_last4" not in found:
+                am = _AADHAAR_MASKED_NUM.search(text)
+                if am:
+                    found["aadhaar_last4"] = FoundField(
+                        name="aadhaar_last4", text=am.group(1), row=index, confidence=0.85
+                    )
+        if "name" in allowed and "name" not in found and dob_pos is not None:
+            for back in range(dob_pos - 1, max(-1, dob_pos - 3), -1):
+                cand_idx, cand_txt = rows[back]
+                cleaned = cand_txt.strip()
+                if (
+                    re.match(r"^[A-Za-z][A-Za-z.\s]{3,50}$", cleaned)
+                    and len(cleaned.split()) >= 2
+                    and not _AADHAAR_NAME_NOISE.search(cleaned)
+                ):
+                    found["name"] = FoundField(
+                        name="name", text=cleaned, row=cand_idx, confidence=0.75
+                    )
+                    break
+
+    # Income table fallback: financial year row (e.g. 2025-2026) followed by amount (e.g. 75,000)
+    if (
+        doc_type in ("income_certificate", "ews_certificate")
+        and "annual_family_income" in allowed
+        and "annual_family_income" not in found
+    ):
+        for pos, (_index, text) in enumerate(rows):
+            if not _FY_IN_TEXT.search(text):
+                continue
+            for look_idx in range(pos, min(pos + 3, len(rows))):
+                r_index, r_text = rows[look_idx]
+                cleaned = _FY_IN_TEXT.sub("", r_text)
+                for amt_m in _TABLE_AMOUNT.finditer(cleaned):
+                    raw_amt = amt_m.group(1)
+                    val = int(raw_amt.replace(",", ""))
+                    if 1000 <= val <= 5000000 and not (2000 <= val <= 2099):
+                        found["annual_family_income"] = FoundField(
+                            name="annual_family_income",
+                            text=raw_amt,
+                            row=r_index,
+                            confidence=0.7,
+                        )
+                        break
+                if "annual_family_income" in found:
+                    break
+            if "annual_family_income" in found:
+                break
+
+
+_TITLE_NOISE = re.compile(
+    r"^(?:certificate|marksheet|mark\s*sheet|card|receipt|letter|statement|form)\b", re.I
+)
+
 
 def regex_find(rows: list[tuple[int, str]], doc_type: str | None) -> list[FoundField]:
     """Label patterns on each row. Only fields this document type can provide."""
     allowed = set(DOC_FIELDS.get(doc_type or "", ALL_FIELDS))
     found: dict[str, FoundField] = {}
     pct_candidates: list[tuple[int, str, str]] = []
-    for index, text in rows:
+    # Pass 1: exact "Label: Value" / "Label - Value" rows (highest priority)
+    matched_rows: set[int] = set()
+    for pos, (index, text) in enumerate(rows):
         for name, pattern in _LABEL_RES:
             match = pattern.match(text)
             if not match:
                 continue
+            matched_rows.add(pos)
             if name == "previous_marks_percentage" and name in allowed:
                 pct_candidates.append((index, text, match.group("value").strip()))
                 break
@@ -358,6 +703,42 @@ def regex_find(rows: list[tuple[int, str]], doc_type: str | None) -> list[FoundF
                     name=name, text=match.group("value").strip(), row=index, confidence=0.9
                 )
             break  # a row has one label: the most specific one that matched
+
+    # Pass 2: space-separated "Label Value" (no colon) and vertical "Label\nValue"
+    for pos, (index, text) in enumerate(rows):
+        if pos in matched_rows:
+            continue
+        matched_here = False
+        for name, pattern in _SPACE_LABEL_RES:
+            match = pattern.match(text)
+            if not match:
+                continue
+            val = match.group("value").strip()
+            if _TITLE_NOISE.match(val):
+                continue
+            if name == "course_year" and _FY_ONLY.match(val):
+                continue
+            if name == "previous_marks_percentage" and name in allowed:
+                pct_candidates.append((index, text, val))
+                matched_here = True
+                break
+            if name in allowed and name not in found and not _is_any_label(val):
+                found[name] = FoundField(name=name, text=val, row=index, confidence=0.8)
+                matched_here = True
+            break
+        if matched_here or pos + 1 >= len(rows):
+            continue
+        next_index, next_text = rows[pos + 1]
+        if next_text.strip() and not _is_any_label(next_text):
+            for name, pattern in _BARE_LABEL_ONLY_RES:
+                if pattern.match(text) and name in allowed and name not in found:
+                    if name == "previous_marks_percentage":
+                        pct_candidates.append((next_index, text, next_text.strip()))
+                    else:
+                        found[name] = FoundField(
+                            name=name, text=next_text.strip(), row=next_index, confidence=0.75
+                        )
+                    break
     if doc_type == "marksheet":
         for name, title in _MARKSHEET_TITLES:
             if name in found or name not in allowed:
@@ -369,6 +750,7 @@ def regex_find(rows: list[tuple[int, str]], doc_type: str | None) -> list[FoundF
                         name=name, text=hit.group(0), row=index, confidence=0.8
                     )
                     break
+    _prose_fallback(rows, doc_type, allowed, found, pct_candidates)
     if pct_candidates:
         agg = [c for c in pct_candidates if _AGGREGATE_HINT.search(c[1])]
         non_sem = [c for c in pct_candidates if not _SEMESTER_HINT.search(c[1])]

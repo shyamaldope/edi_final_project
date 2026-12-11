@@ -80,8 +80,34 @@ export function useCreateUser() {
   });
 }
 
+export function useDeleteUser() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: number) => apiFetch<undefined>(`/api/admin/users/${userId}`, { method: "DELETE" }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "institutions"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
+    },
+  });
+}
+
 export function useSchemes() {
   return useQuery({ queryKey: ["schemes"], queryFn: () => apiFetch<SchemeSummary[]>("/api/schemes") });
+}
+
+export function useDeleteScheme() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (schemeId: string) =>
+      apiFetch<undefined>(`/api/admin/schemes/${encodeURIComponent(schemeId)}`, { method: "DELETE" }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["schemes"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "todos"] });
+      void queryClient.invalidateQueries({ queryKey: ["review"] });
+    },
+  });
 }
 
 export function useTodos() {
@@ -141,6 +167,18 @@ export function useCreateCollege() {
     mutationFn: (body: { name: string; code: string; district: string | null }) =>
       apiFetch<College>("/api/admin/institutions", { method: "POST", body: JSON.stringify(body) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: COLLEGES_KEY }),
+  });
+}
+
+export function useDeleteCollege() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (institutionId: number) =>
+      apiFetch<undefined>(`/api/admin/institutions/${institutionId}`, { method: "DELETE" }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: COLLEGES_KEY });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] });
+    },
   });
 }
 

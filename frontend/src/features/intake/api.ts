@@ -91,6 +91,8 @@ export interface SummaryItem {
 
 export interface PlainSummary {
   counts: Record<SummaryGroup, number>;
+  total_schemes?: number;
+  not_applicable?: number;
   top: SummaryItem[];
   items: SummaryItem[];
   disclaimer: string;
@@ -177,6 +179,10 @@ export function useConfirmIntake(schemeId?: string) {
     onSuccess: (data, input) => {
       // The server returns the new plan for the same "I don't know" list: show it at once.
       queryClient.setQueryData(["intake", schemeId ?? "profile", (input.skipped ?? []).join(",")], data.plan);
+      void queryClient.invalidateQueries({
+        queryKey: ["intake"],
+        predicate: (q) => q.queryKey[1] !== (schemeId ?? "profile") || q.queryKey[2] !== (input.skipped ?? []).join(","),
+      });
       void queryClient.invalidateQueries({ queryKey: SUMMARY_KEY });
       if (schemeId && data.workspace) {
         queryClient.setQueryData(["applications", schemeId], data.workspace);

@@ -19,7 +19,6 @@ import { homePath } from "@/features/auth/roles";
 const DEMO_ACCOUNTS = [
   { email: "student@demo.test", role: "student" },
   { email: "institute@demo.test", role: "institute_admin" },
-  { email: "operator@demo.test", role: "operator" },
   { email: "admin@demo.test", role: "super_admin" },
 ] as const;
 
@@ -63,7 +62,6 @@ export function LoginPage() {
             [
               "student",
               "institute_admin",
-              "operator",
               "super_admin",
             ] as const
           ).map((role) => (

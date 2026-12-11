@@ -12,7 +12,7 @@
  * * Flags documents whose values still need the student's confirmation, and conflicts.
  * * No counters: just the current question.
  */
-import { AlertTriangle, CheckCircle2, Mic, MicOff, Send, Sparkles } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Mic, MicOff, Send, Sparkles, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -34,13 +34,21 @@ import {
 } from "./api";
 import { ClarificationNote } from "./ClarificationNote";
 import { type SpeechLang, useSpeechInput } from "./useSpeechInput";
+import { isDontKnowPhrase, placeholderForQuestion, validateFieldInput } from "./validate";
 
 /** Turn the text of an option / edit box into the value type of the question. */
-function coerce(q: Pick<IntakeQuestion, "type"> | undefined, raw: string): unknown {
+function coerce(q: Pick<IntakeQuestion, "field" | "type" | "unit"> | undefined, raw: string): unknown {
   const text = raw.trim();
   if (!q) return text;
-  if (q.type === "integer") return text === "" ? null : Number.parseInt(text, 10);
-  if (q.type === "number") return text === "" ? null : Number(text);
+  if (q.type === "integer") {
+    const num = Number.parseInt(text.replace(/,/g, ""), 10);
+    return text === "" || !Number.isFinite(num) ? null : num;
+  }
+  if (q.type === "number" || q.unit === "percent" || q.field.includes("percentage")) {
+    const cleaned = text.replace(/%$/, "").replace(/,/g, "").trim();
+    const num = Number(cleaned);
+    return cleaned === "" || !Number.isFinite(num) ? null : num;
+  }
   if (q.type === "boolean") return text === "true";
   return text;
 }
@@ -58,6 +66,8 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
   const [draftEdits, setDraftEdits] = useState<Record<string, string>>({});
   const [candidates, setCandidates] = useState<ParsedCandidate[]>([]);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [inputError, setInputError] = useState<string | null>(null);
+  const [editErrors, setEditErrors] = useState<Record<string, string>>({});
 
   const plan = useIntakePlan(schemeId, skippedFields);
   const parse = useParseIntake();
@@ -76,6 +86,8 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
     setSkippedFields(schemeId ? [] : loadSkipped());
     setSavedNotice(null);
     setInput("");
+    setInputError(null);
+    setEditErrors({});
   }, [schemeId]);
 
   function updateSkipped(next: string[]) {
@@ -89,6 +101,8 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
     setCandidates([]);
     setClarifications([]);
     setInput("");
+    setInputError(null);
+    setEditErrors({});
     parse.reset();
   }
 
@@ -104,6 +118,28 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
     const text = (textOverride ?? input).trim();
     if (!text) return;
     setSavedNotice(null);
+    setInputError(null);
+    setEditErrors({});
+
+    if (currentQ && !isDontKnowPhrase(text)) {
+      const hasIncomeWords =
+        currentQ.field === "annual_family_income" &&
+        /(lakh|lac|crore|thousand|\bk\b|month|लाख|हजार|करोड़|रुप)/i.test(text);
+      const isDirectCheckable =
+        currentQ.unit === "percent" ||
+        currentQ.field.includes("percentage") ||
+        ((currentQ.type === "integer" || currentQ.type === "number") && !hasIncomeWords) ||
+        currentQ.type === "date";
+      if (isDirectCheckable) {
+        const err = validateFieldInput(currentQ.field, text, currentQ);
+        if (err) {
+          setInputError(err);
+          setCandidates([]);
+          return;
+        }
+      }
+    }
+
     parse.mutate(
       {
         text,
@@ -119,6 +155,9 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
           }
           setClarifications(res.clarifications ?? []);
           setCandidates(res.candidates);
+          if (res.unmatched && res.candidates.length === 0) {
+            setInputError(t("intake.unmatched"));
+          }
         },
       },
     );
@@ -142,10 +181,24 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
 
   function handleConfirm() {
     const payload: Record<string, unknown> = {};
+    const nextEditErrors: Record<string, string> = {};
     for (const c of candidates) {
       const raw = draftEdits[c.field] ?? "";
-      if (raw !== "") payload[c.field] = coerce(questionOf(c.field), raw);
+      const q = questionOf(c.field) ?? (c.field === currentQ?.field ? currentQ : undefined);
+      if (raw !== "") {
+        const err = validateFieldInput(c.field, raw, q);
+        if (err) {
+          nextEditErrors[c.field] = err;
+        } else {
+          payload[c.field] = coerce(q, raw);
+        }
+      }
     }
+    if (Object.keys(nextEditErrors).length > 0) {
+      setEditErrors(nextEditErrors);
+      return;
+    }
+    setEditErrors({});
     save(payload);
   }
 
@@ -230,9 +283,31 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
         <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3.5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-semibold" data-testid="intake-current-question">
-                {t(`fields.${currentQ.field}`, currentQ.field)}
-                {currentQ.unit === "INR" ? " (₹)" : currentQ.unit === "percent" ? " (%)" : ""}
+              <p className="text-sm font-semibold flex items-center gap-1.5" data-testid="intake-current-question">
+                <span>
+                  {t(`fields.${currentQ.field}`, currentQ.field)}
+                  {currentQ.unit === "INR" ? " (₹)" : currentQ.unit === "percent" ? " (%)" : ""}
+                </span>
+                {typeof window !== "undefined" && "speechSynthesis" in window && (
+                  <button
+                    type="button"
+                    aria-label="Read question aloud"
+                    title="Read question aloud"
+                    onClick={() => {
+                      try {
+                        window.speechSynthesis.cancel();
+                        const u = new SpeechSynthesisUtterance(t(`fields.${currentQ.field}`, currentQ.field));
+                        u.lang = lang === "mr" ? "mr-IN" : lang === "hi" ? "hi-IN" : "en-IN";
+                        window.speechSynthesis.speak(u);
+                      } catch {
+                        // speechSynthesis unavailable
+                      }
+                    }}
+                    className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <Volume2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </p>
               {i18n.exists(`hints.${currentQ.field}`) && (
                 <p className="mt-0.5 text-xs text-muted-foreground">{t(`hints.${currentQ.field}`)}</p>
@@ -273,11 +348,15 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
           <div className="flex flex-wrap gap-2">
             <Input
               aria-label={t("intake.inputLabel")}
-              placeholder={t("intake.inputPlaceholder")}
-              className="flex-1 min-w-[200px]"
+              aria-invalid={Boolean(inputError)}
+              placeholder={placeholderForQuestion(currentQ)}
+              className={`flex-1 min-w-[200px] ${inputError ? "border-fail focus-visible:ring-fail" : ""}`}
               value={input}
               readOnly={speech.listening}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => {
+                setInput(e.target.value);
+                if (inputError) setInputError(null);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
@@ -306,8 +385,15 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
             </p>
           )}
           {speech.error && <p className="text-xs text-fail">{t("intake.voiceError")}</p>}
-          {parse.data?.unmatched && (
-            <p className="text-xs text-warn">{t("intake.unmatched")}</p>
+          {inputError && (
+            <p role="alert" className="text-xs font-medium text-fail" data-testid="intake-field-error">
+              {inputError}
+            </p>
+          )}
+          {!inputError && parse.data?.unmatched && (
+            <p role="alert" className="text-xs font-medium text-fail">
+              {t("intake.unmatched")}
+            </p>
           )}
         </div>
       ) : (
@@ -378,6 +464,11 @@ export function ConversationalIntakePanel({ schemeId }: { schemeId?: string }) {
                   value={draftEdits[c.field] ?? ""}
                   onChange={(e) => setDraftEdits((prev) => ({ ...prev, [c.field]: e.target.value }))}
                 />
+              )}
+              {editErrors[c.field] && (
+                <p role="alert" className="text-xs font-medium text-fail">
+                  {editErrors[c.field]}
+                </p>
               )}
               {!c.valid && c.error_code && (
                 <p className="text-xs text-fail">

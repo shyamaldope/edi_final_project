@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConversationalIntakePanel } from "@/features/intake/ConversationalIntakePanel";
+import { PlainSummaryCard } from "@/features/intake/PlainSummaryCard";
+import { YourDetailsCard } from "@/features/intake/YourDetailsCard";
 
 import { renderWithProviders } from "./render";
 
@@ -192,5 +194,104 @@ describe("ConversationalIntakePanel", () => {
     // Simulate mic permission denial
     speechRef.current?.onerror?.({ error: "not-allowed" });
     expect(await screen.findByText(/Voice input unavailable or blocked/i)).toBeInTheDocument();
+  });
+
+  it("shows field-specific placeholder, red validation error for invalid percentage, and honest scheme totals", async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/intake/next")) {
+        return new Response(
+          JSON.stringify({
+            scheme_id: null,
+            scheme_name: null,
+            portal: null,
+            next_questions: [
+              {
+                field: "ssc_percentage",
+                type: "number",
+                values: null,
+                unit: "percent",
+                min: 0,
+                max: 100,
+                required: true,
+                section: "profile",
+                reason: "missing_for_profile",
+              },
+            ],
+            answered_count: 1,
+            total_needed: 2,
+            unconfirmed_documents: [],
+            conflicts: [],
+            ready_for_draft: false,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/api/intake/summary")) {
+        return new Response(
+          JSON.stringify({
+            counts: { eligible: 0, eligible_check: 0, need_info: 23, not_eligible: 4 },
+            total_schemes: 69,
+            not_applicable: 42,
+            top: [],
+            items: [],
+            disclaimer: "Pre-check only.",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    const user = userEvent.setup();
+    renderWithProviders(
+      <>
+        <ConversationalIntakePanel />
+        <PlainSummaryCard />
+      </>,
+    );
+
+    const input = await screen.findByLabelText(/Type or speak your answer/i);
+    expect(input).toHaveAttribute("placeholder", "e.g. 78.5 or 82%");
+    expect(input).not.toHaveAttribute("placeholder", expect.stringContaining("1.5 lakh"));
+
+    await user.type(input, "abc");
+    await user.click(screen.getByRole("button", { name: /Review answer/i }));
+
+    const err = await screen.findByTestId("intake-field-error");
+    expect(err).toHaveTextContent(/valid percentage/i);
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes("/api/intake/parse"))).toBe(false);
+
+    expect(await screen.findByTestId("summary-total-breakdown")).toHaveTextContent(
+      "27 matching your profile + 42 for other courses/categories = 69 total schemes",
+    );
+  });
+
+  it("renders YourDetailsCard with the user's saved answers and Change my answers link", async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      if (String(input).includes("/api/profile/form")) {
+        return new Response(
+          JSON.stringify({
+            sections: [
+              {
+                id: "basic",
+                fields: [
+                  { field: "course_level", value: "ug", source: "typed", type: "enum" },
+                  { field: "annual_family_income", value: 150000, source: "typed", type: "integer" },
+                ],
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    renderWithProviders(<YourDetailsCard />);
+    expect(await screen.findByTestId("your-details-card")).toBeInTheDocument();
+    expect(screen.getByText("Undergraduate")).toBeInTheDocument();
+    expect(screen.getByText("₹1,50,000")).toBeInTheDocument();
+    expect(screen.getByTestId("change-my-answers")).toHaveAttribute("href", "/student/profile");
   });
 });

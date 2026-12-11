@@ -11,7 +11,6 @@ import {
   ListChecks,
   type LucideIcon,
   Settings,
-  Store,
   UserRound,
 } from "lucide-react";
 
@@ -33,7 +32,6 @@ const STUDENT: NavItem[] = [
   { to: "/student/assistant", key: "nav.assistant", icon: Bot },
 ];
 const INSTITUTE: NavItem = { to: "/institute", key: "nav.institute", icon: GraduationCap };
-const OPERATOR: NavItem = { to: "/operator", key: "nav.operator", icon: Store };
 // Scheme rule review is part of the Admin workspace.
 const REVIEW: NavItem = { to: "/admin/review", key: "nav.reviewer", icon: ClipboardCheck };
 const ADMIN: NavItem = { to: "/admin", key: "nav.admin", icon: Settings, end: true };
@@ -41,13 +39,12 @@ const ADMIN: NavItem = { to: "/admin", key: "nav.admin", icon: Settings, end: tr
 export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   student: STUDENT,
   institute_admin: [INSTITUTE],
-  operator: [OPERATOR],
+  operator: [], // retired role: the API refuses these logins
   reviewer: [], // retired role: the API refuses these logins
-  // The super admin may open every staff area (same rule as the API).
+  // The super admin may open every active staff area (same rule as the API).
   super_admin: [
     { ...ADMIN, icon: LayoutDashboard },
     REVIEW,
     INSTITUTE,
-    OPERATOR,
   ],
 };
